@@ -461,6 +461,13 @@ static GNM_ACTION_DEF (cb_edit_paste_special)
 	dialog_paste_special (wbcg);
 }
 
+static GNM_ACTION_DEF (cb_edit_paste_insert)
+{
+	if (!wbcg_is_editing (wbcg)) {
+		dialog_insert_cells (wbcg);
+	}
+}
+
 static GNM_ACTION_DEF (cb_sheet_remove)
 {
 	SheetControlGUI *scg = wbcg_cur_scg (wbcg);
@@ -2643,6 +2650,12 @@ static GnmActionEntry const actions[] = {
 	  .accelerator = "<shift><control>v",
 	  .tooltip = N_("Paste with optional filters and transformations"),
 	  .callback = G_CALLBACK (cb_edit_paste_special)
+	},
+	{ .name = "EditPasteInsert",
+	  .icon = "edit-paste",
+	  .label = N_("Insert Cut/Copied Cells..."),
+	  .tooltip = N_("Shift surrounding cells and paste clipboard contents"),
+	  .callback = G_CALLBACK (cb_edit_paste_insert)
 	},
 
 	{ .name = "EditComment",

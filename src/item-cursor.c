@@ -820,10 +820,27 @@ item_cursor_do_action (GnmItemCursor *ic, ActionType action)
 		break;
 
 	case ACTION_SHIFT_DOWN_AND_COPY:
+		if (!gnm_sheet_view_selection_copy (sv, wbc))
+			break;
+		cmd_paste_insert (wbc, sv, PASTE_INSERT_SHIFT_DOWN);
+		break;
+
 	case ACTION_SHIFT_RIGHT_AND_COPY:
+		if (!gnm_sheet_view_selection_copy (sv, wbc))
+			break;
+		cmd_paste_insert (wbc, sv, PASTE_INSERT_SHIFT_RIGHT);
+		break;
+
 	case ACTION_SHIFT_DOWN_AND_MOVE:
+		if (!gnm_sheet_view_selection_cut (sv, wbc))
+			break;
+		cmd_paste_insert (wbc, sv, PASTE_INSERT_SHIFT_DOWN);
+		break;
+
 	case ACTION_SHIFT_RIGHT_AND_MOVE:
-		g_warning ("Operation not yet implemented.");
+		if (!gnm_sheet_view_selection_cut (sv, wbc))
+			break;
+		cmd_paste_insert (wbc, sv, PASTE_INSERT_SHIFT_RIGHT);
 		break;
 
 	default:

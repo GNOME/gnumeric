@@ -22,6 +22,15 @@ void cmd_shift_rows  (WorkbookControl *wbc, Sheet *sheet,
 		      int col,
 		      int start_row, int end_row, int count);
 
+typedef enum {
+	PASTE_INSERT_SHIFT_RIGHT = 0,
+	PASTE_INSERT_SHIFT_DOWN = 1,
+	PASTE_INSERT_ROWS = 2,
+	PASTE_INSERT_COLS = 3
+} PasteInsertMode;
+
+void cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, PasteInsertMode mode);
+
 G_END_DECLS
 
 #endif /* GNM_CMD_EDIT_H_ */

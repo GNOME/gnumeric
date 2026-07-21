@@ -496,3 +496,134 @@ cmd_shift_cols (WorkbookControl *wbc, Sheet *sheet,
 				cols_name (start_col, end_col));
 	cmd_paste_cut (wbc, &rinfo, FALSE, desc);
 }
+
+/**
+ * cmd_paste_insert:
+ * @wbc: workbook control
+ * @dest_sv: target sheet view
+ * @mode: insertion mode (PASTE_INSERT_SHIFT_RIGHT, PASTE_INSERT_SHIFT_DOWN, PASTE_INSERT_ROWS, PASTE_INSERT_COLS)
+ *
+ * Inserts space and pastes cut or copied cells into target area.
+ **/
+void
+cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, PasteInsertMode mode)
+{
+	GnmRange const *dst_range;
+	GnmRange const *src_range;
+	GnmCellRegion *content;
+	Sheet *dest_sheet;
+	Sheet *src_sheet;
+	int cols, rows;
+	int dst_start_col, dst_start_row;
+	GnmRange adjusted_src_range;
+	GnmPasteTarget pt;
+	GnmRange target_area;
+
+	g_return_if_fail (GNM_IS_SHEET_VIEW (dest_sv));
+
+	dest_sheet = dest_sv->sheet;
+	dst_range = selection_first_range (dest_sv, GO_CMD_CONTEXT (wbc), _("Insert Cut Cells"));
+	if (!dst_range)
+		return;
+
+	src_range = gnm_app_clipboard_area_get ();
+	content = gnm_app_clipboard_contents_get ();
+	src_sheet = gnm_app_clipboard_sheet_get ();
+
+	if (src_range != NULL && content == NULL) {
+		/* Cut cells */
+		cols = range_width (src_range);
+		rows = range_height (src_range);
+	} else if (content != NULL) {
+		/* Copied cells */
+		cols = content->cols;
+		rows = content->rows;
+	} else {
+		/* Plain insert without clipboard */
+		cols = range_width (dst_range);
+		rows = range_height (dst_range);
+		switch (mode) {
+		case PASTE_INSERT_SHIFT_RIGHT:
+			cmd_shift_rows (wbc, dest_sheet, dst_range->start.col, dst_range->start.row, dst_range->end.row, cols);
+			break;
+		case PASTE_INSERT_SHIFT_DOWN:
+			cmd_shift_cols (wbc, dest_sheet, dst_range->start.col, dst_range->end.col, dst_range->start.row, rows);
+			break;
+		case PASTE_INSERT_ROWS:
+			cmd_insert_rows (wbc, dest_sheet, dst_range->start.row, rows);
+			break;
+		case PASTE_INSERT_COLS:
+			cmd_insert_cols (wbc, dest_sheet, dst_range->start.col, cols);
+			break;
+		}
+		return;
+	}
+
+	dst_start_col = dst_range->start.col;
+	dst_start_row = dst_range->start.row;
+
+	if (src_range != NULL) {
+		adjusted_src_range = *src_range;
+		if (src_sheet == dest_sheet) {
+			if (mode == PASTE_INSERT_ROWS && adjusted_src_range.start.row >= dst_start_row) {
+				adjusted_src_range.start.row += rows;
+				adjusted_src_range.end.row += rows;
+			} else if (mode == PASTE_INSERT_COLS && adjusted_src_range.start.col >= dst_start_col) {
+				adjusted_src_range.start.col += cols;
+				adjusted_src_range.end.col += cols;
+			} else if (mode == PASTE_INSERT_SHIFT_DOWN &&
+				   adjusted_src_range.start.row >= dst_start_row &&
+				   adjusted_src_range.start.col <= (dst_start_col + cols - 1) &&
+				   adjusted_src_range.end.col >= dst_start_col) {
+				adjusted_src_range.start.row += rows;
+				adjusted_src_range.end.row += rows;
+			} else if (mode == PASTE_INSERT_SHIFT_RIGHT &&
+				   adjusted_src_range.start.col >= dst_start_col &&
+				   adjusted_src_range.start.row <= (dst_start_row + rows - 1) &&
+				   adjusted_src_range.end.row >= dst_start_row) {
+				adjusted_src_range.start.col += cols;
+				adjusted_src_range.end.col += cols;
+			}
+		}
+	}
+
+	switch (mode) {
+	case PASTE_INSERT_SHIFT_RIGHT:
+		cmd_shift_rows (wbc, dest_sheet, dst_start_col, dst_start_row, dst_start_row + rows - 1, cols);
+		break;
+	case PASTE_INSERT_SHIFT_DOWN:
+		cmd_shift_cols (wbc, dest_sheet, dst_start_col, dst_start_col + cols - 1, dst_start_row, rows);
+		break;
+	case PASTE_INSERT_ROWS:
+		cmd_insert_rows (wbc, dest_sheet, dst_start_row, rows);
+		break;
+	case PASTE_INSERT_COLS:
+		cmd_insert_cols (wbc, dest_sheet, dst_start_col, cols);
+		break;
+	}
+
+	target_area.start.col = dst_start_col;
+	target_area.start.row = dst_start_row;
+	target_area.end.col = target_area.start.col + cols - 1;
+	target_area.end.row = target_area.start.row + rows - 1;
+
+	paste_target_init (&pt, dest_sheet, &target_area, PASTE_ALL_CELL);
+
+	if (content == NULL && src_range != NULL) {
+		GnmExprRelocateInfo rinfo;
+		char *desc;
+		rinfo.reloc_type = GNM_EXPR_RELOCATE_MOVE_RANGE;
+		rinfo.origin = adjusted_src_range;
+		rinfo.col_offset = target_area.start.col - rinfo.origin.start.col;
+		rinfo.row_offset = target_area.start.row - rinfo.origin.start.row;
+		rinfo.origin_sheet = src_sheet;
+		rinfo.target_sheet = dest_sheet;
+
+		desc = g_strdup (_("Insert Cut Cells"));
+		if (!cmd_paste_cut (wbc, &rinfo, TRUE, desc))
+			gnm_app_clipboard_clear (TRUE);
+	} else if (content != NULL) {
+		cmd_paste_copy (wbc, &pt, content);
+	}
+}
+

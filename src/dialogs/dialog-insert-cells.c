@@ -35,6 +35,7 @@
 #include <cmd-edit.h>
 #include <wbc-gtk.h>
 #include <command-context.h>
+#include <application.h>
 
 
 #define INSERT_CELL_DIALOG_KEY "insert-cells-dialog"
@@ -62,6 +63,7 @@ cb_insert_cell_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 			   InsertCellState *state)
 {
 	WorkbookControl *wbc = GNM_WBC (state->wbcg);
+	SheetView       *sv = wb_control_cur_sheet_view (wbc);
 	GtkWidget *radio_0;
 	int  cols, rows;
 	int i;
@@ -75,27 +77,38 @@ cb_insert_cell_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 	cols = state->sel->end.col - state->sel->start.col + 1;
 	rows = state->sel->end.row - state->sel->start.row + 1;
 
-	switch (i) {
-	case 0:
-		cmd_shift_rows (wbc, state->sheet,
-				state->sel->start.col,
-				state->sel->start.row,
-				state->sel->end.row, cols);
-		break;
-	case 1:
-		cmd_shift_cols (wbc, state->sheet,
-				state->sel->start.col,
-				state->sel->end.col,
-				state->sel->start.row, rows);
-		break;
-	case 2:
-		cmd_insert_rows (wbc, state->sheet,
-				 state->sel->start.row, rows);
-		break;
-	default:
-		cmd_insert_cols (wbc, state->sheet,
-				 state->sel->start.col, cols);
-		break;
+	if (!gnm_app_clipboard_is_empty ()) {
+		PasteInsertMode mode;
+		switch (i) {
+		case 0: mode = PASTE_INSERT_SHIFT_RIGHT; break;
+		case 1: mode = PASTE_INSERT_SHIFT_DOWN; break;
+		case 2: mode = PASTE_INSERT_ROWS; break;
+		default: mode = PASTE_INSERT_COLS; break;
+		}
+		cmd_paste_insert (wbc, sv, mode);
+	} else {
+		switch (i) {
+		case 0:
+			cmd_shift_rows (wbc, state->sheet,
+					state->sel->start.col,
+					state->sel->start.row,
+					state->sel->end.row, cols);
+			break;
+		case 1:
+			cmd_shift_cols (wbc, state->sheet,
+					state->sel->start.col,
+					state->sel->end.col,
+					state->sel->start.row, rows);
+			break;
+		case 2:
+			cmd_insert_rows (wbc, state->sheet,
+					 state->sel->start.row, rows);
+			break;
+		default:
+			cmd_insert_cols (wbc, state->sheet,
+					 state->sel->start.col, cols);
+			break;
+		}
 	}
 	gtk_widget_destroy (state->dialog);
 }
@@ -131,11 +144,17 @@ dialog_insert_cells (WBCGtk *wbcg)
 	rows = sel->end.row - sel->start.row + 1;
 
 	if (range_is_full (sel, sheet, FALSE)) {
-		cmd_insert_cols (wbc, sheet, sel->start.col, cols);
+		if (!gnm_app_clipboard_is_empty ())
+			cmd_paste_insert (wbc, sv, PASTE_INSERT_COLS);
+		else
+			cmd_insert_cols (wbc, sheet, sel->start.col, cols);
 		return;
 	}
 	if (range_is_full (sel, sheet, TRUE)) {
-		cmd_insert_rows (wbc, sheet, sel->start.row, rows);
+		if (!gnm_app_clipboard_is_empty ())
+			cmd_paste_insert (wbc, sv, PASTE_INSERT_ROWS);
+		else
+			cmd_insert_rows (wbc, sheet, sel->start.row, rows);
 		return;
 	}
 
