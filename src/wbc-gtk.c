@@ -1614,11 +1614,15 @@ wbcg_menu_state_update (WorkbookControl *wbc, int flags)
 		wbc_gtk_set_action_sensitivity (wbcg, "DataOutlineHideDetail",
 			sheet->priv->enable_showhide_detail);
 	}
-	if (MS_PASTE_SPECIAL & flags)
+	if (MS_PASTE_SPECIAL & flags) {
 		wbc_gtk_set_action_sensitivity (wbcg, "EditPasteSpecial",
 			// Inter-process paste special is now allowed
 			!gnm_app_clipboard_is_cut () &&
 			!edit_object);
+		wbc_gtk_set_action_sensitivity (wbcg, "EditPasteInsert",
+			!gnm_app_clipboard_is_empty () &&
+			!edit_object);
+	}
 	if (MS_PRINT_SETUP & flags)
 		wbc_gtk_set_action_sensitivity (wbcg, "FilePageSetup", !has_guru);
 	if (MS_SEARCH_REPLACE & flags)

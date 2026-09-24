@@ -48,6 +48,7 @@ typedef struct {
 	GnmRange const     *sel;
 	Sheet              *sheet;
 	GtkBuilder         *gui;
+	gboolean           paste_mode;
 } InsertCellState;
 
 static void
@@ -77,7 +78,7 @@ cb_insert_cell_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 	cols = state->sel->end.col - state->sel->start.col + 1;
 	rows = state->sel->end.row - state->sel->start.row + 1;
 
-	if (!gnm_app_clipboard_is_empty ()) {
+	if (state->paste_mode || gnm_app_clipboard_is_cut ()) {
 		PasteInsertMode mode;
 		switch (i) {
 		case 0: mode = PASTE_INSERT_SHIFT_RIGHT; break;
@@ -85,7 +86,7 @@ cb_insert_cell_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 		case 2: mode = PASTE_INSERT_ROWS; break;
 		default: mode = PASTE_INSERT_COLS; break;
 		}
-		cmd_paste_insert (wbc, sv, mode);
+		cmd_paste_insert (wbc, sv, state->sel, mode);
 	} else {
 		switch (i) {
 		case 0:
@@ -121,8 +122,8 @@ cb_insert_cell_cancel_clicked (G_GNUC_UNUSED GtkWidget *button,
 	return;
 }
 
-void
-dialog_insert_cells (WBCGtk *wbcg)
+static void
+dialog_insert_cells_impl (WBCGtk *wbcg, gboolean paste_mode)
 {
 	GtkBuilder *gui;
 	InsertCellState *state;
@@ -144,15 +145,15 @@ dialog_insert_cells (WBCGtk *wbcg)
 	rows = sel->end.row - sel->start.row + 1;
 
 	if (range_is_full (sel, sheet, FALSE)) {
-		if (!gnm_app_clipboard_is_empty ())
-			cmd_paste_insert (wbc, sv, PASTE_INSERT_COLS);
+		if (paste_mode || gnm_app_clipboard_is_cut ())
+			cmd_paste_insert (wbc, sv, sel, PASTE_INSERT_COLS);
 		else
 			cmd_insert_cols (wbc, sheet, sel->start.col, cols);
 		return;
 	}
 	if (range_is_full (sel, sheet, TRUE)) {
-		if (!gnm_app_clipboard_is_empty ())
-			cmd_paste_insert (wbc, sv, PASTE_INSERT_ROWS);
+		if (paste_mode || gnm_app_clipboard_is_cut ())
+			cmd_paste_insert (wbc, sv, sel, PASTE_INSERT_ROWS);
 		else
 			cmd_insert_rows (wbc, sheet, sel->start.row, rows);
 		return;
@@ -170,6 +171,7 @@ dialog_insert_cells (WBCGtk *wbcg)
 	state->sel   = sel;
 	state->sheet = sv_sheet (sv);
 	state->gui   = gui;
+	state->paste_mode = paste_mode;
 	state->dialog = go_gtk_builder_get_widget (state->gui, "Insert_cells");
 	if (state->dialog == NULL) {
 		go_gtk_notice_dialog (wbcg_toplevel (wbcg), GTK_MESSAGE_ERROR,
@@ -209,4 +211,16 @@ dialog_insert_cells (WBCGtk *wbcg)
 	gnm_keyed_dialog (wbcg, GTK_WINDOW (state->dialog),
 			       INSERT_CELL_DIALOG_KEY);
 	gtk_widget_show (state->dialog);
+}
+
+void
+dialog_insert_cells (WBCGtk *wbcg)
+{
+	dialog_insert_cells_impl (wbcg, FALSE);
+}
+
+void
+dialog_paste_insert (WBCGtk *wbcg)
+{
+	dialog_insert_cells_impl (wbcg, TRUE);
 }

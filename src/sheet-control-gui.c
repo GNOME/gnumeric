@@ -2091,14 +2091,14 @@ context_menu_handler (GnmPopupMenuElement const *element,
 		dialog_paste_special (wbcg);
 		break;
 	case CONTEXT_INSERT:
-		if (!gnm_app_clipboard_is_empty ()) {
+		if (gnm_app_clipboard_is_cut ()) {
 			GnmRange const *r = selection_first_range (sv, GO_CMD_CONTEXT (wbc), _("Insert"));
 			gboolean is_col = r && range_is_full (r, sheet, FALSE);
 			gboolean is_row = r && range_is_full (r, sheet, TRUE);
 			if (is_col)
-				cmd_paste_insert (wbc, sv, PASTE_INSERT_COLS);
+				cmd_paste_insert (wbc, sv, r, PASTE_INSERT_COLS);
 			else if (is_row)
-				cmd_paste_insert (wbc, sv, PASTE_INSERT_ROWS);
+				cmd_paste_insert (wbc, sv, r, PASTE_INSERT_ROWS);
 			else
 				dialog_insert_cells (wbcg);
 		} else {
@@ -2533,8 +2533,6 @@ scg_context_menu (SheetControlGUI *scg, GdkEvent *event,
 		}
 		if (gnm_app_clipboard_is_cut ())
 			format = ngettext ("_Insert %d Cut Cell...", "_Insert %d Cut Cells...", n_cells);
-		else if (!gnm_app_clipboard_is_empty ())
-			format = ngettext ("_Insert %d Copied Cell...", "_Insert %d Copied Cells...", n_cells);
 		else
 			format = ngettext ("_Insert %d Cell...", "_Insert %d Cells...", n_cells);
 		popup_elements[POPUPITEM_INSERT_CELL].allocated_name = g_strdup_printf (format, n_cells);
@@ -2546,8 +2544,6 @@ scg_context_menu (SheetControlGUI *scg, GdkEvent *event,
 		char const *format;
 		if (gnm_app_clipboard_is_cut ())
 			format = ngettext ("_Insert %d Cut Column", "_Insert %d Cut Columns", n_cols);
-		else if (!gnm_app_clipboard_is_empty ())
-			format = ngettext ("_Insert %d Copied Column", "_Insert %d Copied Columns", n_cols);
 		else
 			format = ngettext ("_Insert %d Column", "_Insert %d Columns", n_cols);
 		popup_elements[POPUPITEM_INSERT_COLUMN].allocated_name = g_strdup_printf (format, n_cols);
@@ -2563,8 +2559,6 @@ scg_context_menu (SheetControlGUI *scg, GdkEvent *event,
 		char const *format;
 		if (gnm_app_clipboard_is_cut ())
 			format = ngettext ("_Insert %d Cut Row", "_Insert %d Cut Rows", n_rows);
-		else if (!gnm_app_clipboard_is_empty ())
-			format = ngettext ("_Insert %d Copied Row", "_Insert %d Copied Rows", n_rows);
 		else
 			format = ngettext ("_Insert %d Row", "_Insert %d Rows", n_rows);
 		popup_elements[POPUPITEM_INSERT_ROW].allocated_name = g_strdup_printf (format, n_rows);

@@ -29,7 +29,7 @@ typedef enum {
 	PASTE_INSERT_COLS = 3
 } PasteInsertMode;
 
-void cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, PasteInsertMode mode);
+void cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, GnmRange const *target_range, PasteInsertMode mode);
 
 G_END_DECLS
 

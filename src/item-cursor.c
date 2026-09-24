@@ -822,25 +822,25 @@ item_cursor_do_action (GnmItemCursor *ic, ActionType action)
 	case ACTION_SHIFT_DOWN_AND_COPY:
 		if (!gnm_sheet_view_selection_copy (sv, wbc))
 			break;
-		cmd_paste_insert (wbc, sv, PASTE_INSERT_SHIFT_DOWN);
+		cmd_paste_insert (wbc, sv, &ic->pos, PASTE_INSERT_SHIFT_DOWN);
 		break;
 
 	case ACTION_SHIFT_RIGHT_AND_COPY:
 		if (!gnm_sheet_view_selection_copy (sv, wbc))
 			break;
-		cmd_paste_insert (wbc, sv, PASTE_INSERT_SHIFT_RIGHT);
+		cmd_paste_insert (wbc, sv, &ic->pos, PASTE_INSERT_SHIFT_RIGHT);
 		break;
 
 	case ACTION_SHIFT_DOWN_AND_MOVE:
 		if (!gnm_sheet_view_selection_cut (sv, wbc))
 			break;
-		cmd_paste_insert (wbc, sv, PASTE_INSERT_SHIFT_DOWN);
+		cmd_paste_insert (wbc, sv, &ic->pos, PASTE_INSERT_SHIFT_DOWN);
 		break;
 
 	case ACTION_SHIFT_RIGHT_AND_MOVE:
 		if (!gnm_sheet_view_selection_cut (sv, wbc))
 			break;
-		cmd_paste_insert (wbc, sv, PASTE_INSERT_SHIFT_RIGHT);
+		cmd_paste_insert (wbc, sv, &ic->pos, PASTE_INSERT_SHIFT_RIGHT);
 		break;
 
 	default:
@@ -910,12 +910,27 @@ item_cursor_do_drop (GnmItemCursor *ic, GdkEvent *event)
 		return;
 	}
 
-	if (event->button.button == 3)
+	if (event->button.button == 3) {
 		item_cursor_popup_menu (ic, event);
-	else
+	} else if (event->button.state & GDK_SHIFT_MASK) {
+		int dcol = (int)ic->pos.start.col - (int)target->start.col;
+		int drow = (int)ic->pos.start.row - (int)target->start.row;
+		gboolean is_copy = (event->button.state & GDK_CONTROL_MASK) != 0;
+
+		if (abs (drow) >= abs (dcol)) {
+			item_cursor_do_action (ic, is_copy
+					       ? ACTION_SHIFT_DOWN_AND_COPY
+					       : ACTION_SHIFT_DOWN_AND_MOVE);
+		} else {
+			item_cursor_do_action (ic, is_copy
+					       ? ACTION_SHIFT_RIGHT_AND_COPY
+					       : ACTION_SHIFT_RIGHT_AND_MOVE);
+		}
+	} else {
 		item_cursor_do_action (ic, (event->button.state & GDK_CONTROL_MASK)
 				       ? ACTION_COPY_CELLS
 				       : ACTION_MOVE_CELLS);
+	}
 }
 
 /**

@@ -501,12 +501,13 @@ cmd_shift_cols (WorkbookControl *wbc, Sheet *sheet,
  * cmd_paste_insert:
  * @wbc: workbook control
  * @dest_sv: target sheet view
+ * @target_range: optional target range (if NULL, uses first range of current selection)
  * @mode: insertion mode (PASTE_INSERT_SHIFT_RIGHT, PASTE_INSERT_SHIFT_DOWN, PASTE_INSERT_ROWS, PASTE_INSERT_COLS)
  *
  * Inserts space and pastes cut or copied cells into target area.
  **/
 void
-cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, PasteInsertMode mode)
+cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, GnmRange const *target_range, PasteInsertMode mode)
 {
 	GnmRange const *dst_range;
 	GnmRange const *src_range;
@@ -522,7 +523,10 @@ cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, PasteInsertMode mode
 	g_return_if_fail (GNM_IS_SHEET_VIEW (dest_sv));
 
 	dest_sheet = dest_sv->sheet;
-	dst_range = selection_first_range (dest_sv, GO_CMD_CONTEXT (wbc), _("Insert Cut Cells"));
+	if (target_range != NULL)
+		dst_range = target_range;
+	else
+		dst_range = selection_first_range (dest_sv, GO_CMD_CONTEXT (wbc), _("Insert Cut Cells"));
 	if (!dst_range)
 		return;
 
@@ -561,6 +565,17 @@ cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, PasteInsertMode mode
 
 	dst_start_col = dst_range->start.col;
 	dst_start_row = dst_range->start.row;
+
+	target_area.start.col = dst_start_col;
+	target_area.start.row = dst_start_row;
+	target_area.end.col = target_area.start.col + cols - 1;
+	target_area.end.row = target_area.start.row + rows - 1;
+
+	if (src_range != NULL && src_sheet == dest_sheet && range_overlap (src_range, &target_area)) {
+		go_gtk_notice_dialog (wbcg_toplevel (WBC_GTK (wbc)), GTK_MESSAGE_ERROR,
+				      _("Cannot insert cut cells into the source selection."));
+		return;
+	}
 
 	if (src_range != NULL) {
 		adjusted_src_range = *src_range;
@@ -601,11 +616,6 @@ cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, PasteInsertMode mode
 		cmd_insert_cols (wbc, dest_sheet, dst_start_col, cols);
 		break;
 	}
-
-	target_area.start.col = dst_start_col;
-	target_area.start.row = dst_start_row;
-	target_area.end.col = target_area.start.col + cols - 1;
-	target_area.end.row = target_area.start.row + rows - 1;
 
 	paste_target_init (&pt, dest_sheet, &target_area, PASTE_ALL_CELL);
 

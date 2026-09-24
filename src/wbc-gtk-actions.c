@@ -464,7 +464,7 @@ static GNM_ACTION_DEF (cb_edit_paste_special)
 static GNM_ACTION_DEF (cb_edit_paste_insert)
 {
 	if (!wbcg_is_editing (wbcg)) {
-		dialog_insert_cells (wbcg);
+		dialog_paste_insert (wbcg);
 	}
 }
 
