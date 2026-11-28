@@ -1013,35 +1013,37 @@ gnm_action_get_type (void)
 }
 
 /***************
- * making GnmAppExtraUI a boxed type for introspection. copy and free don't do
- anything which might be critical, crossing fingers.*/
+ * GnmAppExtraUI: a GObject so introspection can see the type.  The actions
+ * and domain are borrowed; group_name and layout are owned by the object. */
 
-static GnmAppExtraUI *
-gnm_app_extra_ui_ref (GnmAppExtraUI *ui)
+static GObjectClass *gnm_app_extra_ui_parent_class;
+
+typedef struct {
+	GObjectClass parent;
+} GnmAppExtraUIClass;
+
+static void
+gnm_app_extra_ui_finalize (GObject *obj)
 {
-	// Nothing
-	return ui;
+	GnmAppExtraUI *ui = GNM_APP_EXTRA_UI (obj);
+
+	g_free (ui->group_name);
+	g_free (ui->layout);
+
+	gnm_app_extra_ui_parent_class->finalize (obj);
 }
 
-static GnmAppExtraUI *
-gnm_app_extra_ui_unref (GnmAppExtraUI *ui)
+static void
+gnm_app_extra_ui_class_init (GnmAppExtraUIClass *klass)
 {
-	// Nothing
-	return ui;
+	GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+
+	gnm_app_extra_ui_parent_class = g_type_class_peek_parent (gobject_class);
+	gobject_class->finalize = gnm_app_extra_ui_finalize;
 }
 
-GType
-gnm_app_extra_ui_get_type (void)
-{
-	static GType t = 0;
-
-	if (t == 0) {
-		t = g_boxed_type_register_static ("GnmAppExtraUI",
-			 (GBoxedCopyFunc)gnm_app_extra_ui_ref,
-			 (GBoxedFreeFunc)gnm_app_extra_ui_unref);
-	}
-	return t;
-}
+GSF_CLASS (GnmAppExtraUI, gnm_app_extra_ui,
+	   gnm_app_extra_ui_class_init, NULL, G_TYPE_OBJECT)
 
 /**
  * gnm_app_add_extra_ui:
@@ -1058,7 +1060,7 @@ gnm_app_add_extra_ui (char const *group_name,
 		      const char *layout,
 		      char const *domain)
 {
-	GnmAppExtraUI *extra_ui = g_new0 (GnmAppExtraUI, 1);
+	GnmAppExtraUI *extra_ui = g_object_new (GNM_APP_EXTRA_UI_TYPE, NULL);
 	extra_uis = g_slist_prepend (extra_uis, extra_ui);
 	extra_ui->group_name = g_strdup (group_name);
 	extra_ui->actions = actions;
@@ -1076,9 +1078,7 @@ gnm_app_remove_extra_ui (GnmAppExtraUI *extra_ui)
 		g_printerr ("Removing extra ui %p\n", extra_ui);
 	extra_uis = g_slist_remove (extra_uis, extra_ui);
 	g_signal_emit (G_OBJECT (app), signals[CUSTOM_UI_REMOVED], 0, extra_ui);
-	g_free (extra_ui->group_name);
-	g_free (extra_ui->layout);
-	g_free (extra_ui);
+	g_object_unref (extra_ui);
 }
 
 /**

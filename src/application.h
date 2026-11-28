@@ -79,12 +79,18 @@ struct GnmAction_ {
 	GDestroyNotify notify;
 };
 
-typedef struct {
+typedef struct GnmAppExtraUI_ {
+	GObject     base;
+
 	char *group_name;
 	GSList	   *actions;
 	char	   *layout;
 	char const *domain;
 } GnmAppExtraUI;
+
+#define GNM_APP_EXTRA_UI_TYPE  (gnm_app_extra_ui_get_type ())
+#define GNM_APP_EXTRA_UI(obj)  (G_TYPE_CHECK_INSTANCE_CAST ((obj), GNM_APP_EXTRA_UI_TYPE, GnmAppExtraUI))
+#define GNM_IS_APP_EXTRA_UI(o) (G_TYPE_CHECK_INSTANCE_TYPE ((o), GNM_APP_EXTRA_UI_TYPE))
 
 GType      gnm_action_get_type (void);
 GnmAction *gnm_action_new  (char const *name, char const *label,
