@@ -1713,6 +1713,88 @@ print_info_has_manual_breaks (GnmPrintInformation *pi)
  * Simple data structure to store page breaks defined as a wrapper in case we
  * need something more extensive later. */
 
+static GObjectClass *gnm_page_breaks_parent_class;
+
+typedef struct {
+	GObjectClass parent;
+} GnmPageBreaksClass;
+
+enum {
+	PB_PROP_0,
+	PB_PROP_IS_VERT
+};
+
+static void
+gnm_page_breaks_get_property (GObject *obj, guint prop_id,
+			      GValue *value, GParamSpec *pspec)
+{
+	GnmPageBreaks *breaks = GNM_PAGE_BREAKS (obj);
+
+	switch (prop_id) {
+	case PB_PROP_IS_VERT:
+		g_value_set_boolean (value, breaks->is_vert);
+		break;
+	default:
+		G_OBJECT_WARN_INVALID_PROPERTY_ID (obj, prop_id, pspec);
+		break;
+	}
+}
+
+static void
+gnm_page_breaks_set_property (GObject *obj, guint prop_id,
+			      GValue const *value, GParamSpec *pspec)
+{
+	GnmPageBreaks *breaks = GNM_PAGE_BREAKS (obj);
+
+	switch (prop_id) {
+	case PB_PROP_IS_VERT:
+		breaks->is_vert = g_value_get_boolean (value);
+		break;
+	default:
+		G_OBJECT_WARN_INVALID_PROPERTY_ID (obj, prop_id, pspec);
+		break;
+	}
+}
+
+static void
+gnm_page_breaks_finalize (GObject *obj)
+{
+	GnmPageBreaks *breaks = GNM_PAGE_BREAKS (obj);
+
+	g_array_free (breaks->details, TRUE);
+	gnm_page_breaks_parent_class->finalize (obj);
+}
+
+static void
+gnm_page_breaks_class_init (GnmPageBreaksClass *klass)
+{
+	GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+
+	gnm_page_breaks_parent_class = g_type_class_peek_parent (gobject_class);
+	gobject_class->finalize = gnm_page_breaks_finalize;
+	gobject_class->get_property = gnm_page_breaks_get_property;
+	gobject_class->set_property = gnm_page_breaks_set_property;
+
+	g_object_class_install_property
+		(gobject_class, PB_PROP_IS_VERT,
+		 g_param_spec_boolean ("is-vert",
+				       "Is vertical",
+				       "Whether page breaks are vertical",
+				       FALSE,
+				       GSF_PARAM_STATIC |
+				       G_PARAM_READWRITE |
+				       G_PARAM_CONSTRUCT_ONLY));
+}
+
+static void
+gnm_page_breaks_init (GnmPageBreaks *breaks)
+{
+	breaks->details = g_array_new (FALSE, FALSE, sizeof (GnmPageBreak));
+}
+
+GSF_CLASS (GnmPageBreaks, gnm_page_breaks,
+	   gnm_page_breaks_class_init, gnm_page_breaks_init, G_TYPE_OBJECT)
+
 /**
  * gnm_page_breaks_new:
  * @is_vert:
@@ -1724,12 +1806,9 @@ print_info_has_manual_breaks (GnmPrintInformation *pi)
 GnmPageBreaks *
 gnm_page_breaks_new (gboolean is_vert)
 {
-	GnmPageBreaks *res = g_new (GnmPageBreaks, 1);
-
-	res->is_vert = is_vert;
-	res->details = g_array_new (FALSE, FALSE, sizeof (GnmPageBreak));
-
-	return res;
+	return g_object_new (GNM_PAGE_BREAKS_TYPE,
+			     "is-vert", is_vert,
+			     NULL);
 }
 
 /**
@@ -1764,28 +1843,8 @@ gnm_page_breaks_dup (GnmPageBreaks const *src)
 void
 gnm_page_breaks_free (GnmPageBreaks *breaks)
 {
-	if (breaks) {
-		g_array_free (breaks->details, TRUE);
-		g_free (breaks);
-	}
-}
-
-/**
- * gnm_page_breaks_get_type:
- *
- * Returns: the GType for #GnmPageBreaks.
- **/
-GType
-gnm_page_breaks_get_type (void)
-{
-	static GType t = 0;
-
-	if (t == 0) {
-		t = g_boxed_type_register_static ("GnmPageBreaks",
-			 (GBoxedCopyFunc)gnm_page_breaks_dup,
-			 (GBoxedFreeFunc)gnm_page_breaks_free);
-	}
-	return t;
+	if (breaks != NULL)
+		g_object_unref (breaks);
 }
 
 /**

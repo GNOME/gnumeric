@@ -50,10 +50,16 @@ typedef struct {
 	GnmPageBreakType type;
 } GnmPageBreak;
 
-typedef struct {
+typedef struct GnmPageBreaks_ {
+	GObject base;
+
 	gboolean is_vert;
 	GArray	*details; /* ordered array of GnmPageBreak  */
 } GnmPageBreaks;
+
+#define GNM_PAGE_BREAKS_TYPE  (gnm_page_breaks_get_type ())
+#define GNM_PAGE_BREAKS(obj)  (G_TYPE_CHECK_INSTANCE_CAST ((obj), GNM_PAGE_BREAKS_TYPE, GnmPageBreaks))
+#define GNM_IS_PAGE_BREAKS(o) (G_TYPE_CHECK_INSTANCE_TYPE ((o), GNM_PAGE_BREAKS_TYPE))
 
 struct GnmPrintInformation_ {
 	struct GnmPrintInfoScaling_ {
