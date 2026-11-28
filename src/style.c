@@ -36,6 +36,46 @@ double gnm_font_default_width;
 static char *gnumeric_default_font_name;
 static double gnumeric_default_font_size;
 
+static GObjectClass *gnm_font_parent_class;
+
+typedef struct {
+	GObjectClass parent;
+} GnmFontClass;
+
+static void
+gnm_font_finalize (GObject *obj)
+{
+	GnmFont *font = GNM_FONT (obj);
+
+	if (font->go.font) {
+		go_font_unref (font->go.font);
+		font->go.font = NULL;
+	}
+
+	if (font->go.metrics) {
+		go_font_metrics_free (font->go.metrics);
+		font->go.metrics = NULL;
+	}
+
+	g_clear_object (&font->context);
+
+	g_free (font->font_name);
+	font->font_name = NULL;
+
+	gnm_font_parent_class->finalize (obj);
+}
+
+static void
+gnm_font_class_init (GnmFontClass *klass)
+{
+	GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+
+	gnm_font_parent_class = g_type_class_peek_parent (gobject_class);
+	gobject_class->finalize = gnm_font_finalize;
+}
+
+GSF_CLASS (GnmFont, gnm_font, gnm_font_class_init, NULL, G_TYPE_OBJECT)
+
 /* This is very ad hoc - throw it away when something better comes along */
 /* See also wine/dlls/winex11.drv/xfont.c */
 
@@ -149,14 +189,12 @@ style_font_new_simple (PangoContext *context,
 		if (g_hash_table_lookup (style_font_negative_hash, &key))
 			return NULL;
 
-		font = g_new0 (GnmFont, 1);
+		font = g_object_new (GNM_FONT_TYPE, NULL);
 		font->font_name = g_strdup (font_name);
 		font->size_pts  = size_pts;
 		font->is_bold   = bold;
 		font->is_italic = italic;
 		font->context = g_object_ref (context);
-		/* One reference for the cache, one for the caller. */
-		font->ref_count = 2;
 
 		desc = pango_font_description_new ();
 
@@ -191,16 +229,10 @@ style_font_new_simple (PangoContext *context,
 		font->go.font = go_font_new_by_desc (desc);
 		font->go.metrics = go_font_metrics_new (context, font->go.font);
 		g_hash_table_insert (style_font_hash, font, font);
+		g_object_ref (font);
 	} else
-		font->ref_count++;
+		g_object_ref (font);
 
-#ifdef DEBUG_REF_COUNT
-	g_message (__FUNCTION__ " font=%p name=%s%s%s ref_count=%d\n",
-		 font, font->font_name,
-		 font->is_bold ? " bold" : "",
-		 font->is_italic ? " italic" : "",
-		 font->ref_count);
-#endif
 	return font;
 }
 
@@ -254,95 +286,6 @@ gnm_font_new (PangoContext *context,
 	 */
 	g_assert_not_reached ();
 	abort ();
-}
-
-/**
- * gnm_font_ref:
- * @gfont: #GnmFont
- *
- * Returns: (transfer full): the font itself with an increased reference count.
- **/
-GnmFont *
-gnm_font_ref (GnmFont *sf)
-{
-	g_return_val_if_fail (sf != NULL, NULL);
-
-	sf->ref_count++;
-#ifdef DEBUG_REF_COUNT
-	g_message (__FUNCTION__ " font=%p name=%s%s%s ref_count=%d\n",
-		 sf, sf->font_name,
-		 sf->is_bold ? " bold" : "",
-		 sf->is_italic ? " italic" : "",
-		 sf->ref_count);
-#endif
-
-	return sf;
-}
-
-/**
- * gnm_font_unref:
- * @gfont: (nullable): #GnmFont
- *
- * Decreases the reference count of @gfont. If it reaches 0, the font
- * is destroyed.
- **/
-void
-gnm_font_unref (GnmFont *sf)
-{
-	if (sf == NULL)
-		return;
-
-	g_return_if_fail (sf->ref_count > 0);
-
-	sf->ref_count--;
-#ifdef DEBUG_REF_COUNT
-	g_message (__FUNCTION__ " font=%p name=%s%s%s ref_count=%d\n",
-		 sf, sf->font_name,
-		 sf->is_bold ? " bold" : "",
-		 sf->is_italic ? " italic" : "",
-		 sf->ref_count);
-#endif
-	if (sf->ref_count != 0)
-		return;
-
-	g_hash_table_remove (style_font_hash, sf);
-	/* hash-changing operations after above line.  */
-
-	if (sf->go.font) {
-		go_font_unref (sf->go.font);
-		sf->go.font = NULL;
-	}
-
-	if (sf->go.metrics) {
-		go_font_metrics_free (sf->go.metrics);
-		sf->go.metrics = NULL;
-	}
-
-	g_object_unref (sf->context);
-	sf->context = NULL;
-
-	g_free (sf->font_name);
-	sf->font_name = NULL;
-
-	g_free (sf);
-}
-
-/**
- * gnm_font_get_type:
- *
- * Returns: the GType for GnmFont.
- **/
-GType
-gnm_font_get_type (void)
-{
-	static GType t = 0;
-
-	if (t == 0) {
-		t = g_boxed_type_register_static ("GnmFont",
-			 (GBoxedCopyFunc)gnm_font_ref,
-			 (GBoxedFreeFunc)gnm_font_unref);
-	}
-	return t;
 }
 
 /**
@@ -479,10 +422,10 @@ gnm_font_init (void)
 	GnmFont *gnumeric_default_font = NULL;
 	double pts_scale = 72. / gnm_app_display_dpi_get (TRUE);
 
-	style_font_hash		 = g_hash_table_new (
-		gnm_font_hash, gnm_font_equal);
-	style_font_negative_hash = g_hash_table_new (
-		gnm_font_hash, gnm_font_equal);
+	style_font_hash		 = g_hash_table_new_full (
+		gnm_font_hash, gnm_font_equal, (GDestroyNotify) g_object_unref, NULL);
+	style_font_negative_hash = g_hash_table_new_full (
+		gnm_font_hash, gnm_font_equal, (GDestroyNotify) g_object_unref, NULL);
 
 	gnumeric_default_font_name = g_strdup (gnm_conf_get_core_defaultfont_name ());
 	gnumeric_default_font_size = gnm_conf_get_core_defaultfont_size ();
@@ -520,7 +463,7 @@ gnm_font_init (void)
 
 	gnm_font_default_width = pts_scale *
 		PANGO_PIXELS (gnumeric_default_font->go.metrics->avg_digit_width);
-	gnm_font_unref (gnumeric_default_font);
+	g_object_unref (gnumeric_default_font);
 	g_object_unref (context);
 }
 
@@ -532,32 +475,12 @@ gnm_font_init (void)
 void
 gnm_font_shutdown (void)
 {
-	GList *fonts = NULL, *tmp;
-
 	g_free (gnumeric_default_font_name);
 	gnumeric_default_font_name = NULL;
 
-	// Make a list of the fonts, then unref them.
-	fonts = g_hash_table_get_keys (style_font_hash);
-	for (tmp = fonts; tmp; tmp = tmp->next) {
-		GnmFont *sf = tmp->data;
-		if (sf->ref_count != 1)
-			g_warning ("Font %s has %d references instead of the expected single.",
-				   sf->font_name, sf->ref_count);
-		gnm_font_unref (sf);
-	}
-	g_list_free (fonts);
 	g_hash_table_destroy (style_font_hash);
 	style_font_hash = NULL;
 
-	fonts = g_hash_table_get_keys (style_font_negative_hash);
-	for (tmp = fonts; tmp; tmp = tmp->next) {
-		GnmFont *sf = tmp->data;
-		g_object_unref (sf->context);
-		g_free (sf->font_name);
-		g_free (sf);
-	}
-	g_list_free (fonts);
 	g_hash_table_destroy (style_font_negative_hash);
 	style_font_negative_hash = NULL;
 

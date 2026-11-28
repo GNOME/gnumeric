@@ -627,7 +627,7 @@ item_edit_realize (GocItem *item)
 	ie->gfont = gnm_style_get_font
 		(ie->style,
 		 gtk_widget_get_pango_context (GTK_WIDGET (pane)));
-	gnm_font_ref (ie->gfont);
+	g_object_ref (ie->gfont);
 
 	if (gnm_style_get_align_h (ie->style) == GNM_HALIGN_GENERAL)
 		gnm_style_set_align_h (ie->style, GNM_HALIGN_LEFT);
@@ -669,8 +669,7 @@ item_edit_unrealize (GocItem *item)
 
 	g_clear_object (&ie->layout);
 
-	gnm_font_unref (ie->gfont);
-	ie->gfont = NULL;
+	g_clear_object (&ie->gfont);
 
 	if (ie->style != NULL) {
 		gnm_style_unref (ie->style);

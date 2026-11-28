@@ -647,8 +647,7 @@ gnm_style_clear_pango (GnmStyle *style)
 static inline void
 gnm_style_clear_font (GnmStyle *style)
 {
-	gnm_font_unref (style->font);
-	style->font = NULL;
+	g_clear_object (&style->font);
 	g_clear_object (&style->font_context);
 }
 
@@ -753,8 +752,8 @@ gnm_style_dup (GnmStyle const *src)
 		new_style->pango_attrs_zoom = src->pango_attrs_zoom;
 	}
 
-	if ((new_style->font = src->font)) {
-		gnm_font_ref (new_style->font);
+	if (src->font) {
+		new_style->font = g_object_ref (src->font);
 		new_style->font_context = g_object_ref (src->font_context);
 	}
 

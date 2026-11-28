@@ -11,7 +11,7 @@ G_BEGIN_DECLS
 #define GNM_DEFAULT_FONT_SIZE 10.0
 
 struct GnmFont_ {
-	int	 ref_count;
+	GObject  base;
 	char	*font_name;
 	double	 size_pts;
 	struct GnmGOFont_ {
@@ -24,12 +24,14 @@ struct GnmFont_ {
 	unsigned int is_italic : 1;
 };
 
+#define GNM_FONT_TYPE  (gnm_font_get_type ())
+#define GNM_FONT(o)    (G_TYPE_CHECK_INSTANCE_CAST ((o), GNM_FONT_TYPE, GnmFont))
+#define GNM_IS_FONT(o) (G_TYPE_CHECK_INSTANCE_TYPE ((o), GNM_FONT_TYPE))
+
 GType    gnm_font_get_type (void);
 GnmFont *gnm_font_new   (PangoContext *context,
 			 char const *font_name,
 			 double size_pts, gboolean bold, gboolean italic);
-GnmFont *gnm_font_ref   (GnmFont *gfont);
-void     gnm_font_unref (GnmFont *gfont);
 guint    gnm_font_hash  (gconstpointer v);
 gint     gnm_font_equal (gconstpointer v, gconstpointer v2);
 
