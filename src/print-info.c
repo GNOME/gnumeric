@@ -244,8 +244,8 @@ gnm_print_info_free (GnmPrintInformation *pi)
 {
 	g_return_if_fail (pi != NULL);
 
-	gnm_page_breaks_free (pi->page_breaks.v);
-	gnm_page_breaks_free (pi->page_breaks.h);
+	g_clear_object (&pi->page_breaks.v);
+	g_clear_object (&pi->page_breaks.h);
 
 	g_free (pi->repeat_top);
 	g_free (pi->repeat_left);
@@ -1157,10 +1157,10 @@ gnm_print_info_dup (GnmPrintInformation const *src)
 	COPY(error_display);
 	COPY(print_range);
 
-	gnm_page_breaks_free (dst->page_breaks.h);
+	g_clear_object (&dst->page_breaks.h);
 	dst->page_breaks.h = gnm_page_breaks_dup (src->page_breaks.h);
 
-	gnm_page_breaks_free (dst->page_breaks.v);
+	g_clear_object (&dst->page_breaks.v);
 	dst->page_breaks.v = gnm_page_breaks_dup (src->page_breaks.v);
 
 	gnm_print_hf_free (dst->header);
@@ -1691,7 +1691,7 @@ print_info_set_breaks (GnmPrintInformation *pi,
 	if (*target == breaks) /* just in case something silly happens */
 		return;
 
-	gnm_page_breaks_free (*target);
+	g_clear_object (target);
 	*target = breaks;
 }
 

@@ -82,8 +82,6 @@ gboolean    gnm_validation_equal    (GnmValidation const *a,
 				     GnmValidation const *b,
 				     gboolean relax_sheet);
 
-GnmValidation *gnm_validation_ref      (GnmValidation const *v);
-void        gnm_validation_unref    (GnmValidation const *v);
 
 void	    gnm_validation_set_expr (GnmValidation *v,
 				     GnmExprTop const *texpr, unsigned indx);

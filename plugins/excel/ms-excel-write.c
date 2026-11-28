@@ -5138,7 +5138,7 @@ excel_write_PAGE_BREAK (BiffPut *bp, GnmPageBreaks const *breaks)
 	}
 
 	ms_biff_put_commit (bp);
-	gnm_page_breaks_free (manual_pbreaks);
+	g_object_unref (manual_pbreaks);
 }
 
 static void

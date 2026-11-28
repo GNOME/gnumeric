@@ -2357,8 +2357,7 @@ xlsx_CT_DataValidation_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 		xlsx_warning (xin, _("Ignoring invalid data validation because: %s"),
 			      _(err->message));
 		g_error_free (err);
-		gnm_validation_unref (state->validation);
-		state->validation = NULL;
+		g_clear_object (&state->validation);
 	}
 
 	if (NULL != state->validation) {

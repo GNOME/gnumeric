@@ -89,8 +89,7 @@ gnm_validation_combo_finalize (GObject *object)
 {
 	GnmValidationCombo *vcombo = GNM_VALIDATION_COMBO (object);
 
-	gnm_validation_unref (vcombo->validation);
-	vcombo->validation = NULL;
+	g_clear_object (&vcombo->validation);
 
 	gvc_parent_klass->finalize (object);
 }
@@ -131,7 +130,8 @@ gnm_validation_combo_new (GnmValidation const *val, SheetView *sv)
 	g_return_val_if_fail (sv  != NULL, NULL);
 
 	vcombo = g_object_new (GNM_VALIDATION_COMBO_TYPE, "sheet-view", sv, NULL);
-	gnm_validation_ref (vcombo->validation = val);
+	vcombo->validation = (GnmValidation *)val;
+	g_object_ref (vcombo->validation);
 	return GNM_SO (vcombo);
 }
 
@@ -431,33 +431,6 @@ gnm_validation_equal (GnmValidation const *a, GnmValidation const *b,
 	return TRUE;
 }
 
-
-/**
- * gnm_validation_ref:
- * @v: #GnmValidation
- *
- * Returns: (transfer full): the validation itself with an increased reference count.
- **/
-GnmValidation *
-gnm_validation_ref (GnmValidation const *v)
-{
-	g_return_val_if_fail (v != NULL, NULL);
-	return g_object_ref ((GnmValidation *)v);
-}
-
-/**
- * gnm_validation_unref:
- * @v: (nullable) (transfer full): #GnmValidation
- *
- * Decreases the reference count of @v. If it reaches 0, the
- * validation is destroyed.
- **/
-void
-gnm_validation_unref (GnmValidation const *v_)
-{
-	if (v_ != NULL)
-		g_object_unref ((GnmValidation *)v_);
-}
 
 /**
  * gnm_validation_get_sheet:

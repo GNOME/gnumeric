@@ -8,7 +8,7 @@ G_BEGIN_DECLS
 typedef struct {
 	GnmCellCombo parent;
 
-	GnmValidation const *validation;
+	GnmValidation *validation;
 } GnmValidationCombo;
 
 #define GNM_VALIDATION_COMBO_TYPE     (gnm_validation_combo_get_type ())

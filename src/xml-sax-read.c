@@ -3816,8 +3816,7 @@ read_file_free_state (XMLSaxParseState *state, gboolean self)
 	 */
 	g_clear_object (&state->so);
 
-	gnm_page_breaks_free (state->page_breaks);
-	state->page_breaks = NULL;
+	g_clear_object (&state->page_breaks);
 
 	if (state->style_handler_doc) {
 		gsf_xml_in_doc_free (state->style_handler_doc);
