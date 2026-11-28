@@ -1740,7 +1740,7 @@ mutate_borders (WBCGtk *wbcg, gboolean add)
 		if (i <= GNM_STYLE_BORDER_RIGHT)
 			borders[i] = gnm_style_border_fetch (
 				add ? GNM_STYLE_BORDER_THIN : GNM_STYLE_BORDER_NONE,
-				style_color_black (), gnm_style_border_get_orientation (i));
+				gnm_color_new_black (), gnm_style_border_get_orientation (i));
 		else
 			borders[i] = NULL;
 
@@ -3811,7 +3811,7 @@ cb_fore_color_changed (GOActionComboColor *a, WBCGtk *wbcg)
 
 	mstyle = gnm_style_new ();
 	gnm_style_set_font_color (mstyle, is_default
-		? style_color_auto_font ()
+		? gnm_color_new_auto_font ()
 		: gnm_color_new_go (c));
 	cmd_selection_format (wbc, mstyle, NULL, _("Set Foreground Color"));
 }
@@ -3819,9 +3819,9 @@ cb_fore_color_changed (GOActionComboColor *a, WBCGtk *wbcg)
 static void
 wbc_gtk_init_color_fore (WBCGtk *gtk)
 {
-	GnmColor *sc_auto_font = style_color_auto_font ();
+	GnmColor *sc_auto_font = gnm_color_new_auto_font ();
 	GOColor default_color = sc_auto_font->go_color;
-	style_color_unref (sc_auto_font);
+	gnm_color_unref (sc_auto_font);
 
 	gtk->fore_color = go_action_combo_color_new ("ColorFore", "gnumeric-font",
 		_("Automatic"),	default_color, NULL); /* set group to view */

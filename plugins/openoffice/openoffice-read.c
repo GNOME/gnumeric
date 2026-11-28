@@ -840,7 +840,7 @@ oo_parse_color (GsfXMLIn *xin, xmlChar const *str, char const *name)
 		return gnm_color_new_rgb8 (r, g, b);
 
 	if (attr_eq (str, "transparent"))
-		return style_color_ref (magic_transparent);
+		return gnm_color_ref (magic_transparent);
 
 	oo_warning (state, _("Invalid attribute '%s', expected color, received '%s'"),
 		    name, str);
@@ -2630,7 +2630,7 @@ oo_table_start (GsfXMLIn *xin, xmlChar const **attrs)
 					 "tab-background",
 					 color,
 					 NULL);
-				style_color_unref (color);
+				gnm_color_unref (color);
 			}
 			if (style->tab_text_color_set){
 				GnmColor *color
@@ -2641,7 +2641,7 @@ oo_table_start (GsfXMLIn *xin, xmlChar const **attrs)
 					 "tab-foreground",
 					 color,
 					 NULL);
-				style_color_unref (color);
+				gnm_color_unref (color);
 			}
 
 		}
@@ -6567,8 +6567,8 @@ oo_set_gnm_border  (GsfXMLIn *xin, GnmStyle *style,
 	old_border = gnm_style_get_border (style, location);
 	new_border = gnm_style_border_fetch (border_style,
 					     old_border
-					     ? style_color_ref (old_border->color)
-					     : style_color_black (),
+					     ? gnm_color_ref (old_border->color)
+					     : gnm_color_new_black (),
 					     gnm_style_border_get_orientation (loc));
 	gnm_style_set_border (style, location, new_border);
 }
@@ -8004,13 +8004,13 @@ od_style_prop_text (GsfXMLIn *xin, xmlChar const **attrs)
 			pango_attr_list_insert (state->cur_style.text, attr);
 		} else if ((color = oo_attr_color (xin, attrs, OO_NS_FO, "color"))) {
 			attr = go_color_to_pango (color->go_color, TRUE);
-			style_color_unref (color);
+			gnm_color_unref (color);
 			attr->start_index = 0;
 			attr->end_index = 0;
 			pango_attr_list_insert (state->cur_style.text, attr);
 		} else if ((color = oo_attr_color (xin, attrs, OO_NS_FO, "background-color"))) {
 			attr = go_color_to_pango (color->go_color, FALSE);
-			style_color_unref (color);
+			gnm_color_unref (color);
 			attr->start_index = 0;
 			attr->end_index = 0;
 			pango_attr_list_insert (state->cur_style.text, attr);
@@ -14842,7 +14842,7 @@ create_preparse_dtd (const GsfXMLInNode *orig, const GsfXMLInNode *overrides)
 G_MODULE_EXPORT void
 go_plugin_init (G_GNUC_UNUSED GOPlugin *plugin, G_GNUC_UNUSED GOCmdContext *cc)
 {
-	magic_transparent = style_color_auto_back ();
+	magic_transparent = gnm_color_new_auto_back ();
 
 	opendoc_content_preparse_dtd =
 		create_preparse_dtd (opendoc_content_dtd, opendoc_content_preparse_overrides);
@@ -14854,7 +14854,7 @@ go_plugin_init (G_GNUC_UNUSED GOPlugin *plugin, G_GNUC_UNUSED GOCmdContext *cc)
 G_MODULE_EXPORT void
 go_plugin_shutdown (G_GNUC_UNUSED GOPlugin *plugin, G_GNUC_UNUSED GOCmdContext *cc)
 {
-	style_color_unref (magic_transparent);
+	gnm_color_unref (magic_transparent);
 	magic_transparent = NULL;
 	g_free ((gpointer)opendoc_content_preparse_dtd);
 	opendoc_content_preparse_dtd = NULL;

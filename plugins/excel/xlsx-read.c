@@ -1799,7 +1799,7 @@ xlsx_sheet_tab_fgbg (GsfXMLIn *xin, xmlChar const **attrs, gboolean fg)
 		g_object_set (state->sheet,
 			      (fg ? "tab-foreground" : "tab-background"), color,
 			      NULL);
-		style_color_unref (color);
+		gnm_color_unref (color);
 	}
 }
 
@@ -4525,14 +4525,14 @@ xlsx_col_border_begin (GsfXMLIn *xin, xmlChar const **attrs)
 
 	if (diagonal_up) {
 		GnmBorder *border = gnm_style_border_fetch
-			(GNM_STYLE_BORDER_THIN, style_color_black (), GNM_STYLE_BORDER_DIAGONAL);
+			(GNM_STYLE_BORDER_THIN, gnm_color_new_black (), GNM_STYLE_BORDER_DIAGONAL);
 		gnm_style_set_border (state->style_accum,
 				      MSTYLE_BORDER_DIAGONAL,
 				      border);
 	}
 	if (diagonal_down) {
 		GnmBorder *border = gnm_style_border_fetch
-			(GNM_STYLE_BORDER_HAIR, style_color_black (), GNM_STYLE_BORDER_DIAGONAL);
+			(GNM_STYLE_BORDER_HAIR, gnm_color_new_black (), GNM_STYLE_BORDER_DIAGONAL);
 		gnm_style_set_border (state->style_accum,
 				      MSTYLE_BORDER_REV_DIAGONAL,
 				      border);
@@ -4778,7 +4778,7 @@ xlsx_border_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 	GnmStyleBorderLocation const loc = xin->node->user_data.v_int;
 
 	if (NULL == state->border_color)
-		state->border_color = style_color_black ();
+		state->border_color = gnm_color_new_black ();
 	border = gnm_style_border_fetch (state->border_style,
 		state->border_color, gnm_style_border_get_orientation (loc));
 	gnm_style_set_border (state->style_accum,
@@ -4794,7 +4794,7 @@ xlsx_border_diagonal_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 	GnmBorder *border, *new_border;
 
 	if (NULL == state->border_color)
-		state->border_color = style_color_black ();
+		state->border_color = gnm_color_new_black ();
 	new_border = gnm_style_border_fetch
 		(state->border_style, state->border_color, GNM_STYLE_BORDER_DIAGONAL);
 
@@ -4821,7 +4821,7 @@ xlsx_border_color (GsfXMLIn *xin, xmlChar const **attrs)
 {
 	XLSXReadState *state = (XLSXReadState *)xin->user_state;
 	GnmColor *color = elem_color (xin, attrs, TRUE);
-	style_color_unref (state->border_color);
+	gnm_color_unref (state->border_color);
 	state->border_color = color;
 }
 
@@ -5477,7 +5477,7 @@ xlsx_file_open (G_GNUC_UNUSED GOFileOpener const *fo, GOIOContext *context,
 	if (state.cur_style) g_object_unref (state.cur_style);
 	if (state.style_accum) gnm_style_unref (state.style_accum);
 	if (state.pending_rowcol_style) gnm_style_unref (state.pending_rowcol_style);
-	style_color_unref (state.border_color);
+	gnm_color_unref (state.border_color);
 
 	workbook_set_saveinfo (state.wb, GO_FILE_FL_AUTO,
 			       go_file_saver_for_id ((state.version == ECMA_376_2006) ?

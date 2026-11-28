@@ -383,12 +383,12 @@ setup_color_pickers (FormatState *state,
 	case MSTYLE_FONT_COLOR:
 		if (0 == (state->conflicts & (1 << MSTYLE_FONT_COLOR)))
 			mcolor = gnm_style_get_font_color (state->style);
-		def_sc = style_color_auto_font ();
+		def_sc = gnm_color_new_auto_font ();
 		break;
 	case MSTYLE_COLOR_BACK:
 		if (0 == (state->conflicts & (1 << MSTYLE_COLOR_BACK)))
 			mcolor = gnm_style_get_back_color (state->style);
-		def_sc = style_color_auto_back ();
+		def_sc = gnm_color_new_auto_back ();
 		break;
 	default:
 		g_warning ("Unhandled style element!");
@@ -423,7 +423,7 @@ setup_color_pickers (FormatState *state,
 	w = go_gtk_builder_get_widget (state->gui, label);
 	gtk_label_set_mnemonic_widget (GTK_LABEL (w), combo);
 
-	style_color_unref (def_sc);
+	gnm_color_unref (def_sc);
 
 	if (picker != NULL) {
 		picker->combo          = combo;
@@ -784,13 +784,13 @@ cb_font_changed (G_GNUC_UNUSED GtkWidget *widget,
 	attr = pango_attr_iterator_get (aiter, PANGO_ATTR_FOREGROUND);
 	c = attr
 		? gnm_color_new_pango (&((PangoAttrColor*)attr)->color)
-		: style_color_auto_font ();
+		: gnm_color_new_auto_font ();
 	if (!gnm_style_is_element_set (res, MSTYLE_FONT_COLOR) ||
-	    !style_color_equal (c, gnm_style_get_font_color (res))) {
+	    !gnm_color_equal (c, gnm_style_get_font_color (res))) {
 		changed = TRUE;
 		gnm_style_set_font_color (res, c);
 	} else
-		style_color_unref (c);
+		gnm_color_unref (c);
 
 	pango_attr_iterator_destroy (aiter);
 
@@ -872,7 +872,7 @@ fmt_dialog_init_font_page (FormatState *state)
 		 NULL);
 	g_signal_connect (up,
 			  "changed", G_CALLBACK (cb_underline_changed), state);
-	def_sc = style_color_auto_font ();
+	def_sc = gnm_color_new_auto_font ();
 	cg = go_color_group_fetch ("fore_color_group", NULL);
 	font_widget = g_object_new (GO_TYPE_FONT_SEL,
 				    "show-style", TRUE,
@@ -888,7 +888,7 @@ fmt_dialog_init_font_page (FormatState *state)
 				    "hexpand", TRUE,
 				    NULL);
 	g_object_unref (cg);
-	style_color_unref (def_sc);
+	gnm_color_unref (def_sc);
 	state->font.selector = GO_FONT_SEL (font_widget);
 	g_object_unref (up);
 
@@ -990,7 +990,7 @@ cb_back_preview_color (G_GNUC_UNUSED GOComboColor *combo,
 	g_return_if_fail (c);
 
 	if (is_default) {
-		sc = style_color_auto_back ();
+		sc = gnm_color_new_auto_back ();
 		gnm_style_set_pattern (state->back.style, 0);
 	} else {
 		sc = gnm_color_new_go (c);

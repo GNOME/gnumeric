@@ -361,7 +361,7 @@ ms_sheet_map_color (ExcelReadSheet const *esheet, MSObj const *obj, MSObjAttrID 
 		r = GO_COLOR_UINT_R (c->go_color);
 		g = GO_COLOR_UINT_G (c->go_color);
 		b = GO_COLOR_UINT_B (c->go_color);
-		style_color_unref (c);
+		gnm_color_unref (c);
 	} else {
 		r = (attr->v.v_uint)       & 0xff;
 		g = (attr->v.v_uint >> 8)  & 0xff;
@@ -1847,7 +1847,7 @@ excel_palette_get (GnmXLImporter *importer, gint idx)
 	ExcelPalette *pal;
 
 	/* return black on failure */
-	g_return_val_if_fail (importer != NULL, style_color_black ());
+	g_return_val_if_fail (importer != NULL, gnm_color_new_black ());
 
 	if (NULL == (pal = importer->palette)) {
 		int entries = EXCEL_DEF_PAL_LEN;
@@ -1886,16 +1886,16 @@ excel_palette_get (GnmXLImporter *importer, gint idx)
 	d (4, g_printerr ("Color Index %d\n", idx););
 
 	if (idx == 1 || idx == 65)
-		return style_color_white ();
+		return gnm_color_new_white ();
 	switch (idx) {
 	case 0:   /* black */
 	case 64: /* system text ? */
 	case 81: /* tooltip text */
 	case 0x7fff: /* system text ? */
-		return style_color_black ();
+		return gnm_color_new_black ();
 	case 1:  /* white */
 	case 65: /* system back ? */
-		return style_color_white ();
+		return gnm_color_new_white ();
 
 	case 80: /* tooltip background */
 		return gnm_color_new_rgb8 (0xff, 0xff, 0xe0);
@@ -1914,7 +1914,7 @@ excel_palette_get (GnmXLImporter *importer, gint idx)
 	if (idx < 0 || pal->length <= idx) {
 		g_warning ("EXCEL: color index (%d) is out of range (8..%d). Defaulting to black",
 			   idx + 8, pal->length+8);
-		return style_color_black ();
+		return gnm_color_new_black ();
 	}
 
 	if (pal->gnm_colors[idx] == NULL) {
@@ -1923,7 +1923,7 @@ excel_palette_get (GnmXLImporter *importer, gint idx)
 					      pal->green[idx],
 					      pal->blue[idx]);
 		g_return_val_if_fail (pal->gnm_colors[idx],
-				      style_color_black ());
+				      gnm_color_new_black ());
 		d (5, {
 				const GnmColor *c = pal->gnm_colors[idx];
 				g_printerr ("New color in slot %d: RGBA = %x,%x,%x,%x\n",
@@ -1935,7 +1935,7 @@ excel_palette_get (GnmXLImporter *importer, gint idx)
 			});
 	}
 
-	style_color_ref (pal->gnm_colors[idx]);
+	gnm_color_ref (pal->gnm_colors[idx]);
 	return pal->gnm_colors[idx];
 }
 
@@ -1948,7 +1948,7 @@ excel_palette_destroy (ExcelPalette *pal)
 	g_free (pal->green);
 	g_free (pal->blue);
 	for (lp = 0; lp < pal->length; lp++)
-		style_color_unref (pal->gnm_colors[lp]);
+		gnm_color_unref (pal->gnm_colors[lp]);
 	g_free (pal->gnm_colors);
 	g_free (pal);
 }
@@ -2158,7 +2158,7 @@ excel_get_style_from_xf (ExcelReadSheet *esheet, BiffXFData const *xf)
 			  back_index, pattern_index, font_index, xf->fill_pattern_idx););
 
 	if (font_index == 127)
-		font_color = style_color_auto_font ();
+		font_color = gnm_color_new_auto_font ();
 	else
 		font_color = excel_palette_get (esheet->container.importer, font_index);
 
@@ -2167,7 +2167,7 @@ excel_get_style_from_xf (ExcelReadSheet *esheet, BiffXFData const *xf)
 		back_color = sheet_style_get_auto_pattern_color (esheet->sheet);
 		break;
 	case 65:
-		back_color = style_color_auto_back ();
+		back_color = gnm_color_new_auto_back ();
 		break;
 	default:
 		back_color = excel_palette_get (esheet->container.importer, back_index);
@@ -2182,7 +2182,7 @@ excel_get_style_from_xf (ExcelReadSheet *esheet, BiffXFData const *xf)
 	case 65:
 		/* Mutated form, also observed in the wild, but only for
 		   solid fill. I. e.: this color is not visible. */
-		pattern_color = style_color_auto_back ();
+		pattern_color = gnm_color_new_auto_back ();
 		break;
 	default:
 		pattern_color = excel_palette_get (esheet->container.importer, pattern_index);
@@ -2223,14 +2223,14 @@ excel_get_style_from_xf (ExcelReadSheet *esheet, BiffXFData const *xf)
 					  color_index););
 			break;
 		case 65:
-			color = style_color_auto_back ();
+			color = gnm_color_new_auto_back ();
 			/* We haven't seen this yet.
 			   We know that 64 and 127 occur in the wild */
 			d (4, g_printerr ("border with color_index=%d\n",
 					  color_index););
 			break;
 		case 127:
-			color = style_color_auto_font ();
+			color = gnm_color_new_auto_font ();
 			break;
 		default:
 			color = excel_palette_get (esheet->container.importer, color_index);
@@ -3335,10 +3335,10 @@ ms_wb_get_font_markup (MSContainer const *c, unsigned indx)
 
 		if (fd->color_idx != fd0->color_idx) {
 			GnmColor *color = (fd->color_idx == 127)
-				? style_color_black ()
+				? gnm_color_new_black ()
 				: excel_palette_get (importer, fd->color_idx);
 			add_attr (attrs, go_color_to_pango (color->go_color, TRUE));
-			style_color_unref (color);
+			gnm_color_unref (color);
 		}
 
 		((ExcelFont *)fd)->attrs = attrs;
@@ -4384,9 +4384,9 @@ excel_read_TAB_COLOR (BiffQuery *q, ExcelReadSheet *esheet)
 		GO_COLOR_UINT_G (color->go_color) +
 		GO_COLOR_UINT_B (color->go_color);
 	if (contrast >= 0x180)
-		text_color = style_color_black ();
+		text_color = gnm_color_new_black ();
 	else
-		text_color = style_color_white ();
+		text_color = gnm_color_new_white ();
 	g_object_set (esheet->sheet,
 		      "tab-foreground", text_color,
 		      "tab-background", color,
@@ -4395,8 +4395,8 @@ excel_read_TAB_COLOR (BiffQuery *q, ExcelReadSheet *esheet)
 			  esheet->sheet->name_unquoted,
 			  color->go_color););
 
-	style_color_unref (text_color);
-	style_color_unref (color);
+	gnm_color_unref (text_color);
+	gnm_color_unref (color);
 }
 
 static void

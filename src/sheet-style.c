@@ -656,7 +656,7 @@ sheet_style_init_size (Sheet *sheet, int cols, int rows)
 	sheet->style_data = g_new (GnmSheetStyleData, 1);
 	sheet->style_data->style_hash = sh_create ();
 
-	sheet->style_data->auto_pattern_color = style_color_auto_pattern ();
+	sheet->style_data->auto_pattern_color = gnm_color_new_auto_pattern ();
 
 	default_style =  gnm_style_new_default ();
 #if 0
@@ -774,7 +774,7 @@ sheet_style_shutdown (Sheet *sheet)
 	g_slist_free_full (sh_all_styles (table),
 			   (GDestroyNotify)gnm_style_unlink);
 	sh_destroy (table);
-	style_color_unref (sheet->style_data->auto_pattern_color);
+	gnm_color_unref (sheet->style_data->auto_pattern_color);
 
 	g_free (sheet->style_data);
 	sheet->style_data = NULL;
@@ -820,9 +820,9 @@ sheet_style_set_auto_pattern_color (Sheet *sheet, GnmColor *pattern_color)
 	g_return_if_fail (IS_SHEET (sheet));
 	g_return_if_fail (sheet->style_data != NULL);
 
-	style_color_unref (sheet->style_data->auto_pattern_color);
+	gnm_color_unref (sheet->style_data->auto_pattern_color);
 	sheet->style_data->auto_pattern_color = gnm_color_new_auto (pattern_color->go_color);
-	style_color_unref (pattern_color);
+	gnm_color_unref (pattern_color);
 }
 
 /**
@@ -836,13 +836,13 @@ GnmColor *
 sheet_style_get_auto_pattern_color (Sheet const *sheet)
 {
 	GnmColor *sc;
-	g_return_val_if_fail (IS_SHEET (sheet), style_color_black ());
-	g_return_val_if_fail (sheet->style_data != NULL, style_color_black ());
+	g_return_val_if_fail (IS_SHEET (sheet), gnm_color_new_black ());
+	g_return_val_if_fail (sheet->style_data != NULL, gnm_color_new_black ());
 	g_return_val_if_fail (sheet->style_data->auto_pattern_color != NULL,
-			      style_color_black ());
+			      gnm_color_new_black ());
 
 	sc = sheet->style_data->auto_pattern_color;
-	style_color_ref (sc);
+	gnm_color_ref (sc);
 
 	return sc;
 }
@@ -856,28 +856,28 @@ sheet_style_get_auto_pattern_color (Sheet const *sheet)
  * functions which render the grid call this function first.  The rule for
  * selecting the grid color, which is the same as in Excel, is: - if the
  * auto pattern color is default (which is black), the grid color is gray,
- * as returned by style_color_grid ().  - otherwise, the auto pattern color
+ * as returned by gnm_color_new_grid ().  - otherwise, the auto pattern color
  * is used for the grid.
  */
 void
 sheet_style_update_grid_color (Sheet const *sheet, GtkStyleContext *context)
 {
-	GnmColor *default_auto = style_color_auto_pattern ();
+	GnmColor *default_auto = gnm_color_new_auto_pattern ();
 	GnmColor *sheet_auto = sheet_style_get_auto_pattern_color (sheet);
-	GnmColor *grid_color = style_color_grid (context);
+	GnmColor *grid_color = gnm_color_new_grid (context);
 	GnmColor *new_color;
 
-	new_color = (style_color_equal (default_auto, sheet_auto)
+	new_color = (gnm_color_equal (default_auto, sheet_auto)
 		     ? grid_color : sheet_auto);
 
 	/* Do nothing if we already have the right color */
 	if (gnm_style_border_none ()->color != new_color) {
-		style_color_ref (new_color); /* none_set eats the ref */
+		gnm_color_ref (new_color); /* none_set eats the ref */
 		gnm_style_border_none_set_color (new_color);
 	}
-	style_color_unref (grid_color);
-	style_color_unref (sheet_auto);
-	style_color_unref (default_auto);
+	gnm_color_unref (grid_color);
+	gnm_color_unref (sheet_auto);
+	gnm_color_unref (default_auto);
 }
 
 /****************************************************************************/

@@ -547,14 +547,14 @@ gnm_sheet_set_property (GObject *object, guint property_id,
 
 	case PROP_TAB_FOREGROUND: {
 		GnmColor *color = g_value_dup_boxed (value);
-		style_color_unref (sheet->tab_text_color);
+		gnm_color_unref (sheet->tab_text_color);
 		sheet->tab_text_color = color;
 		sheet_mark_dirty (sheet);
 		break;
 	}
 	case PROP_TAB_BACKGROUND: {
 		GnmColor *color = g_value_dup_boxed (value);
-		style_color_unref (sheet->tab_color);
+		gnm_color_unref (sheet->tab_color);
 		sheet->tab_color = color;
 		sheet_mark_dirty (sheet);
 		break;
@@ -5182,9 +5182,9 @@ sheet_destroy (Sheet *sheet)
 	gnm_print_info_free (sheet->print_info);
 	sheet->print_info = NULL;
 
-	style_color_unref (sheet->tab_color);
+	gnm_color_unref (sheet->tab_color);
 	sheet->tab_color = NULL;
-	style_color_unref (sheet->tab_text_color);
+	gnm_color_unref (sheet->tab_text_color);
 	sheet->tab_text_color = NULL;
 
 	gnm_app_clipboard_invalidate_sheet (sheet);

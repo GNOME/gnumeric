@@ -713,7 +713,7 @@ xl_xml_border (GsfXMLIn *xin, xmlChar const **attrs)
 		else if (attr_int (xin, attrs, XL_NS_SS, "Weight", &weight))
 			;
 		else if ((new_color = attr_color (xin, attrs, XL_NS_SS, "Color"))) {
-			style_color_unref (color);
+			gnm_color_unref (color);
 			color = new_color;
 		} else
 			unknown_attr (xin, attrs, "Style::Border");
@@ -750,7 +750,7 @@ xl_xml_border (GsfXMLIn *xin, xmlChar const **attrs)
 				      GNM_STYLE_BORDER_LOCATION_TO_STYLE_ELEMENT (location),
 				      border);
 	} else if (color)
-		    style_color_unref (color);
+		    gnm_color_unref (color);
 }
 
 static void

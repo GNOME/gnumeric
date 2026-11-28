@@ -145,7 +145,7 @@ gnm_style_border_none (void)
 	if (border_none == NULL) {
 		border_none = g_new0 (GnmBorder, 1);
 		border_none->line_type = GNM_STYLE_BORDER_NONE;
-		border_none->color = style_color_grid (NULL);
+		border_none->color = gnm_color_new_grid (NULL);
 		border_none->begin_margin = border_none->end_margin = border_none->width = 0;
 		border_none->ref_count = 1;
 		/* Note: not in the hash.  */
@@ -166,7 +166,7 @@ gnm_style_border_none (void)
  * render the grid call this function first.  The rule for selecting the
  * grid color, which is the same as in Excel, is: - if the auto pattern
  * color is default (which is black), the grid color is gray, as returned by
- * style_color_grid ().  - otherwise, the auto pattern color is used for the
+ * gnm_color_new_grid ().  - otherwise, the auto pattern color is used for the
  * grid.
  */
 void
@@ -176,13 +176,13 @@ gnm_style_border_none_set_color (GnmColor *color)
 	GnmColor *nc;
 
 	if (color == none->color) {
-		style_color_unref (color);
+		gnm_color_unref (color);
 		return;
 	}
 
 	nc = none->color;
 	none->color = color;
-	style_color_unref (nc);
+	gnm_color_unref (nc);
 }
 
 /**
@@ -207,7 +207,7 @@ gnm_style_border_fetch (GnmStyleBorderType		 line_type,
 	}
 
 	if (line_type == GNM_STYLE_BORDER_NONE) {
-		style_color_unref (color);
+		gnm_color_unref (color);
 		return gnm_style_border_ref (gnm_style_border_none ());
 	}
 
@@ -219,7 +219,7 @@ gnm_style_border_fetch (GnmStyleBorderType		 line_type,
 	if (border_hash) {
 		border = g_hash_table_lookup (border_hash, &key);
 		if (border != NULL) {
-			style_color_unref (color);
+			gnm_color_unref (color);
 			return gnm_style_border_ref (border);
 		}
 	} else
@@ -339,7 +339,7 @@ gnm_style_border_unref (GnmBorder *border)
 	/* Remove here, before we mess with the hashed fields.  */
 	g_hash_table_remove (border_hash, border);
 
-	style_color_unref (border->color);
+	gnm_color_unref (border->color);
 	border->color = NULL;
 
 	g_free (border);
@@ -365,7 +365,7 @@ gnm_border_shutdown (void)
 {
 	if (border_none) {
 		if (border_none->ref_count == 1) {
-			style_color_unref (border_none->color);
+			gnm_color_unref (border_none->color);
 			g_free (border_none);
 		} else {
 			cb_border_leak (NULL, border_none, NULL);

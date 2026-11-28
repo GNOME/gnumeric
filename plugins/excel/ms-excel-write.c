@@ -786,7 +786,7 @@ excel_write_WINDOW2 (BiffPut *bp, ExcelWriteSheet *esheet, SheetView *sv)
 	GnmCellPos topLeft, frozen_topLeft;
 	Sheet const *sheet = esheet->gnum_sheet;
 	GnmColor *sheet_auto   = sheet_style_get_auto_pattern_color (sheet);
-	GnmColor *default_auto = style_color_auto_pattern ();
+	GnmColor *default_auto = gnm_color_new_auto_pattern ();
 	guint32 biff_pat_col = 0x40;	/* default grid color index == auto */
 	int const frozen_height = sv->unfrozen_top_left.row -
 		sv->frozen_top_left.row;
@@ -822,7 +822,7 @@ excel_write_WINDOW2 (BiffPut *bp, ExcelWriteSheet *esheet, SheetView *sv)
 	if (sheet->text_is_rtl)
 		options |= 0x0040;
 	/* Grid / auto pattern color */
-	if (!style_color_equal (sheet_auto, default_auto)) {
+	if (!gnm_color_equal (sheet_auto, default_auto)) {
 		biff_pat_col = gnm_color_to_bgr (sheet_auto);
 		if (bp->version > MS_BIFF_V7)
 			biff_pat_col = palette_get_index (&esheet->ewb->base,
@@ -852,8 +852,8 @@ excel_write_WINDOW2 (BiffPut *bp, ExcelWriteSheet *esheet, SheetView *sv)
 	}
 	ms_biff_put_commit (bp);
 
-	style_color_unref (sheet_auto);
-	style_color_unref (default_auto);
+	gnm_color_unref (sheet_auto);
+	gnm_color_unref (default_auto);
 
 	if (gnm_sheet_view_is_frozen (sv)) {
 		data = ms_biff_put_len_next (bp, BIFF_PANE, 10);

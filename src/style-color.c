@@ -147,39 +147,39 @@ gnm_color_new_auto (GOColor c)
 }
 
 /**
- * style_color_black:
+ * gnm_color_new_black:
  *
  * Returns: (transfer full): the black #GnmColor.
  **/
 GnmColor *
-style_color_black (void)
+gnm_color_new_black (void)
 {
 	if (!sc_black)
 		sc_black = gnm_color_new_rgb8 (0, 0, 0);
-	return style_color_ref (sc_black);
+	return gnm_color_ref (sc_black);
 }
 
 /**
- * style_color_white:
+ * gnm_color_new_white:
  *
  * Returns: (transfer full): the white #GnmColor.
  **/
 GnmColor *
-style_color_white (void)
+gnm_color_new_white (void)
 {
 	if (!sc_white)
 		sc_white = gnm_color_new_rgb8 (0xff, 0xff, 0xff);
-	return style_color_ref (sc_white);
+	return gnm_color_ref (sc_white);
 }
 
 /**
- * style_color_grid:
+ * gnm_color_new_grid:
  * @context: (nullable): #GtkStyleContext
  *
  * Returns: (transfer full): the grid #GnmColor.
  **/
 GnmColor *
-style_color_grid (GtkStyleContext *context)
+gnm_color_new_grid (GtkStyleContext *context)
 {
 	if (context) {
 		GdkRGBA color;
@@ -199,58 +199,58 @@ style_color_grid (GtkStyleContext *context)
  */
 
 /**
- * style_color_auto_font:
+ * gnm_color_new_auto_font:
  *
  * Always black, as far as we know.
  *
  * Returns: (transfer full): the auto font color.
  */
 GnmColor *
-style_color_auto_font (void)
+gnm_color_new_auto_font (void)
 {
 	if (!sc_auto_font)
 		sc_auto_font = gnm_color_new_auto (GO_COLOR_BLACK);
-	return style_color_ref (sc_auto_font);
+	return gnm_color_ref (sc_auto_font);
 }
 
 /**
- * style_color_auto_back:
+ * gnm_color_new_auto_back:
  *
  * Always white, as far as we know.
  *
  * Returns: (transfer full): the auto background color.
  */
 GnmColor *
-style_color_auto_back (void)
+gnm_color_new_auto_back (void)
 {
 	if (!sc_auto_back)
 		sc_auto_back = gnm_color_new_auto (GO_COLOR_WHITE);
-	return style_color_ref (sc_auto_back);
+	return gnm_color_ref (sc_auto_back);
 }
 
 /**
- * style_color_auto_pattern:
+ * gnm_color_new_auto_pattern:
  *
  * Normally black, but follows grid color if so told.
  *
  * Returns: (transfer full): the auto color for patterns.
  */
 GnmColor *
-style_color_auto_pattern (void)
+gnm_color_new_auto_pattern (void)
 {
 	if (!sc_auto_pattern)
 		sc_auto_pattern = gnm_color_new_auto (GO_COLOR_BLACK);
-	return style_color_ref (sc_auto_pattern);
+	return gnm_color_ref (sc_auto_pattern);
 }
 
 /**
- * style_color_ref:
+ * gnm_color_ref:
  * @sc: (nullable): #GnmColor
  *
  * Returns: (transfer full): its argument.
  **/
 GnmColor *
-style_color_ref (GnmColor *sc)
+gnm_color_ref (GnmColor *sc)
 {
 	if (sc != NULL)
 		sc->ref_count++;
@@ -259,13 +259,13 @@ style_color_ref (GnmColor *sc)
 }
 
 /**
- * style_color_unref:
+ * gnm_color_unref:
  * @sc: (nullable): #GnmColor
  *
  * Decrements the reference count of @sc.
  **/
 void
-style_color_unref (GnmColor *sc)
+gnm_color_unref (GnmColor *sc)
 {
 	if (sc == NULL)
 		return;
@@ -292,20 +292,20 @@ gnm_color_get_type (void)
 
 	if (t == 0)
 		t = g_boxed_type_register_static ("GnmColor",
-			 (GBoxedCopyFunc)style_color_ref,
-			 (GBoxedFreeFunc)style_color_unref);
+			 (GBoxedCopyFunc)gnm_color_ref,
+			 (GBoxedFreeFunc)gnm_color_unref);
 	return t;
 }
 
 /**
- * style_color_equal:
+ * gnm_color_equal:
  * @a: #GnmColor
  * @b: #GnmColor
  *
  * Returns: %TRUE if @a and @b are the same.
  **/
 gint
-style_color_equal (GnmColor const *a, GnmColor const *b)
+gnm_color_equal (GnmColor const *a, GnmColor const *b)
 {
 	return (a->go_color == b->go_color &&
 		a->is_auto == b->is_auto);
@@ -325,7 +325,7 @@ void
 gnm_color_init (void)
 {
 	style_color_hash = g_hash_table_new (color_hash,
-					     (GEqualFunc)style_color_equal);
+					     (GEqualFunc)gnm_color_equal);
 }
 
 static void
@@ -344,19 +344,19 @@ cb_color_leak (gpointer key, gpointer value, gpointer user_data)
 void
 gnm_color_shutdown (void)
 {
-	style_color_unref (sc_black);
+	gnm_color_unref (sc_black);
 	sc_black = NULL;
 
-	style_color_unref (sc_white);
+	gnm_color_unref (sc_white);
 	sc_white = NULL;
 
-	style_color_unref (sc_auto_back);
+	gnm_color_unref (sc_auto_back);
 	sc_auto_back = NULL;
 
-	style_color_unref (sc_auto_font);
+	gnm_color_unref (sc_auto_font);
 	sc_auto_font = NULL;
 
-	style_color_unref (sc_auto_pattern);
+	gnm_color_unref (sc_auto_pattern);
 	sc_auto_pattern = NULL;
 
 	g_hash_table_foreach (style_color_hash, cb_color_leak, NULL);

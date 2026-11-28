@@ -1413,7 +1413,7 @@ xlsx_write_sheet_view (GsfXMLOut *xml, SheetView const *sv)
 {
 	Sheet const *sheet = sv_sheet (sv);
 	GnmColor *sheet_auto   = sheet_style_get_auto_pattern_color (sheet);
-	GnmColor *default_auto = style_color_auto_pattern ();
+	GnmColor *default_auto = gnm_color_new_auto_pattern ();
 	GnmCellPos topLeft, frozen_topLeft;
 	char const *activePane = NULL;
 	int const frozen_height = sv->unfrozen_top_left.row -
@@ -1470,7 +1470,7 @@ xlsx_write_sheet_view (GsfXMLOut *xml, SheetView const *sv)
 	if (sheet == wb_view_cur_sheet (sv_wbv (sv)))
 		gsf_xml_out_add_cstr_unchecked (xml, "tabSelected", "1");
 
-	if (!style_color_equal (sheet_auto, default_auto)) {
+	if (!gnm_color_equal (sheet_auto, default_auto)) {
 		/*
 		 * Per the schema this means "not the default color"; the color
 		 * itself can only be given as an index into the indexed palette,
@@ -1480,8 +1480,8 @@ xlsx_write_sheet_view (GsfXMLOut *xml, SheetView const *sv)
 		gsf_xml_out_add_int (xml, "colorId",
 				     xlsx_nearest_palette_index (sheet_auto->go_color));
 	}
-	style_color_unref (sheet_auto);
-	style_color_unref (default_auto);
+	gnm_color_unref (sheet_auto);
+	gnm_color_unref (default_auto);
 
 	if (gnm_sheet_view_is_frozen (sv)) {
 		activePane = "bottomRight"; /* h&v freeze */

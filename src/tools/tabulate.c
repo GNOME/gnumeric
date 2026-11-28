@@ -206,7 +206,7 @@ gnm_tabulate (GnmTabulate *tab, WorkbookControl *wbc)
 				range.end.row   = 0;
 
 				border = gnm_style_border_fetch (GNM_STYLE_BORDER_MEDIUM,
-							     style_color_black (),
+							     gnm_color_new_black (),
 							     GNM_STYLE_BORDER_HORIZONTAL);
 
 				gnm_style_set_border (mstyle, MSTYLE_BORDER_BOTTOM, border);
@@ -225,7 +225,7 @@ gnm_tabulate (GnmTabulate *tab, WorkbookControl *wbc)
 				range.end.row   = counts[0];
 
 				border = gnm_style_border_fetch (GNM_STYLE_BORDER_MEDIUM,
-							     style_color_black (),
+							     gnm_color_new_black (),
 							     GNM_STYLE_BORDER_VERTICAL);
 
 				gnm_style_set_border (mstyle, MSTYLE_BORDER_RIGHT, border);

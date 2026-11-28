@@ -481,9 +481,9 @@ applix_get_color (ApplixReadState *state, char **buf)
 	}
 
 	if (num >= 0 && num < (int)state->colors->len)
-		return style_color_ref (g_ptr_array_index (state->colors, num));
+		return gnm_color_ref (g_ptr_array_index (state->colors, num));
 
-	return style_color_black ();
+	return gnm_color_new_black ();
 }
 
 static int
@@ -898,7 +898,7 @@ applix_parse_style (ApplixReadState *state, char **buffer)
 					if (color == NULL)
 						goto error;
 				} else
-					color = style_color_black ();
+					color = gnm_color_new_black ();
 
 				gnm_style_set_border (style, type,
 						   gnm_style_border_fetch (map[num], color, orient));
@@ -1783,7 +1783,7 @@ applix_read (GOIOContext *io_context, WorkbookView *wb_view, GsfInput *src)
 						   g_free, (GDestroyNotify)gnm_expr_top_unref);
 	state.styles      = g_hash_table_new_full (&g_str_hash, &g_str_equal,
 						   g_free, (GDestroyNotify)gnm_style_unref);
-	state.colors      = g_ptr_array_new_with_free_func ((GDestroyNotify)style_color_unref);
+	state.colors      = g_ptr_array_new_with_free_func ((GDestroyNotify)gnm_color_unref);
 	state.attrs       = g_ptr_array_new_with_free_func ((GDestroyNotify)gnm_style_unref);
 	state.font_names  = g_ptr_array_new_with_free_func (g_free);
 	state.buffer      = NULL;

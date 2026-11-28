@@ -826,13 +826,13 @@ xml_sax_sheet_start (GsfXMLIn *xin, xmlChar const **attrs)
 		else if (attr_eq (attrs[0], "ExprConvention"))
 			update_str (&state->expr_conv_name, CXML2C (attrs[1]));
 		else if (xml_sax_attr_color (attrs, "TabColor", &color)) {
-			style_color_unref (state->tab_color);
+			gnm_color_unref (state->tab_color);
 			state->tab_color = color;
 		} else if (xml_sax_attr_color (attrs, "TabTextColor", &color)) {
-			style_color_unref (state->tab_text_color);
+			gnm_color_unref (state->tab_text_color);
 			state->tab_text_color = color;
 		} else if (xml_sax_attr_color (attrs, "GridColor", &color)) {
-			style_color_unref (state->grid_color);
+			gnm_color_unref (state->grid_color);
 			state->grid_color = color;
 		} else
 			unknown_attr (xin, attrs);
@@ -2180,7 +2180,7 @@ xml_sax_style_border (GsfXMLIn *xin, xmlChar const **attrs)
 		GnmColor *tmp_colour;
 
 		if (xml_sax_attr_color (attrs, "Color", &tmp_colour)) {
-			style_color_unref (colour);
+			gnm_color_unref (colour);
 			colour = tmp_colour;
 		} else if (gnm_xml_attr_int (attrs, "Style", &pattern))
 			;
@@ -2211,7 +2211,7 @@ xml_sax_style_border (GsfXMLIn *xin, xmlChar const **attrs)
 		gnm_style_set_border (state->style, type, border);
 	}
 
-	style_color_unref (colour);
+	gnm_color_unref (colour);
 }
 
 static void
@@ -3855,11 +3855,11 @@ read_file_free_state (XMLSaxParseState *state, gboolean self)
 	/* Only valid while parsing a Sheet element's attributes/Name. */
 	g_free (state->expr_conv_name);
 	state->expr_conv_name = NULL;
-	style_color_unref (state->tab_color);
+	gnm_color_unref (state->tab_color);
 	state->tab_color = NULL;
-	style_color_unref (state->tab_text_color);
+	gnm_color_unref (state->tab_text_color);
 	state->tab_text_color = NULL;
-	style_color_unref (state->grid_color);
+	gnm_color_unref (state->grid_color);
 	state->grid_color = NULL;
 
 	/* Only valid while parsing a Scenario/ScenarioItem element. */

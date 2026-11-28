@@ -467,14 +467,14 @@ elem_assign_contents (GnmStyle *dst, GnmStyle const *src, GnmStyleElement elem)
 	g_return_if_fail (elem_is_set (src, elem));
 #endif
 	switch (elem) {
-	case MSTYLE_COLOR_BACK:	style_color_ref (dst->color.back = src->color.back); return;
-	case MSTYLE_COLOR_PATTERN:	style_color_ref (dst->color.pattern = src->color.pattern); return;
+	case MSTYLE_COLOR_BACK:	gnm_color_ref (dst->color.back = src->color.back); return;
+	case MSTYLE_COLOR_PATTERN:	gnm_color_ref (dst->color.pattern = src->color.pattern); return;
 	case MSTYLE_ANY_BORDER:
 		elem -= MSTYLE_BORDER_TOP;
 		gnm_style_border_ref (dst->borders[elem] = src->borders[elem]);
 		return;
 	case MSTYLE_PATTERN:		dst->pattern = src->pattern; return;
-	case MSTYLE_FONT_COLOR:	style_color_ref (dst->color.font = src->color.font); return;
+	case MSTYLE_FONT_COLOR:	gnm_color_ref (dst->color.font = src->color.font); return;
 	case MSTYLE_FONT_NAME:		go_string_ref (dst->font_detail.name = src->font_detail.name); return;
 	case MSTYLE_FONT_BOLD:		dst->font_detail.bold = src->font_detail.bold; return;
 	case MSTYLE_FONT_ITALIC:	dst->font_detail.italic = src->font_detail.italic; return;
@@ -523,12 +523,12 @@ elem_clear_contents (GnmStyle *style, GnmStyleElement elem)
 		return;
 
 	switch (elem) {
-	case MSTYLE_COLOR_BACK:	style_color_unref (style->color.back); return;
-	case MSTYLE_COLOR_PATTERN:	style_color_unref (style->color.pattern); return;
+	case MSTYLE_COLOR_BACK:	gnm_color_unref (style->color.back); return;
+	case MSTYLE_COLOR_PATTERN:	gnm_color_unref (style->color.pattern); return;
 	case MSTYLE_ANY_BORDER:
 		gnm_style_border_unref (style->borders[elem - MSTYLE_BORDER_TOP]);
 		return;
-	case MSTYLE_FONT_COLOR:	style_color_unref (style->color.font); return;
+	case MSTYLE_FONT_COLOR:	gnm_color_unref (style->color.font); return;
 	case MSTYLE_FONT_NAME:		go_string_unref (style->font_detail.name); return;
 	case MSTYLE_FORMAT:		go_format_unref (style->format); return;
 	case MSTYLE_VALIDATION:
@@ -714,9 +714,9 @@ gnm_style_new_default (void)
 	gnm_style_set_input_msg  (new_style, NULL);
 	gnm_style_set_conditions (new_style, NULL);
 
-	gnm_style_set_font_color (new_style, style_color_black ());
-	gnm_style_set_back_color (new_style, style_color_auto_back ());
-	gnm_style_set_pattern_color (new_style, style_color_black ());
+	gnm_style_set_font_color (new_style, gnm_color_new_black ());
+	gnm_style_set_back_color (new_style, gnm_color_new_auto_back ());
+	gnm_style_set_pattern_color (new_style, gnm_color_new_black ());
 
 	for (i = MSTYLE_BORDER_TOP; i <= MSTYLE_BORDER_DIAGONAL; ++i)
 		gnm_style_set_border (new_style, i,
@@ -868,7 +868,7 @@ link_pattern_color (GnmStyle *style, GnmColor *auto_color, gboolean make_copy)
 	GnmColor *pattern_color = style->color.pattern;
 
 	if (pattern_color->is_auto && auto_color != pattern_color) {
-		style_color_ref (auto_color);
+		gnm_color_ref (auto_color);
 		if (make_copy) {
 			GnmStyle *orig = style;
 			style = gnm_style_dup (style);
@@ -923,7 +923,7 @@ link_border_colors (GnmStyle *style, GnmColor *auto_color, gboolean make_copy)
 					orientation = GNM_STYLE_BORDER_HORIZONTAL;
 					break;
 				}
-				style_color_ref (auto_color);
+				gnm_color_ref (auto_color);
 				new_border = gnm_style_border_fetch (
 					border->line_type, auto_color,
 					orientation);
@@ -1015,7 +1015,7 @@ gnm_style_link_sheet (GnmStyle *style, Sheet *sheet)
 	if (elem_is_set (style, MSTYLE_COLOR_PATTERN))
 		style = link_pattern_color (style, auto_color, style_is_orig);
 	style = link_border_colors (style, auto_color, style_is_orig);
-	style_color_unref (auto_color);
+	gnm_color_unref (auto_color);
 
 	if (elem_is_set (style, MSTYLE_CONDITIONS) && style->conditions) {
 		// We actually change the style here, but the resulting
@@ -1425,7 +1425,7 @@ gnm_style_set_font_color (GnmStyle *style, GnmColor *col)
 
 	elem_changed (style, MSTYLE_FONT_COLOR);
 	if (elem_is_set (style, MSTYLE_FONT_COLOR))
-		style_color_unref (style->color.font);
+		gnm_color_unref (style->color.font);
 	else
 		elem_set (style, MSTYLE_FONT_COLOR);
 	elem_changed (style, MSTYLE_FONT_COLOR);
@@ -1450,7 +1450,7 @@ gnm_style_set_back_color (GnmStyle *style, GnmColor *col)
 
 	elem_changed (style, MSTYLE_COLOR_BACK);
 	if (elem_is_set (style, MSTYLE_COLOR_BACK))
-		style_color_unref (style->color.back);
+		gnm_color_unref (style->color.back);
 	else
 		elem_set (style, MSTYLE_COLOR_BACK);
 	style->color.back = col;
@@ -1472,7 +1472,7 @@ gnm_style_set_pattern_color (GnmStyle *style, GnmColor *col)
 
 	elem_changed (style, MSTYLE_COLOR_PATTERN);
 	if (elem_is_set (style, MSTYLE_COLOR_PATTERN))
-		style_color_unref (style->color.pattern);
+		gnm_color_unref (style->color.pattern);
 	else
 		elem_set (style, MSTYLE_COLOR_PATTERN);
 	style->color.pattern = col;

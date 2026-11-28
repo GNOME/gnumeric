@@ -876,7 +876,7 @@ qpro_read_sheet (QProReadState *state)
 				g_object_set (sheet,
 					      "tab-background", bc,
 					      NULL);
-				style_color_unref (bc);
+				gnm_color_unref (bc);
 			}
 			break;
 

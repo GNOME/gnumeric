@@ -1131,7 +1131,7 @@ ms_chart_map_color (XLChartReadState const *s, guint32 raw, guint32 alpha)
 		GnmColor *c = excel_palette_get (s->container.importer,
 			(0x7ffffff & raw));
 		res = c->go_color;
-		style_color_unref (c);
+		gnm_color_unref (c);
 	} else {
 		guint8 r, g, b;
 		r = (raw)       & 0xff;

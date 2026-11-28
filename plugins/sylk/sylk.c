@@ -514,7 +514,7 @@ sylk_set_border (GnmStyle *style, GnmStyleElement border)
 	if (style == NULL) style = gnm_style_new ();
 	gnm_style_set_border (style, border,
 		gnm_style_border_fetch (GNM_STYLE_BORDER_THIN,
-			style_color_black (),
+			gnm_color_new_black (),
 			gnm_style_border_get_orientation (loc)));
 	return style;
 }

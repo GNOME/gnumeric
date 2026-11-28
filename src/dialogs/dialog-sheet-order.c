@@ -336,7 +336,7 @@ cb_color_changed_fore (G_GNUC_UNUSED GOComboColor *go_combo_color,
 			      NULL);
 	}
 
-	style_color_unref (gnm_color);
+	gnm_color_unref (gnm_color);
 	cmd_reorganize_sheets (wbc, old_state, NULL);
 	update_undo (state, wbc);
 
@@ -388,7 +388,7 @@ cb_color_changed_back (G_GNUC_UNUSED GOComboColor *go_combo_color,
 			      NULL);
 	}
 
-	style_color_unref (gnm_color);
+	gnm_color_unref (gnm_color);
 	cmd_reorganize_sheets (wbc, old_state, NULL);
 	update_undo (state, wbc);
 

@@ -226,7 +226,7 @@ preview_grid_draw_region (GocItem const *item, cairo_t *cr,
 
 	int *colwidths = NULL;
 
-	gnm_style_border_none_set_color (style_color_grid (goc_item_get_style_context (item)));
+	gnm_style_border_none_set_color (gnm_color_new_grid (goc_item_get_style_context (item)));
 
 	/*
 	 * allocate a single blob of memory for all 8 arrays of pointers.
