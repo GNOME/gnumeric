@@ -39,8 +39,6 @@ void       wbcg_copy_toolbar_visibility (WBCGtk *new_wbcg,
 
 void       wbcg_set_end_mode      (WBCGtk *wbcg, gboolean flag);
 
-PangoFontDescription *wbcg_get_font_desc (WBCGtk *wbcg);
-
 WBCGtk *wbcg_find_for_workbook (Workbook *wb,
 					    WBCGtk *candidate,
 					    GdkScreen *pref_screen,

@@ -223,14 +223,12 @@ void        gnm_func_set_translation_domain (GnmFunc *func,
 char const *gnm_func_gettext         (GnmFunc const *func, const char *str);
 
 GnmFuncFlags gnm_func_get_flags      (GnmFunc const *func);
-void        gnm_func_set_flags       (GnmFunc *func, GnmFuncFlags f);
 
 
 GnmFuncImplStatus gnm_func_get_impl_status (GnmFunc const *func);
 void        gnm_func_set_impl_status (GnmFunc *func, GnmFuncImplStatus st);
 
 GnmFuncTestStatus gnm_func_get_test_status (GnmFunc const *func);
-void        gnm_func_set_test_status (GnmFunc *func, GnmFuncTestStatus st);
 
 GnmFuncGroup*gnm_func_get_function_group (GnmFunc *func);
 void        gnm_func_set_function_group (GnmFunc *func, GnmFuncGroup *group);

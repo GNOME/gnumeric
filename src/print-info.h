@@ -218,7 +218,6 @@ gboolean	 gnm_page_breaks_set_break	(GnmPageBreaks *breaks,
 						 GnmPageBreakType type);
 GnmPageBreakType gnm_page_breaks_get_break      (GnmPageBreaks *breaks, int pos);
 int              gnm_page_breaks_get_next_manual_break  (GnmPageBreaks *breaks, int pos);
-int              gnm_page_breaks_get_next_break  (GnmPageBreaks *breaks, int pos);
 GnmPageBreaks *  gnm_page_breaks_dup_non_auto_breaks (GnmPageBreaks const *src);
 
 gboolean         print_load_repeat_range (char const *str, GnmRange *r, Sheet const *sheet);

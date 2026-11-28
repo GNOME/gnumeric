@@ -87,8 +87,6 @@ struct WBCGtk_ {
         gint       autosave_time;
         guint      autosave_timer;
 
-	PangoFontDescription *font_desc;
-
 	SheetControlGUI *active_scg;
 	gulong sig_view_changed;
 	gulong sig_auto_expr_text, sig_auto_expr_attrs;

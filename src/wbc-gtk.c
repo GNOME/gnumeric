@@ -2622,9 +2622,6 @@ static void
 cb_desktop_font_changed (GtkSettings *settings, GParamSpec *pspec,
 			 WBCGtk *wbcg)
 {
-	if (wbcg->font_desc)
-		pango_font_description_free (wbcg->font_desc);
-	wbcg->font_desc = settings_get_font_desc (settings);
 	gtk_container_foreach (GTK_CONTAINER (wbcg->snotebook),
 			       (GtkCallback)cb_update_item_bar_font, NULL);
 }
@@ -4837,11 +4834,6 @@ wbc_gtk_finalize (GObject *obj)
 		wbcg->toplevel = NULL;
 	}
 
-	if (wbcg->font_desc) {
-		pango_font_description_free (wbcg->font_desc);
-		wbcg->font_desc = NULL;
-	}
-
 	g_clear_object (&wbcg->auto_expr_label);
 
 	g_hash_table_destroy (wbcg->visibility_widgets);
@@ -5600,21 +5592,6 @@ Sheet *
 wbcg_cur_sheet (WBCGtk *wbcg)
 {
 	return wb_control_cur_sheet (GNM_WBC (wbcg));
-}
-
-PangoFontDescription *
-wbcg_get_font_desc (WBCGtk *wbcg)
-{
-	g_return_val_if_fail (GNM_IS_WBC_GTK (wbcg), NULL);
-
-	if (!wbcg->font_desc) {
-		GtkSettings *settings = wbcg_get_gtk_settings (wbcg);
-		wbcg->font_desc = settings_get_font_desc (settings);
-		g_signal_connect_object (settings, "notify::gtk-font-name",
-					 G_CALLBACK (cb_desktop_font_changed),
-					 wbcg, 0);
-	}
-	return wbcg->font_desc;
 }
 
 /**

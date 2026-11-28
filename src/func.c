@@ -755,20 +755,6 @@ gnm_func_get_flags (GnmFunc const *func)
 }
 
 /**
- * gnm_func_set_flags:
- * @func: #GnmFunc
- * @f: #GnmFuncFlags
- *
- * Sets @func's flags to @f.
- **/
-void
-gnm_func_set_flags (GnmFunc *func, GnmFuncFlags f)
-{
-	g_return_if_fail (GNM_IS_FUNC (func));
-	func->flags = f;
-}
-
-/**
  * gnm_func_get_impl_status:
  * @func: #GnmFunc
  *
@@ -808,21 +794,6 @@ gnm_func_get_test_status (GnmFunc const *func)
 	g_return_val_if_fail (GNM_IS_FUNC (func), GNM_FUNC_TEST_STATUS_UNKNOWN);
 	return func->test_status;
 }
-
-/**
- * gnm_func_set_test_status:
- * @func: #GnmFunc
- * @st: #GnmFuncTestStatus
- *
- * Sets @func's test status to @st.
- **/
-void
-gnm_func_set_test_status (GnmFunc *func, GnmFuncTestStatus st)
-{
-	g_return_if_fail (GNM_IS_FUNC (func));
-	func->test_status = st;
-}
-
 
 /**
  * gnm_func_get_function_group:

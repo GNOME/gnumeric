@@ -1910,30 +1910,6 @@ gnm_page_breaks_get_next_manual_break (GnmPageBreaks *breaks,
 }
 
 /**
- * gnm_page_breaks_get_next_break:
- * @breaks: (nullable): #GnmPageBreaks
- * @pos: position
- *
- * Returns: the position of the next page break after @pos, or -1.
- **/
-int
-gnm_page_breaks_get_next_break (GnmPageBreaks *breaks, int pos)
-{
-	guint i;
-
-	if (breaks == NULL)
-		return -1;
-
-	for (i = 0; i < breaks->details->len; i++) {
-		GnmPageBreak const *pbreak;
-		pbreak = &g_array_index (breaks->details, GnmPageBreak, i);
-		if (pbreak->pos > pos)
-			return pbreak->pos;
-	}
-	return -1;
-}
-
-/**
  * gnm_page_breaks_set_break:
  * @breaks: #GnmPageBreaks
  * @pos: position
