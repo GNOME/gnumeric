@@ -241,6 +241,45 @@ gnm_validation_op_get_type (void)
 
 /***************************************************************************/
 
+static GObjectClass *gnm_validation_parent_class;
+
+typedef struct {
+	GObjectClass parent;
+} GnmValidationClass;
+
+static void
+gnm_validation_finalize (GObject *obj)
+{
+	GnmValidation *v = GNM_VALIDATION (obj);
+	int i;
+
+	go_string_unref (v->title);
+	go_string_unref (v->msg);
+	for (i = 0; i < 2; i++)
+		dependent_managed_set_expr (&v->deps[i], NULL);
+
+	gnm_validation_parent_class->finalize (obj);
+}
+
+static void
+gnm_validation_class_init (GnmValidationClass *klass)
+{
+	GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+
+	gnm_validation_parent_class = g_type_class_peek_parent (gobject_class);
+	gobject_class->finalize = gnm_validation_finalize;
+}
+
+static void
+gnm_validation_init (GnmValidation *v)
+{
+	dependent_managed_init (&v->deps[0], NULL);
+	dependent_managed_init (&v->deps[1], NULL);
+}
+
+GSF_CLASS (GnmValidation, gnm_validation,
+	   gnm_validation_class_init, gnm_validation_init, G_TYPE_OBJECT)
+
 /**
  * gnm_validation_new:
  * @style: #ValidationStyle
@@ -297,8 +336,7 @@ gnm_validation_new (ValidationStyle style,
 		nops = (op == GNM_VALIDATION_OP_NONE) ? 0 : opinfo[op].nops;
 	}
 
-	v = g_new0 (GnmValidation, 1);
-	v->ref_count = 1;
+	v = g_object_new (GNM_VALIDATION_TYPE, NULL);
 	v->title = title && title[0] ? go_string_new (title) : NULL;
 	v->msg = msg && msg[0] ? go_string_new (msg) : NULL;
 
@@ -404,8 +442,7 @@ GnmValidation *
 gnm_validation_ref (GnmValidation const *v)
 {
 	g_return_val_if_fail (v != NULL, NULL);
-	((GnmValidation *)v)->ref_count++;
-	return ((GnmValidation *)v);
+	return g_object_ref ((GnmValidation *)v);
 }
 
 /**
@@ -418,44 +455,8 @@ gnm_validation_ref (GnmValidation const *v)
 void
 gnm_validation_unref (GnmValidation const *v_)
 {
-	GnmValidation *v = (GnmValidation *)v_;
-
-	if (!v)
-		return;
-
-	v->ref_count--;
-
-	if (v->ref_count < 1) {
-		int i;
-
-		go_string_unref (v->title);
-		v->title = NULL;
-
-		go_string_unref (v->msg);
-		v->msg = NULL;
-
-		for (i = 0 ; i < 2 ; i++)
-			dependent_managed_set_expr (&v->deps[i], NULL);
-		g_free (v);
-	}
-}
-
-/**
- * gnm_validation_get_type:
- *
- * Returns: the GType for #GnmValidation.
- **/
-GType
-gnm_validation_get_type (void)
-{
-	static GType t = 0;
-
-	if (t == 0) {
-		t = g_boxed_type_register_static ("GnmValidation",
-			 (GBoxedCopyFunc)gnm_validation_ref,
-			 (GBoxedFreeFunc)gnm_validation_unref);
-	}
-	return t;
+	if (v_ != NULL)
+		g_object_unref ((GnmValidation *)v_);
 }
 
 /**

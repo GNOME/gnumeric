@@ -41,7 +41,7 @@ typedef enum {
 } ValidationOp;
 
 struct GnmValidation_ {
-	int               ref_count;
+	GObject           base;
 
 	GOString         *title;
 	GOString         *msg;
@@ -52,6 +52,10 @@ struct GnmValidation_ {
 	gboolean	  allow_blank;
 	gboolean	  use_dropdown;
 };
+
+#define GNM_VALIDATION_TYPE  (gnm_validation_get_type ())
+#define GNM_VALIDATION(obj)  (G_TYPE_CHECK_INSTANCE_CAST ((obj), GNM_VALIDATION_TYPE, GnmValidation))
+#define GNM_IS_VALIDATION(o) (G_TYPE_CHECK_INSTANCE_TYPE ((o), GNM_VALIDATION_TYPE))
 
 GType gnm_validation_type_get_type (void);
 #define GNM_VALIDATION_TYPE_TYPE (gnm_validation_type_get_type ())
