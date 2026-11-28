@@ -16,13 +16,18 @@ GPtrArray *gnm_func_enumerate (void);
 /* Function group support */
 
 struct GnmFuncGroup_ {
+	GObject	base;
+
 	GOString *internal_name, *display_name;
 	gboolean has_translation;
-	GSList *functions;
-	unsigned ref_count; /* boxed type */
+	GPtrArray *functions;
 };
 
-GType gnm_func_group_get_type (void); /* boxed type */
+#define GNM_FUNC_GROUP_TYPE  (gnm_func_group_get_type ())
+#define GNM_FUNC_GROUP(obj)  (G_TYPE_CHECK_INSTANCE_CAST ((obj), GNM_FUNC_GROUP_TYPE, GnmFuncGroup))
+#define GNM_IS_FUNC_GROUP(o) (G_TYPE_CHECK_INSTANCE_TYPE ((o), GNM_FUNC_GROUP_TYPE))
+
+GType gnm_func_group_get_type (void);
 GnmFuncGroup *gnm_func_group_get_nth (gint n);
 GnmFuncGroup *gnm_func_group_fetch (char const *name,
 				    char const *translation);

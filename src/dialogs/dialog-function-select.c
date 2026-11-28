@@ -439,17 +439,17 @@ cb_dialog_function_row_activated (G_GNUC_UNUSED GtkTreeView *tree_view,
 	}
 }
 
+/* g_ptr_array_sort_with_data passes pointers to the elements, not the elements. */
 static gint
-dialog_function_select_by_name (gconstpointer a_, gconstpointer b_,
-				gpointer user)
+dialog_function_select_by_name_ptr (gconstpointer a_, gconstpointer b_, gpointer user)
 {
-	GnmFunc const * const a = (GnmFunc const * const)a_;
-	GnmFunc const * const b = (GnmFunc const * const)b_;
+	GnmFunc const * const *a = a_;
+	GnmFunc const * const *b = b_;
 	FunctionSelectState const *state = user;
 	gboolean localized = state->localized_function_names;
 
-	return g_utf8_collate (gnm_func_get_name (a, localized),
-			       gnm_func_get_name (b, localized));
+	return g_utf8_collate (gnm_func_get_name (*a, localized),
+			       gnm_func_get_name (*b, localized));
 }
 
 /*************************************************************************/
@@ -1159,32 +1159,33 @@ dialog_function_select_get_description (GnmFunc *func, PangoAttrList **pal)
 static void
 dialog_function_select_load_tree (FunctionSelectState *state)
 {
-	GtkTreeIter  iter;
 	GnmFuncGroup const * cat;
-	GSList *funcs = NULL, *ptr;
-	GnmFunc *func;
+	GPtrArray *funcs;
 	gint i = 0;
-	PangoAttrList *pal;
-	gchar *desc;
 
 	gtk_list_store_clear (state->model_functions);
 
+	funcs = g_ptr_array_new ();
 	while ((cat = gnm_func_group_get_nth (i++)) != NULL)
-		funcs = g_slist_concat (funcs,
-					g_slist_copy (cat->functions));
+		for (unsigned j = 0; j < cat->functions->len; j++)
+			g_ptr_array_add (funcs,
+					 g_ptr_array_index (cat->functions, j));
 
-	funcs = g_slist_sort_with_data (funcs,
-					dialog_function_select_by_name,
-					state);
+	g_ptr_array_sort_with_data (funcs,
+				    dialog_function_select_by_name_ptr,
+				    state);
 
-	for (ptr = funcs; ptr; ptr = ptr->next) {
-		func = ptr->data;
+	for (unsigned j = 0; j < funcs->len; j++) {
+		GnmFunc *func = g_ptr_array_index (funcs, j);
 		if (!(gnm_func_get_flags (func) &
 		      (GNM_FUNC_INTERNAL | GNM_FUNC_IS_PLACEHOLDER))) {
 			gboolean in_use = gnm_func_get_in_use (func);
+			GtkTreeIter  iter;
 			gtk_list_store_append (state->model_functions, &iter);
 			gnm_func_inc_usage (func);
-			desc = dialog_function_select_get_description (func, &pal);
+
+			PangoAttrList *pal;
+			gchar *desc = dialog_function_select_get_description (func, &pal);
 			gtk_list_store_set
 				(state->model_functions, &iter,
 				 FUN_NAME, gnm_func_get_name (func, state->localized_function_names),
@@ -1202,7 +1203,7 @@ dialog_function_select_load_tree (FunctionSelectState *state)
 		}
 	}
 
-	g_slist_free (funcs);
+	g_ptr_array_free (funcs, TRUE);
 }
 
 static void

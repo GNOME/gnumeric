@@ -61,6 +61,12 @@ static GHashTable *functions_by_localized_name;
 
 static GnmFunc    *fn_if;
 
+static GObjectClass *gnm_func_group_parent_class;
+
+typedef struct {
+	GObjectClass parent;
+} GnmFuncGroupClass;
+
 /**
  * gnm_func_init_: (skip)
  */
@@ -87,8 +93,8 @@ gnm_func_shutdown_ (void)
 {
 	fn_if = NULL;
 
-	while (unknown_cat != NULL && unknown_cat->functions != NULL) {
-		GnmFunc *func = unknown_cat->functions->data;
+	while (unknown_cat != NULL && unknown_cat->functions->len > 0) {
+		GnmFunc *func = g_ptr_array_index (unknown_cat->functions, 0);
 		if (func->usage_count > 0) {
 			g_warning ("Function %s still has %d users.\n",
 				   gnm_func_get_name (func, FALSE),
@@ -177,43 +183,38 @@ split_at_colon (char const *s, char **rest)
 /* ------------------------------------------------------------------------- */
 
 static void
-gnm_func_group_unref (GnmFuncGroup *fn_group)
+gnm_func_group_finalize (GObject *obj)
 {
-	g_return_if_fail (fn_group != NULL);
-	g_return_if_fail (fn_group->functions == NULL);
+	GnmFuncGroup *group = GNM_FUNC_GROUP (obj);
 
-	if (fn_group->ref_count-- > 1)
-		return;
+	g_return_if_fail (group->functions->len == 0);
 
-	go_string_unref (fn_group->internal_name);
-	go_string_unref (fn_group->display_name);
-	g_free (fn_group);
+	g_ptr_array_free (group->functions, TRUE);
+	go_string_unref (group->internal_name);
+	go_string_unref (group->display_name);
+	gnm_func_group_parent_class->finalize (obj);
 }
 
-static GnmFuncGroup *
-gnm_func_group_ref (GnmFuncGroup *fn_group)
+static void
+gnm_func_group_class_init (GnmFuncGroupClass *klass)
 {
-	fn_group->ref_count++;
-	return fn_group;
+	GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+
+	gnm_func_group_parent_class = g_type_class_peek_parent (gobject_class);
+	gobject_class->finalize = gnm_func_group_finalize;
 }
 
-/**
- * gnm_func_group_get_type:
- *
- * Returns: the #GType for #GnmFuncGroup.
- **/
-GType
-gnm_func_group_get_type (void)
+static void
+gnm_func_group_init (GnmFuncGroup *group)
 {
-	static GType t = 0;
-
-	if (t == 0) {
-		t = g_boxed_type_register_static ("GnmFuncGroup",
-			 (GBoxedCopyFunc)gnm_func_group_ref,
-			 (GBoxedFreeFunc)gnm_func_group_unref);
-	}
-	return t;
+	group->internal_name = NULL;
+	group->display_name = NULL;
+	group->has_translation = FALSE;
+	group->functions = g_ptr_array_new ();
 }
+
+GSF_CLASS (GnmFuncGroup, gnm_func_group,
+	   gnm_func_group_class_init, gnm_func_group_init, G_TYPE_OBJECT)
 
 static gint
 function_category_compare (gconstpointer a, gconstpointer b)
@@ -247,9 +248,8 @@ gnm_func_group_fetch (char const *name, char const *translation)
 	}
 
 	if (l == NULL) {
-		cat = g_new (GnmFuncGroup, 1);
+		cat = g_object_new (GNM_FUNC_GROUP_TYPE, NULL);
 		cat->internal_name = go_string_new (name);
-		cat->ref_count = 1;
 		if (translation != NULL) {
 			cat->display_name = go_string_new (translation);
 			cat->has_translation = TRUE;
@@ -257,7 +257,6 @@ gnm_func_group_fetch (char const *name, char const *translation)
 			cat->display_name = go_string_new (name);
 			cat->has_translation = FALSE;
 		}
-		cat->functions = NULL;
 		categories = g_list_insert_sorted (
 			     categories, cat, &function_category_compare);
 	} else if (translation != NULL && translation != name &&
@@ -292,7 +291,7 @@ gnm_func_group_add_func (GnmFuncGroup *fn_group, GnmFunc *func)
 	g_return_if_fail (fn_group != NULL);
 	g_return_if_fail (func != NULL);
 
-	fn_group->functions = g_slist_prepend (fn_group->functions, func);
+	g_ptr_array_add (fn_group->functions, func);
 }
 
 static void
@@ -301,12 +300,12 @@ gnm_func_group_remove_func (GnmFuncGroup *fn_group, GnmFunc *func)
 	g_return_if_fail (fn_group != NULL);
 	g_return_if_fail (func != NULL);
 
-	fn_group->functions = g_slist_remove (fn_group->functions, func);
-	if (fn_group->functions == NULL) {
+	g_ptr_array_remove (fn_group->functions, func);
+	if (fn_group->functions->len == 0) {
 		categories = g_list_remove (categories, fn_group);
 		if (unknown_cat == fn_group)
 			unknown_cat = NULL;
-		gnm_func_group_unref (fn_group);
+		g_object_unref (fn_group);
 	}
 }
 
@@ -820,7 +819,7 @@ void
 gnm_func_set_function_group (GnmFunc *func, GnmFuncGroup *group)
 {
 	g_return_if_fail (GNM_IS_FUNC (func));
-	g_return_if_fail (group != NULL);
+	g_return_if_fail (GNM_IS_FUNC_GROUP (group));
 
 	if (func->fn_group == group)
 		return;
@@ -885,7 +884,7 @@ gnm_func_add (GnmFuncGroup *fn_group,
 {
 	GnmFunc *func;
 
-	g_return_val_if_fail (fn_group != NULL, NULL);
+	g_return_val_if_fail (GNM_IS_FUNC_GROUP (fn_group), NULL);
 	g_return_val_if_fail (desc != NULL, NULL);
 
 	func = g_object_new (GNM_FUNC_TYPE,
