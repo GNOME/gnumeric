@@ -37,7 +37,7 @@
 #include <sheet-style.h>
 #include <ranges.h>
 #include <parse-util.h>
-#include <style-font.h>
+#include <style.h>
 #include <goffice/goffice.h>
 
 #include <gsf/gsf-meta-names.h>

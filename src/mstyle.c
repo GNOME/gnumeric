@@ -13,7 +13,6 @@
 
 #include <sheet-style.h>
 #include <style-border.h>
-#include <style-font.h>
 #include <style-color.h>
 #include <style-conditions.h>
 #include <sheet-conditions.h>
@@ -1629,7 +1628,7 @@ gnm_style_get_font (GnmStyle const *style, PangoContext *context)
 		if (elem_is_set (style, MSTYLE_FONT_NAME))
 			name = gnm_style_get_font_name (style);
 		else
-			name = DEFAULT_FONT;
+			name = GNM_DEFAULT_FONT;
 
 		if (elem_is_set (style, MSTYLE_FONT_BOLD))
 			bold = gnm_style_get_font_bold (style);
@@ -1644,7 +1643,7 @@ gnm_style_get_font (GnmStyle const *style, PangoContext *context)
 		if (elem_is_set (style, MSTYLE_FONT_SIZE))
 			size = gnm_style_get_font_size (style);
 		else
-			size = DEFAULT_SIZE;
+			size = GNM_DEFAULT_FONT_SIZE;
 
 		((GnmStyle *)style)->font =
 			gnm_font_new (context, name, size, bold, italic);

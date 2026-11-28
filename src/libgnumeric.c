@@ -37,7 +37,7 @@
 #include <expr-name.h>
 #include <func.h>
 #include <print-info.h>
-#include <style-font.h>
+#include <style.h>
 #include <mstyle.h>
 #include <style-border.h>
 #include <style-color.h>

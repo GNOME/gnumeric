@@ -19,7 +19,7 @@
 #include <widgets/gnm-format-sel.h>
 #include <src/value.h>
 #include <src/gnm-format.h>
-#include <src/style-font.h>
+#include <src/style.h>
 
 static char *
 cb_generate_preview (GOFormatSel *gfs, PangoAttrList **attrs)

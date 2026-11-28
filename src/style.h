@@ -7,8 +7,44 @@
 
 G_BEGIN_DECLS
 
-#define DEFAULT_FONT "Sans"
-#define DEFAULT_SIZE 10.0
+#define GNM_DEFAULT_FONT "Sans"
+#define GNM_DEFAULT_FONT_SIZE 10.0
+
+struct GnmFont_ {
+	int	 ref_count;
+	char	*font_name;
+	double	 size_pts;
+	struct GnmGOFont_ {
+		GOFont const *font;
+		GOFontMetrics *metrics;
+	} go;
+	PangoContext *context;
+
+	unsigned int is_bold : 1;
+	unsigned int is_italic : 1;
+};
+
+GType    gnm_font_get_type (void);
+GnmFont *gnm_font_new   (PangoContext *context,
+			 char const *font_name,
+			 double size_pts, gboolean bold, gboolean italic);
+GnmFont *gnm_font_ref   (GnmFont *gfont);
+void     gnm_font_unref (GnmFont *gfont);
+guint    gnm_font_hash  (gconstpointer v);
+gint     gnm_font_equal (gconstpointer v, gconstpointer v2);
+
+GNM_VAR_DECL double gnm_font_default_width;
+
+int      gnm_font_override_codepage (gchar const *font_name);
+
+/****************************************************************/
+/* Internal */
+void     gnm_font_init	   (void);
+void	 gnm_font_shutdown (void);
+
+/****************************************************************/
+/* Internal : Deprecated : Wrong place */
+PangoContext *gnm_pango_context_get (void);
 
 /* Alignment definitions */
 /* Do not change these flags they are used as keys in the 1.0.x xml format.  */

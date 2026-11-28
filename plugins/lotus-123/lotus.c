@@ -24,7 +24,7 @@
 #include <ranges.h>
 #include <mstyle.h>
 #include <style-color.h>
-#include <style-font.h>
+#include <style.h>
 #include <parse-util.h>
 #include <sheet-style.h>
 #include <sheet-object-cell-comment.h>

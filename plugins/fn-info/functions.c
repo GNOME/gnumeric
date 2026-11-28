@@ -38,7 +38,6 @@
 #include <workbook.h>
 #include <gnm-format.h>
 #include <style.h>
-#include <style-font.h>
 #include <value.h>
 #include <expr.h>
 #include <sheet-style.h>

@@ -9,7 +9,6 @@
 #include <glib/gi18n-lib.h>
 #include <gnumeric.h>
 #include <style.h>
-#include <style-font.h>
 
 #include <gnm-format.h>
 #include <style-color.h>
@@ -127,12 +126,12 @@ style_font_new_simple (PangoContext *context,
 	GnmFont key;
 
 	if (font_name == NULL) {
-		g_warning ("font_name == NULL, using %s", DEFAULT_FONT);
-		font_name = DEFAULT_FONT;
+		g_warning ("font_name == NULL, using %s", GNM_DEFAULT_FONT);
+		font_name = GNM_DEFAULT_FONT;
 	}
 	if (size_pts <= 0) {
-		g_warning ("font_size <= 0, using %f", DEFAULT_SIZE);
-		size_pts = DEFAULT_SIZE;
+		g_warning ("font_size <= 0, using %f", GNM_DEFAULT_FONT_SIZE);
+		size_pts = GNM_DEFAULT_FONT_SIZE;
 	}
 
 	/* This cast does not mean we will change the name.  */
@@ -497,14 +496,14 @@ gnm_font_init (void)
 		g_warning ("Configured default font '%s %f' not available, trying fallback...",
 			   gnumeric_default_font_name, gnumeric_default_font_size);
 		gnumeric_default_font = style_font_new_simple (context,
-			DEFAULT_FONT, DEFAULT_SIZE, FALSE, FALSE);
+			GNM_DEFAULT_FONT, GNM_DEFAULT_FONT_SIZE, FALSE, FALSE);
 		if (gnumeric_default_font != NULL) {
 			g_free (gnumeric_default_font_name);
-			gnumeric_default_font_name = g_strdup (DEFAULT_FONT);
-			gnumeric_default_font_size = DEFAULT_SIZE;
+			gnumeric_default_font_name = g_strdup (GNM_DEFAULT_FONT);
+			gnumeric_default_font_size = GNM_DEFAULT_FONT_SIZE;
 		} else {
 			g_warning ("Fallback font '%s %f' not available, trying 'fixed'...",
-				   DEFAULT_FONT, DEFAULT_SIZE);
+				   GNM_DEFAULT_FONT, GNM_DEFAULT_FONT_SIZE);
 			gnumeric_default_font = style_font_new_simple (context,
 				"fixed", 10, FALSE, FALSE);
 			if (gnumeric_default_font != NULL) {

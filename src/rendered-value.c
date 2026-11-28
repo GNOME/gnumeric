@@ -28,7 +28,6 @@
 #include <cell.h>
 #include <style.h>
 #include <style-color.h>
-#include <style-font.h>
 #include <style-border.h>
 #include <sheet.h>
 #include <sheet-merge.h>

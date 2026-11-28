@@ -25,7 +25,6 @@
 #include <value.h>
 #include <ranges.h>
 #include <style.h>
-#include <style-font.h>
 #include <style-color.h>
 #include <pattern.h>
 #include <parse-util.h>

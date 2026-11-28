@@ -15,7 +15,7 @@
 #include <dependent.h>
 #include <gnm-format.h>
 #include <style-color.h>
-#include <style-font.h>
+#include <style.h>
 #include <parse-util.h>
 #include <cell.h>
 #include <value.h>

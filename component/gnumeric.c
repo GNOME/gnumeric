@@ -36,7 +36,7 @@
 #include <wbc-gtk-impl.h>
 #include <workbook-view.h>
 #include <workbook.h>
-#include <style-font.h>
+#include <style.h>
 
 #include <goffice/goffice.h>
 #include <goffice/component/goffice-component.h>

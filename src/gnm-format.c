@@ -29,7 +29,7 @@
 #include <goffice/goffice.h>
 #include <glib/gi18n-lib.h>
 #include <string.h>
-#include <style-font.h>
+#include <style.h>
 
 #define UTF8_NEWLINE "\xe2\x86\xa9" /* unicode U+21A9 */
 #define UTF8_NEWLINE_RTL "\xe2\x86\xaa" /* unicode U+21AA */

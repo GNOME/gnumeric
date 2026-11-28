@@ -41,7 +41,6 @@
 #include <sheet-view.h>
 #include <selection.h>
 #include <rendered-value.h>
-#include <style-font.h>
 
 #include <gsf/gsf-input.h>
 #include <gsf/gsf-input-textline.h>

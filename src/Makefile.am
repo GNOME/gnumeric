@@ -628,7 +628,6 @@ libspreadsheet_include_HEADERS =		\
 	style-border.h				\
 	style-color.h				\
 	style-conditions.h			\
-	style-font.h				\
 	style.h					\
 	undo.h					\
 	validation-combo.h			\

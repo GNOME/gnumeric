@@ -40,7 +40,7 @@
 #include <history.h>
 #include <func.h>
 #include <value.h>
-#include <style-font.h>
+#include <style.h>
 #include <gnm-format.h>
 #include <expr.h>
 #include <style-color.h>
