@@ -1743,44 +1743,24 @@ typedef struct {
 } WorkbookSheetStateSheet;
 
 struct WorkbookSheetState_ {
+	GObject base;
+
 	GSList *properties;
 	int n_sheets;
 	WorkbookSheetStateSheet *sheets;
-	unsigned ref_count;
 };
 
+static GObjectClass *workbook_sheet_state_parent_class;
 
-WorkbookSheetState *
-workbook_sheet_state_new (const Workbook *wb)
+typedef struct {
+	GObjectClass parent;
+} WorkbookSheetStateClass;
+
+static void
+workbook_sheet_state_finalize (GObject *obj)
 {
+	WorkbookSheetState *wss = WORKBOOK_SHEET_STATE (obj);
 	int i;
-	WorkbookSheetState *wss = g_new (WorkbookSheetState, 1);
-
-	wss->properties = go_object_properties_collect (G_OBJECT (wb));
-	wss->n_sheets = workbook_sheet_count (wb);
-	wss->sheets = g_new (WorkbookSheetStateSheet, wss->n_sheets);
-	for (i = 0; i < wss->n_sheets; i++) {
-		WorkbookSheetStateSheet *wsss = wss->sheets + i;
-		wsss->sheet = g_object_ref (workbook_sheet_by_index (wb, i));
-		wsss->properties = go_object_properties_collect (G_OBJECT (wsss->sheet));
-	}
-	wss->ref_count = 1;
-	return wss;
-}
-
-/**
- * workbook_sheet_state_unref:
- * @wss: (nullable) (transfer full): #WorkbookSheetState
- *
- * Decreases the reference count of @wss. If it reaches 0, the state is destroyed.
- **/
-void
-workbook_sheet_state_unref (WorkbookSheetState *wss)
-{
-	int i;
-
-	if (!wss || wss->ref_count-- > 1)
-		return;
 
 	go_object_properties_free (wss->properties);
 
@@ -1790,32 +1770,37 @@ workbook_sheet_state_unref (WorkbookSheetState *wss)
 		go_object_properties_free (wsss->properties);
 	}
 	g_free (wss->sheets);
-	g_free (wss);
+
+	workbook_sheet_state_parent_class->finalize (obj);
 }
 
-static WorkbookSheetState *
-workbook_sheet_state_ref (WorkbookSheetState *wss)
+static void
+workbook_sheet_state_class_init (WorkbookSheetStateClass *klass)
 {
-	wss->ref_count++;
-	return wss;
+	GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+
+	workbook_sheet_state_parent_class = g_type_class_peek_parent (gobject_class);
+	gobject_class->finalize = workbook_sheet_state_finalize;
 }
 
-/**
- * workbook_sheet_state_get_type:
- *
- * Returns: the GType for #WorkbookSheetState.
- **/
-GType
-workbook_sheet_state_get_type (void)
-{
-	static GType t = 0;
+GSF_CLASS (WorkbookSheetState, workbook_sheet_state,
+	   workbook_sheet_state_class_init, NULL, G_TYPE_OBJECT)
 
-	if (t == 0) {
-		t = g_boxed_type_register_static ("WorkbookSheetState",
-			 (GBoxedCopyFunc)workbook_sheet_state_ref,
-			 (GBoxedFreeFunc)workbook_sheet_state_unref);
+WorkbookSheetState *
+workbook_sheet_state_new (const Workbook *wb)
+{
+	int i;
+	WorkbookSheetState *wss = g_object_new (WORKBOOK_SHEET_STATE_TYPE, NULL);
+
+	wss->properties = go_object_properties_collect (G_OBJECT (wb));
+	wss->n_sheets = workbook_sheet_count (wb);
+	wss->sheets = g_new (WorkbookSheetStateSheet, wss->n_sheets);
+	for (i = 0; i < wss->n_sheets; i++) {
+		WorkbookSheetStateSheet *wsss = wss->sheets + i;
+		wsss->sheet = g_object_ref (workbook_sheet_by_index (wb, i));
+		wsss->properties = go_object_properties_collect (G_OBJECT (wsss->sheet));
 	}
-	return t;
+	return wss;
 }
 
 /**

@@ -93,9 +93,12 @@ GnmSheetSize const *workbook_get_sheet_size (Workbook const *wb);
 void workbook_attach_view (WorkbookView *wbv);
 void workbook_detach_view (WorkbookView *wbv);
 
+#define WORKBOOK_SHEET_STATE_TYPE  (workbook_sheet_state_get_type ())
+#define WORKBOOK_SHEET_STATE(obj)  (G_TYPE_CHECK_INSTANCE_CAST ((obj), WORKBOOK_SHEET_STATE_TYPE, WorkbookSheetState))
+#define IS_WORKBOOK_SHEET_STATE(o) (G_TYPE_CHECK_INSTANCE_TYPE ((o), WORKBOOK_SHEET_STATE_TYPE))
+
 GType workbook_sheet_state_get_type (void);
 WorkbookSheetState *workbook_sheet_state_new (Workbook const *wb);
-void workbook_sheet_state_unref (WorkbookSheetState *wss);
 void workbook_sheet_state_restore (Workbook *wb, WorkbookSheetState const *wss);
 int workbook_sheet_state_size	(WorkbookSheetState const *wss);
 char *workbook_sheet_state_diff (WorkbookSheetState const *wss_a,
