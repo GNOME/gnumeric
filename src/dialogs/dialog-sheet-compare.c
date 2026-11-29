@@ -1,7 +1,7 @@
 /*
  * dialog-sheet-compare.c: Dialog to compare two sheets.
  *
- * (C) Copyright 2018 Morten Welinder (terra@gnome.org)
+ * (C) Copyright 2018-2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -6,6 +6,7 @@
  *        Morten Welinder (UTF-8).
  *
  * (C) Copyright 2000, 2001 by Jukka-Pekka Iivonen <iivonen@iki.fi>
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

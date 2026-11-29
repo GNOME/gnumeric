@@ -3,6 +3,7 @@
  *          register the psiconv plugin.
  *
  * Copyright (C) 2000 Frodo Looijaard (frodol@hdds.nl)
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as

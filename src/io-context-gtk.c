@@ -7,6 +7,7 @@
  *	Jon K Hellan <hellan@acm.org>
  *
  * (C) 2002 Jon K Hellan
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  */
 #include <gnumeric-config.h>
 #include <gnumeric.h>

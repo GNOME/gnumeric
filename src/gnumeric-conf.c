@@ -5,7 +5,7 @@
  *	Andreas J. Guelzow <aguelzow@pyrshep.ca>
  *
  * (C) Copyright 2002-2005 Andreas J. Guelzow <aguelzow@pyrshep.ca>
- * (C) Copyright 2009-2011 Morten Welinder <terra@gnome.org>
+ * (C) Copyright 2009-2026 Morten Welinder <terra@gnome.org>
  *
  * Introduced the concept of "node" and implemented the win32 backend
  * by Ivan, Wong Yat Cheung <email@ivanwong.info>, 2005

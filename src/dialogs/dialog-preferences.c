@@ -6,6 +6,7 @@
  *
  * (C) Copyright 2000-2002 Jody Goldberg <jody@gnome.org>
  * (C) Copyright 2003-2004 Andreas J. Guelzow <aguelzow@taliesin.ca>
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -7,6 +7,7 @@
  *
  * (C) 1998-2001 Michael Meeks
  * (C) 2002-2005 Jody Goldberg
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  */
 
 #include <gnumeric-config.h>

@@ -2,8 +2,8 @@
  * tabulate.c:
  *
  * Authors:
- *   COPYRIGHT (C) 2003 Morten Welinder (terra@gnome.org)
- *   COPYRIGHT (C) 2003 Andreas J. Guelzow  <aguelzow@taliesin.ca>
+ *   Copyright (C) 2003-2026 Morten Welinder (terra@gnome.org)
+ *   Copyright (C) 2003 Andreas J. Guelzow  <aguelzow@taliesin.ca>
  *
  *
  * This program is free software; you can redistribute it and/or modify

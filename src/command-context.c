@@ -2,6 +2,7 @@
  * command-context.c: Gnumeric specific extensions to GOCmdContext
  *
  * Copyright (C) 1999-2005 Jody Goldberg (jody@gnome.org)
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as

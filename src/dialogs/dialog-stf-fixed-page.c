@@ -2,7 +2,7 @@
  * dialog-stf-fixed-page.c : Controls the widgets on the fixed page of the dialog (fixed-width page that is)
  *
  * Copyright 2001 Almer S. Tigelaar <almer@gnome.org>
- * Copyright 2003 Morten Welinder <terra@gnome.org>
+ * Copyright 2003-2026 Morten Welinder <terra@gnome.org>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

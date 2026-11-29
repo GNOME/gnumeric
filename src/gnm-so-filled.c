@@ -2,6 +2,7 @@
  * gnm-so-filled.c: Boxes, Ovals and Polygons
  *
  * Copyright (C) 2004-2006 Jody Goldberg (jody@gnome.org)
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as

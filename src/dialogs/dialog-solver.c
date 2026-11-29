@@ -5,7 +5,7 @@
  *  Jukka-Pekka Iivonen <iivonen@iki.fi>
  *
  * (C) Copyright 2000, 2002 by Jukka-Pekka Iivonen <iivonen@iki.fi>
- * (C) Copyright 2009-2013 Morten Welinder (terra@gnome.org)
+ * (C) Copyright 2009-2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

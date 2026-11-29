@@ -2,7 +2,7 @@
  * dialog-autofilter.c:  A pair of dialogs for autofilter conditions
  *
  * (c) Copyright 2002 Jody Goldberg <jody@gnome.org>
- * (C) Copyright 2024 Morten Welinder <terra@gnome.org>
+ * (C) Copyright 2024-2026 Morten Welinder <terra@gnome.org>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as

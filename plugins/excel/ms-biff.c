@@ -7,7 +7,7 @@
  *
  * (C) 1998-2001 Michael Meeks
  * (C) 2002-2005 Jody Goldberg
- * (C) 2016 Morten Welinder
+ * (C) 2016-2026 Morten Welinder
  **/
 
 #include <gnumeric-config.h>

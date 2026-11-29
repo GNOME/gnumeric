@@ -10,6 +10,7 @@
  *
  * (C) 1998-2001 Michael Meeks
  * (C) 2002-2005 Jody Goldberg
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  **/
 #define FORMULA_PTG_EXPR		0x01
 #define FORMULA_PTG_TBL			0x02

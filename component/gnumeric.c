@@ -3,6 +3,7 @@
  * gnumeric.c
  *
  * Copyright (C) 2006-2010
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * Developed by Jean Bréfort <jean.brefort@normalesup.org>
  *

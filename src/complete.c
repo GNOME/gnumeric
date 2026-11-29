@@ -17,6 +17,7 @@
  *
  *
  * (C) 2000-2001 Ximain Inc.
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  */
 #include <gnumeric-config.h>
 #include <gnumeric.h>

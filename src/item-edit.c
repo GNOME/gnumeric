@@ -2,6 +2,7 @@
  * item-edit.c : Edit facilities for worksheets.
  *
  * (C) 1999-2004 Miguel de Icaza & Jody Goldberg
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * This module provides:
  *   * Integration of an in-sheet text editor (GtkEntry) with the Workbook

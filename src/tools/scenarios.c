@@ -2,7 +2,7 @@
  * scenarios.c:
  *
  * (C) Copyright 2003 by Jukka-Pekka Iivonen <jiivonen@hutcs.cs.hut.fi>
- * (C) Copyright 2009 by Morten Welinder <terra@gnome.org>
+ * (C) Copyright 2009-2026 by Morten Welinder <terra@gnome.org>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

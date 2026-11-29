@@ -2,6 +2,7 @@
  * dialog-so-styled.c: Pref dialog for objects with a GOStyle 'style' property
  *
  * Copyright (C) 2004 Jody Goldberg (jody@gnome.org)
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as

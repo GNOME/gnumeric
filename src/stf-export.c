@@ -4,6 +4,7 @@
  *
  * Copyright (C) Almer. S. Tigelaar.
  * EMail: almer1@dds.nl or almer-t@bigfoot.com
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * Based on the csv-io.c plugin by:
  *   Miguel de Icaza <miguel@gnu.org>

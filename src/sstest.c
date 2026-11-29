@@ -1,7 +1,7 @@
 /*
  * sstest.c: Test code for Gnumeric
  *
- * Copyright (C) 2009,2017 Morten Welinder (terra@gnome.org)
+ * Copyright (C) 2009-2026 Morten Welinder (terra@gnome.org)
  */
 #include <gnumeric-config.h>
 #include <gnumeric.h>

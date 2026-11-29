@@ -5,7 +5,7 @@
  *	JP Rosevear <jpr@arcavia.com>
  *
  * (C) 2000 JP Rosevear
- * (C) 2000 Morten Welinder
+ * (C) 2000-2026 Morten Welinder
  */
 #include <gnumeric-config.h>
 #include <gnumeric.h>

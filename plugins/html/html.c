@@ -5,7 +5,7 @@
  * EMail: thron@gmx.de
  * Copyright (c) 2001-2013 Andreas J. Guelzow
  * EMail: aguelzow@pyrshep.ca
- * Copyright 2023 Morten Welinder <terra@gnone.org>
+ * Copyright 2023-2026 Morten Welinder <terra@gnone.org>
  *
  * Contributors :
  *   Almer. S. Tigelaar <almer1@dds.nl>

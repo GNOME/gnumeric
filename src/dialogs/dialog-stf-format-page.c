@@ -2,7 +2,7 @@
  * dialog-stf-format-page.c : Controls the widgets on the format page of the dialog
  *
  * Copyright 2001 Almer S. Tigelaar <almer@gnome.org>
- * Copyright 2003 Morten Welinder <terra@gnome.org>
+ * Copyright 2003-2026 Morten Welinder <terra@gnome.org>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -4,7 +4,7 @@
  * Author:
  *     Miguel de Icaza (miguel@kernel.org)
  *     Jody Goldberg   (jody@gnome.org)
- *     Copyright 2015 by Morten Welinder (terra@gnome.org).
+ *     Copyright 2015-2026 by Morten Welinder (terra@gnome.org).
  */
 
 #include <gnumeric-config.h>

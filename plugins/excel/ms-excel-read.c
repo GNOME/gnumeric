@@ -7,7 +7,7 @@
  *
  * (C) 1998-2001 Michael Meeks
  * (C) 2002-2008 Jody Goldberg
- * (C) 2013-2013 Morten Welinder
+ * (C) 2013-2026 Morten Welinder
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as

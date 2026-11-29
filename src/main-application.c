@@ -7,6 +7,7 @@
  *   Jody Goldberg <jody@gnome.org>
  *
  * Copyright (C) 2002-2004, Jon Kåre Hellan
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  */
 
 #include <gnumeric-config.h>

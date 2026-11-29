@@ -2,7 +2,7 @@
  * commands.c: Handlers to undo & redo commands
  *
  * Copyright (C) 1999-2008 Jody Goldberg (jody@gnome.org)
- * Copyright (C) 2002-2008 Morten Welinder (terra@gnome.org)
+ * Copyright (C) 2002-2026 Morten Welinder (terra@gnome.org)
  *
  * Contributors : Almer S. Tigelaar (almer@gnome.org)
  *                Andreas J. Guelzow (aguelzow@taliesin.ca)

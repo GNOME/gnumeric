@@ -2,6 +2,7 @@
  * gnm-so-anchor-mode-chooser.h
  *
  * Copyright (C) 2015 Jean Bréfort <jean.brefort@normalesup.org>
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as

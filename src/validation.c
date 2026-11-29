@@ -2,6 +2,7 @@
  * validation.c: Implementation of validation.
  *
  * Copyright (C) Jody Goldberg <jody@gnome.org>
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * based on work by
  *	 Almer S. Tigelaar <almer@gnome.org>

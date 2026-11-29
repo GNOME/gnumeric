@@ -2,6 +2,7 @@
  * sc.c - file import of SC/xspread files
  * Copyright 1999 Jeff Garzik <jgarzik@mandrakesoft.com>
  * Copyright (C) 2010 Andreas J. Guelzow <aguelzow@pyrshep.ca> All Rights Reserved
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * With some code from sylk.c
  * This program is free software; you can redistribute it and/or

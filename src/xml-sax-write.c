@@ -3,7 +3,7 @@
  *			like wrappers in libgsf
  *
  * Copyright (C) 2003-2007 Jody Goldberg (jody@gnome.org)
- * Copyright (C) 2024 Morten Welinder <terra@gnome.org>
+ * Copyright (C) 2024-2026 Morten Welinder <terra@gnome.org>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as

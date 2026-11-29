@@ -5,6 +5,7 @@
  *    Jody Goldberg (jody@gnome.org)
  *
  * (C) 1999-2005 Jody Goldberg
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  **/
 
 #ifndef GNM_MS_CHART_H_

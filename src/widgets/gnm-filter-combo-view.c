@@ -2,6 +2,7 @@
  * gnm-filter-combo-view.c: the autofilter combo box for the goffice canvas
  *
  * Copyright (C) 2006 Jody Goldberg (jody@gnome.org)
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as

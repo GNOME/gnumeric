@@ -1,7 +1,7 @@
 /*
  * gnm-notebook.h: Implements a button-only notebook.
  *
- * Copyright (c) 2008 Morten Welinder <terra@gnome.org>
+ * Copyright (c) 2008-2026 Morten Welinder <terra@gnome.org>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -2,6 +2,7 @@
  * psiconv-read.c : Routines to read Psion 5 series Sheet files
  *
  * Copyright (C) 2001 Frodo Looijaard (frodol@dds.nl)
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as

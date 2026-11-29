@@ -1,7 +1,7 @@
 /* format.c - attempts to emulate excel's number formatting ability.
  *
  * Copyright (C) 1998 Chris Lahey, Miguel de Icaza
- * Copyright (C) 2006-2007 Morten Welinder (terra@gnome.org)
+ * Copyright (C) 2006-2026 Morten Welinder (terra@gnome.org)
  *
  * Redid the format parsing routine to make it accept more of the Excel
  * formats.  The number rendeing code from Chris has not been touched,

@@ -5,6 +5,7 @@
  *	Jon K Hellan <hellan@acm.org>
  *
  * (C) 2002-2005 Jon K Hellan
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  */
 #include <gnumeric-config.h>
 #include <glib/gi18n-lib.h>

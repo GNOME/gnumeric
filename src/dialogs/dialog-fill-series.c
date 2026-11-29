@@ -6,6 +6,7 @@
  *
  * Copyright (C) 2003  Jukka-Pekka Iivonen (jiivonen@hutcs.cs.hut.fi)
  * Copyright (C) Andreas J. Guelzow (aguelzow@taliesin.ca)
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

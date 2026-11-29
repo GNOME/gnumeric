@@ -2,7 +2,7 @@
  * gnm-command-impl.h :
  *
  * Copyright (C) 1999-2008 Jody Goldberg (jody@gnome.org)
- * Copyright (C) 2002-2008 Morten Welinder (terra@gnome.org)
+ * Copyright (C) 2002-2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as

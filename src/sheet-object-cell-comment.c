@@ -2,6 +2,7 @@
  * sheet-object-cell-comment.c: A SheetObject to support cell comments.
  *
  * Copyright (C) 2000-2004 Jody Goldberg (jody@gnome.org)
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as

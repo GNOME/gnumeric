@@ -8,6 +8,7 @@
  * to find performance hot-spots (if you bump SEARCH_STEPS to gnm_sheet_get_max_rows (sheet)/2)
  *
  * (C) 2000-2001 Ximian, Inc.
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  */
 #include <gnumeric-config.h>
 #include <gnumeric.h>

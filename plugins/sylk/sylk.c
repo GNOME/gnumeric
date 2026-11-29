@@ -3,6 +3,7 @@
  *
  * Jody Goldberg   <jody@gnome.org>
  * Copyright (C) 2003-2007 Jody Goldberg (jody@gnome.org)
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * Miguel de Icaza <miguel@gnu.org>
  * Based on work by

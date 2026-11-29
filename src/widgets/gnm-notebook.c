@@ -1,7 +1,7 @@
 /*
  * gnm-notebook.c: Implements a button-only notebook.
  *
- * Copyright (c) 2008 Morten Welinder <terra@gnome.org>
+ * Copyright (c) 2008-2026 Morten Welinder <terra@gnome.org>
  * Copyright notices for included gtknotebook.c, see below.
  *
  * This program is free software; you can redistribute it and/or modify

@@ -7,7 +7,7 @@
  *    Jody Goldberg  (jody@gnome.org)
  *    Morten Welinder (terra@gnome.org)
  *
- * (C) 1998-2014 Michael Meeks, Jon K Hellan, Jody Goldberg, Morten Welinder
+ * (C) 1998-2026 Michael Meeks, Jon K Hellan, Jody Goldberg, Morten Welinder
  **/
 
 /*

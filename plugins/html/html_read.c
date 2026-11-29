@@ -7,6 +7,7 @@
  * EMail: aguelzow@taliesin.ca
  * Copyright (c) 2002 Jody Goldberg
  * EMail: jody@gnome.org
+ * Copyright (C) 2026 Morten Welinder (terra@gnome.org)
  *
  * Contributors :
  *   Almer S. Tigelaar <almer1@dds.nl>
