@@ -47,6 +47,10 @@
 #define LOTUS_SYSTEMRANGE            0xa
 #define LOTUS_ZEROFORCE              0xb
 #define LOTUS_SORTKEY_DIR            0xc
+#define LOTUS_DATAFILLNUMS           0xe     /* wk3,wk4; NUMBER in wk1/2 */
+#define LOTUS_PRINTMAIN              0xf     /* wk3,wk4; LABEL in wk1/2 */
+#define LOTUS_GRAPHMAIN              0x11    /* wk3,wk4 */
+#define LOTUS_GRAPHSTRING            0x12    /* wk3,wk4 */
 #define LOTUS_FORMAT                 0x13
 #define LOTUS_ERRCELL                0x14
 #define LOTUS_NACELL                 0x15
@@ -57,7 +61,9 @@
 #define LOTUS_FORMULASTRING          0x1a    /* wk3,wk4 */
 #define LOTUS_STYLE                  0x1b
 #define LOTUS_DTLABELMISC            0x1c
+#define LOTUS_DTLABELCELL            0x1d    /* wk3,wk4; KRANGE1 in wk1/2 */
 #define LOTUS_CPA                    0x1f
+#define LOTUS_QUERY                  0x21    /* wk3,wk4 */
 #define LOTUS_NAMED_SHEET            0x23
 #define LOTUS_PACKED_NUMBER          0x25
 #define LOTUS_CELL_COMMENT           0x26

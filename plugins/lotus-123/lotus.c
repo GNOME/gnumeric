@@ -1991,6 +1991,73 @@ lotus_new_string (guint8 const *data, int def_group)
 		(lotus_get_lmbcs (data, strlen (CU2C (data)), def_group));
 }
 
+typedef struct {
+	int sheet;
+	int first_block;
+	int count;
+	int src_sheet;
+	int src_block;
+} LotusBlockDup;
+
+/* Copy one 64-row block's styles to a run of destination blocks.  */
+static void
+apply_block_dups (Workbook *wb, GArray *block_dups)
+{
+	unsigned i;
+
+	for (i = 0; i < block_dups->len; i++) {
+		LotusBlockDup const *bd = &g_array_index (block_dups, LotusBlockDup, i);
+		Sheet *sheet, *src_sheet;
+		GnmRange src;
+		GnmStyleList *styles;
+		GnmCellPos cp;
+		int src_row, dst_row, j;
+
+		if (bd->count < 1 || bd->first_block < 1 || bd->src_block < 1)
+			continue;
+
+		sheet = workbook_sheet_by_index (wb, bd->sheet);
+		src_sheet = workbook_sheet_by_index (wb, bd->src_sheet);
+		if (!sheet || !src_sheet)
+			continue;
+
+		src_row = (bd->src_block - 1) * 64;
+		dst_row = (bd->first_block - 1) * 64;
+		if (src_row + 63 >= gnm_sheet_get_max_rows (src_sheet))
+			continue;
+
+		/* Snapshot once: the source block may be in the destination run.  */
+		range_init_rows (&src, src_sheet, src_row, src_row + 63);
+		styles = sheet_style_get_range (src_sheet, &src);
+		if (!styles)
+			continue;
+
+		cp.col = 0;
+		for (j = 0; j < bd->count; j++, dst_row += 64) {
+			if (dst_row + 63 >= gnm_sheet_get_max_rows (sheet))
+				break;
+			cp.row = dst_row;
+			sheet_style_set_list (sheet, &cp, styles, NULL, NULL);
+		}
+		sheet_style_list_free (styles);
+	}
+}
+
+/* Apply a worksheet's global format to cells that have no explicit format.  */
+static void
+apply_global_format (gpointer key, GnmCell *cell, GnmStyle *style)
+{
+	GnmStyle const *cell_style = gnm_cell_get_effective_style (cell);
+
+	(void)key;
+
+	if (cell_style &&
+	    go_format_is_general (gnm_style_get_format (cell_style)))
+		sheet_style_apply_pos (cell->base.sheet,
+				       cell->pos.col, cell->pos.row,
+				       gnm_style_ref (style));
+}
+
 static gboolean
 lotus_read_new (LotusState *state, record_t *r)
 {
@@ -2000,6 +2067,10 @@ lotus_read_new (LotusState *state, record_t *r)
 	int rllsize = bigrll ? 4 : 2;
 	LotusRLDB *rldb = NULL;
 	int rldb_type = 0;
+	GHashTable *global_formats = g_hash_table_new_full
+		(g_direct_hash, g_direct_equal, NULL, g_free);
+	GArray *block_dups = g_array_new (FALSE, FALSE, sizeof (LotusBlockDup));
+	int sheetnum;
 
 	state->style_pool = g_hash_table_new_full
 		(g_direct_hash,
@@ -2103,7 +2174,22 @@ lotus_read_new (LotusState *state, record_t *r)
 				break;
 			}
 
-			case 1: // GBLFMT
+			case 1: CHECK_RECORD_SIZE (>= 12) { // GBLFMT
+				int sh = r->data[0];
+				guint32 frmt = GSF_LE_GET_GUINT32 (r->data + 4);
+				int zero_suppress = GSF_LE_GET_GUINT16 (r->data + 10);
+				Sheet *sheet = lotus_get_sheet (state->wb, sh);
+
+				g_hash_table_insert (global_formats,
+						     GUINT_TO_POINTER ((guint)sh),
+						     lotus_format_string (frmt));
+				/* Lotus has a global zero string; Gnumeric only
+				 * has this per-sheet on/off switch.  */
+				g_object_set (sheet, "display-zeros",
+					      zero_suppress == 0, NULL);
+				break;
+			}
+
 			default:
 				g_printerr ("Unknown format record 0x%x/%02x of length %d.\n",
 					 r->type, subtype, r->len);
@@ -2301,6 +2387,21 @@ lotus_read_new (LotusState *state, record_t *r)
 				break;
 			}
 
+			case 0x177a: CHECK_RECORD_SIZE (== 7) { // Format block duplicate
+				LotusBlockDup bd;
+
+				bd.sheet = r->data[2];
+				bd.first_block = r->data[3];
+				bd.count = r->data[4];
+				bd.src_sheet = r->data[5];
+				bd.src_block = r->data[6];
+				g_array_append_val (block_dups, bd);
+
+				(void)lotus_get_sheet (state->wb, bd.sheet);
+				(void)lotus_get_sheet (state->wb, bd.src_sheet);
+				break;
+			}
+
 			default:
 				g_printerr ("Unknown style record 0x%x/%04x of length %d.\n",
 					 r->type, subtype,
@@ -2314,6 +2415,14 @@ lotus_read_new (LotusState *state, record_t *r)
 			case 0x0ff0: // Text style
 			case 0x0ffa: // Style pool
 			case 0x32e7: // Named style
+			case 0x2a30: // Extended chart main
+			case 0x2a31: // Chart series
+			case 0x2a32: // Chart series legend
+			case 0x2a33: // Chart series font
+			case 0x2a34: // Chart font
+			case 0x2a35: // Chart style
+			case 0x2a36: // Chart pie slice position
+			case 0x2a37: // Chart pie slice style
 				break;
 			}
 			break;
@@ -2547,10 +2656,16 @@ lotus_read_new (LotusState *state, record_t *r)
 		case LOTUS_CALCORDER:
 		case LOTUS_USER_RANGE:
 		case LOTUS_SYSTEMRANGE:
+		case LOTUS_DATAFILLNUMS:
+		case LOTUS_PRINTMAIN:
+		case LOTUS_GRAPHMAIN:
+		case LOTUS_GRAPHSTRING:
 		case LOTUS_ZEROFORCE:
 		case LOTUS_SORTKEY_DIR:
 		case LOTUS_DTLABELMISC:
+		case LOTUS_DTLABELCELL:
 		case LOTUS_CPA:
+		case LOTUS_QUERY:
 		case LOTUS_PERSISTENT_ID:
 		case LOTUS_WINDOW:
 		case LOTUS_BEGIN_OBJECT:
@@ -2592,6 +2707,30 @@ lotus_read_new (LotusState *state, record_t *r)
 
 	if (workbook_sheet_count (state->wb) < 1)
 		result = FALSE;
+
+	apply_block_dups (state->wb, block_dups);
+	g_array_unref (block_dups);
+
+	for (sheetnum = 0; sheetnum < workbook_sheet_count (state->wb); sheetnum++) {
+		Sheet *sheet;
+		GnmStyle *style;
+		char const *fmt = g_hash_table_lookup
+			(global_formats, GUINT_TO_POINTER ((guint)sheetnum));
+
+		if (!fmt || !*fmt || !strcmp (fmt, "General"))
+			continue;
+
+		sheet = workbook_sheet_by_index (state->wb, sheetnum);
+		if (!sheet)
+			continue;
+
+		style = gnm_style_new ();
+		gnm_style_set_format_text (style, fmt);
+		sheet_cell_foreach (sheet, (GHFunc)apply_global_format, style);
+		gnm_style_unref (style);
+	}
+
+	g_hash_table_destroy (global_formats);
 
 	if (rldb) {
 		if (lotus_rldb_full (rldb))
