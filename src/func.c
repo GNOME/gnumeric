@@ -58,6 +58,7 @@ static GnmFuncGroup *unknown_cat;
 
 static GHashTable *functions_by_name;
 static GHashTable *functions_by_localized_name;
+static gboolean must_update_localization = FALSE;
 
 static GnmFunc    *fn_if;
 
@@ -79,6 +80,7 @@ gnm_func_init_ (void)
 	/* FIXME: ascii???  */
 	functions_by_localized_name =
 		g_hash_table_new (go_ascii_strcase_hash, go_ascii_strcase_equal);
+	must_update_localization = FALSE;
 
 	gnm_func_builtin_init ();
 
@@ -634,14 +636,17 @@ GnmFunc *
 gnm_func_lookup_localized (char const *name, Workbook *scope)
 {
 	GnmFunc *fd;
-	GHashTableIter hiter;
-	gpointer value;
 
-	/* Must localize all function names.  */
-	g_hash_table_iter_init (&hiter, functions_by_name);
-	while (g_hash_table_iter_next (&hiter, NULL, &value)) {
-		GnmFunc *fd = value;
-		(void)gnm_func_get_name (fd, TRUE);
+	if (must_update_localization) {
+		GHashTableIter hiter;
+		gpointer value;
+
+		g_hash_table_iter_init (&hiter, functions_by_name);
+		while (g_hash_table_iter_next (&hiter, NULL, &value)) {
+			GnmFunc *fd = value;
+			(void)gnm_func_get_name (fd, TRUE);
+		}
+		must_update_localization = FALSE;
 	}
 
 	fd = g_hash_table_lookup (functions_by_localized_name, name);
@@ -902,9 +907,11 @@ gnm_func_add (GnmFuncGroup *fn_group,
 
 	gnm_func_set_function_group (func, fn_group);
 
-	if (!(func->flags & GNM_FUNC_IS_WORKBOOK_LOCAL))
+	if (!(func->flags & GNM_FUNC_IS_WORKBOOK_LOCAL)) {
 		g_hash_table_insert (functions_by_name,
 				     (gpointer)(func->name), func);
+		must_update_localization = TRUE;
+	}
 
 	return func;
 }
