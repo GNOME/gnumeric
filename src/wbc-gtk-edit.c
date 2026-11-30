@@ -50,6 +50,7 @@
 #include <widgets/gnm-expr-entry.h>
 #include <gui-util.h>
 #include <command-context.h>
+#include <gutils.h>
 
 #include <goffice/goffice.h>
 #include <glib/gi18n-lib.h>
@@ -81,6 +82,191 @@ wbcg_auto_complete_destroy (WBCGtk *wbcg)
 	}
 
 	wbcg->auto_completing = FALSE;
+}
+
+
+static ValidationStatus
+wbcg_do_validation (WBCGtk *wbcg, const char *txt, GnmParsePos *pp,
+		    GnmExprTop const *texpr, WBCEditResult result, GSList *selection,
+		    gboolean *showed_dialog)
+{
+	WorkbookControl *wbc = GNM_WBC (wbcg);
+	Sheet *sheet = wbcg->editing_sheet;
+	WorkbookView *wbv = wb_control_view (wbc);
+	SheetView *sv = sheet_get_view (sheet, wbv);
+	GOUndo *u = NULL;
+	ValidationStatus valid = GNM_VALIDATION_STATUS_VALID;
+	gboolean any_validation = FALSE;
+	static int debug_validation = -1;
+
+	if (debug_validation < 0)
+		debug_validation = gnm_debug_flag ("validation");
+
+	// A quick check whether there are any validations (or input messages)
+	// at all in the selection.  Most often there aren't any.
+	for (GSList *l = selection; l && !any_validation; l = l->next) {
+		GnmRange const *r = l->data;
+		GnmStyleList *sl = sheet_style_collect_validations (sheet, r);
+		any_validation = (sl != NULL);
+		sheet_style_list_free (sl);
+	}
+	if (!any_validation) {
+		if (debug_validation)
+			g_printerr ("No validations\n");
+		return valid;
+	}
+
+	// We need to save the information that we will temporarily overwrite
+	// We then assign the information. No need to worry about formatting
+	// Finally we can check the validation!
+
+	switch (result) {
+	case (WBC_EDIT_ACCEPT_RANGE): {
+		GSList *l;
+
+		for (l = selection; l != NULL; l = l->next) {
+			GnmRange const *r = l->data;
+			u = go_undo_combine (u, clipboard_copy_range_undo (sheet, r));
+		}
+		for (l = selection; l != NULL; l = l->next) {
+			GnmRange const *r = l->data;
+			gboolean sd;
+			/* We do this separately since there may be overlap between ranges */
+			sheet_range_set_text (pp, r, txt);
+			valid =	gnm_validation_eval_range (wbc, sheet, &sv->edit_pos, r,
+							   &sd);
+			if (sd && showed_dialog)
+				*showed_dialog = TRUE;
+			if (valid != GNM_VALIDATION_STATUS_VALID)
+				break;
+		}
+		break;
+	}
+	case (WBC_EDIT_ACCEPT_ARRAY): {
+		GnmRange const *r = selection->data;
+		gboolean sd;
+
+		u = go_undo_combine (u,  clipboard_copy_range_undo (sheet, r));
+		if (texpr) {
+			gnm_expr_top_ref (texpr);
+			gnm_cell_set_array_formula (sheet,
+						    r->start.col, r->start.row,
+						    r->end.col, r->end.row,
+						    texpr);
+			sheet_region_queue_recalc (sheet, r);
+		}
+		valid =	gnm_validation_eval_range (wbc, sheet, &sv->edit_pos, r,
+						   &sd);
+		if (sd && showed_dialog)
+			*showed_dialog = TRUE;
+		break;
+	}
+	case (WBC_EDIT_ACCEPT_WO_AC):
+	case (WBC_EDIT_ACCEPT): {
+		GnmRange r;
+		GnmStyle const *mstyle;
+		GnmCell *cell;
+
+		range_init_cellpos (&r, &sv->edit_pos);
+		u = clipboard_copy_range_undo (sheet, &r);
+
+		cell = sheet_cell_fetch (sheet,
+					 sv->edit_pos.col,
+					 sv->edit_pos.row);
+		sheet_cell_set_text (cell, txt, wbcg->edit_line.markup);
+		mstyle = sheet_style_get (sheet, sv->edit_pos.col, sv->edit_pos.row);
+		valid = gnm_validation_eval (wbc, mstyle, sheet, &sv->edit_pos, showed_dialog);
+		break;
+	}
+	case (WBC_EDIT_REJECT):
+	default:
+		/* We should not be able to get here! */
+		break;
+	}
+
+	go_undo_undo (u);
+	g_object_unref (u);
+
+	if (debug_validation) {
+		g_printerr ("Validation result: %d\n", valid);
+	}
+
+	return valid;
+}
+
+static void
+wbcg_stop_editing (WBCGtk *wbcg)
+{
+	WorkbookControl *wbc = GNM_WBC (wbcg);
+	Sheet *sheet = wbcg->editing_sheet;
+
+	wbcg->editing = FALSE;
+	wbcg->editing_sheet = NULL;
+	wbcg->editing_cell = NULL;
+
+	if (wbcg->edit_line.guru != NULL) {
+		GtkWidget *w = wbcg->edit_line.guru;
+		wbcg_detach_guru (wbcg);
+		gtk_widget_destroy (w);
+	}
+
+	if (wbcg->edit_line.signal_insert) {
+		g_signal_handler_disconnect (wbcg_get_entry (wbcg),
+					     wbcg->edit_line.signal_insert);
+		wbcg->edit_line.signal_insert = 0;
+	}
+	if (wbcg->edit_line.signal_delete) {
+		g_signal_handler_disconnect (wbcg_get_entry (wbcg),
+					     wbcg->edit_line.signal_delete);
+		wbcg->edit_line.signal_delete = 0;
+	}
+	if (wbcg->edit_line.signal_cursor_pos) {
+		g_signal_handler_disconnect (wbcg_get_entry (wbcg),
+					     wbcg->edit_line.signal_cursor_pos);
+		wbcg->edit_line.signal_cursor_pos = 0;
+	}
+	if (wbcg->edit_line.signal_selection_bound) {
+		g_signal_handler_disconnect (wbcg_get_entry (wbcg),
+					     wbcg->edit_line.signal_selection_bound);
+		wbcg->edit_line.signal_selection_bound = 0;
+	}
+
+	if (wbcg->edit_line.cell_attrs != NULL) {
+		pango_attr_list_unref (wbcg->edit_line.cell_attrs);
+		wbcg->edit_line.cell_attrs = NULL;
+	}
+
+	if (wbcg->edit_line.markup) {
+		pango_attr_list_unref (wbcg->edit_line.markup);
+		wbcg->edit_line.markup = NULL;
+	}
+
+	if (wbcg->edit_line.full_content != NULL) {
+		pango_attr_list_unref (wbcg->edit_line.full_content);
+		wbcg->edit_line.full_content = NULL;
+	}
+
+	if (wbcg->edit_line.cur_fmt) {
+		pango_attr_list_unref (wbcg->edit_line.cur_fmt);
+		wbcg->edit_line.cur_fmt = NULL;
+	}
+
+	/* set pos to 0, to ensure that if we start editing by clicking on the
+	 * editline at the last position, we'll get the right style feedback */
+	gtk_editable_set_position ((GtkEditable *) wbcg_get_entry (wbcg), 0);
+
+	wb_control_update_action_sensitivity (wbc);
+
+	if (!sheet->workbook->during_destruction) {
+		/* restore focus to original sheet in case things were being selected
+		 * on a different page.  Do no go through the view, rangesel is
+		 * specific to the control.  */
+		wb_control_sheet_focus (wbc, sheet);
+		/* Only the edit sheet has an edit cursor */
+		scg_edit_stop (wbcg_cur_scg (wbcg));
+	}
+	wbcg_auto_complete_destroy (wbcg);
+	wb_control_style_feedback (wbc, NULL);	/* in case markup messed with things */
 }
 
 /**
@@ -140,13 +326,11 @@ wbcg_edit_finish (WBCGtk *wbcg, WBCEditResult result,
 		ValidationStatus valid = GNM_VALIDATION_STATUS_VALID;
 		char *free_txt = NULL;
 		char const *txt;
-		GnmStyle const *mstyle;
 		char const *expr_txt = NULL;
 		GOFormat const *fmt;
 		GnmValue *value;
-		GOUndo *u = NULL;
 		GSList	*selection = selection_get_ranges (sv, FALSE);
-		GnmParsePos    pp;
+		GnmParsePos pp;
 		GnmExprTop const *texpr = NULL;
 
 		parse_pos_init_editpos (&pp, sv);
@@ -239,7 +423,6 @@ wbcg_edit_finish (WBCGtk *wbcg, WBCEditResult result,
 		/*****************************************************/
 
 		txt = wbcg_edit_get_display_text (wbcg);
-		mstyle = sheet_style_get (sheet, sv->edit_pos.col, sv->edit_pos.row);
 		fmt = gnm_cell_get_format (sheet_cell_fetch (sheet, sv->edit_pos.col,
 							     sv->edit_pos.row));
 
@@ -249,7 +432,7 @@ wbcg_edit_finish (WBCGtk *wbcg, WBCEditResult result,
 		else
 			value_release (value);
 
-		/* NOTE : do not modify gnm_expr_char_start_p to exclude "-"
+		/* NOTE: do not modify gnm_expr_char_start_p to exclude "-"
 		 * it _can_ start an expression, which is required for rangesel
 		 * it just isn't an expression. */
 		if (expr_txt != NULL && *expr_txt != '\0' && strcmp (expr_txt, "-")) {
@@ -322,7 +505,7 @@ wbcg_edit_finish (WBCGtk *wbcg, WBCEditResult result,
 
 		if (result == WBC_EDIT_ACCEPT_ARRAY) {
 			GnmParsePos pp_array;
-			GnmRange *r = selection->data;
+			GnmRange const *r = selection->data;
 
 			parse_pos_init (&pp_array, sheet->workbook, sheet, r->start.col, r->start.row);
 
@@ -332,78 +515,8 @@ wbcg_edit_finish (WBCGtk *wbcg, WBCEditResult result,
 				result = WBC_EDIT_ACCEPT_RANGE;
 		}
 
-		/* We need to save the information that we will temporarily overwrite */
-		/* We then assign the information. No need to worry about formatting */
-		/* Finally we can check the validation! */
-
-		switch (result) {
-		case (WBC_EDIT_ACCEPT_RANGE): {
-			GSList	*l;
-
-			for (l = selection; l != NULL; l = l->next) {
-				GnmRange *r = l->data;
-				u = go_undo_combine (u,  clipboard_copy_range_undo (sheet, r));
-			}
-			for (l = selection; l != NULL; l = l->next) {
-				GnmRange *r = l->data;
-				gboolean sd;
-				/* We do this separately since there may be overlap between ranges */
-				sheet_range_set_text (&pp, r, txt);
-				valid =	gnm_validation_eval_range (wbc, sheet, &sv->edit_pos, r,
-								   &sd);
-				if (sd && showed_dialog)
-					*showed_dialog = TRUE;
-				if (valid != GNM_VALIDATION_STATUS_VALID)
-					break;
-			}
-			break;
-		}
-		case (WBC_EDIT_ACCEPT_ARRAY): {
-			GnmRange *r = selection->data;
-			gboolean sd;
-
-			u = go_undo_combine (u,  clipboard_copy_range_undo (sheet, r));
-			if (texpr) {
-				gnm_expr_top_ref (texpr);
-				gnm_cell_set_array_formula (sheet,
-							    r->start.col, r->start.row,
-							    r->end.col, r->end.row,
-							    texpr);
-				sheet_region_queue_recalc (sheet, r);
-			}
-			valid =	gnm_validation_eval_range (wbc, sheet, &sv->edit_pos, r,
-							   &sd);
-			if (sd && showed_dialog)
-				*showed_dialog = TRUE;
-			break;
-		}
-		case (WBC_EDIT_ACCEPT_WO_AC):
-		case (WBC_EDIT_ACCEPT): {
-			GnmRange r;
-			GnmCell *cell;
-
-			range_init_cellpos (&r, &sv->edit_pos);
-			u = clipboard_copy_range_undo (sheet, &r);
-
-			cell = sheet_cell_fetch (sheet,
-						 sv->edit_pos.col,
-						 sv->edit_pos.row);
-			sheet_cell_set_text (cell, txt, wbcg->edit_line.markup);
-			valid = gnm_validation_eval (wbc, mstyle, sheet, &sv->edit_pos, showed_dialog);
-			break;
-		}
-		case (WBC_EDIT_REJECT):
-		default:
-			/* We should not be able to get here! */
-			break;
-		}
-
+		valid = wbcg_do_validation (wbcg, txt, &pp, texpr, result, selection, showed_dialog);
 		range_fragment_free (selection);
-
-		/* We need to rebuild the original info first. */
-
-		go_undo_undo (u);
-		g_object_unref (u);
 
 		/* Now we can respond to our validation information */
 
@@ -448,74 +561,7 @@ wbcg_edit_finish (WBCGtk *wbcg, WBCEditResult result,
 		wb_view_edit_line_set (wbv, wbc);
 	}
 
-	/* Stop editing */
-	wbcg->editing = FALSE;
-	wbcg->editing_sheet = NULL;
-	wbcg->editing_cell = NULL;
-
-	if (wbcg->edit_line.guru != NULL) {
-		GtkWidget *w = wbcg->edit_line.guru;
-		wbcg_detach_guru (wbcg);
-		gtk_widget_destroy (w);
-	}
-
-	if (wbcg->edit_line.signal_insert) {
-		g_signal_handler_disconnect (wbcg_get_entry (wbcg),
-					     wbcg->edit_line.signal_insert);
-		wbcg->edit_line.signal_insert = 0;
-	}
-	if (wbcg->edit_line.signal_delete) {
-		g_signal_handler_disconnect (wbcg_get_entry (wbcg),
-					     wbcg->edit_line.signal_delete);
-		wbcg->edit_line.signal_delete = 0;
-	}
-	if (wbcg->edit_line.signal_cursor_pos) {
-		g_signal_handler_disconnect (wbcg_get_entry (wbcg),
-					     wbcg->edit_line.signal_cursor_pos);
-		wbcg->edit_line.signal_cursor_pos = 0;
-	}
-	if (wbcg->edit_line.signal_selection_bound) {
-		g_signal_handler_disconnect (wbcg_get_entry (wbcg),
-					     wbcg->edit_line.signal_selection_bound);
-		wbcg->edit_line.signal_selection_bound = 0;
-	}
-
-	if (wbcg->edit_line.cell_attrs != NULL) {
-		pango_attr_list_unref (wbcg->edit_line.cell_attrs);
-		wbcg->edit_line.cell_attrs = NULL;
-	}
-
-	if (wbcg->edit_line.markup) {
-		pango_attr_list_unref (wbcg->edit_line.markup);
-		wbcg->edit_line.markup = NULL;
-	}
-
-	if (wbcg->edit_line.full_content != NULL) {
-		pango_attr_list_unref (wbcg->edit_line.full_content);
-		wbcg->edit_line.full_content = NULL;
-	}
-
-	if (wbcg->edit_line.cur_fmt) {
-		pango_attr_list_unref (wbcg->edit_line.cur_fmt);
-		wbcg->edit_line.cur_fmt = NULL;
-	}
-
-	/* set pos to 0, to ensure that if we start editing by clicking on the
-	 * editline at the last position, we'll get the right style feedback */
-	gtk_editable_set_position ((GtkEditable *) wbcg_get_entry (wbcg), 0);
-
-	wb_control_update_action_sensitivity (wbc);
-
-	if (!sheet->workbook->during_destruction) {
-		/* restore focus to original sheet in case things were being selected
-		 * on a different page.  Do no go through the view, rangesel is
-		 * specific to the control.  */
-		wb_control_sheet_focus (wbc, sheet);
-		/* Only the edit sheet has an edit cursor */
-		scg_edit_stop (wbcg_cur_scg (wbcg));
-	}
-	wbcg_auto_complete_destroy (wbcg);
-	wb_control_style_feedback (wbc, NULL);	/* in case markup messed with things */
+	wbcg_stop_editing (wbcg);
 
 	return TRUE;
 }
