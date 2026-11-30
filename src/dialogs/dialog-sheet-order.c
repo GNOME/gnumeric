@@ -1052,9 +1052,10 @@ cb_delete_clicked (G_GNUC_UNUSED GtkWidget *ignore,
 
 	selected_rows = gtk_tree_selection_get_selected_rows (selection, NULL);
 
-	for (l = selected_rows; l != NULL; l = l->next)
-		l->data = gtk_tree_row_reference_new (GTK_TREE_MODEL (state->model),
-						      (GtkTreePath *) l->data);
+	for (l = selected_rows; l != NULL; l = l->next) {
+		GtkTreePath *path = l->data;
+		l->data = gtk_tree_row_reference_new (GTK_TREE_MODEL (state->model), path);
+	}
 	workbook_signals_block (state);
 	old_state = workbook_sheet_state_new (wb);
 

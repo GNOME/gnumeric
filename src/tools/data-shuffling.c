@@ -263,8 +263,10 @@ run_shuffling_tool (GnmDataShuffle *st, WorkbookControl *wbc)
 		if (i < 0)
 			return TRUE;
 		range_init (&st->tmp_area, i, j, i, j + st->rows - 1);
-		for (cur = st->changes; cur; cur = cur->next)
-			do_swap_cols (st, (swap_t *) cur->data, wbc);
+		for (cur = st->changes; cur; cur = cur->next) {
+			swap_t *swap = cur->data;
+			do_swap_cols (st, swap, wbc);
+		}
 	} else if (st->type == GNM_DATA_SHUFFLE_ROWS) {
 		/* Find empty space. */
 		for (i = gnm_sheet_get_last_row (st->sheet); i >= 0; i--)
@@ -279,8 +281,10 @@ run_shuffling_tool (GnmDataShuffle *st, WorkbookControl *wbc)
 		if (i < 0)
 			return TRUE;
 		range_init (&st->tmp_area, j, i, j + st->cols - 1, i);
-		for (cur = st->changes; cur; cur = cur->next)
-			do_swap_rows (st, (swap_t *) cur->data, wbc);
+		for (cur = st->changes; cur; cur = cur->next) {
+			swap_t *swap = cur->data;
+			do_swap_rows (st, swap, wbc);
+		}
 	} else {
 		/* GNM_DATA_SHUFFLE_AREA */
 		/* Find empty space. */
@@ -294,8 +298,10 @@ run_shuffling_tool (GnmDataShuffle *st, WorkbookControl *wbc)
 		if (i < 0)
 			return TRUE;
 		range_init (&st->tmp_area, i, j, i, j);
-		for (cur = st->changes; cur; cur = cur->next)
-			do_swap_cells (st, (swap_t *) cur->data, wbc);
+		for (cur = st->changes; cur; cur = cur->next) {
+			swap_t *swap = cur->data;
+			do_swap_cells (st, swap, wbc);
+		}
 	}
 
 	return FALSE;

@@ -646,7 +646,7 @@ c_fmt_dialog_condition_setter_tiled (G_GNUC_UNUSED SheetView *sv, GnmRange const
 	for (l = list; l != NULL; l = l->next) {
 		GnmStyleConditions *old_cond;
 		GnmStyleRegion const *sr = l->data;
-		GnmRange r  = *((GnmRange *) l->data);
+		GnmRange r  = sr->range;
 
 		r.start.row += range->start.row;
 		r.end.row += range->start.row;
@@ -1045,7 +1045,7 @@ c_fmt_dialog_condition_collector (G_GNUC_UNUSED SheetView *sv, GnmRange const *r
 
 	for (l = list; l != NULL; l = l->next) {
 		GnmStyleRegion const *sr = l->data;
-		GnmRange r  = *((GnmRange *) l->data);
+		GnmRange r  = sr->range;
 		r.start.row += range->start.row;
 		r.end.row += range->start.row;
 		r.start.col += range->start.col;

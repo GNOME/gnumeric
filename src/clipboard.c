@@ -620,7 +620,8 @@ clipboard_paste_region (GnmCellRegion const *cr,
 			}
 			if (has_contents && !(pt->paste_flags & PASTE_DONT_MERGE)) {
 				for (ptr = cr->merged; ptr != NULL ; ptr = ptr->next) {
-					GnmRange tmp = *((GnmRange const *)ptr->data);
+					GnmRange const *r = ptr->data;
+					GnmRange tmp = *r;
 					if (pt->paste_flags & PASTE_TRANSPOSE) {
 						int x;
 						x = tmp.start.col; tmp.start.col = tmp.start.row;  tmp.start.row = x;
@@ -829,7 +830,7 @@ clipboard_copy_ranges_undo (Sheet *sheet, GSList *ranges)
 	GOUndo *undo = NULL;
 
 	for (l = ranges; l != NULL; l = l->next) {
-		GnmRange *r = l->data;
+		GnmRange const *r = l->data;
 		GOUndo *undo1 = clipboard_copy_range_undo (sheet, r);
 		undo = go_undo_combine (undo, undo1);
 	}
@@ -1175,7 +1176,9 @@ cellregion_to_string (GnmCellRegion const *cr,
 
 	if (only_visible && NULL != (row_state = cr->row_state)) {
 		next_row_check = i = 0;
-		while ((i += ((ColRowRLEState *)(row_state->data))->length) <= extent.start.row) {
+		for (ColRowRLEState const *rle = row_state->data;
+		     (i += rle->length) <= extent.start.row;
+		     rle = row_state->data) {
 			if (NULL == (row_state = row_state->next)) {
 				next_row_check = gnm_sheet_get_max_rows (cr->origin_sheet);
 				break;
@@ -1200,7 +1203,9 @@ cellregion_to_string (GnmCellRegion const *cr,
 
 		if (only_visible && NULL != (col_state = cr->col_state)) {
 			next_col_check = i = 0;
-			while ((i += ((ColRowRLEState *)(col_state->data))->length) <= extent.start.col) {
+			for (ColRowRLEState const *rle = col_state->data;
+			     (i += rle->length) <= extent.start.col;
+			     rle = col_state->data) {
 				if (NULL == (col_state = col_state->next)) {
 					next_col_check = gnm_sheet_get_max_cols (cr->origin_sheet);
 					break;

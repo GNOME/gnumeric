@@ -140,8 +140,10 @@ gnm_consolidate_free (GnmConsolidate *cs, gboolean content_only)
 		cs->fd = NULL;
 	}
 
-	for (l = cs->src; l != NULL; l = l->next)
-		gnm_sheet_range_free ((GnmSheetRange *) l->data);
+	for (l = cs->src; l != NULL; l = l->next) {
+		GnmSheetRange *sr = l->data;
+		gnm_sheet_range_free (sr);
+	}
 	g_slist_free (cs->src);
 	cs->src = NULL;
 
@@ -307,8 +309,10 @@ cb_tree_free (GnmValue const *key, TreeItem *ti,
 	if (ti->val) {
 		GSList *l;
 
-		for (l = ti->val; l != NULL; l = l->next)
-			gnm_sheet_range_free ((GnmSheetRange *) l->data);
+		for (l = ti->val; l != NULL; l = l->next) {
+			GnmSheetRange *sr = l->data;
+			gnm_sheet_range_free (sr);
+		}
 
 		g_slist_free (ti->val);
 	}
@@ -489,7 +493,7 @@ key_list_get (GnmConsolidate *cs, gboolean is_cols)
 	GSList *l;
 
 	for (l = cs->src; l != NULL; l = l->next) {
-		GnmSheetRange *sgr = l->data;
+		GnmSheetRange const *sgr = l->data;
 		int i = is_cols
 			? sgr->range.start.col
 			: sgr->range.start.row;
@@ -751,7 +755,7 @@ colrow_formula_args_build (GnmValue const *row_name, GnmValue const *col_name, G
 	GnmExprList *args = NULL;
 
 	for (l = granges; l != NULL; l = l->next) {
-		GnmSheetRange *gr = l->data;
+		GnmSheetRange const *gr = l->data;
 		int rx, ry;
 
 		/*

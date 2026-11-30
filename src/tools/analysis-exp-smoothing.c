@@ -328,7 +328,8 @@ analysis_tool_exponential_smoothing_engine_ses_h_run (GnmExpSmoothingTool *etool
 	dao->offset_row = 2;
 
 	for (l = gtool->base.input, source = 1; l; l = l->next, col++, source++) {
-		GnmValue *val = value_dup ((GnmValue *)l->data);
+		GnmValue const *val_in = l->data;
+		GnmValue *val = value_dup (val_in);
 		GnmValue *val_c = NULL;
 		GnmExpr const *expr_title = NULL;
 		GnmExpr const *expr_input = NULL;
@@ -502,7 +503,8 @@ analysis_tool_exponential_smoothing_engine_ses_r_run (GnmExpSmoothingTool *etool
 	dao->offset_row = 2;
 
 	for (l = gtool->base.input, source = 1; l; l = l->next, col++, source++) {
-		GnmValue *val = value_dup ((GnmValue *)l->data);
+		GnmValue const *val_in = l->data;
+		GnmValue *val = value_dup (val_in);
 		GnmValue *val_c = NULL;
 		GnmExpr const *expr_title = NULL;
 		GnmExpr const *expr_input = NULL;
@@ -688,7 +690,8 @@ analysis_tool_exponential_smoothing_engine_des_run (GnmExpSmoothingTool *etool, 
 	dao->offset_row = 2;
 
 	for (l = gtool->base.input, source = 1; l; l = l->next, col++, source++) {
-		GnmValue *val = value_dup ((GnmValue *)l->data);
+		GnmValue const *val_in = l->data;
+		GnmValue *val = value_dup (val_in);
 		GnmValue *val_c = NULL;
 		GnmExpr const *expr_title = NULL;
 		GnmExpr const *expr_input = NULL;
@@ -938,7 +941,8 @@ analysis_tool_exponential_smoothing_engine_ates_run (GnmExpSmoothingTool *etool,
 	dao->offset_col = 1;
 
 	for (l = gtool->base.input, source = 1; l; l = l->next, source++) {
-		GnmValue *val = value_dup ((GnmValue *)l->data);
+		GnmValue const *val_in = l->data;
+		GnmValue *val = value_dup (val_in);
 		GnmValue *val_c = NULL;
 		GnmExpr const *expr_title = NULL;
 		GnmExpr const *expr_input = NULL;
@@ -1252,7 +1256,8 @@ analysis_tool_exponential_smoothing_engine_mtes_run (GnmExpSmoothingTool *etool,
 	dao->offset_col = 1;
 
 	for (l = gtool->base.input, source = 1; l; l = l->next, source++) {
-		GnmValue *val = value_dup ((GnmValue *)l->data);
+		GnmValue const *val_in = l->data;
+		GnmValue *val = value_dup (val_in);
 		GnmValue *val_c = NULL;
 		GnmExpr const *expr_title = NULL;
 		GnmExpr const *expr_input = NULL;

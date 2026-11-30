@@ -922,7 +922,7 @@ odf_apply_style_props (GsfXMLIn *xin, GSList *props, GOStyle *style, gboolean in
 
 	desc = pango_font_description_copy (style->font.font->desc);
 	for (l = props; l != NULL; l = l->next) {
-		OOProp *prop = l->data;
+		OOProp const *prop = l->data;
 		if (0 == strcmp (prop->name, "fill")) {
 			char const *val_string = g_value_get_string (&prop->value);
 			if (0 == strcmp (val_string, "solid")) {
@@ -3379,7 +3379,7 @@ oo_table_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 	state->chart_list = g_slist_reverse (state->chart_list);
 
 	for (l = state->chart_list; l != NULL; l = l->next) {
-		object_offset_t *ob_off = l->data;
+		object_offset_t const *ob_off = l->data;
 		if (top_z < ob_off->z_index)
 			top_z = ob_off->z_index;
 	}
@@ -7248,7 +7248,7 @@ oo_prop_list_has (GSList *props, gboolean *threed, char const *tag)
 	GSList *ptr;
 	gboolean res;
 	for (ptr = props; ptr; ptr = ptr->next) {
-		OOProp *prop = ptr->data;
+		OOProp const *prop = ptr->data;
 		if (0 == strcmp (prop->name, tag) &&
 		    ((res = g_value_get_boolean (&prop->value))))
 			*threed = res;
@@ -9702,7 +9702,7 @@ oo_prop_list_has_double (GSList *props, double *d, char const *tag)
 {
 	GSList *ptr;
 	for (ptr = props; ptr; ptr = ptr->next) {
-		OOProp *prop = ptr->data;
+		OOProp const *prop = ptr->data;
 		if (0 == strcmp (prop->name, tag)) {
 			*d = g_value_get_double (&prop->value);
 			return TRUE;
@@ -10461,7 +10461,7 @@ oo_series_droplines (GsfXMLIn *xin, xmlChar const **attrs)
 			GogObject const *lines;
 
 			for (l = chart_style->plot_props; l != NULL; l = l->next) {
-				OOProp *prop = l->data;
+				OOProp const *prop = l->data;
 				if (0 == strcmp ("vertical", prop->name))
 					vertical = g_value_get_boolean (&prop->value);
 			}
@@ -10580,7 +10580,7 @@ oo_chart (GsfXMLIn *xin, xmlChar const **attrs)
 		GSList *ptr;
 		state->chart.src_in_rows = style->src_in_rows;
 		for (ptr = style->other_props; ptr; ptr = ptr->next) {
-			OOProp *prop = ptr->data;
+			OOProp const *prop = ptr->data;
 			if (0 == strcmp (prop->name, "border")) {
 				double pts = 0.;
 				const char *border = g_value_get_string (&prop->value);
@@ -10868,7 +10868,7 @@ odf_so_set_props (OOParseState *state, OOChartStyle *oostyle)
 {
 	GSList *l;
 	for (l = oostyle->other_props; l != NULL; l = l->next) {
-		OOProp *prop = l->data;
+		OOProp const *prop = l->data;
 		if (0 == strcmp ("print-content", prop->name)) {
 			gboolean prop_val;
 			prop_val = g_value_get_boolean (&prop->value);
@@ -11556,7 +11556,7 @@ odf_line (GsfXMLIn *xin, xmlChar const **attrs)
 			}
 
 			for (l = oostyle->other_props; l != NULL; l = l->next) {
-				OOProp *prop = l->data;
+				OOProp const *prop = l->data;
 				if (0 == strcmp ("marker-start", prop->name))
 					start_marker = g_value_get_string (&prop->value);
 				else if (0 == strcmp ("marker-end", prop->name))
@@ -14599,8 +14599,7 @@ openoffice_file_open (G_GNUC_UNUSED GOFileOpener const *fo, GOIOContext *io_cont
 	/* We want to make all sheets the same size (see bug 505 on gitlab) */
 	l = state.sheet_order;
 	while (l != NULL) {
-		sheet_order_t *sot;
-		sot = (sheet_order_t *)(l->data);
+		sheet_order_t const *sot = l->data;
 		if (sot->cols > max_cols)
 			max_cols = sot->cols;
 		if (sot->rows > max_rows)
@@ -14613,9 +14612,8 @@ openoffice_file_open (G_GNUC_UNUSED GOFileOpener const *fo, GOIOContext *io_cont
 
 	l = state.sheet_order;
 	while (l != NULL) {
-		sheet_order_t *sot;
+		sheet_order_t const *sot = l->data;
 		gboolean perr = FALSE;
-		sot = (sheet_order_t *)(l->data);
 		if ((sot->cols < max_cols) || (sot->rows < max_rows)) {
 			GOUndo *undo = gnm_sheet_resize (sot->sheet, max_cols, max_rows,
 							 NULL, &perr);

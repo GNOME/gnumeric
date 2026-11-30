@@ -6086,7 +6086,8 @@ ms_excel_chart_write (ExcelWriteState *ewb, SheetObject *so)
 
 	/* dump the associated series (skip any that we are dropping */
 	for (ptr = sets; ptr != NULL ; ptr = ptr->next) {
-		for (plots = ((XLAxisSet *)ptr->data)->plots ; plots != NULL ; plots = plots->next) {
+		XLAxisSet const *axis = ptr->data;
+		for (plots = axis->plots ; plots != NULL ; plots = plots->next) {
 			/* first test if the plot uses a matrix or not */
 			gboolean has_matrix = FALSE;
 			GogPlotDesc const *desc = gog_plot_description (GOG_PLOT (plots->data));

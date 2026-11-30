@@ -262,7 +262,7 @@ cmd_selection_is_locked_effective (Sheet *sheet, GSList *selection,
 	g_return_val_if_fail (sheet->workbook == wb_control_get_workbook (wbc), FALSE);
 
 	for (; selection; selection = selection->next) {
-		GnmRange *range = selection->data;
+		GnmRange const *range = selection->data;
 		if (cmd_cell_range_is_locked_effective (sheet, range, wbc, cmd_name))
 			return TRUE;
 	}
@@ -910,7 +910,7 @@ cmd_set_text_full (WorkbookControl *wbc, GSList *selection, GnmEvalPos *ep,
 
 		/* We should check whether we are in fact changing anything: */
 		for (l = selection; l != NULL && same_texpr; l = l->next) {
-			GnmRange *r = l->data;
+			GnmRange const *r = l->data;
 			GnmValue *val =
 				sheet_foreach_cell_in_range
 				(sheet, CELL_ITER_ALL, r,
@@ -979,7 +979,7 @@ cmd_set_text_full (WorkbookControl *wbc, GSList *selection, GnmEvalPos *ep,
 		/* We should check whether we are in fact changing anything: */
 		/* We'll handle */
 		for (l = selection; l != NULL && same_text; l = l->next) {
-			GnmRange *r = l->data;
+			GnmRange const *r = l->data;
 			GnmValue *val =
 				sheet_foreach_cell_in_range
 				(sheet, CELL_ITER_ALL, r,
@@ -1000,7 +1000,7 @@ cmd_set_text_full (WorkbookControl *wbc, GSList *selection, GnmEvalPos *ep,
 
 		if (same_text) {
 			for (l = selection; l != NULL && same_markup; l = l->next) {
-				GnmRange *r = l->data;
+				GnmRange const *r = l->data;
 				GnmValue *val =
 					sheet_foreach_cell_in_range
 					(sheet, CELL_ITER_IGNORE_BLANK, r,
@@ -1079,7 +1079,7 @@ cmd_set_text_full (WorkbookControl *wbc, GSList *selection, GnmEvalPos *ep,
 		return TRUE;
 	}
 	for (l = selection; l != NULL; l = l->next) {
-		GnmRange *r = l->data;
+		GnmRange const *r = l->data;
 		GnmRange *new_r;
 
 		new_r = g_new (GnmRange, 1);
@@ -3944,7 +3944,7 @@ cmd_autoformat_undo (GnmCommand *cmd,
 
 		for (; l1; l1 = l1->next, l2 = l2->next) {
 			GnmRange *r;
-			CmdAutoFormatOldStyle *os = l1->data;
+			CmdAutoFormatOldStyle const *os = l1->data;
 			GnmSpanCalcFlags flags = sheet_style_set_list (me->cmd.sheet,
 					    &os->pos, os->styles, NULL, NULL);
 
@@ -4042,7 +4042,8 @@ cmd_selection_autoformat (WorkbookControl *wbc, GnmFT *ft)
 	me->old_styles = NULL;
 	for (l = me->selection; l; l = l->next) {
 		CmdAutoFormatOldStyle *os;
-		GnmRange range = *((GnmRange const *) l->data);
+		GnmRange const *src = l->data;
+		GnmRange range = *src;
 
 		/* Store the containing range to handle borders */
 		if (range.start.col > 0) range.start.col--;
@@ -4192,9 +4193,10 @@ cmd_unmerge_cells (WorkbookControl *wbc, Sheet *sheet, GSList const *selection)
 	me->unmerged_regions = NULL;
 	me->ranges = g_array_new (FALSE, FALSE, sizeof (GnmRange));
 	for ( ; selection != NULL ; selection = selection->next) {
+		GnmRange const *r = selection->data;
 		GSList *merged = gnm_sheet_merge_get_overlap (sheet, selection->data);
 		if (merged != NULL) {
-			g_array_append_val (me->ranges, *(GnmRange *)selection->data);
+			g_array_append_val (me->ranges, *r);
 			g_slist_free (merged);
 		}
 	}
@@ -4392,7 +4394,7 @@ cmd_merge_cells (WorkbookControl *wbc, Sheet *sheet, GSList const *selection,
 		if (NULL != (exist = gnm_sheet_merge_is_corner (sheet, &r->start)) &&
 		    range_equal (r, exist))
 			continue;
-		g_array_append_val (me->ranges, *(GnmRange *)selection->data);
+		g_array_append_val (me->ranges, *r);
 	}
 
 	if (me->ranges->len <= 0) {
@@ -4452,7 +4454,7 @@ cmd_search_replace_update_after_action (CmdSearchReplace *me,
 	Sheet *last_sheet = NULL;
 
 	for (tmp = me->cells; tmp; tmp = tmp->next) {
-		SearchReplaceItem *sri = tmp->data;
+		SearchReplaceItem const *sri = tmp->data;
 		if (sri->pos.sheet != last_sheet) {
 			last_sheet = sri->pos.sheet;
 			update_after_action (last_sheet, wbc);
@@ -4470,7 +4472,7 @@ cmd_search_replace_undo (GnmCommand *cmd,
 
 	/* Undo does replacements backwards.  */
 	for (tmp = g_list_last (me->cells); tmp; tmp = tmp->prev) {
-		SearchReplaceItem *sri = tmp->data;
+		SearchReplaceItem const *sri = tmp->data;
 		switch (sri->old_type) {
 		case SRI_text:
 		{
@@ -4511,7 +4513,7 @@ cmd_search_replace_redo (GnmCommand *cmd,
 
 	/* Redo does replacements forward.  */
 	for (tmp = me->cells; tmp; tmp = tmp->next) {
-		SearchReplaceItem *sri = tmp->data;
+		SearchReplaceItem const *sri = tmp->data;
 		switch (sri->new_type) {
 		case SRI_text:
 		{
@@ -5026,7 +5028,7 @@ cmd_zoom (WorkbookControl *wbc, GSList *sheets, double factor)
 	/* Make a list of all sheets to zoom and save zoom factor for each */
 	namelist = g_string_new (NULL);
 	for (i = 0, l = me->sheets; l != NULL; l = l->next, i++) {
-		Sheet *sheet = l->data;
+		Sheet const *sheet = l->data;
 
 		g_string_append (namelist, sheet->name_unquoted);
 		me->old_factors[i] = sheet->last_zoom_factor_used;
@@ -5932,31 +5934,36 @@ cmd_merge_data_redo (GnmCommand *cmd, WorkbookControl *wbc)
 	colrow_state_list_destroy (state_row);
 
 	while (this_field) {
+		GnmValue *field_value;
+		GnmValue *data_value;
 		int col_source, row_source;
 		int col_target, row_target;
 
 		g_return_val_if_fail (this_data != NULL, TRUE);
-		cell = &((GnmValue *)this_field->data)->v_range.cell;
+		field_value = this_field->data;
+		cell = &field_value->v_range.cell;
 		col_target = cell->a.col;
 		row_target =  cell->a.row;
 
-		cell = &((GnmValue *)this_data->data)->v_range.cell;
+		data_value = this_data->data;
+		cell = &data_value->v_range.cell;
 		col_source = cell->a.col;
 		row_source =  cell->a.row;
 		source_sheet = cell->a.sheet;
 
 		target_sheet = me->sheet_list;
 		while (target_sheet) {
+			Sheet *target = target_sheet->data;
 			GnmCell *source_cell = sheet_cell_get (source_sheet,
 							      col_source, row_source);
 			if (source_cell == NULL) {
-				GnmCell *target_cell = sheet_cell_get ((Sheet *)target_sheet->data,
+				GnmCell *target_cell = sheet_cell_get (target,
 								      col_target, row_target);
 				if (target_cell != NULL)
 					gnm_cell_set_value (target_cell,
 							   value_new_empty ());
 			} else {
-				GnmCell *target_cell = sheet_cell_fetch ((Sheet *)target_sheet->data,
+				GnmCell *target_cell = sheet_cell_fetch (target,
 								      col_target, row_target);
 				gnm_cell_set_value (target_cell,
 						   value_dup (source_cell->value));
@@ -6270,7 +6277,7 @@ cmd_print_setup_undo (GnmCommand *cmd, WorkbookControl *wbc)
 		g_return_val_if_fail (g_slist_length (infos) == n, TRUE);
 
 		for (i = 0 ; i < n ; i++) {
-			GnmPrintInformation *pi = infos->data;
+			GnmPrintInformation const *pi = infos->data;
 			Sheet *sheet = workbook_sheet_by_index (book, i);
 
 			g_return_val_if_fail (infos != NULL, TRUE);

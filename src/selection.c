@@ -62,7 +62,7 @@ sv_selection_calc_simplification (SheetView const *sv)
 	r_rm = sv->selections->data;
 
 	for (ptr = sv->selections->next; ptr != NULL; ptr = ptr->next) {
-		GnmRange *r = ptr->data;
+		GnmRange const *r = ptr->data;
 		if (range_overlap (r_rm, r)) {
 			GSList *pieces;
 			if (range_contained (r, r_rm))
@@ -1250,7 +1250,7 @@ sv_selection_foreach (SheetView *sv,
 	g_return_val_if_fail (GNM_IS_SHEET_VIEW (sv), FALSE);
 
 	for (l = sv_selection_calc_simplification (sv); l != NULL; l = l->next) {
-		GnmRange *ss = l->data;
+		GnmRange const *ss = l->data;
 		if (!range_cb (sv, ss, user_data))
 			return FALSE;
 	}
@@ -1627,12 +1627,14 @@ sv_selection_to_plot (SheetView *sv, GogPlot *go_plot)
 	sels = ptr = g_slist_reverse (g_slist_copy (selections));
 	/* first determine if there is a header in at least one range, see #675913 */
 	for (; ptr != NULL && !has_header; ptr = ptr->next) {
-		GnmRange vector = *((GnmRange const *)ptr->data);
+		GnmRange const *range = ptr->data;
+		GnmRange vector = *range;
 		as_cols = (vector.start.col == vector.end.col || default_to_cols);
 		has_header = sheet_range_has_heading (sheet, &vector, as_cols, TRUE);
 	}
 	for (ptr = sels; ptr != NULL; ptr = ptr->next) {
-		GnmRange vector = *((GnmRange const *)ptr->data);
+		GnmRange const *range = ptr->data;
+		GnmRange vector = *range;
 
 		/* Special case the handling of a vector rather than a range.
 		 * it should stay in its orientation,  only ranges get split */

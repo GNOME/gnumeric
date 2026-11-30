@@ -207,9 +207,10 @@ pm_gui_load_directories (PluginManagerGUI *pm_gui,
 {
 	for (; plugin_dirs; plugin_dirs = plugin_dirs->next) {
 		GtkTreeIter iter;
+		char const *dir = plugin_dirs->data;
 		gtk_list_store_append (pm_gui->model_directories, &iter);
 		gtk_list_store_set (pm_gui->model_directories, &iter,
-				    DIR_NAME, (char *) plugin_dirs->data,
+				    DIR_NAME, dir,
 				    DIR_IS_SYSTEM, !is_conf,
 				    -1);
 	}

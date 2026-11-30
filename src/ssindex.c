@@ -203,7 +203,7 @@ ssindex (char const *file, GOIOContext *ioc)
 		/* now the objects */
 		objs = sheet_objects_get (state.sheet, NULL, G_TYPE_NONE);
 		for (ptr = objs ; ptr != NULL ; ptr = ptr->next) {
-			GObject *obj = ptr->data;
+			GObject const *obj = ptr->data;
 			char *str = NULL;
 			if (gnm_object_has_readable_prop (obj, "text",
 							  G_TYPE_STRING, &str) &&
@@ -301,8 +301,10 @@ main (int argc, char const **argv)
 		GList *o;
 		for (o = go_get_file_openers (); o != NULL ; o = o->next) {
 			GSList const *mime = go_file_opener_get_mimes (o->data);
-			for (; mime != NULL ; mime = mime->next)
-				g_print ("%s\n", (char const *)mime->data);
+			for (; mime != NULL ; mime = mime->next) {
+				char const *mime_type = mime->data;
+				g_print ("%s\n", mime_type);
+			}
 		}
 	}
 

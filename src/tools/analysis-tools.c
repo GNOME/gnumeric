@@ -1630,7 +1630,8 @@ gnm_moving_average_tool_perform_calc (GnmAnalysisTool *tool, WorkbookControl *wb
 	}
 
 	for (l = gtool->base.input, source = 1; l; l = l->next, col++, source++) {
-		GnmValue *val = value_dup ((GnmValue *)l->data);
+		GnmValue const *val_in = l->data;
+		GnmValue *val = value_dup (val_in);
 		GnmValue *val_c = NULL;
 		GnmExpr const *expr_title = NULL;
 		GnmExpr const *expr_input = NULL;
@@ -2255,7 +2256,8 @@ gnm_sampling_tool_perform_calc (GnmAnalysisTool *tool, WorkbookControl *wbc, dat
 	}
 
 	for (l = gtool->base.input, source = 1; l; l = l->next, source++) {
-		GnmValue *val = value_dup ((GnmValue *)l->data);
+		GnmValue const *val_in = l->data;
+		GnmValue *val = value_dup (val_in);
 		GnmValue *val_c = NULL;
 		GnmExpr const *expr_title = NULL;
 		GnmExpr const *expr_input = NULL;
@@ -3147,7 +3149,7 @@ int analysis_tool_calc_length (GnmGenericAnalysisTool *gtool)
 	GSList        *dataset;
 
 	for (dataset = gtool->base.input; dataset; dataset = dataset->next) {
-		GnmValue    *current = dataset->data;
+		GnmValue const *current = dataset->data;
 		int      given_length;
 
 		if (gtool->base.group_by == GNM_TOOL_GROUPED_BY_AREA) {

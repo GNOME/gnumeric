@@ -246,7 +246,8 @@ gnm_frequency_tool_collect_categories (GnmFrequencyTool *ftool,
 		((GDestroyNotify)value_release);
 
 	for (l = gtool->base.input; l; l = l->next) {
-		GnmValue *val = value_dup ((GnmValue const *)l->data);
+		GnmValue const *val_in = l->data;
+		GnmValue *val = value_dup (val_in);
 		GnmEvalPos ep;
 		Sheet *sheet;
 
@@ -439,7 +440,8 @@ gnm_frequency_tool_perform_calc (GnmAnalysisTool *tool, WorkbookControl *wbc, da
 	}
 
 	for (l = gtool->base.input, col = 1; l; col++, l = l->next) {
-		GnmValue *val = value_dup ((GnmValue *)l->data);
+		GnmValue const *val_in = l->data;
+		GnmValue *val = value_dup (val_in);
 		GnmValue *val_c = NULL;
 		GnmExpr const *expr_count;
 		GnmExpr const *expr_data;

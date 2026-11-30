@@ -733,8 +733,10 @@ gnumeric_mode_mult (GnmFuncEvalInfo *ei, int argc, GnmExprConstPtr const *argv)
 
 			result = value_new_array (1,g_list_length (keys));
 			i = 0;
-			for (l = keys; l != NULL; l = l->next)
-				value_array_set (result, 0, i++, value_new_float (*((gnm_float *)(l->data))));
+			for (l = keys; l != NULL; l = l->next) {
+				gnm_float const *key = l->data;
+				value_array_set (result, 0, i++, value_new_float (*key));
+			}
 			g_list_free (keys);
 		}
 
