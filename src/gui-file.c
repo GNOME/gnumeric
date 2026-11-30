@@ -61,7 +61,7 @@ make_format_chooser (GList *list, GtkComboBox *combo)
 
 	/* Make format chooser */
 	for (l = list; l != NULL; l = l->next) {
-		GObject *obj = l->data;
+		GObject const *obj = l->data;
 		gchar const *descr;
 
 		if (!obj)
@@ -656,7 +656,7 @@ gui_file_save_as (WBCGtk *wbcg, WorkbookView *wb_view, GnmFileSaveAsStyle type,
 		filter = gtk_file_filter_new ();
 		gtk_file_filter_set_name (filter, _("Spreadsheets"));
 		for (l = savers; l; l = l->next) {
-			GOFileSaver *fs = l->data;
+			GOFileSaver const *fs = l->data;
 			char const *ext = go_file_saver_get_extension (fs);
 			char const *mime = go_file_saver_get_mime_type (fs);
 

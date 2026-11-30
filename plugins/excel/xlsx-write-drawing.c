@@ -1300,7 +1300,7 @@ xlsx_write_one_chart (XLSXWriteState *state, GsfXMLOut *xml, GogObject const *ch
 	plots = gog_object_get_children (GOG_OBJECT (chart), role);
 
 	for (l = plots, done = FALSE; l && !done; l = l->next) {
-		GogPlot *plot = l->data;
+		GogPlot const *plot = l->data;
 		const char *plot_type_name = G_OBJECT_TYPE_NAME (plot);
 		XLSXPlotType plot_type = xlsx_plottype_from_type_name (plot_type_name);
 		switch (plot_type) {

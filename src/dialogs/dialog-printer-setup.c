@@ -431,7 +431,7 @@ margin_preview_page_available_size (PrinterSetupState *state,
 	/* Iterate through all child widgets in the grid */
 	children = gtk_container_get_children (GTK_CONTAINER (grid));
 	for (l = children; l; l = l->next) {
-		GtkWidget *child_widget = l->data;
+		GtkWidget const *child_widget = l->data;
 
 		/* Determine which cells the align widget spans across */
 		gtk_container_child_get (GTK_CONTAINER (grid), GTK_WIDGET (child_widget),
@@ -1273,7 +1273,7 @@ buffer_delete_range_cb (GtkTextBuffer *textbuffer,
 
 	/* Deleting all of our marks from this range */
 	while (l) {
-		HFMarkInfo *info = l->data;
+		HFMarkInfo const *info = l->data;
 
 		if (gtk_text_mark_get_buffer (info->mark) == textbuffer) {
 			gtk_text_buffer_get_iter_at_mark (textbuffer, &iter, info->mark);
@@ -1363,7 +1363,7 @@ text_get (HFCustomizeState *hf_state, GtkTextBuffer *buffer)
 
 	l = sorted_marks;
 	while (l) {
-		HFMarkInfo *m = l->data;
+		HFMarkInfo const *m = l->data;
 		GtkTextIter mark_position;
 
 		gtk_text_buffer_get_iter_at_mark (buffer, &mark_position, m->mark);

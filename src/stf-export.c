@@ -96,7 +96,7 @@ gnm_stf_export_options_sheet_list_clear (GnmStfExport *stfe)
 
 
 	for (l = stfe->sheet_list; l; l = l->next) {
-		Sheet *sheet = l->data;
+		Sheet const *sheet = l->data;
 
 		g_object_weak_unref (G_OBJECT (sheet),
 				     (GWeakNotify) cb_sheet_destroyed,

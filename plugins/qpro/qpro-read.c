@@ -694,7 +694,7 @@ error:
 		GSList *tmp;
 
 		for (tmp = stack; tmp; tmp = tmp->next) {
-			GnmExpr *expr = tmp->data;
+			GnmExpr const *expr = tmp->data;
 #ifdef DEBUG_EXPR_STACK
 			GnmParsePos pp;
 			char *p;

@@ -4223,7 +4223,7 @@ wbcg_font_action_set_font_desc (GtkAction *act, PangoFontDescription *desc)
 	pango_font_description_merge (old_desc, desc, TRUE);
 
 	for (p = gtk_action_get_proxies (act); p; p = p->next) {
-		GtkWidget *w = p->data;
+		GtkWidget const *w = p->data;
 		GtkWidget *child;
 		GtkFontChooser *chooser;
 

@@ -532,7 +532,7 @@ expr_name_handle_references (GnmNamedExpr *nexpr, gboolean add)
 	sheets = gnm_expr_top_referenced_sheets (nexpr->texpr);
 
 	for (ptr = sheets ; ptr != NULL ; ptr = ptr->next) {
-		Sheet *sheet = ptr->data;
+		Sheet const *sheet = ptr->data;
 		GnmNamedExpr *found;
 
 		/* Implicit reference.  */
@@ -1097,7 +1097,7 @@ expr_name_set_expr (GnmNamedExpr *nexpr, GnmExprTop const *texpr)
 		 */
 		while (deps) {
 			GSList *next = deps->next;
-			GnmDependent *dep = deps->data;
+			GnmDependent const *dep = deps->data;
 
 			if (dep->sheet && dep->sheet->being_invalidated)
 				deps->next = junk, junk = deps;

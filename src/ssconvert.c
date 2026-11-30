@@ -513,7 +513,7 @@ suggest_size (GSList *wbs, int *csuggest, int *rsuggest)
 	int cmax = 0;
 
 	for (l = wbs; l; l = l->next) {
-		Workbook *wb = l->data;
+		Workbook const *wb = l->data;
 
 		WORKBOOK_FOREACH_SHEET (wb, sheet, {
 			int r = gnm_sheet_get_max_rows (sheet);

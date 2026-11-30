@@ -712,7 +712,7 @@ format_template_range_check (GnmFT *ft, GnmRange const *r, GOCmdContext *optiona
 	g_return_val_if_fail (ft != NULL, FALSE);
 
 	for (ptr = ft->members; NULL != ptr ; ptr = ptr->next) {
-		GnmFTMember *member = ptr->data;
+		GnmFTMember const *member = ptr->data;
 		GnmRange range = gnm_ft_member_get_rect (member, r);
 
 		if (!range_valid (&range)) {

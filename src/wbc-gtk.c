@@ -3770,7 +3770,7 @@ cb_toolbar_box_visible (GtkWidget *box, G_GNUC_UNUSED GParamSpec *pspec,
 	}
 }
 
-static struct ToolbarInfo {
+static const struct ToolbarInfo {
 	const char *name;
 	const char *menu_text;
 	const char *accel;

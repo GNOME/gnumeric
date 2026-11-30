@@ -2012,7 +2012,7 @@ dependents_unrelocate (GSList *info)
 {
 	GSList *ptr = info;
 	for (; ptr != NULL ; ptr = ptr->next) {
-		ExprRelocateStorage *tmp = ptr->data;
+		ExprRelocateStorage const *tmp = ptr->data;
 
 		if (tmp->dep_type == DEPENDENT_CELL) {
 			Sheet *sheet = tmp->u.pos.sheet;
@@ -2725,7 +2725,7 @@ dependents_invalidate_sheets (GSList *sheets, gboolean destroy)
 
 	if (!destroy) {
 		for (tmp = sheets; tmp; tmp = tmp->next) {
-			Sheet *sheet = tmp->data;
+			Sheet const *sheet = tmp->data;
 			g_return_if_fail (sheet->revive == NULL);
 		}
 	}
@@ -3261,7 +3261,7 @@ gnm_dep_container_dump (GnmDepContainer const *deps,
 
 		g_printerr ("  Names whose expressions explicitly reference this sheet\n    ");
 		for (l = names; l; l = l->next) {
-			GnmNamedExpr *nexpr = l->data;
+			GnmNamedExpr const *nexpr = l->data;
 			g_printerr ("%s%s",
 				    expr_name_name (nexpr),
 				    l->next ? ", " : "\n");

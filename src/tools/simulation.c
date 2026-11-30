@@ -373,14 +373,14 @@ simulation_tool (WorkbookControl        *wbc,
 
 	i = 0;
 	for (cur = sim->list_outputs; cur != NULL; cur = cur->next) {
-		GnmCell *cell = cur->data;
+		GnmCell const *cell = cur->data;
 
 		sim->cellnames[i++] =
 			(gchar *) dao_find_name (sheet, cell->pos.col,
 						 cell->pos.row);
 	}
 	for (cur = sim->list_inputs; cur != NULL; cur = cur->next) {
-		GnmCell *cell = cur->data;
+		GnmCell const *cell = cur->data;
 		gchar *tmp = dao_find_name (sheet, cell->pos.col,
 					    cell->pos.row);
 		gchar *prefix = _("(Input) ");

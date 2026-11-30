@@ -315,7 +315,7 @@ fill_algorithm_combo (SolverState *state, GnmSolverModelType type)
 		return FALSE;
 
 	for (l = solvers, i = 0; l; l = l->next, i++) {
-		GnmSolverFactory *factory = l->data;
+		GnmSolverFactory const *factory = l->data;
 		GtkTreeIter iter;
 
 		if (param->options.algorithm == factory)

@@ -704,7 +704,7 @@ dump_names (Workbook *wb)
 
 	g_printerr ("Dumping names...\n");
 	for (l = names; l; l = l->next) {
-		GnmNamedExpr *nexpr = l->data;
+		GnmNamedExpr const *nexpr = l->data;
 		GnmConventionsOut out;
 
 		out.accum = g_string_new (NULL);

@@ -905,7 +905,7 @@ gnm_solver_param_valid (GnmSolverParameters const *sp, GError **err)
 	g_ptr_array_free (input_cells, TRUE);
 
 	for (i = 1, l = sp->constraints; l; i++, l = l->next) {
-		GnmSolverConstraint *c = l->data;
+		GnmSolverConstraint const *c = l->data;
 		if (!gnm_solver_constraint_valid (c, sp)) {
 			g_set_error (err,
 				     go_error_invalid (),
@@ -1540,7 +1540,7 @@ gnm_solver_check_constraints (GnmSolver *solver)
 	}
 
 	for (l = sp->constraints; l; l = l->next) {
-		GnmSolverConstraint *c = l->data;
+		GnmSolverConstraint const *c = l->data;
 		int i;
 		gnm_float cl, cr;
 		GnmCell *lhs, *rhs;
@@ -1786,7 +1786,7 @@ gnm_solver_update_derived (GnmSolver *sol)
 		}
 
 		for (l = params->constraints; l; l = l->next) {
-			GnmSolverConstraint *c = l->data;
+			GnmSolverConstraint const *c = l->data;
 			int i;
 			gnm_float cl, cr;
 			GnmCell *lhs, *rhs;
@@ -2010,7 +2010,7 @@ gnm_solver_create_program_report (GnmSolver *solver, WorkbookControl *wbc, const
 	R++;
 
 	for (l = params->constraints; l; l = l->next) {
-		GnmSolverConstraint *c = l->data;
+		GnmSolverConstraint const *c = l->data;
 		int i;
 		gnm_float cl, cr;
 		GnmCell *lhs, *rhs;
@@ -2146,7 +2146,7 @@ gnm_solver_create_sensitivity_report (GnmSolver *solver, WorkbookControl *wbc, c
 	R++;
 
 	for (l = params->constraints; l; l = l->next) {
-		GnmSolverConstraint *c = l->data;
+		GnmSolverConstraint const *c = l->data;
 		int i;
 		gnm_float cl, cr;
 		GnmCell *lhs, *rhs;
@@ -3022,7 +3022,7 @@ gnm_solver_sensitivity_constructed (GObject *obj)
 
 	cn = 0;
 	for (l = sp->constraints; l; l = l->next) {
-		GnmSolverConstraint *c = l->data;
+		GnmSolverConstraint const *c = l->data;
 		int i;
 		gnm_float cl, cr;
 		GnmCell *lhs, *rhs;

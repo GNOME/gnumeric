@@ -232,7 +232,7 @@ glpk_create_program (GnmSubSolver *ssol, GOIOContext *io_context, GError **err)
 	}
 
 	for (l = sp->constraints; l; l = l->next) {
-		GnmSolverConstraint *c = l->data;
+		GnmSolverConstraint const *c = l->data;
 		const char *op = NULL;
 		int i;
 		gnm_float cl, cr;

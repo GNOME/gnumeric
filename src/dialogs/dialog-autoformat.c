@@ -618,7 +618,7 @@ dialog_autoformat (WBCGtk *wbcg)
 						NULL);
 
 		for (i = 0 ; ptr != NULL ; ptr = ptr->next, i++) {
-			GnmFTCategoryGroup *group = ptr->data;
+			GnmFTCategoryGroup const *group = ptr->data;
 			if (!strcmp (group->name,   "General" ))
 				select = i;
 			gtk_list_store_append (store, &iter);

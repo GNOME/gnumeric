@@ -361,7 +361,7 @@ gnm_glpk_read_solution (GnmGlpk *lp)
 	 */
 	has_integer = sol->params->options.assume_discrete;
 	for (l = sol->params->constraints; !has_integer && l; l = l->next) {
-		GnmSolverConstraint *c = l->data;
+		GnmSolverConstraint const *c = l->data;
 		has_integer = (c->type == GNM_SOLVER_INTEGER ||
 			       c->type == GNM_SOLVER_BOOLEAN);
 	}

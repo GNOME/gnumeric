@@ -307,7 +307,7 @@ gnm_scenario_apply (GnmScenario *sc)
 	g_return_val_if_fail (GNM_IS_SCENARIO (sc), NULL);
 
 	for (l = sc->items; l; l = l->next) {
-		GnmScenarioItem *sci = l->data;
+		GnmScenarioItem const *sci = l->data;
 		GnmValue const *val = sci->value;
 		GnmSheetRange sr;
 		Sheet *sheet;

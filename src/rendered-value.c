@@ -379,7 +379,7 @@ gnm_rendered_value_new (GnmCell const *cell,
 				(double)PANGO_SCALE;
 
 			for (l = extra_attrs; l != NULL; l = l->next) {
-				PangoAttribute *pa = l->data;
+				PangoAttribute const *pa = l->data;
 				if (pa->klass->type == PANGO_ATTR_RISE) {
 					PangoAttrInt *pa_rise = l->data;
 					rise = pa_rise->value;

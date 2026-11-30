@@ -1432,7 +1432,7 @@ sheet_objects_dup (Sheet const *src, Sheet *dst, GnmRange const *range)
 	g_return_if_fail (dst->sheet_objects == NULL);
 
 	for (list = src->sheet_objects; list != NULL; list = list->next) {
-		SheetObject *so = list->data;
+		SheetObject const *so = list->data;
 		if (range == NULL || range_overlap (range, &so->anchor.cell_bound)) {
 			SheetObject *new_so = sheet_object_dup (so);
 			if (new_so != NULL) {
@@ -2079,7 +2079,7 @@ sheet_object_move_do (GSList *objects, GSList *anchors,
 
 	for (; objs && anchs; objs = objs->next, anchs = anchs->next) {
 		SheetObject *obj = objs->data;
-		SheetObjectAnchor *anch = anchs->data;
+		SheetObjectAnchor const *anch = anchs->data;
 		SheetObjectAnchor *tmp;
 
 		if (objects_created) {

@@ -162,7 +162,7 @@ gnm_app_sanity_check (void)
 	GList *l;
 	gboolean err = FALSE;
 	for (l = gnm_app_workbook_list (); l; l = l->next) {
-		Workbook *wb = l->data;
+		Workbook const *wb = l->data;
 		if (gnm_named_expr_collection_sanity_check (wb->names, "workbook"))
 			err = TRUE;
 	}
@@ -548,7 +548,7 @@ gnm_app_create_opener_filter (GList *openers)
 		openers = go_get_file_openers ();
 
 	for (; openers; openers = openers->next) {
-		GOFileOpener *opener = openers->data;
+		GOFileOpener const *opener = openers->data;
 		if (opener != NULL) {
 			const GSList *mimes = go_file_opener_get_mimes (opener);
 			const GSList *suffixes = go_file_opener_get_suffixes (opener);

@@ -180,7 +180,7 @@ database_find_values_impl (Sheet *sheet, GnmValue const *database,
 	else
 		res = res2 = g_new (GnmValue *, cellcount + 1);
 	for (count = 0, current = cells; current; current = current->next) {
-		GnmCell *cell = current->data;
+		GnmCell const *cell = current->data;
 		GnmValue *value = (cell != NULL) ? cell->value : value_new_empty ();
 
 		if ((flags & COLLECT_IGNORE_STRINGS) && VALUE_IS_STRING (value))

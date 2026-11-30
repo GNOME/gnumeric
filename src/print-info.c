@@ -459,7 +459,7 @@ save_formats (void)
 		base = start;
 
 	for (l = gnm_print_hf_formats; l; l = l->next) {
-		GnmPrintHF *hf = l->data;
+		GnmPrintHF const *hf = l->data;
 
 		if (base-- > 0)
 			continue;

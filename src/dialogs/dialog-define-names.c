@@ -340,7 +340,7 @@ name_guru_store_names (GList            *list,
 	GList           *l;
 
 	for (l = list; l != NULL; l = l->next) {
-		GnmNamedExpr    *nexpr = l->data;
+		GnmNamedExpr const *nexpr = l->data;
 		gboolean         ciseditable, ispastable;
 
 		if (nexpr->is_hidden || expr_name_is_placeholder (nexpr))

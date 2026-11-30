@@ -256,7 +256,7 @@ colrow_state_list_foreach (ColRowStateList *list,
 
 	iter.cri = &cri;
 	for (l = list; l; l = l->next) {
-		ColRowRLEState *rle = l->data;
+		ColRowRLEState const *rle = l->data;
 		ColRowState const *state = &rle->state;
 		int l;
 
@@ -352,7 +352,7 @@ colrow_index_list_to_string (ColRowIndexList *list, gboolean is_cols, gboolean *
 
 	result = g_string_new (NULL);
 	for (ptr = list; ptr != NULL; ptr = ptr->next) {
-		ColRowIndex *index = ptr->data;
+		ColRowIndex const *index = ptr->data;
 
 		if (is_cols)
 			g_string_append (result, cols_name (index->first, index->last));
@@ -431,7 +431,7 @@ colrow_index_list_copy (ColRowIndexList *list)
 
 	for (ptr = list ; ptr != NULL ; ptr = ptr->next) {
 		ColRowIndex *tmp = g_new (ColRowIndex, 1);
-		ColRowIndex *ex = ptr->data;
+		ColRowIndex const *ex = ptr->data;
 		tmp->first = ex->first;
 		tmp->last = ex->last;
 		copy = g_list_prepend (copy, tmp);
@@ -807,7 +807,7 @@ colrow_restore_state_group (Sheet *sheet, gboolean is_cols,
 	selection = g_list_last (selection);
 	for (; selection != NULL && ptr != NULL ; ptr = ptr->next) {
 		ColRowIndex const *index = selection->data;
-		ColRowStateList *list = ptr->data;
+		ColRowStateList const *list = ptr->data;
 		ColRowRLEState const *rles = list->data;
 
 		/* MAGIC : the -1 was set above to flag this */

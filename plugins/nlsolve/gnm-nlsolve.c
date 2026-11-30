@@ -72,7 +72,7 @@ check_program (GnmSolver *sol, GError **err)
 	GSList *l;
 
 	for (l = params->constraints; l; l = l->next) {
-		GnmSolverConstraint *c  = l->data;
+		GnmSolverConstraint const *c  = l->data;
 		switch (c->type) {
 		case GNM_SOLVER_EQ:
 			/*

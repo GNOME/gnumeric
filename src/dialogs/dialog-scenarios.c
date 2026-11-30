@@ -94,7 +94,7 @@ scenario_recover_all (Sheet *sheet)
 	GList *l;
 
 	for (l = sheet->scenarios; l; l = l->next) {
-		GnmScenario *sc = l->data;
+		GnmScenario const *sc = l->data;
 		g_object_set_data (G_OBJECT (sc),
 				   "marked_deleted", GUINT_TO_POINTER (FALSE));
 	}
@@ -500,7 +500,7 @@ update_scenarios_treeview (GtkWidget *view, GList *scenarios)
 	  store = gtk_list_store_new (1, G_TYPE_STRING);
 
 	  while (scenarios != NULL) {
-	          GnmScenario *s = scenarios->data;
+	          GnmScenario const *s = scenarios->data;
 
 	          gtk_list_store_append (store, &iter);
 	          gtk_list_store_set (store, &iter, 0, s->name, -1);
@@ -695,7 +695,7 @@ scenarios_delete_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 
 	all_deleted = TRUE;
 	for (l = state->base.sheet->scenarios; l && all_deleted; l = l->next) {
-		GnmScenario *sc = l->data;
+		GnmScenario const *sc = l->data;
 		if (!g_object_get_data (G_OBJECT (sc), "marked_deleted"))
 			all_deleted = FALSE;
 	}

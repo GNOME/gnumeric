@@ -2887,7 +2887,7 @@ odf_graph_get_series (GnmOOExport *state, GogGraph *sog, GnmParsePos *pp)
 	GString *str = g_string_new (NULL);
 
 	for (;list != NULL; list = list->next) {
-		GOData *dat = list->data;
+		GOData const *dat = list->data;
 		GnmExprTop const *texpr = gnm_go_data_get_expr (dat);
 		if (texpr != NULL && gnm_expr_top_is_rangeref (texpr)) {
 			char *formula = gnm_expr_top_as_string (texpr, pp, state->conv);

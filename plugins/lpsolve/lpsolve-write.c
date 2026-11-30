@@ -220,7 +220,7 @@ lpsolve_create_program (GnmSubSolver *ssol, GOIOContext *io_context, GError **er
 	}
 
 	for (l = sp->constraints; l; l = l->next) {
-		GnmSolverConstraint *c = l->data;
+		GnmSolverConstraint const *c = l->data;
 		const char *op = NULL;
 		const char *type = NULL;
 		int i;

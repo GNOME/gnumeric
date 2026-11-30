@@ -2643,7 +2643,7 @@ merge_vertical_stripes (ISL *data)
 			g_printerr ("Vertical stripe merge:\n");
 			g_printerr ("A: %s\n", range_as_string (&a->range));
 			for (l = Bs; l; l = l-> next) {
-				GnmStyleRegion *b = l->data;
+				GnmStyleRegion const *b = l->data;
 				g_printerr ("B: %s\n", range_as_string (&b->range));
 			}
 			g_printerr ("C: %s\n", range_as_string (&c->range));
@@ -2739,7 +2739,7 @@ merge_horizontal_stripes (ISL *data)
 			g_printerr ("Horizontal stripe merge:\n");
 			g_printerr ("A: %s\n", range_as_string (&a->range));
 			for (l = Bs; l; l = l-> next) {
-				GnmStyleRegion *b = l->data;
+				GnmStyleRegion const *b = l->data;
 				g_printerr ("B: %s\n", range_as_string (&b->range));
 			}
 			g_printerr ("C: %s\n", range_as_string (&c->range));

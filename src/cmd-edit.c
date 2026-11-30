@@ -202,7 +202,7 @@ sv_select_cur_depends (SheetView *sv)
 			GList *fwd;
 
 			for (fwd = rows->next ; fwd ; ) {
-				GnmRange *r2 = fwd->data;
+				GnmRange const *r2 = fwd->data;
 
 				if (r1->start.col == r2->start.col &&
 				    r1->end.col == r2->end.col &&

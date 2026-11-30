@@ -329,7 +329,7 @@ show_quit_dialog (GList *dirty, WBCGtk *wbcg)
 	/* Populate the model.  */
 
 	for (l = dirty; l; l = l->next) {
-		GODoc *doc = l->data;
+		GODoc const *doc = l->data;
 		GtkTreeIter iter;
 		GtkListStore *list = GTK_LIST_STORE (model);
 

@@ -914,7 +914,7 @@ print_get_sheet (PrintingInstance *pi, guint page_no)
 	GList *l;
 
 	for (l = pi->gnmSheets; l != NULL; l = l->next) {
-		SheetPrintInfo *spi = l->data;
+		SheetPrintInfo const *spi = l->data;
 		if (spi->pages > page_no)
 			return spi->sheet;
 		else
@@ -930,7 +930,7 @@ print_get_sheet_page_range (PrintingInstance *pi, guint page_no)
 	GList *l;
 
 	for (l = pi->gnmSheets; l != NULL; l = l->next) {
-		SheetPrintInfo *spi = l->data;
+		SheetPrintInfo const *spi = l->data;
 		if (spi->pages > page_no) {
 			SheetPageRange *gsr;
 			guint col, row;
@@ -1244,7 +1244,7 @@ gnm_paginate_cb (GtkPrintOperation *operation,
 			gint n_pages = 0;
 
 			for (l = pi->gnmSheets; l != NULL; l = l->next) {
-				SheetPrintInfo *spi = l->data;
+				SheetPrintInfo const *spi = l->data;
 				n_pages += spi->pages;
 			}
 

@@ -4707,7 +4707,7 @@ sheet_cell_positions (Sheet *sheet, gboolean comments)
 		range_init_full_sheet (&r, sheet);
 		scomments = sheet_objects_get (sheet, &r, GNM_CELL_COMMENT_TYPE);
 		for (ptr = scomments; ptr; ptr = ptr->next) {
-			GnmComment *c = ptr->data;
+			GnmComment const *c = ptr->data;
 			GnmRange const *loc = sheet_object_get_range (GNM_SO (c));
 			GnmCell *cell = sheet_cell_get (sheet, loc->start.col, loc->start.row);
 			if (!cell) {
@@ -6645,7 +6645,7 @@ sheet_dup_names (Sheet const *src, Sheet *dst)
 
 	/* Pass 1: add placeholders.  */
 	for (l = names; l; l = l->next) {
-		GnmNamedExpr *src_nexpr = l->data;
+		GnmNamedExpr const *src_nexpr = l->data;
 		char const *name = expr_name_name (src_nexpr);
 		GnmNamedExpr *dst_nexpr =
 			gnm_named_expr_collection_lookup (dst->names, name);
@@ -6660,7 +6660,7 @@ sheet_dup_names (Sheet const *src, Sheet *dst)
 
 	/* Pass 2: assign the right expression.  */
 	for (l = names; l; l = l->next) {
-		GnmNamedExpr *src_nexpr = l->data;
+		GnmNamedExpr const *src_nexpr = l->data;
 		char const *name = expr_name_name (src_nexpr);
 		GnmNamedExpr *dst_nexpr =
 			gnm_named_expr_collection_lookup (dst->names, name);

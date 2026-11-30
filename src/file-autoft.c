@@ -158,7 +158,7 @@ gnm_ft_category_list_get_from_dir_list (GSList *dir_list)
 	g_return_val_if_fail (dir_list != NULL, NULL);
 
 	for (dir_iterator = dir_list; dir_iterator != NULL; dir_iterator = dir_iterator->next) {
-		gchar *dir_name = dir_iterator->data;
+		gchar const *dir_name = dir_iterator->data;
 		GDir *dir;
 		char const *d_name;
 

@@ -3002,7 +3002,7 @@ xlsx_get_axes (GogObject *chart)
 
 	while (children) {
 		GSList *next = children->next;
-		GogObject *obj = children->data;
+		GogObject const *obj = children->data;
 
 		if (GOG_IS_AXIS (obj)) {
 			children->next = axes;
@@ -3101,7 +3101,7 @@ xlsx_axes_redirect_deleted (XLSXReadState *state)
 	GSList *l, *axes = xlsx_get_axes (chart);
 
 	for (l = axes; l; l = l->next) {
-		GogAxis *axis = l->data;
+		GogAxis const *axis = l->data;
 		XLSXAxisInfo *info;
 		GogAxisType atype;
 		GSList *l2, *plots, *children;

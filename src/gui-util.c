@@ -453,7 +453,7 @@ gnm_gtk_radio_group_get_selected (GSList *radio_group)
 	c = g_slist_length (radio_group);
 
 	for (i = 0, l = radio_group; l; l = l->next, i++){
-		GtkRadioButton *button = l->data;
+		GtkRadioButton const *button = l->data;
 
 		if (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (button)))
 			return c - i - 1;

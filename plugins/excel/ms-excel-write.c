@@ -6484,7 +6484,7 @@ excel_write_workbook (ExcelWriteState *ewb)
 				num_objs += s->num_objs + 1;
 			}
 			for (b = s->blips; b; b = b->next) {
-				BlipInf *bi = b->data;
+				BlipInf const *bi = b->data;
 				bliplen += (bi->header_len + bi->bytes.len);
 			}
 		}
