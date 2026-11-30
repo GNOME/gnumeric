@@ -197,7 +197,7 @@ static void
 xml_write_sheet_names (GnmOutputXML *state)
 {
 	int i, n = workbook_sheet_count (state->wb);
-	Sheet *sheet;
+	Sheet const *sheet;
 
 	gsf_xml_out_start_element (state->output, GNM "SheetNameIndex");
 	for (i = 0 ; i < n ; i++) {
@@ -223,7 +223,7 @@ xml_write_sheet_names (GnmOutputXML *state)
 }
 
 static void
-xml_write_name (GnmOutputXML *state, GnmNamedExpr *nexpr)
+xml_write_name (GnmOutputXML *state, GnmNamedExpr const *nexpr)
 {
 	char *expr_str;
 
@@ -241,7 +241,7 @@ xml_write_name (GnmOutputXML *state, GnmNamedExpr *nexpr)
 }
 
 static void
-xml_write_named_expressions (GnmOutputXML *state, GnmNamedExprCollection *scope)
+xml_write_named_expressions (GnmOutputXML *state, GnmNamedExprCollection const *scope)
 {
 	GSList *names =
 		g_slist_sort (gnm_named_expr_collection_list (scope),
@@ -253,7 +253,7 @@ xml_write_named_expressions (GnmOutputXML *state, GnmNamedExprCollection *scope)
 
 	gsf_xml_out_start_element (state->output, GNM "Names");
 	for (p = names; p; p = p->next) {
-		GnmNamedExpr *nexpr = p->data;
+		GnmNamedExpr const *nexpr = p->data;
 		xml_write_name (state, nexpr);
 	}
 	gsf_xml_out_end_element (state->output); /* </gnm:Names> */
@@ -308,7 +308,7 @@ xml_write_print_hf (GnmOutputXML *state, char const *name,
 }
 
 static void
-xml_write_breaks (GnmOutputXML *state, GnmPageBreaks *breaks)
+xml_write_breaks (GnmOutputXML *state, GnmPageBreaks const *breaks)
 {
 	GArray const *details = breaks->details;
 	GnmPageBreak const *binfo;
@@ -380,35 +380,35 @@ xml_write_print_info (GnmOutputXML *state, GnmPrintInformation *pi)
 	gsf_xml_out_end_element (state->output);
 
 	gsf_xml_out_start_element (state->output, GNM "vcenter");
-	gsf_xml_out_add_int  (state->output, "value", pi->center_vertically);
+	gsf_xml_out_add_int (state->output, "value", pi->center_vertically);
 	gsf_xml_out_end_element (state->output);
 
 	gsf_xml_out_start_element (state->output, GNM "hcenter");
-	gsf_xml_out_add_int  (state->output, "value", pi->center_horizontally);
+	gsf_xml_out_add_int (state->output, "value", pi->center_horizontally);
 	gsf_xml_out_end_element (state->output);
 
 	gsf_xml_out_start_element (state->output, GNM "grid");
-	gsf_xml_out_add_int  (state->output, "value",    pi->print_grid_lines);
+	gsf_xml_out_add_int (state->output, "value",    pi->print_grid_lines);
 	gsf_xml_out_end_element (state->output);
 
 	gsf_xml_out_start_element (state->output, GNM "even_if_only_styles");
-	gsf_xml_out_add_int  (state->output, "value",    pi->print_even_if_only_styles);
+	gsf_xml_out_add_int (state->output, "value",    pi->print_even_if_only_styles);
 	gsf_xml_out_end_element (state->output);
 
 	gsf_xml_out_start_element (state->output, GNM "monochrome");
-	gsf_xml_out_add_int  (state->output, "value",    pi->print_black_and_white);
+	gsf_xml_out_add_int (state->output, "value",    pi->print_black_and_white);
 	gsf_xml_out_end_element (state->output);
 
 	gsf_xml_out_start_element (state->output, GNM "draft");
-	gsf_xml_out_add_int  (state->output, "value",    pi->print_as_draft);
+	gsf_xml_out_add_int (state->output, "value",    pi->print_as_draft);
 	gsf_xml_out_end_element (state->output);
 
 	gsf_xml_out_start_element (state->output, GNM "titles");
-	gsf_xml_out_add_int  (state->output, "value",    pi->print_titles);
+	gsf_xml_out_add_int (state->output, "value",    pi->print_titles);
 	gsf_xml_out_end_element (state->output);
 
 	gsf_xml_out_start_element (state->output, GNM "do_not_print");
-	gsf_xml_out_add_int  (state->output, "value",    pi->do_not_print);
+	gsf_xml_out_add_int (state->output, "value",    pi->do_not_print);
 	gsf_xml_out_end_element (state->output);
 
 	gsf_xml_out_start_element (state->output, GNM "print_range");
@@ -468,7 +468,7 @@ xml_write_print_info (GnmOutputXML *state, GnmPrintInformation *pi)
 static void
 xml_write_style (GnmOutputXML *state, GnmStyle const *style)
 {
-	static char const *border_names[] = {
+	static char const * const border_names[] = {
 		GNM "Top",
 		GNM "Bottom",
 		GNM "Left",
@@ -1052,7 +1052,7 @@ static void
 xml_write_sheet_filters (GnmOutputXML *state)
 {
 	GSList *ptr;
-	GnmFilter *filter;
+	GnmFilter const *filter;
 	GnmFilterCondition const *cond;
 	unsigned i;
 
@@ -1082,7 +1082,7 @@ xml_write_sheet_filters (GnmOutputXML *state)
 static void
 xml_write_solver (GnmOutputXML *state)
 {
-        GnmSolverParameters *param = state->sheet->solver_parameters;
+        GnmSolverParameters const *param = state->sheet->solver_parameters;
 	GSList *ptr;
 	GnmCellRef const *target;
 	GnmValue const *input;
@@ -1240,7 +1240,7 @@ xml_write_scenarios (GnmOutputXML *state)
 }
 
 static int
-so_by_pos (SheetObject *a, SheetObject *b)
+so_by_pos (SheetObject const *a, SheetObject const *b)
 {
 	GnmRange const *ra = &a->anchor.cell_bound;
 	GnmRange const *rb = &b->anchor.cell_bound;
@@ -1253,15 +1253,16 @@ so_by_pos (SheetObject *a, SheetObject *b)
 }
 
 static void
-xml_write_objects (GnmOutputXML *state, GSList *objects)
+xml_write_objects (GnmOutputXML *state, GSList const *objects)
 {
 	gboolean needs_container = TRUE;
 	char buffer[4*(DBL_DIG+10)];
 	char const *type_name;
 	char *tmp;
-	GSList *ptr;
+	GSList const *ptr;
 	GSList *with_zorder = NULL;
 	GSList *without_zorder = NULL;
+	GSList *all;
 
 	/*
 	 * Most objects are selectable and the order therefore matters.
@@ -1286,9 +1287,9 @@ xml_write_objects (GnmOutputXML *state, GSList *objects)
 			with_zorder = g_slist_prepend (with_zorder, so);
 	}
 	without_zorder = g_slist_sort (without_zorder, (GCompareFunc)so_by_pos);
-	objects = g_slist_concat (without_zorder, with_zorder);
+	all = g_slist_concat (without_zorder, with_zorder);
 
-	for (ptr = objects ;ptr != NULL ; ptr = ptr->next) {
+	for (ptr = all ;ptr != NULL ; ptr = ptr->next) {
 		SheetObject *so = ptr->data;
 		SheetObjectClass *klass = GNM_SO_CLASS (G_OBJECT_GET_CLASS (so));
 		GnmRange cell_bound = so->anchor.cell_bound;
@@ -1352,7 +1353,7 @@ xml_write_objects (GnmOutputXML *state, GSList *objects)
 		gsf_xml_out_end_element (state->output); /* </gnm:{typename}> */
 		g_free (tmp);
 	}
-	g_slist_free (objects);
+	g_slist_free (all);
 
 	if (!needs_container)
 		gsf_xml_out_end_element (state->output); /* </gnm:Objects> */
@@ -1637,7 +1638,7 @@ typedef struct {
 } XMLCellCopyState;
 
 static void
-cb_xml_write_cell_region_cells (GnmCellCopy *cc,
+cb_xml_write_cell_region_cells (GnmCellCopy const *cc,
 				G_GNUC_UNUSED gconstpointer ignore,
 				XMLCellCopyState *state)
 {
@@ -1648,8 +1649,8 @@ cb_xml_write_cell_region_cells (GnmCellCopy *cc,
 }
 
 static int
-by_row_col (GnmCellCopy *cc_a, gpointer val_a,
-	    GnmCellCopy *cc_b, gpointer val_b,
+by_row_col (GnmCellCopy const *cc_a, gpointer val_a,
+	    GnmCellCopy const *cc_b, gpointer val_b,
 	    gpointer user)
 {
 	int res = cc_a->offset.row - cc_b->offset.row;

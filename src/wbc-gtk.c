@@ -2243,7 +2243,7 @@ dump_size_tree (GtkWidget *w, gpointer indent_)
 static void
 dump_colrow_sizes (Sheet *sheet)
 {
-	static const char *what[2] = { "col", "row" };
+	static const char * const what[2] = { "col", "row" };
 	int pass;
 	for (pass = 0; pass < 2; pass++) {
 		gboolean is_cols = (pass == 0);

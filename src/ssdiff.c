@@ -566,7 +566,7 @@ xml_style_changed (gpointer user, GnmRange const *r,
 		case MSTYLE_BORDER_RIGHT:
 		case MSTYLE_BORDER_REV_DIAGONAL:
 		case MSTYLE_BORDER_DIAGONAL: {
-			static char const *border_names[] = {
+			static char const * const border_names[] = {
 				"Top",
 				"Bottom",
 				"Left",

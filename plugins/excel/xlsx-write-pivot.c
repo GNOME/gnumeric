@@ -107,7 +107,7 @@ xlsx_write_pivot_cache_records (XLSXWriteState *state, GODataCache const *cache,
 	for (j = 0 ; j < go_data_cache_num_items (cache); j++) {
 		gsf_xml_out_start_element (xml, "r");
 		for (i = 0 ; i < go_data_cache_num_fields (cache); i++) {
-			GODataCacheField *field = go_data_cache_get_field (cache, i);
+			GODataCacheField const *field = go_data_cache_get_field (cache, i);
 			switch (go_data_cache_field_ref_type (field)) {
 			case GO_DATA_CACHE_FIELD_TYPE_INDEXED_I8:
 			case GO_DATA_CACHE_FIELD_TYPE_INDEXED_I16:	/* fallthrough */
@@ -208,7 +208,7 @@ xlsx_write_pivot_cache_field (XLSXWriteState *state, GsfXMLOut *xml,
 
 	if (NULL != (vals = go_data_cache_field_get_vals (field, TRUE))) {
 		int		parent_group;
-		GOValBucketer  *bucketer = NULL;
+		GOValBucketer  const *bucketer = NULL;
 		const char *group_by = NULL;
 
 		g_object_get (G_OBJECT (field),

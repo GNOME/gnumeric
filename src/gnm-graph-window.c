@@ -188,7 +188,7 @@ gnm_graph_window_init (GnmGraphWindow *window)
 	unsigned int i;
 
 	/* these indexes match the ChartSize enum */
-	static char const * chart_sizes[] = {
+	static char const * const chart_sizes[] = {
 		N_("Fit"),
 		N_("Fit Width"),
 		N_("Fit Height"),

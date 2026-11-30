@@ -135,7 +135,7 @@ xlsx_write_rgbarea (GsfXMLOut *xml, GOColor color)
 }
 
 static gboolean
-xlsx_go_style_has_font (GOStyle *style)
+xlsx_go_style_has_font (GOStyle const *style)
 {
 	if (!(style->interesting_fields & GO_STYLE_FONT))
 		return FALSE;
@@ -144,14 +144,14 @@ xlsx_go_style_has_font (GOStyle *style)
 }
 
 static void
-xlsx_write_rpr (GsfXMLOut *xml, GOStyle *style)
+xlsx_write_rpr (GsfXMLOut *xml, GOStyle const *style)
 {
 	gboolean has_font_color = ((style->interesting_fields & GO_STYLE_FONT) &&
 				   !style->font.auto_color);
 	gboolean has_font = xlsx_go_style_has_font (style);
 
 	GOFont const *font = style->font.font;
-	PangoFontDescription *desc = font->desc;
+	PangoFontDescription const *desc = font->desc;
 
 	if (has_font) {
 		int sz = pango_font_description_get_size (desc);
@@ -213,7 +213,7 @@ xlsx_style_context_init (XLSXStyleContext *sctx, XLSXWriteState *state)
 }
 
 static void
-xlsx_write_go_style_marker (GsfXMLOut *xml, GOStyle *style, const XLSXStyleContext *sctx)
+xlsx_write_go_style_marker (GsfXMLOut *xml, GOStyle const *style, const XLSXStyleContext *sctx)
 {
 	static const char *const markers[] = {
 		"none",       /* GO_MARKER_NONE */
@@ -318,7 +318,7 @@ xlsx_write_go_style_marker (GsfXMLOut *xml, GOStyle *style, const XLSXStyleConte
 }
 
 static void
-xlsx_write_go_style_full (GsfXMLOut *xml, GOStyle *style, const XLSXStyleContext *sctx)
+xlsx_write_go_style_full (GsfXMLOut *xml, GOStyle const *style, const XLSXStyleContext *sctx)
 {
 	gboolean has_font_color = ((style->interesting_fields & GO_STYLE_FONT) &&
 				   !style->font.auto_color);
@@ -637,7 +637,7 @@ xlsx_write_go_style_full (GsfXMLOut *xml, GOStyle *style, const XLSXStyleContext
 }
 
 static void
-xlsx_write_go_style (GsfXMLOut *xml, XLSXWriteState *state, GOStyle *style)
+xlsx_write_go_style (GsfXMLOut *xml, XLSXWriteState *state, GOStyle const *style)
 {
 	XLSXStyleContext sctx;
 	xlsx_style_context_init (&sctx, state);
@@ -649,7 +649,7 @@ xlsx_write_chart_text (XLSXWriteState *state, GsfXMLOut *xml,
 		       GOData *data, GogObject const *label)
 {
 	char *text = go_data_get_scalar_string (data);
-	GOStyle *style = go_styled_object_get_style (GO_STYLED_OBJECT (label));
+	GOStyle const *style = go_styled_object_get_style (GO_STYLED_OBJECT (label));
 	gboolean has_font_color = ((style->interesting_fields & GO_STYLE_FONT) &&
 				   !style->font.auto_color);
 	gboolean has_font = xlsx_go_style_has_font (style);
@@ -897,7 +897,7 @@ xlsx_write_axis (XLSXWriteState *state, GsfXMLOut *xml,
 
 static GSList *
 xlsx_write_one_plot (XLSXWriteState *state, GsfXMLOut *xml,
-		     GogObject const *chart, GogPlot *plot, int *ser_count)
+		     GogObject const *chart, GogPlot const *plot, int *ser_count)
 {
 	double explosion = 0.;
 	gboolean vary_by_element;
@@ -1038,7 +1038,7 @@ xlsx_write_one_plot (XLSXWriteState *state, GsfXMLOut *xml,
 	     series = series->next) {
 		GogSeries *ser = series->data;
 		GSList *l, *children;
-		GOStyle *style = go_styled_object_get_style (GO_STYLED_OBJECT (ser));
+		GOStyle const *style = go_styled_object_get_style (GO_STYLED_OBJECT (ser));
 		XLSXStyleContext sctx;
 		int count = (*ser_count)++;
 
@@ -1471,7 +1471,7 @@ xlsx_write_drawing_text (XLSXWriteState *stat, GsfXMLOut *xml, const char *text)
 
 static char const *
 xlsx_write_drawing_objects (XLSXWriteState *state, GsfOutput *sheet_part,
-			    GSList *objects, GHashTable *zorder)
+			    GSList *objects, GHashTable const *zorder)
 {
 	GSList *obj, *rId_ptr, *rIds = NULL;
 	char *name;
@@ -2040,7 +2040,7 @@ xlsx_write_legacy_drawing_objects (XLSXWriteState *state, GsfOutput *sheet_part,
 		if (GNM_IS_SOW_RADIO_BUTTON (so)) {
 			GnmExprTop const *tlink = sheet_widget_radio_button_get_link (so);
 			if (tlink) {
-				GSList *sos = g_hash_table_lookup (radio_by_link, tlink);
+				GSList const *sos = g_hash_table_lookup (radio_by_link, tlink);
 				gnm_expr_top_unref (tlink);
 				if (so == sos->data) {
 					for (; sos; sos = sos->next) {

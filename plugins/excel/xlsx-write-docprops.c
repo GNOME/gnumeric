@@ -254,7 +254,7 @@ xlsx_map_prop_name_extended (char const *name)
 }
 
 static void
-xlsx_meta_write_props_extended (char const *prop_name, GsfDocProp *prop, GsfXMLOut *output)
+xlsx_meta_write_props_extended (char const *prop_name, GsfDocProp const *prop, GsfXMLOut *output)
 {
 	char const *mapped_name;
 	GValue const *val = gsf_doc_prop_get_val (prop);
@@ -282,7 +282,7 @@ xlsx_write_docprops_app (XLSXWriteState *state, GsfOutfile *root_part, GsfOutfil
 		 root_part,
 		 "http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties");
 	GsfXMLOut *xml = gsf_xml_out_new (part);
-	GsfDocMetaData *meta = go_doc_get_meta_data (GO_DOC (state->base.wb));
+	GsfDocMetaData const *meta = go_doc_get_meta_data (GO_DOC (state->base.wb));
 	char *version;
 
 	gsf_xml_out_start_element (xml, "Properties");
@@ -347,7 +347,7 @@ xlsx_map_prop_name (char const *name)
 }
 
 static void
-xlsx_meta_write_props (char const *prop_name, GsfDocProp *prop, GsfXMLOut *output)
+xlsx_meta_write_props (char const *prop_name, GsfDocProp const *prop, GsfXMLOut *output)
 {
 	char const *mapped_name;
 	GValue const *val = gsf_doc_prop_get_val (prop);
@@ -378,7 +378,7 @@ xlsx_write_docprops_core (XLSXWriteState *state, GsfOutfile *root_part, GsfOutfi
 /* but this is what MS Office apparently writes. As a side effect this makes us fail strict validation */
 		 "http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties");
 	GsfXMLOut *xml = gsf_xml_out_new (part);
-	GsfDocMetaData *meta = go_doc_get_meta_data (GO_DOC (state->base.wb));
+	GsfDocMetaData const *meta = go_doc_get_meta_data (GO_DOC (state->base.wb));
 
 	gsf_xml_out_start_element (xml, "cp:coreProperties");
 	gsf_xml_out_add_cstr_unchecked (xml, "xmlns:cp", ns_docprops_core_cp);
@@ -456,7 +456,7 @@ xlsx_meta_write_props_custom_type (char const *prop_name, GValue const *val, Gsf
 }
 
 static void
-xlsx_meta_write_props_custom (char const *prop_name, GsfDocProp *prop, XLSXClosure *info)
+xlsx_meta_write_props_custom (char const *prop_name, GsfDocProp const *prop, XLSXClosure *info)
 {
 	GsfXMLOut *output = info->xml;
 	XLSXWriteState *state = info->state;
@@ -496,7 +496,7 @@ xlsx_write_docprops_custom (XLSXWriteState *state, GsfOutfile *root_part, GsfOut
 		 root_part,
 		 "http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties");
 	GsfXMLOut *xml = gsf_xml_out_new (part);
-	GsfDocMetaData *meta = go_doc_get_meta_data (GO_DOC (state->base.wb));
+	GsfDocMetaData const *meta = go_doc_get_meta_data (GO_DOC (state->base.wb));
 	XLSXClosure info = { state, xml };
 
 	gsf_xml_out_start_element (xml, "Properties");

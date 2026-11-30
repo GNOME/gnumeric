@@ -2638,7 +2638,7 @@ static void
 xml_sax_filter_operator (XMLSaxParseState *state,
 			 GnmFilterOp *op, xmlChar const *str)
 {
-	static char const *filter_cond_name[] = { "eq", "gt", "lt", "gte", "lte", "ne" };
+	static char const * const filter_cond_name[] = { "eq", "gt", "lt", "gte", "lte", "ne" };
 	int i;
 
 	for (i = G_N_ELEMENTS (filter_cond_name); i-- ; )
@@ -3463,7 +3463,7 @@ static GsfXMLInNS const content_ns[] = {
 	GSF_XML_IN_NS_END
 };
 
-static GsfXMLInNode gnumeric_1_0_dtd[] = {
+static GsfXMLInNode const gnumeric_1_0_dtd[] = {
 GSF_XML_IN_NODE_FULL (START, START, -1, NULL, GSF_XML_NO_CONTENT, FALSE, TRUE, NULL, NULL, 0),
 GSF_XML_IN_NODE_FULL (START, WB, GNM, "Workbook", GSF_XML_NO_CONTENT, TRUE, TRUE, &xml_sax_wb, NULL, 0),
   GSF_XML_IN_NODE (WB, WB_VERSION, GNM, "Version", GSF_XML_NO_CONTENT, &xml_sax_version, NULL),
@@ -3673,7 +3673,7 @@ xml_sax_clipboardrange_start (GsfXMLIn *xin, xmlChar const **attrs)
 	}
 }
 
-static GsfXMLInNode clipboard_dtd[] = {
+static GsfXMLInNode const clipboard_dtd[] = {
 	GSF_XML_IN_NODE_FULL (START, START, -1, NULL, GSF_XML_NO_CONTENT, FALSE, TRUE, NULL, NULL, 0),
 	GSF_XML_IN_NODE_FULL (START, CLIPBOARDRANGE, GNM, "ClipboardRange", GSF_XML_NO_CONTENT, TRUE, TRUE, xml_sax_clipboardrange_start, NULL, 0),
 	  /* We insert "Styles" (etc) */
@@ -3681,7 +3681,7 @@ static GsfXMLInNode clipboard_dtd[] = {
 };
 
 static void
-gnm_xml_in_doc_add_subset (GsfXMLInDoc *doc, GsfXMLInNode *dtd,
+gnm_xml_in_doc_add_subset (GsfXMLInDoc *doc, GsfXMLInNode const *dtd,
 			   const char *id, const char *new_parent)
 {
 	GHashTable *parents = g_hash_table_new (g_str_hash, g_str_equal);
@@ -4137,7 +4137,7 @@ gnm_xml_prep_style_parser (GsfXMLIn *xin,
 			   GnmXmlStyleHandler handler,
 			   gpointer user)
 {
-	static GsfXMLInNode dtd[] = {
+	static GsfXMLInNode const dtd[] = {
 		GSF_XML_IN_NODE (STYLE_STYLE, STYLE_STYLE, GNM, "Style", GSF_XML_NO_CONTENT, &xml_sax_style_start, NULL),
 		/* Nodes added below.  */
 		GSF_XML_IN_NODE_END

@@ -395,7 +395,7 @@ xlsx_write_rich_text (GsfXMLOut *xml, char const *text, PangoAttrList *attrs)
 
 		attr = pango_attr_iterator_get (iter, PANGO_ATTR_FOREGROUND);
 		if (attr) {
-			PangoColor *color = &((PangoAttrColor *) attr)->color;
+			PangoColor const *color = &((PangoAttrColor *) attr)->color;
 			char *buf = g_strdup_printf ("ff%02x%02x%02x", color->red >> 8, color->green >> 8, color->blue >> 8);
 			gsf_xml_out_start_element (xml, "color");
 			gsf_xml_out_add_cstr_unchecked (xml, "rgb", buf);
@@ -676,7 +676,7 @@ xlsx_write_color_element (GsfXMLOut *xml, char const *id, GOColor color)
 }
 
 static gint
-xlsx_find_font (GnmStyle const *style, GPtrArray  *styles)
+xlsx_find_font (GnmStyle const *style, GPtrArray  const *styles)
 {
 	unsigned i;
 	for (i = 0 ; i < styles->len ; i++) {
@@ -814,7 +814,7 @@ xlsx_write_fonts (XLSXWriteState *state, GsfXMLOut *xml)
 }
 
 static gint
-xlsx_find_fill (GnmStyle const *style, GPtrArray *styles)
+xlsx_find_fill (GnmStyle const *style, GPtrArray const *styles)
 {
 	unsigned i;
 	int j;
@@ -931,7 +931,7 @@ xlsx_write_fills (XLSXWriteState *state, GsfXMLOut *xml)
 }
 
 static gint
-xlsx_find_border (GnmStyle const *style, GPtrArray  *styles)
+xlsx_find_border (GnmStyle const *style, GPtrArray  const *styles)
 {
 	unsigned i;
 	for (i = 0 ; i < styles->len ; i++) {
@@ -949,7 +949,7 @@ xlsx_find_border (GnmStyle const *style, GPtrArray  *styles)
 }
 
 static void
-xlsx_write_border (XLSXWriteState *state, GsfXMLOut *xml, GnmBorder *border, GnmStyleElement elem)
+xlsx_write_border (XLSXWriteState *state, GsfXMLOut *xml, GnmBorder const *border, GnmStyleElement elem)
 {
 	if (border == NULL)
 		return;
@@ -1556,7 +1556,7 @@ xlsx_get_cond_style_id (XLSXWriteState *state, GnmStyle const *style)
 }
 
 static gboolean
-row_boring (Sheet *sheet, int r)
+row_boring (Sheet const *sheet, int r)
 {
 	ColRowInfo const *ri = sheet_row_get (sheet, r);
 	if (!ri)
@@ -1632,7 +1632,7 @@ xlsx_write_cells (XLSXWriteState *state, GsfXMLOut *xml,
 		 * using default style, skip them.
 		 */
 		if (needs_row) {
-			GnmCell *cell = g_ptr_array_index (all_cells, cno);
+			GnmCell const *cell = g_ptr_array_index (all_cells, cno);
 			int dr, rows = (cell ? cell->pos.row : extent->end.row + 1) - r;
 			rows = MIN (rows, boring_count[r]);
 			for (dr = 0; dr < rows; dr++)
@@ -1813,7 +1813,7 @@ xlsx_write_merges (XLSXWriteState *state, GsfXMLOut *xml)
 
 static void
 xlsx_write_cond_rule (XLSXWriteState *state, GsfXMLOut *xml,
-		      GnmStyleCond *cond, GnmParsePos const *pp, int priority)
+		      GnmStyleCond const *cond, GnmParsePos const *pp, int priority)
 {
 	int i, n;
 	const char *type = NULL;
@@ -1943,7 +1943,7 @@ xlsx_write_conditional_formatting (XLSXWriteState *state, GsfXMLOut *xml)
 
 	for (l = cond_styles; l; l = l->next) {
 		GnmStyleRegion const *sr = l->data;
-		GnmStyleConditions *sc = gnm_style_get_conditions (sr->style);
+		GnmStyleConditions const *sc = gnm_style_get_conditions (sr->style);
 		GPtrArray const *conds = gnm_style_conditions_details (sc);
 		unsigned ui;
 		GnmParsePos pp;
@@ -1956,7 +1956,7 @@ xlsx_write_conditional_formatting (XLSXWriteState *state, GsfXMLOut *xml)
 		gsf_xml_out_start_element (xml, "conditionalFormatting");
 		xlsx_add_range (xml, "sqref", &sr->range);
 		for (ui = 0; ui < conds->len; ui++) {
-			GnmStyleCond *cond = g_ptr_array_index (conds, ui);
+			GnmStyleCond const *cond = g_ptr_array_index (conds, ui);
 			xlsx_write_cond_rule (state, xml, cond, &pp, priority++);
 		}
 		gsf_xml_out_end_element (xml); /* </conditionalFormatting> */
@@ -1982,7 +1982,7 @@ xlsx_write_validation_expr (XLSXClosure *info, GnmCellPos const *pos,
 }
 
 static void
-xlsx_write_validation (XLValInputPair const *vip, G_GNUC_UNUSED gpointer dummy, XLSXClosure *info)
+xlsx_write_validation (XLValInputPair const *vip, G_GNUC_UNUSED gconstpointer dummy, XLSXClosure *info)
 {
 #if 0
 	/* Get docs on this */
@@ -2117,7 +2117,7 @@ xlsx_write_validations (XLSXWriteState *state, GsfXMLOut *xml, G_GNUC_UNUSED Gnm
 }
 
 static void
-xlsx_write_hlink (GnmHLink const *lnk, GSList *ranges, XLSXClosure *info)
+xlsx_write_hlink (GnmHLink const *lnk, GSList const *ranges, XLSXClosure *info)
 {
 	gchar *target = g_strdup (gnm_hlink_get_target (lnk));
 	gchar const *rid = NULL;
@@ -2173,8 +2173,8 @@ by_hlink_order (G_GNUC_UNUSED gpointer link_a, gpointer val_a,
 		G_GNUC_UNUSED gpointer link_b, gpointer val_b,
 		G_GNUC_UNUSED gpointer user)
 {
-	GList *ranges_a = val_a;
-	GList *ranges_b = val_b;
+	GList const *ranges_a = val_a;
+	GList const *ranges_b = val_b;
 
 	return gnm_range_compare (ranges_a->data, ranges_b->data);
 }
@@ -2206,7 +2206,7 @@ xlsx_write_hlinks (XLSXWriteState *state, GsfXMLOut *xml, G_GNUC_UNUSED GnmRange
 static void
 xlsx_write_col (XLSXWriteState *state, GsfXMLOut *xml,
 		ColRowInfo const *ci, int first, int last,
-		GnmStyle *style)
+		GnmStyle const *style)
 {
 	double const def_width = state->sheet->cols.default_style.size_pts;
 	gint style_id = xlsx_get_style_id (state, style);
@@ -2241,7 +2241,7 @@ xlsx_write_col (XLSXWriteState *state, GsfXMLOut *xml,
 }
 
 static void
-xlsx_write_cols (XLSXWriteState *state, GsfXMLOut *xml, GPtrArray *styles)
+xlsx_write_cols (XLSXWriteState *state, GsfXMLOut *xml, GPtrArray const *styles)
 {
 	int first_col = 0, i;
 	int last_col = gnm_sheet_get_last_col (state->sheet);
@@ -2445,7 +2445,7 @@ xlsx_write_protection (XLSXWriteState *state, GsfXMLOut *xml)
 }
 
 static void
-xlsx_write_breaks (G_GNUC_UNUSED XLSXWriteState *state, GsfXMLOut *xml, GnmPageBreaks *breaks)
+xlsx_write_breaks (G_GNUC_UNUSED XLSXWriteState *state, GsfXMLOut *xml, GnmPageBreaks const *breaks)
 {
 	/* A vertical break lies between columns and so is a colBreak; its
 	 * extent (max) is a row.  Horizontal breaks are rowBreaks. */
@@ -2788,7 +2788,7 @@ by_val_int (G_GNUC_UNUSED gpointer key_a, gpointer val_a,
 }
 
 static void
-write_comment_author (gpointer key, G_GNUC_UNUSED gpointer value, GsfXMLOut *xml)
+write_comment_author (gconstpointer key, G_GNUC_UNUSED gpointer value, GsfXMLOut *xml)
 {
 	gsf_xml_out_start_element (xml, "author");
 	gsf_xml_out_add_cstr (xml, NULL, (char const *) key);
@@ -2862,7 +2862,7 @@ xlsx_write_comments (XLSXWriteState *state, GsfOutput *sheet_part, GSList *objec
 #include "xlsx-write-drawing.c"
 
 static char const *
-xlsx_write_sheet (XLSXWriteState *state, GsfOutfile *wb_part, Sheet *sheet)
+xlsx_write_sheet (XLSXWriteState *state, GsfOutfile *wb_part, Sheet const *sheet)
 {
 	char *name = g_strdup_printf ("sheet%u.xml", ++state->sheet_dir.count);
 	GsfOutput *sheet_part = gsf_outfile_new_child_full
@@ -2878,7 +2878,7 @@ xlsx_write_sheet (XLSXWriteState *state, GsfOutfile *wb_part, Sheet *sheet)
 	char const *chart_drawing_rel_id = NULL;
 	char const *legacy_drawing_rel_id = NULL;
 	GPtrArray *col_styles;
-	GnmPrintInformation *pi = NULL;
+	GnmPrintInformation const *pi = NULL;
 	GHashTable *zorder;
 	int z;
 	gboolean ext_tab_textcolor = FALSE;
@@ -3095,7 +3095,7 @@ xlsx_is_builtin_name (char const *name)
 }
 
 static void
-xlsx_write_named_expression (G_GNUC_UNUSED gpointer key, GnmNamedExpr *nexpr, XLSXClosure *closure)
+xlsx_write_named_expression (G_GNUC_UNUSED gconstpointer key, GnmNamedExpr const *nexpr, XLSXClosure *closure)
 {
 	char *formula;
 	GnmValue const *v;
@@ -3202,7 +3202,7 @@ xlsx_write_workbook (XLSXWriteState *state, GsfOutfile *root_part)
 		"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml",
 		root_part,
 		"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument");
-	GnmStyle *style = gnm_style_new_default ();
+	GnmStyle const *style = gnm_style_new_default ();
 
 	state->xl_dir = xl_dir;
 	state->shared_string_hash = g_hash_table_new_full
@@ -3231,7 +3231,7 @@ xlsx_write_workbook (XLSXWriteState *state, GsfOutfile *root_part)
 
 	g_ptr_array_set_size (sheetIds, workbook_sheet_count (state->base.wb));
 	for (i = 0 ; i < workbook_sheet_count (state->base.wb); i++) {
-		Sheet *sheet = workbook_sheet_by_index (state->base.wb, i);
+		Sheet const *sheet = workbook_sheet_by_index (state->base.wb, i);
 		const char *rId = xlsx_write_sheet (state, wb_part, sheet);
 		g_ptr_array_index (sheetIds, i) = (gpointer)rId;
 	}

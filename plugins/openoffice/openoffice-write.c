@@ -212,10 +212,10 @@ static struct {
 
 /*****************************************************************************/
 
-static void odf_write_fill_images_info (GOImage *image, char const *name, GnmOOExport *state);
+static void odf_write_fill_images_info (GOImage const *image, char const *name, GnmOOExport *state);
 static void odf_write_gradient_info (GOStyle const *style, char const *name, GnmOOExport *state);
-static void odf_write_hatch_info (GOPattern *pattern, char const *name, GnmOOExport *state);
-static void odf_write_dash_info (char const *name, gpointer data, GnmOOExport *state);
+static void odf_write_hatch_info (GOPattern const *pattern, char const *name, GnmOOExport *state);
+static void odf_write_dash_info (char const *name, gconstpointer data, GnmOOExport *state);
 static void odf_write_arrow_marker_info (GOArrow const *arrow, char const *name, GnmOOExport *state);
 
 static void odf_write_gog_style_graphic (GnmOOExport *state, GOStyle const *style, gboolean write_border);
@@ -303,7 +303,7 @@ table_master_page_style_name (GnmOOExport *state, Sheet const *sheet)
 }
 
 static char *
-page_layout_name (GnmOOExport *state, GnmPrintInformation *pi)
+page_layout_name (GnmOOExport *state, GnmPrintInformation const *pi)
 {
 	return oo_item_name (state, OO_ITEM_PAGE_LAYOUT, pi);
 }
@@ -435,7 +435,7 @@ odf_add_chars (GnmOOExport *state, char const *text, int len, gboolean *white_wr
 }
 
 static int
-odf_attrs_as_string (GnmOOExport *state, PangoAttribute *a)
+odf_attrs_as_string (GnmOOExport *state, PangoAttribute const *a)
 {
 	int spans = 0;
 
@@ -1053,7 +1053,7 @@ odf_write_gog_plot_area_position (GnmOOExport *state, GogObject const *obj)
 }
 
 static char *
-odf_get_border_format (GnmBorder   *border)
+odf_get_border_format (GnmBorder   const *border)
 {
 	GString *str = g_string_new (NULL);
 	double w = gnm_style_border_get_width (border->line_type);
@@ -1122,7 +1122,7 @@ odf_get_border_format (GnmBorder   *border)
 }
 
 static char const *
-odf_get_gnm_border_format (GnmBorder   *border)
+odf_get_gnm_border_format (GnmBorder   const *border)
 {
 	char const *border_type = NULL;
 
@@ -1538,7 +1538,7 @@ odf_find_style (GnmOOExport *state, GnmStyle const *style)
 }
 
 static void
-odf_save_style_map_single_f (GnmOOExport *state, GString *str, GnmExprTop const *texpr, GnmParsePos *pp)
+odf_save_style_map_single_f (GnmOOExport *state, GString *str, GnmExprTop const *texpr, GnmParsePos const *pp)
 {
 	char *formula;
 
@@ -1549,7 +1549,7 @@ odf_save_style_map_single_f (GnmOOExport *state, GString *str, GnmExprTop const 
 
 
 static void
-odf_save_style_map_double_f (GnmOOExport *state, GString *str, GnmStyleCond const *cond, GnmParsePos *pp)
+odf_save_style_map_double_f (GnmOOExport *state, GString *str, GnmStyleCond const *cond, GnmParsePos const *pp)
 {
 	g_string_append_c (str, '(');
 	odf_save_style_map_single_f (state, str, gnm_style_cond_get_expr (cond, 0), pp);
@@ -1569,7 +1569,7 @@ odf_strip_brackets (char *string)
 }
 
 static void
-odf_determine_base (GnmOOExport *state, GnmRange *r, GnmParsePos *pp)
+odf_determine_base (GnmOOExport *state, GnmRange const *r, GnmParsePos *pp)
 {
 	if (r)
 		parse_pos_init (pp, (Workbook *) state->wb, state->sheet, r->start.col, r->start.row);
@@ -1580,7 +1580,7 @@ odf_determine_base (GnmOOExport *state, GnmRange *r, GnmParsePos *pp)
 }
 
 static void
-odf_save_style_map (GnmOOExport *state, GnmStyleCond const *cond, GnmRange *r)
+odf_save_style_map (GnmOOExport *state, GnmStyleCond const *cond, GnmRange const *r)
 {
 	char const *name = odf_find_style (state, cond->overlay);
 	GString *str;
@@ -1691,7 +1691,7 @@ odf_save_style_map (GnmOOExport *state, GnmStyleCond const *cond, GnmRange *r)
 }
 
 static void
-odf_write_style (GnmOOExport *state, GnmStyle const *style, GnmRange *r, gboolean is_default)
+odf_write_style (GnmOOExport *state, GnmStyle const *style, GnmRange const *r, gboolean is_default)
 {
 	GnmStyleConditions const *sc;
 	GPtrArray const *conds;
@@ -1818,7 +1818,7 @@ odf_find_col_style (GnmOOExport *state, ColRowInfo const *ci, gboolean write)
 }
 
 static void
-odf_save_this_style_with_name (GnmStyleRegion *sr, char const *name, GnmOOExport *state)
+odf_save_this_style_with_name (GnmStyleRegion const *sr, char const *name, GnmOOExport *state)
 {
 	odf_start_style (state->xml, name, "table-cell");
 	odf_write_style (state, sr->style, &sr->range, FALSE);
@@ -1826,7 +1826,7 @@ odf_save_this_style_with_name (GnmStyleRegion *sr, char const *name, GnmOOExport
 }
 
 static void
-odf_store_this_named_style (GnmStyle *style, char const *name, GnmRange *r, GnmOOExport *state)
+odf_store_this_named_style (GnmStyle *style, char const *name, GnmRange const *r, GnmOOExport *state)
 {
 	char *real_name = NULL;
 	const char *old_name;
@@ -1874,7 +1874,7 @@ odf_store_this_named_style (GnmStyle *style, char const *name, GnmRange *r, GnmO
 }
 
 static void
-odf_save_this_style (G_GNUC_UNUSED gconstpointer dummy, GnmStyleRegion *sr, GnmOOExport *state)
+odf_save_this_style (G_GNUC_UNUSED gconstpointer dummy, GnmStyleRegion const *sr, GnmOOExport *state)
 {
 	char *name;
 	GnmStyleConditions const *sc;
@@ -1902,7 +1902,7 @@ odf_save_this_style (G_GNUC_UNUSED gconstpointer dummy, GnmStyleRegion *sr, GnmO
 }
 
 static void
-odf_write_text_colours (char const *name, G_GNUC_UNUSED gpointer data, GnmOOExport *state)
+odf_write_text_colours (char const *name, G_GNUC_UNUSED gconstpointer data, GnmOOExport *state)
 {
 	char const *colour = data;
 	char *display = g_strdup_printf ("Font Color %s", colour);
@@ -1916,11 +1916,11 @@ odf_write_text_colours (char const *name, G_GNUC_UNUSED gpointer data, GnmOOExpo
 }
 
 static void
-odf_write_font_sizes (gpointer key, gpointer value, gpointer user_data)
+odf_write_font_sizes (gconstpointer key, gpointer value, gpointer user_data)
 {
 	GnmOOExport *state = user_data;
 	double pts = GPOINTER_TO_INT (value) / 100.0;  /* Hundredths.  */
-	char * str = key;
+	char const *str = key;
 	char *display = g_strdup_printf ("Font Size %gpt", pts);
 	odf_start_style (state->xml, str, "text");
 	gsf_xml_out_add_cstr (state->xml, STYLE "display-name", display);
@@ -2812,7 +2812,7 @@ odf_expr_conventions_new (GnmOOExport *state)
 
 static gboolean
 odf_cell_is_covered (G_GNUC_UNUSED Sheet const *sheet,
-		     G_GNUC_UNUSED GnmCell *current_cell,
+		     G_GNUC_UNUSED GnmCell const *current_cell,
 		     int col, int row, GnmRange const *merge_range,
 		     GSList **merge_ranges)
 {
@@ -2881,7 +2881,7 @@ odf_write_comment (GnmOOExport *state, GnmComment const *cc)
 }
 
 static char *
-odf_graph_get_series (GnmOOExport *state, GogGraph *sog, GnmParsePos *pp)
+odf_graph_get_series (GnmOOExport *state, GogGraph const *sog, GnmParsePos const *pp)
 {
 	GSList *list = gog_graph_get_data (sog);
 	GString *str = g_string_new (NULL);
@@ -2968,7 +2968,7 @@ odf_write_frame_size (GnmOOExport *state, SheetObject *so)
 }
 
 static void
-odf_write_multi_chart_frame_size (GnmOOExport *state, SheetObject *so, GogObject *obj, guint tr, guint tc)
+odf_write_multi_chart_frame_size (GnmOOExport *state, SheetObject *so, GogObject const *obj, guint tr, guint tc)
 {
 	SheetObjectAnchor const *anchor = sheet_object_get_anchor (so);
 	double abs_pts[4] = {0.,0.,0.,0.};
@@ -3121,7 +3121,7 @@ odf_write_graph (GnmOOExport *state, SheetObject *so, char const *name,
 }
 
 static void
-odf_write_image (GnmOOExport *state, SheetObject *so, char const *name)
+odf_write_image (GnmOOExport *state, SheetObject const *so, char const *name)
 {
 	if (name != NULL) {
 		char *image_type;
@@ -3441,7 +3441,7 @@ odf_write_link_start (GnmOOExport *state, GnmHLink *lnk)
 }
 
 static void
-odf_write_link_end (GnmOOExport *state, GnmHLink *lnk)
+odf_write_link_end (GnmOOExport *state, GnmHLink const *lnk)
 {
 	gsf_xml_out_end_element (state->xml);  /* a */
 }
@@ -3752,13 +3752,13 @@ odf_write_cell (GnmOOExport *state, GnmCell *cell, GnmRange const *merge_range,
 }
 
 static GnmStyle *
-filter_style (GnmStyle *default_style, GnmStyle * this)
+filter_style (GnmStyle const *default_style, GnmStyle * this)
 {
 	return ((default_style == this) ? NULL : this);
 }
 
 static void
-write_col_style (GnmOOExport *state, GnmStyle *col_style, ColRowInfo const *ci,
+write_col_style (GnmOOExport *state, GnmStyle const *col_style, ColRowInfo const *ci,
 		 Sheet const *sheet)
 {
 	char const * name;
@@ -3781,7 +3781,7 @@ write_col_style (GnmOOExport *state, GnmStyle *col_style, ColRowInfo const *ci,
 
 static void
 odf_write_formatted_columns (GnmOOExport *state, Sheet const *sheet,
-			     GPtrArray *col_styles, int from, int to)
+			     GPtrArray const *col_styles, int from, int to)
 {
 	int number_cols_rep;
 	ColRowInfo const *last_ci;
@@ -4678,7 +4678,7 @@ odf_validation_base_cell_address (GnmOOExport *state,
 
 static void
 odf_validation_append_expression (GnmOOExport *state, GString *str, GnmExprTop const *texpr,
-				  GnmParsePos *pp)
+				  GnmParsePos const *pp)
 {
 	char *formula;
 
@@ -4697,7 +4697,7 @@ odf_validation_append_expression (GnmOOExport *state, GString *str, GnmExprTop c
 static void
 odf_validation_append_expression_pair (GnmOOExport *state, GString *str,
 				       GnmValidation const *val,
-				       GnmParsePos *pp)
+				       GnmParsePos const *pp)
 {
 	g_string_append_c (str, '(');
 	odf_validation_append_expression (state, str,
@@ -4711,9 +4711,9 @@ odf_validation_append_expression_pair (GnmOOExport *state, GString *str,
 
 static void
 odf_validation_general (GnmOOExport *state, GnmValidation const *val,
-			G_GNUC_UNUSED Sheet *sheet,
+			G_GNUC_UNUSED Sheet const *sheet,
 			G_GNUC_UNUSED GnmStyleRegion const *sr,
-			char const *prefix, GnmParsePos *pp)
+			char const *prefix, GnmParsePos const *pp)
 {
 	GString *str = g_string_new ("of:");
 	GnmExprTop const *texpr0 = val->deps[0].base.texpr;
@@ -4764,8 +4764,8 @@ odf_validation_general (GnmOOExport *state, GnmValidation const *val,
 
 static void
 odf_validation_length (GnmOOExport *state, GnmValidation const *val,
-		       G_GNUC_UNUSED Sheet *sheet,
-		       G_GNUC_UNUSED GnmStyleRegion const *sr, GnmParsePos *pp)
+		       G_GNUC_UNUSED Sheet const *sheet,
+		       G_GNUC_UNUSED GnmStyleRegion const *sr, GnmParsePos const *pp)
 {
 	GString *str = g_string_new ("of:");
 	GnmExprTop const *texpr0 = val->deps[0].base.texpr;
@@ -4814,8 +4814,8 @@ odf_validation_length (GnmOOExport *state, GnmValidation const *val,
 
 static void
 odf_validation_custom (GnmOOExport *state, GnmValidation const *val,
-		       G_GNUC_UNUSED Sheet *sheet,
-		       G_GNUC_UNUSED GnmStyleRegion const *sr, GnmParsePos *pp)
+		       G_GNUC_UNUSED Sheet const *sheet,
+		       G_GNUC_UNUSED GnmStyleRegion const *sr, GnmParsePos const *pp)
 {
 	GString *str = g_string_new (NULL);
 
@@ -4829,8 +4829,8 @@ odf_validation_custom (GnmOOExport *state, GnmValidation const *val,
 
 static void
 odf_validation_in_list (GnmOOExport *state, GnmValidation const *val,
-			G_GNUC_UNUSED Sheet *sheet,
-			G_GNUC_UNUSED GnmStyleRegion const *sr, GnmParsePos *pp)
+			G_GNUC_UNUSED Sheet const *sheet,
+			G_GNUC_UNUSED GnmStyleRegion const *sr, GnmParsePos const *pp)
 {
 	GString *str;
 
@@ -5031,7 +5031,7 @@ odf_print_spreadsheet_content_prelude (GnmOOExport *state)
 }
 
 static void
-odf_write_named_expression (G_GNUC_UNUSED gpointer key, GnmNamedExpr *nexpr,
+odf_write_named_expression (G_GNUC_UNUSED gconstpointer key, GnmNamedExpr const *nexpr,
 			    GnmOOExport *state)
 {
 	char const *name;
@@ -5644,7 +5644,7 @@ odf_write_hf (GnmOOExport *state, GnmPrintInformation *pi, char const *id, gbool
 }
 
 static void
-odf_store_data_style_for_style_with_name (GnmStyleRegion *sr, G_GNUC_UNUSED char const *name, GnmOOExport *state)
+odf_store_data_style_for_style_with_name (GnmStyleRegion const *sr, G_GNUC_UNUSED char const *name, GnmOOExport *state)
 {
 	GnmStyle const *style = sr->style;
 
@@ -6061,7 +6061,7 @@ odf_write_meta_graph (G_GNUC_UNUSED GnmOOExport *state, GsfOutput *child)
 /*****************************************************************************/
 
 static void
-odf_write_fill_images_info (GOImage *image, char const *name, GnmOOExport *state)
+odf_write_fill_images_info (GOImage const *image, char const *name, GnmOOExport *state)
 {
 	char const *display_name = go_image_get_name (image);
 	char *href = g_strdup_printf ("Pictures/%s.png", name);
@@ -6190,7 +6190,7 @@ odf_write_gradient_info (GOStyle const *style, char const *name, GnmOOExport *st
 }
 
 static void
-odf_write_hatch_info (GOPattern *pattern, char const *name, GnmOOExport *state)
+odf_write_hatch_info (GOPattern const *pattern, char const *name, GnmOOExport *state)
 {
 	struct {
 		unsigned int type;
@@ -6244,7 +6244,7 @@ odf_write_hatch_info (GOPattern *pattern, char const *name, GnmOOExport *state)
 }
 
 static void
-odf_write_dash_info (char const *name, gpointer data, GnmOOExport *state)
+odf_write_dash_info (char const *name, gconstpointer data, GnmOOExport *state)
 {
 	GOLineDashType type = GPOINTER_TO_INT (data);
 	GOLineDashSequence *lds;
@@ -6602,7 +6602,7 @@ odf_write_graph_manifest (SheetObject *graph, char const *name, GnmOOExport *sta
 }
 
 static void
-odf_write_image_manifest (SheetObject *image, char const *name, GnmOOExport *state)
+odf_write_image_manifest (SheetObject const *image, char const *name, GnmOOExport *state)
 {
 	char *image_type;
 	char *fullname;
@@ -6751,7 +6751,7 @@ odf_write_drop_line (GnmOOExport *state, GogObject const *series, char const *dr
 }
 
 static void
-odf_write_data_element_range (GnmOOExport *state,  GnmParsePos *pp, GnmExprTop const *texpr,
+odf_write_data_element_range (GnmOOExport *state,  GnmParsePos const *pp, GnmExprTop const *texpr,
 			      char const *attribute, char const *gnm_attribute)
 {
 	char *str;
@@ -6811,7 +6811,7 @@ odf_write_data_element_range (GnmOOExport *state,  GnmParsePos *pp, GnmExprTop c
 }
 
 static gboolean
-odf_write_data_element (GnmOOExport *state, GOData const *data, GnmParsePos *pp,
+odf_write_data_element (GnmOOExport *state, GOData const *data, GnmParsePos const *pp,
 			char const *element, char const *attribute, char const *gnm_attribute)
 {
 	GnmExprTop const *texpr = gnm_go_data_get_expr (data);
@@ -6827,7 +6827,7 @@ odf_write_data_element (GnmOOExport *state, GOData const *data, GnmParsePos *pp,
 }
 
 static void
-odf_write_data_attribute (GnmOOExport *state, GOData const *data, GnmParsePos *pp,
+odf_write_data_attribute (GnmOOExport *state, GOData const *data, GnmParsePos const *pp,
 			  char const *attribute, char const *c_attribute)
 {
 	GnmExprTop const *texpr = gnm_go_data_get_expr (data);
@@ -6868,7 +6868,7 @@ cmp_data_points (GObject *a, GObject *b)
 }
 
 static void
-odf_write_regression_curve (GnmOOExport *state, GogObjectRole const *role, GogObject const *series, GnmParsePos *pp)
+odf_write_regression_curve (GnmOOExport *state, GogObjectRole const *role, GogObject const *series, GnmParsePos const *pp)
 {
 	GSList *l, *regressions = gog_object_get_children
 		(series, role);
@@ -6944,7 +6944,7 @@ odf_write_attached_axis (GnmOOExport *state, char const * const axis_role, int i
 }
 
 static void
-odf_write_attached_axes (GnmOOExport *state, GogObject *series)
+odf_write_attached_axes (GnmOOExport *state, GogObject const *series)
 {
 	GogPlot	*plot = gog_series_get_plot (GOG_SERIES (series));
 	GogAxis	*axis = gog_plot_get_axis (plot, GOG_AXIS_X);
@@ -8375,8 +8375,8 @@ odf_collect_chart_markup (GnmOOExport *state, GogObject const *obj)
 }
 
 static void
-odf_write_plot (GnmOOExport *state, SheetObject *so, GogObject const *graph,
-		GogObject const *chart, GogObject const *plot, GSList *other_plots)
+odf_write_plot (GnmOOExport *state, SheetObject const *so, GogObject const *graph,
+		GogObject const *chart, GogObject const *plot, GSList const *other_plots)
 {
 	char const *plot_type = G_OBJECT_TYPE_NAME (plot);
 	SheetObjectAnchor const *anchor = sheet_object_get_anchor (so);
@@ -8857,7 +8857,7 @@ odf_write_graph_content (GnmOOExport *state, GsfOutput *child, SheetObject *so, 
 /**********************************************************************************/
 
 static void
-odf_write_images (SheetObjectImage *soi, char const *name, GnmOOExport *state)
+odf_write_images (SheetObjectImage const *soi, char const *name, GnmOOExport *state)
 {
 	char *image_type;
 	char *fullname;
