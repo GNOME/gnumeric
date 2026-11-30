@@ -1320,7 +1320,7 @@ wbcg_sheet_order_changed (WBCGtk *wbcg)
 		scgs = g_slist_sort (get_all_scgs (wbcg), by_sheet_index);
 
 		for (i = 0, l = scgs; l; l = l->next, i++) {
-			SheetControlGUI *scg = l->data;
+			SheetControlGUI const *scg = l->data;
 			gtk_notebook_reorder_child (wbcg->snotebook,
 						    GTK_WIDGET (scg->grid),
 						    i);
@@ -2597,45 +2597,10 @@ wbcg_set_end_mode (WBCGtk *wbcg, gboolean flag)
 	}
 }
 
-static PangoFontDescription *
-settings_get_font_desc (GtkSettings *settings)
-{
-	PangoFontDescription *font_desc;
-	char *font_str;
-
-	g_object_get (settings, "gtk-font-name", &font_str, NULL);
-	font_desc = pango_font_description_from_string (
-		font_str ? font_str : "sans 10");
-	g_free (font_str);
-
-	return font_desc;
-}
-
-static void
-cb_update_item_bar_font (GtkWidget *w)
-{
-	SheetControlGUI *scg = get_scg (w);
-	sc_resize ((SheetControl *)scg, TRUE);
-}
-
-static void
-cb_desktop_font_changed (GtkSettings *settings, GParamSpec *pspec,
-			 WBCGtk *wbcg)
-{
-	gtk_container_foreach (GTK_CONTAINER (wbcg->snotebook),
-			       (GtkCallback)cb_update_item_bar_font, NULL);
-}
-
 static GdkScreen *
 wbcg_get_screen (WBCGtk *wbcg)
 {
 	return gtk_widget_get_screen (wbcg->notebook_area);
-}
-
-static GtkSettings *
-wbcg_get_gtk_settings (WBCGtk *wbcg)
-{
-	return gtk_settings_get_for_screen (wbcg_get_screen (wbcg));
 }
 
 /* ------------------------------------------------------------------------- */
@@ -3374,7 +3339,7 @@ get_accel_label (GtkMenuItem *item, guint *key)
 
 	*key = GDK_KEY_VoidSymbol;
 	for (l = children; l; l = l->next) {
-		GtkWidget *w = l->data;
+		GtkWidget const *w = l->data;
 
 		if (GTK_IS_ACCEL_LABEL (w)) {
 			*key = gtk_label_get_mnemonic_keyval (GTK_LABEL (w));
