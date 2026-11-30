@@ -339,6 +339,12 @@ wbcg_rangesel_possible (WBCGtk const *wbcg)
 	return gnm_expr_entry_can_rangesel (wbcg_get_entry_logical (wbcg));
 }
 
+/**
+ * wbcg_is_editing:
+ * @wbcg: #WBCGtk
+ *
+ * Returns: %TRUE if the user is currently editing a cell.
+ **/
 gboolean
 wbcg_is_editing (WBCGtk const *wbcg)
 {
@@ -460,6 +466,14 @@ wbcg_update_action_sensitivity (WorkbookControl *wbc)
 	}
 }
 
+/**
+ * wbcg_insert_sheet:
+ * @ignored: ignored widget
+ * @wbcg: #WBCGtk
+ *
+ * Inserts a new sheet before the current sheet, using the current
+ * sheet's dimensions.
+ **/
 void
 wbcg_insert_sheet (GtkWidget *unused, WBCGtk *wbcg)
 {
@@ -474,6 +488,14 @@ wbcg_insert_sheet (GtkWidget *unused, WBCGtk *wbcg)
 	cmd_reorganize_sheets (wbc, old_state, sheet);
 }
 
+/**
+ * wbcg_append_sheet:
+ * @ignored: ignored widget
+ * @wbcg: #WBCGtk
+ *
+ * Appends a new sheet after the last sheet, using the current
+ * sheet's dimensions.
+ **/
 void
 wbcg_append_sheet (GtkWidget *unused, WBCGtk *wbcg)
 {
@@ -488,6 +510,13 @@ wbcg_append_sheet (GtkWidget *unused, WBCGtk *wbcg)
 	cmd_reorganize_sheets (wbc, old_state, sheet);
 }
 
+/**
+ * wbcg_clone_sheet:
+ * @ignored: ignored widget
+ * @wbcg: #WBCGtk
+ *
+ * Inserts a copy of the current sheet after it.
+ **/
 void
 wbcg_clone_sheet (GtkWidget *unused, WBCGtk *wbcg)
 {
@@ -2537,6 +2566,13 @@ cb_screen_changed (GtkWidget *widget)
 	}
 }
 
+/**
+ * wbcg_set_status_text:
+ * @wbcg: #WBCGtk
+ * @text: (nullable): the text to display
+ *
+ * Displays @text in the status bar.  An empty string hides the status bar.
+ **/
 void
 wbcg_set_status_text (WBCGtk *wbcg, char const *text)
 {
@@ -2559,6 +2595,13 @@ set_visibility (WBCGtk *wbcg,
 }
 
 
+/**
+ * wbcg_toggle_visibility:
+ * @wbcg: #WBCGtk
+ * @action: the #GtkToggleAction controlling visibility
+ *
+ * Shows or hides the widget associated with @action.
+ **/
 void
 wbcg_toggle_visibility (WBCGtk *wbcg, GtkToggleAction *action)
 {
@@ -2576,6 +2619,14 @@ cb_visibility (char const *action, GtkWidget *orig_widget, WBCGtk *new_wbcg)
 	set_visibility (new_wbcg, action, gtk_widget_get_visible (orig_widget));
 }
 
+/**
+ * wbcg_copy_toolbar_visibility:
+ * @new_wbcg: #WBCGtk to update
+ * @wbcg: #WBCGtk to copy from
+ *
+ * Copies the visibility state of the registered toolbars from @wbcg
+ * to @new_wbcg.
+ **/
 void
 wbcg_copy_toolbar_visibility (WBCGtk *new_wbcg,
 			      WBCGtk *wbcg)
@@ -2585,6 +2636,13 @@ wbcg_copy_toolbar_visibility (WBCGtk *new_wbcg,
 }
 
 
+/**
+ * wbcg_set_end_mode:
+ * @wbcg: #WBCGtk
+ * @flag: whether END mode is active
+ *
+ * Shows or hides the END indicator in the status bar.
+ **/
 void
 wbcg_set_end_mode (WBCGtk *wbcg, gboolean flag)
 {
@@ -4604,6 +4662,14 @@ wbc_gtk_reload_templates (WBCGtk *gtk)
 	g_hash_table_destroy (h);
 }
 
+/**
+ * wbcg_load_templates:
+ * @gtk: #WBCGtk
+ *
+ * Loads the templates menu, if it has not been loaded already.
+ *
+ * Returns: %FALSE, so that this can be used as a one-shot callback.
+ **/
 gboolean
 wbcg_load_templates (WBCGtk *wbcg)
 {
@@ -5463,12 +5529,26 @@ wbcg_toplevel (WBCGtk *wbcg)
 	return GTK_WINDOW (wbcg->toplevel);
 }
 
+/**
+ * wbcg_set_transient:
+ * @wbcg: #WBCGtk
+ * @window: the #GtkWindow to make transient
+ *
+ * Makes @window transient for @wbcg's toplevel window.
+ **/
 void
 wbcg_set_transient (WBCGtk *wbcg, GtkWindow *window)
 {
 	go_gtk_window_set_transient (wbcg_toplevel (wbcg), window);
 }
 
+/**
+ * wbcg_get_n_scg:
+ * @wbcg: #WBCGtk
+ *
+ * Returns: the number of pages in the sheet notebook, or -1 if there
+ * is no notebook.
+ **/
 int
 wbcg_get_n_scg (WBCGtk const *wbcg)
 {
@@ -5611,6 +5691,12 @@ wbcg_find_for_workbook (Workbook *wb,
 	return candidate;
 }
 
+/**
+ * wbcg_focus_current_cell_indicator:
+ * @wbcg: #WBCGtk
+ *
+ * Moves keyboard focus to the cell indicator and selects its contents.
+ **/
 void
 wbcg_focus_current_cell_indicator (WBCGtk const *wbcg)
 {
