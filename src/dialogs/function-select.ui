@@ -177,7 +177,6 @@
                       <object class="GtkEntry" id="search-entry">
                         <property name="visible">True</property>
                         <property name="can_focus">True</property>
-                        <property name="invisible_char">●</property>
                         <property name="secondary_icon_name">edit-clear</property>
                         <property name="secondary_icon_tooltip_text" translatable="yes">Erase the search entry.</property>
                       </object>

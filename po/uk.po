@@ -10058,7 +10058,7 @@ msgid "Select a function to insert:"
 msgstr "Виберіть функцію для вставлення:"
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Пошук цілі"
 
 #: ../src/dialogs/goalseek.ui.h:2
@@ -10978,7 +10978,7 @@ msgid "Apply _to:"
 msgstr "З_астосувати до:"
 
 #: ../src/dialogs/quit.ui.h:1
-msgid "Some Documents have not Been Saved"
+msgid "Some Documents Have Not Been Saved"
 msgstr "Деякі документи не було збережено"
 
 #: ../src/dialogs/quit.ui.h:3
@@ -11789,7 +11789,7 @@ msgid "Hypothesized _difference of medians:"
 msgstr "Гіпотетична _різниця медіан:"
 
 #: ../src/dialogs/sign-test.ui.h:1
-msgid "Testing 1 Median"
+msgid "Claims About a Median"
 msgstr "Перевірка першої медіани"
 
 #: ../src/dialogs/sign-test.ui.h:13

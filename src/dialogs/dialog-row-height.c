@@ -253,7 +253,10 @@ dialog_row_height (WBCGtk *wbcg, gboolean use_default)
 	state->sheet = sv_sheet (state->sv);
 	state->adjusting = FALSE;
 	state->gui = gnm_gtk_builder_load ("res:ui/row-height.ui", NULL, GO_CMD_CONTEXT (wbcg));
-	g_return_if_fail (state->gui != NULL);
+	if (state->gui == NULL) {
+		g_free (state);
+		return;
+	}
 
 	state->dialog = go_gtk_builder_get_widget (state->gui, "dialog");
 

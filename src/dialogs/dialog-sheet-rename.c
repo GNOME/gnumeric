@@ -90,6 +90,8 @@ gtk_entry_set_size_all_text_visible (GtkEntry *entry)
 	digit_width = pango_font_metrics_get_approximate_digit_width (metrics);
 	char_pixels = (MAX (char_width, digit_width) + PANGO_SCALE - 1) / PANGO_SCALE;
 
+	pango_font_metrics_unref (metrics);
+
 	pango_layout = gtk_entry_get_layout (entry);
 	char_count = pango_layout_get_character_count (pango_layout);
 	min_width = char_pixels * char_count;

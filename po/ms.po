@@ -9390,7 +9390,7 @@ msgid "Email _Address:"
 msgstr "Alamat"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "HiperPautan"
 
 #: ../src/dialogs/hyperlink.ui.h:3
@@ -19950,10 +19950,6 @@ msgstr "Nama bagi templat"
 
 #~ msgid "Cut the selection to the clipboard"
 #~ msgstr "Salin pilihan ke papanklip"
-
-#, fuzzy
-#~ msgid "Hyperlink"
-#~ msgstr "_Pautan"
 
 #~ msgid "New"
 #~ msgstr "Baru"

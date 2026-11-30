@@ -138,7 +138,8 @@ pref_create_label (GOConfNode *node, GtkWidget *grid,
 		label = gtk_label_new_with_mnemonic (default_label);
 
 	gtk_label_set_justify (GTK_LABEL (label), GTK_JUSTIFY_LEFT);
-	gtk_misc_set_alignment (GTK_MISC (label), 0, 0.5);
+	gtk_label_set_xalign (GTK_LABEL (label), 0);
+	gtk_label_set_yalign (GTK_LABEL (label), 0.5);
 	gtk_widget_set_hexpand (label, TRUE);
 	gtk_grid_attach (GTK_GRID (grid), label, 0, row, 1, 1);
 
@@ -922,6 +923,8 @@ custom_pref_conf_to_widget_ecd (GOConfNode *node, G_GNUC_UNUSED char const *key,
 	GSList *list = go_conf_get_str_list (node, NULL);
 	gboolean val_in_conf
 		= (NULL != g_slist_find_custom (list, "Gnumeric_stf:stf_assistant", go_str_compare));
+
+	g_slist_free_full (list, g_free);
 
 	if ((!val_in_button) != (!val_in_conf))
 		gtk_toggle_button_set_active (button, val_in_conf);

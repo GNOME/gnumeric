@@ -115,13 +115,11 @@ make_model (GnmStfParsedLines *pl)
 /**
  * stf_preview_new: (skip)
  * @data_container: a container in which to put a treeview.
- * @date_conv: #GODateConventions
  *
  * Returns: (transfer full): a new renderdata struct
  **/
 RenderData_t *
-stf_preview_new (GtkWidget *data_container,
-		 GODateConventions const *date_conv)
+stf_preview_new (GtkWidget *data_container)
 {
 	RenderData_t* renderdata;
 	GtkTreeModel *model;
@@ -131,12 +129,8 @@ stf_preview_new (GtkWidget *data_container,
 	renderdata = g_new (RenderData_t, 1);
 
 	renderdata->data_container = data_container;
-	renderdata->startrow       = 1;
 	renderdata->colformats     = g_ptr_array_new ();
-	renderdata->ignore_formats = FALSE;
 	renderdata->pl             = NULL;
-
-	renderdata->date_conv	   = date_conv;
 
 	model = make_model (NULL);
 	renderdata->tree_view =
@@ -215,7 +209,12 @@ stf_preview_set_lines (RenderData_t *renderdata, GnmStfParsedLines *pl)
 	/* Empty the table.  */
 	gtk_tree_view_set_model (renderdata->tree_view, NULL);
 
-	if (renderdata->pl != pl) {
+	if (renderdata->pl == pl) {
+		/* The caller handed us another reference to the object we
+		 * already own; drop it.  */
+		if (pl != NULL)
+			g_object_unref (pl);
+	} else {
 		if (renderdata->pl)
 			g_object_unref (renderdata->pl);
 		renderdata->pl = pl;

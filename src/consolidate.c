@@ -901,7 +901,7 @@ gnm_consolidate_tool_finalize (GObject *obj)
 {
 	GnmConsolidateTool *tool = GNM_CONSOLIDATE_TOOL (obj);
 	if (tool->cs) {
-		gnm_consolidate_free (tool->cs, TRUE);
+		gnm_consolidate_free (tool->cs, FALSE);
 		tool->cs = NULL;
 	}
 	G_OBJECT_CLASS (gnm_consolidate_tool_parent_class)->finalize (obj);

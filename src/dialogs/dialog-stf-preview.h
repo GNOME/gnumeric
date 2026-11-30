@@ -16,7 +16,7 @@
 #define GNM_DIALOG_STF_PREVIEW_H_
 
 #include <gnumeric-fwd.h>
-#include <stf.h>
+#include <stf-parse.h>
 
 #define STF_LINE_LENGTH_LIMIT 1000
 #define STF_LINE_DISPLAY_LIMIT 500
@@ -28,17 +28,12 @@ typedef struct {
 	GtkTreeView      *tree_view;
 
 	int              colcount;
-	int              startrow;        /* Row at which to start rendering */
 
 	GPtrArray        *colformats;     /* Array containing the desired column formats */
-	gboolean         ignore_formats;
-
-	GODateConventions const *date_conv;
 } RenderData_t;
 
 /* These are for creation/deletion */
-RenderData_t*      stf_preview_new                       (GtkWidget *data_container,
-							  GODateConventions const *date_conv);
+RenderData_t*      stf_preview_new                       (GtkWidget *data_container);
 void               stf_preview_free                      (RenderData_t *data);
 
 /* These are for manipulation */

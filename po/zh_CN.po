@@ -6346,7 +6346,7 @@ msgstr ""
 "<small>位置: %s</small>"
 
 #: ../src/dialogs/dialog-quit.c:218
-msgid "Some Documents have not Been Saved"
+msgid "Some Documents Have Not Been Saved"
 msgstr "有文档还未保存"
 
 #: ../src/dialogs/dialog-quit.c:223
@@ -9188,7 +9188,7 @@ msgid "Current Value:"
 msgstr "当前值："
 
 #: ../src/dialogs/goalseek.ui.h:6
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "单变量求解"
 
 #: ../src/dialogs/goalseek.ui.h:7
@@ -9381,7 +9381,7 @@ msgid "Email _Address:"
 msgstr "电子邮件地址(_A)："
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "超级链接"
 
 #: ../src/dialogs/hyperlink.ui.h:3
@@ -10710,7 +10710,7 @@ msgid "Wilcoxon Signed Rank Test"
 msgstr "Wilcoxon 符号等级检验"
 
 #: ../src/dialogs/sign-test.ui.h:6
-msgid "Testing 1 Median"
+msgid "Claims About a Median"
 msgstr "检验 1 个中位数"
 
 #: ../src/dialogs/sign-test.ui.h:12

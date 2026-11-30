@@ -6054,7 +6054,7 @@ msgstr ""
 "<small>Ubicación: %s</small>"
 
 #: ../src/dialogs/dialog-quit.c:212
-msgid "Some Documents have not Been Saved"
+msgid "Some Documents Have Not Been Saved"
 msgstr "Dalgunos documentos nun se guardaron"
 
 #: ../src/dialogs/dialog-quit.c:217
@@ -8916,7 +8916,7 @@ msgid "Current Value:"
 msgstr "Valor actual:"
 
 #: ../src/dialogs/goalseek.ui.h:6
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Guetar oxetivu"
 
 #: ../src/dialogs/goalseek.ui.h:7
@@ -9113,7 +9113,7 @@ msgid "Email _Address:"
 msgstr "_Direición correu electrónicu:"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "Hiperenllaz"
 
 #: ../src/dialogs/hyperlink.ui.h:3

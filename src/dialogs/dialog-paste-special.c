@@ -89,8 +89,6 @@ typedef struct {
 	GtkWidget *cancel_button;
 	GtkWidget *link_button;
 	GtkWidget *help_button;
-	char const *help_link;
-	Sheet	  *sheet;
 	SheetView *sv;
 	Workbook  *wb;
 	WBCGtk  *wbcg;
@@ -149,7 +147,11 @@ dialog_paste_special_type_toggled_cb (GtkWidget *button, PasteSpecialState *stat
 	if (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (button))) {
 		int i = gnm_gui_group_value (state->gui, paste_type_group);
 		char const * const *group;
-		gboolean permit_cell_ops = paste_type_group_props[i].permit_cell_ops;
+		gboolean permit_cell_ops;
+
+		if (i < 0 || i >= (gint) G_N_ELEMENTS (paste_type_group_props))
+			return;
+		permit_cell_ops = paste_type_group_props[i].permit_cell_ops;
 
 		for (group = cell_operation_group; *group != NULL; group++)
 			gtk_widget_set_sensitive (go_gtk_builder_get_widget (state->gui,*group),
@@ -199,11 +201,17 @@ cb_tool_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 	int paste_type = gnm_gui_group_value (state->gui, paste_type_group);
 	int region_op_type = gnm_gui_group_value (state->gui, region_operation_group);
 
+	if (paste_type < 0 || paste_type >= (gint) G_N_ELEMENTS (paste_type_group_props) ||
+	    region_op_type < 0 || region_op_type >= (gint) G_N_ELEMENTS (region_operation_props))
+		return;
+
 	result = paste_type_group_props[paste_type].paste_enum
 		| region_operation_props[region_op_type].paste_enum;
 
 	if (paste_type_group_props[paste_type].permit_cell_ops) {
 		int cell_op_type = gnm_gui_group_value (state->gui, cell_operation_group);
+		if (cell_op_type < 0 || cell_op_type >= (gint) G_N_ELEMENTS (cell_operation_props))
+			return;
 		result |= cell_operation_props[cell_op_type].paste_enum;
 	}
 
@@ -252,7 +260,6 @@ dialog_paste_special (WBCGtk *wbcg)
 	state->wbcg   = wbcg;
 	state->gui    = gui;
 	state->dialog =  go_gtk_builder_get_widget (state->gui, "paste-special");
-	state->sheet = wbcg_cur_sheet (wbcg);
 	state->sv = wb_control_cur_sheet_view (GNM_WBC (wbcg));
 
 	g_return_if_fail (state->dialog != NULL);

@@ -993,6 +993,18 @@ hide_show_detail_real (WBCGtk *wbcg, gboolean is_cols, gboolean show)
 }
 
 static void
+hide_show_detail_dialog_cb (WBCGtk *wbcg, gboolean is_cols, gpointer data)
+{
+	hide_show_detail_real (wbcg, is_cols, GPOINTER_TO_INT (data));
+}
+
+static void
+group_ungroup_dialog_cb (WBCGtk *wbcg, gboolean is_cols, gpointer data)
+{
+	cmd_selection_group (GNM_WBC (wbcg), is_cols, GPOINTER_TO_INT (data));
+}
+
+static void
 hide_show_detail (WBCGtk *wbcg, gboolean show)
 {
 	WorkbookControl *wbc = GNM_WBC (wbcg);
@@ -1012,7 +1024,7 @@ hide_show_detail (WBCGtk *wbcg, gboolean show)
 		is_cols = !range_is_full (r, sheet, TRUE);
 	else {
 		dialog_col_row (wbcg, operation,
-			(ColRowCallback_t) hide_show_detail_real,
+			hide_show_detail_dialog_cb,
 			GINT_TO_POINTER (show));
 		return;
 	}
@@ -1040,7 +1052,7 @@ group_ungroup_colrow (WBCGtk *wbcg, gboolean group)
 		is_cols = !range_is_full (r, sheet, TRUE);
 	else {
 		dialog_col_row (wbcg, operation,
-			(ColRowCallback_t) cmd_selection_group,
+			group_ungroup_dialog_cb,
 			GINT_TO_POINTER (group));
 		return;
 	}

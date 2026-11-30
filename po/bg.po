@@ -8992,7 +8992,7 @@ msgid "Current Value:"
 msgstr "Текуща Стойност:"
 
 #: ../src/dialogs/goalseek.ui.h:6
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Търсене на Цел"
 
 #: ../src/dialogs/goalseek.ui.h:7
@@ -9210,7 +9210,7 @@ msgid "Email _Address:"
 msgstr "Ел. _Поща:"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "Хипервръзка"
 
 #: ../src/dialogs/hyperlink.ui.h:3

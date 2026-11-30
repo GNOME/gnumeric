@@ -20,6 +20,7 @@
 
 #include <gnumeric-config.h>
 #include <dialogs/dialog-stf.h>
+#include <gui-util.h>
 #include <gnm-format.h>
 #include <goffice/goffice.h>
 #include <string.h>
@@ -242,8 +243,7 @@ stf_dialog_csv_page_init (GtkBuilder *gui, StfDialogData *pagedata)
 
 	/* Set properties */
 	pagedata->csv.renderdata    =
-		stf_preview_new (pagedata->csv.csv_data_container,
-				 NULL);
+		stf_preview_new (pagedata->csv.csv_data_container);
 	csv_page_parseoptions_to_gui (pagedata);
 
 	/* Connect signals */

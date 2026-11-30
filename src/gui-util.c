@@ -777,6 +777,29 @@ gnm_init_help_button (GtkWidget *w, char const *lnk)
 }
 
 /**
+ * gnm_button_set_child_align:
+ * @button: #GtkButton
+ * @halign: horizontal alignment for the button's child
+ * @valign: vertical alignment for the button's child
+ *
+ * Aligns the child widget within @button.  This is the replacement
+ * for the deprecated gtk_button_set_alignment().
+ **/
+void
+gnm_button_set_child_align (GtkButton *button, GtkAlign halign, GtkAlign valign)
+{
+	GtkWidget *child;
+
+	g_return_if_fail (GTK_IS_BUTTON (button));
+
+	child = gtk_bin_get_child (GTK_BIN (button));
+	if (child != NULL) {
+		gtk_widget_set_halign (child, halign);
+		gtk_widget_set_valign (child, valign);
+	}
+}
+
+/**
  * gnm_textbuffer_get_text:
  * @buf: #GtkTextBuffer
  *
@@ -1237,7 +1260,8 @@ gnm_message_dialog_create (GtkWindow * parent,
 
 	gtk_label_set_use_markup (GTK_LABEL (label), TRUE);
 	gtk_label_set_line_wrap (GTK_LABEL (label), TRUE);
-	gtk_misc_set_alignment (GTK_MISC (label), 0.0 , 0.0);
+	gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+	gtk_label_set_yalign (GTK_LABEL (label), 0.0);
 	gtk_box_set_spacing (GTK_BOX (hbox), 12);
 	gtk_container_set_border_width (GTK_CONTAINER (hbox), 6);
 	gtk_box_set_spacing (GTK_BOX (gtk_dialog_get_content_area (GTK_DIALOG (dialog))), 12);

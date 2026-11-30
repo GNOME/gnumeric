@@ -73,7 +73,6 @@ demotable[PREVIEW_ROWS][PREVIEW_COLS] = {
 };
 
 typedef struct {
-	Workbook           *wb;                              /* Workbook we are working on */
 	WBCGtk *wbcg;
 	GocItem		   *grid[NUM_PREVIEWS];              /* Previewgrid's */
 	GocItem		   *selrect;                         /* Selection rectangle */
@@ -86,7 +85,6 @@ typedef struct {
 	int               preview_top;       /* Top index of the previewlist */
 	int               preview_index;     /* Selected canvas in previewlist */
 	gboolean          previews_locked;   /* If true, the preview_free and preview_load will not function */
-	gboolean          more_down;         /* If true, more was clicked and the button caption is now 'Less' */
 
 	/*
 	 * Gui elements
@@ -187,6 +185,7 @@ templates_free (AutoFormatState *state)
 
 	g_slist_free_full (state->templates, g_object_unref);
 	state->templates = NULL;
+	state->selected_template = NULL;
 }
 
 /**
@@ -511,7 +510,6 @@ dialog_autoformat (WBCGtk *wbcg)
 		return;
 
 	state = g_new0 (AutoFormatState, 1);
-	state->wb              = wb_control_get_workbook (GNM_WBC (wbcg));
 	state->wbcg            = wbcg;
 	state->templates       = NULL;
 	state->category_groups = NULL;
@@ -523,7 +521,6 @@ dialog_autoformat (WBCGtk *wbcg)
 	state->preview_top       = 0;
 	state->preview_index     = -1;
 	state->previews_locked   = FALSE;
-	state->more_down         = FALSE;
 	state->selected_template = NULL;
 
 	state->dialog     = GTK_DIALOG (go_gtk_builder_get_widget (gui, "dialog"));
@@ -604,7 +601,15 @@ dialog_autoformat (WBCGtk *wbcg)
 				GTK_BUTTONS_CLOSE,
 				_("An error occurred while reading the category list"));
 		gtk_dialog_run (GTK_DIALOG (dialog));
-	} else {
+		gtk_widget_destroy (dialog);
+
+		/* The dialog cannot work without its category list.  */
+		cb_autoformat_destroy (state);
+		g_object_unref (gui);
+		return;
+	}
+
+	{
 		unsigned i, select = 0;
 		GList *ptr = state->category_groups;
 		GtkListStore* store = gtk_list_store_new (1, G_TYPE_STRING);

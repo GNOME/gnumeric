@@ -184,7 +184,7 @@ cb_merge_find_shortest_column (gpointer data, gpointer lp)
 	int *length = lp;
 	int r_length = range->v_range.cell.b.row - range->v_range.cell.a.row + 1;
 
-	if (r_length < *length)
+	if (*length == 0 || r_length < *length)
 		*length = r_length;
 }
 
@@ -222,7 +222,9 @@ cb_merge_merge_clicked (G_GNUC_UNUSED GtkWidget *ignore,
 	GSList *data_list = NULL, *field_list = NULL;
 	GnmValue *v_zone;
 	gint field_problems = 0;
-	gint min_length = gnm_sheet_get_max_rows (state->sheet);
+	gboolean unbounded_data = FALSE;
+	gboolean bad_range = FALSE;
+	gint min_length = 0;
 	gint max_length = 0;
 
 	v_zone = gnm_expr_entry_parse_as_value (state->zone, state->sheet);
@@ -231,6 +233,7 @@ cb_merge_merge_clicked (G_GNUC_UNUSED GtkWidget *ignore,
 	while (gtk_tree_model_iter_nth_child  (GTK_TREE_MODEL (state->model),
 					       &this_iter, NULL, n)) {
 		GnmValue *v_data, *v_field;
+		GnmRange data_range;
 		gtk_tree_model_get (GTK_TREE_MODEL (state->model), &this_iter,
 				    DATA_RANGE, &data_string,
 				    FIELD_LOCATION, &field_string,
@@ -240,12 +243,47 @@ cb_merge_merge_clicked (G_GNUC_UNUSED GtkWidget *ignore,
 		g_free (data_string);
 		g_free (field_string);
 
-		g_return_if_fail (v_data != NULL && v_field != NULL);
+		if (v_data == NULL || v_field == NULL) {
+			value_release (v_data);
+			value_release (v_field);
+			bad_range = TRUE;
+			break;
+		}
+		range_init_value (&data_range, v_data);
+		if (range_is_full (&data_range, state->sheet, FALSE))
+			unbounded_data = TRUE;
 		if (!global_range_contained (state->sheet, v_field, v_zone))
 			field_problems++;
 		data_list = g_slist_prepend (data_list, v_data);
 		field_list = g_slist_prepend (field_list, v_field);
 		n++;
+	}
+
+	if (bad_range) {
+		go_gtk_notice_nonmodal_dialog ((GtkWindow *) state->dialog,
+					       &(state->warning_dialog),
+					       GTK_MESSAGE_ERROR,
+					       "%s",
+					       _("One of the data ranges is no longer valid. "
+						 "Please check the ranges and try again."));
+		value_release (v_zone);
+		range_list_destroy (data_list);
+		range_list_destroy (field_list);
+		return;
+	}
+
+	if (unbounded_data) {
+		go_gtk_notice_nonmodal_dialog ((GtkWindow *) state->dialog,
+					       &(state->warning_dialog),
+					       GTK_MESSAGE_ERROR,
+					       "%s",
+					       _("Merging whole-column (unbounded) "
+						 "data ranges is not supported. "
+						 "Please select a bounded range."));
+		value_release (v_zone);
+		range_list_destroy (data_list);
+		range_list_destroy (field_list);
+		return;
 	}
 
 	if (field_problems > 0) {
@@ -287,6 +325,22 @@ cb_merge_merge_clicked (G_GNUC_UNUSED GtkWidget *ignore,
 			return;
 		}
 
+	}
+
+	if (min_length > 100) {
+		char *text = g_strdup_printf
+			(_("Merging will create %i new sheets, one per input "
+			   "row. Continue?"), min_length);
+		gboolean proceed =
+			go_gtk_query_yes_no (GTK_WINDOW (state->dialog), TRUE,
+					     "%s", text);
+		g_free (text);
+		if (!proceed) {
+			value_release (v_zone);
+			range_list_destroy (data_list);
+			range_list_destroy (field_list);
+			return;
+		}
 	}
 
 	if (!cmd_merge_data (GNM_WBC (state->wbcg), state->sheet,
@@ -337,9 +391,12 @@ dialog_merge (WBCGtk *wbcg)
 	state->cancel_btn  = go_gtk_builder_get_widget (gui, "cancel_button");
 	gtk_widget_set_size_request (state->delete_btn, 100, -1);
 
-	gtk_button_set_alignment (GTK_BUTTON (state->add_btn),    0., .5);
-	gtk_button_set_alignment (GTK_BUTTON (state->delete_btn), 0., .5);
-	gtk_button_set_alignment (GTK_BUTTON (state->change_btn), 0., .5);
+	gnm_button_set_child_align (GTK_BUTTON (state->add_btn),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
+	gnm_button_set_child_align (GTK_BUTTON (state->delete_btn),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
+	gnm_button_set_child_align (GTK_BUTTON (state->change_btn),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
 
 	grid = GTK_GRID (go_gtk_builder_get_widget (gui, "main-grid"));
 	state->zone = gnm_expr_entry_new (wbcg, TRUE);

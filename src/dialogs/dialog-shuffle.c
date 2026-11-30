@@ -102,6 +102,10 @@ shuffle_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button, ShuffleState *state)
 
 	input = gnm_expr_entry_parse_as_value (
 		GNM_EXPR_ENTRY (state->input_entry), state->sheet);
+	if (input == NULL) {
+		dao_free (dao);
+		return;
+	}
 
 	if (dao->type == GNM_DAO_OUTPUT_INPLACE)
 		dao_load_from_value (dao, input);
@@ -159,6 +163,8 @@ dialog_shuffle (WBCGtk *wbcg)
 	tool_load_selection ((GnmGenericToolState *)state, FALSE);
 
 	r = selection_first_range (state->sv, NULL, NULL);
+	if (r == NULL)
+		return;
 	if (range_width (r) == 1)
 		type = "shuffle_cols";
 	else if (range_height (r) == 1)
@@ -166,7 +172,8 @@ dialog_shuffle (WBCGtk *wbcg)
 	else
 		type = "shuffle_area";
 	w = go_gtk_builder_get_widget (state->gui, type);
-	gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (w), TRUE);
+	if (w != NULL)
+		gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (w), TRUE);
 
 	gtk_widget_show (state->dialog);
 

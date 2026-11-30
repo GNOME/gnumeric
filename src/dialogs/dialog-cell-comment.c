@@ -39,8 +39,6 @@ typedef struct {
 	Sheet              *sheet;
 	GnmCellPos const      *pos;
 	GtkWidget          *dialog;
-	GtkWidget          *ok_button;
-	GtkWidget          *cancel_button;
 	GnmTextView        *gtv;
 	GtkBuilder         *gui;
 } CommentState;
@@ -92,7 +90,7 @@ void
 dialog_cell_comment (WBCGtk *wbcg, Sheet *sheet, GnmCellPos const *pos)
 {
 	CommentState	*state;
-	GtkWidget	*box, *check, *old_author, *new_author;
+	GtkWidget	*box, *check, *old_author, *new_author, *help;
 	GnmComment	*comment;
 	GtkBuilder	*gui;
 	char *title, *cell_name;
@@ -125,7 +123,7 @@ dialog_cell_comment (WBCGtk *wbcg, Sheet *sheet, GnmCellPos const *pos)
 	state->gtv = gnm_text_view_new ();
 	gtk_widget_show_all (GTK_WIDGET (state->gtv));
 	gtk_box_pack_start (GTK_BOX (box), GTK_WIDGET (state->gtv),
-			    TRUE, TRUE, TRUE);
+			    TRUE, TRUE, 0);
 	g_object_set (state->gtv, "wrap", GTK_WRAP_WORD, NULL);
 
 	gnm_cellref_init (&ref, sheet, pos->col, pos->row, FALSE);
@@ -138,6 +136,8 @@ dialog_cell_comment (WBCGtk *wbcg, Sheet *sheet, GnmCellPos const *pos)
 
 	old_author = go_gtk_builder_get_widget (state->gui, "old-author-entry");
 	new_author = go_gtk_builder_get_widget (state->gui, "new-author-entry");
+	g_return_if_fail (old_author != NULL);
+	g_return_if_fail (new_author != NULL);
 
 	real_user = g_get_real_name ();
 	if ((real_user != NULL) && g_utf8_validate (real_user, -1, NULL)) {
@@ -147,19 +147,21 @@ dialog_cell_comment (WBCGtk *wbcg, Sheet *sheet, GnmCellPos const *pos)
 
 	comment = sheet_get_comment (sheet, pos);
 	if (comment) {
-		char const *text;
+		char *comment_text;
+		char const *author_text;
 		PangoAttrList *attr;
-		g_object_get (G_OBJECT (comment), "text", &text,
+		g_object_get (G_OBJECT (comment), "text", &comment_text,
 			      "markup", &attr, NULL);
-		g_object_set (state->gtv, "text", text,
+		g_object_set (state->gtv, "text", comment_text,
 			      "attributes", attr, NULL);
+		g_free (comment_text);
 		if (attr != NULL)
 			pango_attr_list_unref (attr);
 
-		text = cell_comment_author_get (comment);
-		if (text != NULL)
+		author_text = cell_comment_author_get (comment);
+		if (author_text != NULL)
 			gtk_label_set_text (GTK_LABEL (old_author),
-					    text);
+					    author_text);
 		title = g_strdup_printf (_("Edit Cell Comment (%s)"),
 					 cell_name);
 	} else {
@@ -173,25 +175,28 @@ dialog_cell_comment (WBCGtk *wbcg, Sheet *sheet, GnmCellPos const *pos)
 	gtk_window_set_title (GTK_WINDOW (state->dialog), title);
 	g_free (title);
 
-	state->ok_button = go_gtk_builder_get_widget (state->gui, "ok_button");
-	g_signal_connect (G_OBJECT (state->ok_button),
+	GtkWidget *ok_button = go_gtk_builder_get_widget (state->gui, "ok_button");
+	g_return_if_fail (ok_button != NULL);
+	g_signal_connect (G_OBJECT (ok_button),
 		"clicked",
 		G_CALLBACK (cb_cell_comment_ok_clicked), state);
 
-	state->cancel_button = go_gtk_builder_get_widget (state->gui, "cancel_button");
-	g_signal_connect (G_OBJECT (state->cancel_button),
+	GtkWidget *cancel_button = go_gtk_builder_get_widget (state->gui, "cancel_button");
+	g_return_if_fail (cancel_button != NULL);
+	g_signal_connect (G_OBJECT (cancel_button),
 		"clicked",
 		G_CALLBACK (cb_cell_comment_cancel_clicked), state);
 
 	check = go_gtk_builder_get_widget (state->gui, "wrap-check");
+	g_return_if_fail (check != NULL);
 	g_signal_connect (G_OBJECT (check),
 			  "toggled",
 			  G_CALLBACK (cb_wrap_toggled), state->gtv);
 	cb_wrap_toggled (GTK_TOGGLE_BUTTON (check), G_OBJECT (state->gtv));
 
-	gnm_init_help_button (
-		go_gtk_builder_get_widget (state->gui, "help_button"),
-		GNUMERIC_HELP_LINK_CELL_COMMENT);
+	help = go_gtk_builder_get_widget (state->gui, "help_button");
+	g_return_if_fail (help != NULL);
+	gnm_init_help_button (help, GNUMERIC_HELP_LINK_CELL_COMMENT);
 
 	wbcg_attach_guru (state->wbcg, state->dialog);
 	g_object_set_data_full (G_OBJECT (state->dialog),

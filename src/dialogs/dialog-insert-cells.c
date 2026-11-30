@@ -113,13 +113,17 @@ dialog_insert_cells (WBCGtk *wbcg)
 {
 	GtkBuilder *gui;
 	InsertCellState *state;
-	WorkbookControl *wbc = GNM_WBC (wbcg);
-	SheetView       *sv = wb_control_cur_sheet_view (wbc);
-	Sheet *sheet = sv_sheet (sv);
+	WorkbookControl *wbc;
+	SheetView       *sv;
+	Sheet *sheet;
 	GnmRange const *sel;
 	int  cols, rows;
 
 	g_return_if_fail (wbcg != NULL);
+
+	wbc = GNM_WBC (wbcg);
+	sv = wb_control_cur_sheet_view (wbc);
+	sheet = sv_sheet (sv);
 
 	if (!(sel = selection_first_range (sv, GO_CMD_CONTEXT (wbc), _("Insert"))))
 		return;
@@ -151,6 +155,7 @@ dialog_insert_cells (WBCGtk *wbcg)
 	if (state->dialog == NULL) {
 		go_gtk_notice_dialog (wbcg_toplevel (wbcg), GTK_MESSAGE_ERROR,
 				 _("Could not create the Insert Cell dialog."));
+		g_object_unref (state->gui);
 		g_free (state);
 		return ;
 	}

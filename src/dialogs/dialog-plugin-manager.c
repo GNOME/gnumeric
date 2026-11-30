@@ -279,26 +279,30 @@ cb_pm_button_directory_add_clicked (PluginManagerGUI *pm_gui)
 	if (go_gtk_file_sel_dialog (pm_gui->parent_window, GTK_WIDGET (fsel))) {
 		char *path = gtk_file_chooser_get_filename (fsel);
 
-		if (!g_file_test (path, G_FILE_TEST_IS_DIR)) {
-			char *dir_name = g_path_get_dirname (path);
-			g_free (path);
-			path = dir_name;
+		if (path == NULL) {
+			/* Nothing (local) selected.  */
+		} else {
+			if (!g_file_test (path, G_FILE_TEST_IS_DIR)) {
+				char *dir_name = g_path_get_dirname (path);
+				g_free (path);
+				path = dir_name;
+			}
+
+			if (g_slist_find_custom (gnm_conf_get_plugins_extra_dirs (),
+						 path, go_str_compare) == NULL) {
+				GSList *extra_dirs = go_string_slist_copy
+					(gnm_conf_get_plugins_extra_dirs ());
+
+				GO_SLIST_PREPEND (extra_dirs, path);
+
+				gnm_conf_set_plugins_extra_dirs (extra_dirs);
+				g_slist_free_full (extra_dirs, g_free);
+
+				pm_gui_load_directory_page (pm_gui);
+				cb_pm_button_rescan_directories_clicked (pm_gui);
+			} else
+				g_free (path);
 		}
-
-		if (g_slist_find_custom (gnm_conf_get_plugins_extra_dirs (),
-					 path, go_str_compare) == NULL) {
-			GSList *extra_dirs = go_string_slist_copy
-				(gnm_conf_get_plugins_extra_dirs ());
-
-			GO_SLIST_PREPEND (extra_dirs, path);
-
-			gnm_conf_set_plugins_extra_dirs (extra_dirs);
-			g_slist_free_full (extra_dirs, g_free);
-
-			pm_gui_load_directory_page (pm_gui);
-			cb_pm_button_rescan_directories_clicked (pm_gui);
-		} else
-			g_free (path);
 	}
 
 	gtk_widget_destroy (GTK_WIDGET (fsel));
@@ -626,6 +630,7 @@ cb_active_toggled (G_GNUC_UNUSED GtkCellRendererToggle *celltoggle,
 		}
 		go_error_info_add_details (new_error, error);
 		go_cmd_context_error_info (pm_gui->cc, new_error);
+		go_error_info_free (new_error);
 	}
 }
 
@@ -743,10 +748,12 @@ dialog_plugin_manager (WBCGtk *wbcg)
 
 	pm_gui->button_directory_add = GTK_BUTTON (go_gtk_builder_get_widget
 						  (gui, "button_directory_add"));
-	gtk_button_set_alignment (GTK_BUTTON (pm_gui->button_directory_add), 0., .5);
+	gnm_button_set_child_align (GTK_BUTTON (pm_gui->button_directory_add),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
 	pm_gui->button_directory_delete = GTK_BUTTON (go_gtk_builder_get_widget
 						  (gui, "button_directory_delete"));
-	gtk_button_set_alignment (GTK_BUTTON (pm_gui->button_directory_delete), 0., .5);
+	gnm_button_set_child_align (GTK_BUTTON (pm_gui->button_directory_delete),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
 
 	cb_pm_dir_selection_changed (pm_gui);
 	g_signal_connect_swapped (pm_gui->selection_directory,

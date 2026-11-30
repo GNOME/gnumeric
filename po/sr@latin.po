@@ -9701,7 +9701,7 @@ msgid "Select a function to insert:"
 msgstr "Izaberite funkciju za ubacivanje:"
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Traženje vrednosti"
 
 #: ../src/dialogs/goalseek.ui.h:2
@@ -9910,7 +9910,7 @@ msgid "Count numbers only"
 msgstr "Broj samo brojeve"
 
 #: ../src/dialogs/hyperlink.ui.h:1
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "Nadveza"
 
 #: ../src/dialogs/hyperlink.ui.h:2
@@ -10553,7 +10553,7 @@ msgid "Apply _to:"
 msgstr "Primeni _na:"
 
 #: ../src/dialogs/quit.ui.h:1
-msgid "Some Documents have not Been Saved"
+msgid "Some Documents Have Not Been Saved"
 msgstr "Neki dokumenti nisu sačuvani"
 
 #: ../src/dialogs/quit.ui.h:3
@@ -11349,7 +11349,7 @@ msgid "Hypothesized _difference of medians:"
 msgstr "Pretpostavljena _razlika medijana:"
 
 #: ../src/dialogs/sign-test.ui.h:1
-msgid "Testing 1 Median"
+msgid "Claims About a Median"
 msgstr "Testiram 1 medijanu"
 
 #: ../src/dialogs/sign-test.ui.h:13

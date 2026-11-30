@@ -9145,7 +9145,7 @@ msgid "Current Value:"
 msgstr "Noverande verdi:"
 
 #: ../src/dialogs/goalseek.ui.h:6
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Målsøk"
 
 #: ../src/dialogs/goalseek.ui.h:7

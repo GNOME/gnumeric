@@ -48,7 +48,6 @@
 #include <string.h>
 
 #define CELL_FORMAT_KEY "cell-format-cond-dialog"
-#define CELL_FORMAT_DEF_KEY "cell-format-cond-def-dialog"
 
 typedef struct {
 	GtkBuilder	*gui;
@@ -1302,7 +1301,7 @@ dialog_cell_format_cond (WBCGtk *wbcg)
                 return;
 
 	/* Initialize */
-	state = g_new (CFormatState, 1);
+	state = g_new0 (CFormatState, 1);
 	state->wbcg	= wbcg;
 	state->gui	= gui;
 	state->sv	= wb_control_cur_sheet_view (GNM_WBC (wbcg));

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Generated with glade 3.18.3 -->
 <interface>
-  <requires lib="gtk+" version="3.8"/>
+  <requires lib="gtk+" version="3.12"/>
   <object class="GtkDialog" id="paste-special">
     <property name="can_focus">False</property>
     <property name="border_width">5</property>
@@ -117,9 +117,9 @@
                 <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="active">True</property>
                 <property name="draw_indicator">True</property>
               </object>
@@ -136,9 +136,9 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
                 <property name="tooltip_text" translatable="yes">Paste the cell contents only, not the formatting</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
                 <property name="group">paste-type-all</property>
               </object>
@@ -155,9 +155,9 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
                 <property name="tooltip_text" translatable="yes">Paste the value of expressions rather than the expressions themselves</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
                 <property name="group">paste-type-all</property>
               </object>
@@ -174,9 +174,9 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
                 <property name="tooltip_text" translatable="yes">Paste cell formats (number formats, colors, borders, etc.) only</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
                 <property name="group">paste-type-all</property>
               </object>
@@ -193,9 +193,9 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
                 <property name="tooltip_text" translatable="yes">Paste cell comments only</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
                 <property name="group">paste-type-all</property>
               </object>
@@ -224,9 +224,9 @@
                 <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
               </object>
               <packing>
@@ -242,9 +242,9 @@
                 <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="active">True</property>
                 <property name="draw_indicator">True</property>
               </object>
@@ -260,9 +260,9 @@
                 <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
                 <property name="group">cell-operation-none</property>
               </object>
@@ -278,9 +278,9 @@
                 <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
                 <property name="group">cell-operation-none</property>
               </object>
@@ -296,9 +296,9 @@
                 <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
                 <property name="group">cell-operation-none</property>
               </object>
@@ -314,9 +314,9 @@
                 <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
                 <property name="group">cell-operation-none</property>
               </object>
@@ -344,9 +344,9 @@
                 <property name="visible">True</property>
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="active">True</property>
                 <property name="draw_indicator">True</property>
               </object>
@@ -363,9 +363,9 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
                 <property name="tooltip_text" translatable="yes">Transpose the source during the paste so columns become rows and vice versa</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
                 <property name="group">region-operation-none</property>
               </object>
@@ -382,9 +382,9 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
                 <property name="tooltip_text" translatable="yes">Flip the source horizontally during the paste so the first column becomes the last and vice versa</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
                 <property name="group">region-operation-none</property>
               </object>
@@ -401,9 +401,9 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
                 <property name="tooltip_text" translatable="yes">Flip the source vertically during the paste so the first row becomes the last and vice versa</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
                 <property name="group">region-operation-none</property>
               </object>
@@ -430,8 +430,8 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
                 <property name="tooltip_text" translatable="yes">Set column widths of the destination to those of the source</property>
-                <property name="margin_left">18</property>
-                <property name="xalign">0</property>
+                <property name="margin_start">18</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
               </object>
               <packing>
@@ -446,8 +446,8 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
                 <property name="tooltip_text" translatable="yes">Set row heights of the destination to those of the source</property>
-                <property name="margin_left">18</property>
-                <property name="xalign">0</property>
+                <property name="margin_start">18</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
               </object>
               <packing>
@@ -463,10 +463,10 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">False</property>
                 <property name="tooltip_text" translatable="yes">When the source of the paste is a blank cell, leave the target unchanged</property>
-                <property name="margin_left">18</property>
+                <property name="margin_start">18</property>
                 <property name="margin_top">6</property>
                 <property name="use_underline">True</property>
-                <property name="xalign">0</property>
+                <property name="halign">start</property>
                 <property name="draw_indicator">True</property>
               </object>
               <packing>

@@ -311,8 +311,10 @@ fill_algorithm_combo (SolverState *state, GnmSolverModelType type)
 
 	gtk_widget_set_sensitive (GTK_WIDGET (state->solve_button),
 				  solvers != NULL);
-	if (!solvers)
+	if (!solvers) {
+		g_object_unref (store);
 		return FALSE;
+	}
 
 	for (l = solvers, i = 0; l; l = l->next, i++) {
 		GnmSolverFactory const *factory = l->data;
@@ -951,7 +953,8 @@ dialog_solver_init (SolverState *state)
 	gnm_init_help_button (state->help_button, GNUMERIC_HELP_LINK_SOLVER);
 
 	state->add_button  = go_gtk_builder_get_widget (state->gui, "addbutton");
-	gtk_button_set_alignment (GTK_BUTTON (state->add_button), 0.5, .5);
+	gnm_button_set_child_align (GTK_BUTTON (state->add_button),
+				    GTK_ALIGN_CENTER, GTK_ALIGN_CENTER);
 	g_signal_connect_swapped (G_OBJECT (state->add_button), "clicked",
 		G_CALLBACK (cb_dialog_add_clicked), state);
 
@@ -962,7 +965,8 @@ dialog_solver_init (SolverState *state)
 
 	state->delete_button = go_gtk_builder_get_widget (state->gui,
 						     "deletebutton");
-	gtk_button_set_alignment (GTK_BUTTON (state->delete_button), 0.5, .5);
+	gnm_button_set_child_align (GTK_BUTTON (state->delete_button),
+				    GTK_ALIGN_CENTER, GTK_ALIGN_CENTER);
 	g_signal_connect (G_OBJECT (state->delete_button), "clicked",
 			  G_CALLBACK (cb_dialog_delete_clicked), state);
 

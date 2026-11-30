@@ -6059,7 +6059,7 @@ msgstr ""
 "<small>מיקום: %s</small>"
 
 #: ../src/dialogs/dialog-quit.c:212
-msgid "Some Documents have not Been Saved"
+msgid "Some Documents Have Not Been Saved"
 msgstr "מספר מסמכים לא נשמרו"
 
 #: ../src/dialogs/dialog-quit.c:217
@@ -9155,7 +9155,7 @@ msgid "Email _Address:"
 msgstr "_כתובת דוא\"ל:"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "היפר קישור"
 
 #: ../src/dialogs/hyperlink.ui.h:3
@@ -18556,9 +18556,6 @@ msgstr ""
 #, fuzzy
 #~ msgid "The filename given is not valid in the current encoding."
 #~ msgstr "שם הקובץ הניתן אינו תקין."
-
-#~ msgid "Hyperlink"
-#~ msgstr "היפר קישור"
 
 #~ msgid "Insert an object into the spreadsheet"
 #~ msgstr "הכנס אובייקט לגיליון"

@@ -2,6 +2,8 @@
 #define GNM_TOOLS_FILL_SERIES_H_
 
 #include <gnumeric.h>
+#include <numbers.h>
+#include <tools/analysis-tools.h>
 
 
 typedef enum {

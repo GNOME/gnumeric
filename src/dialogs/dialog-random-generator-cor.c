@@ -154,6 +154,12 @@ random_cor_tool_ok_clicked_cb (GtkWidget *button, RandomCorToolState *state)
 	rtool->matrix = gnm_expr_entry_parse_as_value
 		(GNM_EXPR_ENTRY (state->base.input_entry),
 		 state->base.sheet);
+	if (rtool->matrix == NULL) {
+		if (dao != NULL)
+			dao_free (dao);
+		g_object_unref (tool);
+		return;
+	}
 
 	rtool->variables = rtool->matrix->v_range.cell.b.row -
 		rtool->matrix->v_range.cell.a.row + 1;
@@ -187,6 +193,8 @@ dialog_random_cor_tool_init (RandomCorToolState *state)
 	g_signal_connect_after (G_OBJECT (state->count_entry),
 				"changed",
 				G_CALLBACK (random_cor_tool_update_sensitivity_cb), state);
+
+	random_cor_tool_update_sensitivity_cb (NULL, state);
 }
 
 

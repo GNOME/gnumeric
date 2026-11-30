@@ -9003,7 +9003,7 @@ msgid "Email _Address:"
 msgstr "_Адреса за е-пошта:"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "Хиперврска"
 
 #: ../src/dialogs/hyperlink.ui.h:3

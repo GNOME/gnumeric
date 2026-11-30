@@ -191,6 +191,11 @@ age_renderer_func (GtkTreeViewColumn *tree_column,
 	last_used = g_date_time_new_from_unix_local (gtk_recent_info_get_modified (ri));
 	gtk_recent_info_unref (ri);
 
+	if (last_used == NULL) {
+		g_object_set (cell, "text", "", "xalign", 0.5, NULL);
+		return;
+	}
+
 	age = g_date_time_difference (now, last_used);
 	if (age < G_TIME_SPAN_DAY &&
 	    g_date_time_get_day_of_month (now) == g_date_time_get_day_of_month (last_used)) {
@@ -217,8 +222,12 @@ age_renderer_func (GtkTreeViewColumn *tree_column,
 	}
 
 	p = text = g_date_time_format (last_used, date_format);
-	while (g_ascii_isspace (*p))
-		p++;
+	if (text != NULL) {
+		while (g_ascii_isspace (*p))
+			p++;
+	} else {
+		p = text = g_strdup ("");
+	}
 	g_object_set (cell, "text", p, "xalign", 0.5, NULL);
 	g_free (text);
 

@@ -2,7 +2,6 @@
 #define GNM_DIALOGS_H_
 
 #include <gnumeric.h>
-#include <consolidate.h>
 #include <goffice/goffice.h>
 
 typedef enum {

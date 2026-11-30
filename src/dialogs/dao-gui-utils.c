@@ -52,6 +52,8 @@ dialog_tool_preset_to_range (GnmGenericToolState *state)
 	g_return_if_fail (state->gdao != NULL);
 
 	sel = selection_first_range (state->sv, NULL, NULL);
+	if (sel == NULL)
+		return;
 	gnm_dao_load_range (GNM_DAO (state->gdao), sel);
 	gnm_dao_focus_output_range (GNM_DAO (state->gdao));
 
@@ -74,6 +76,8 @@ dialog_tool_init_outputs (GnmGenericToolState *state, GCallback sensitivity_cb)
 {
 	GtkWidget *dao_box;
 
+	g_return_if_fail (state != NULL);
+
 	dao_box = go_gtk_builder_get_widget (state->gui, "dao");
 
 	if (dao_box == NULL) {
@@ -82,6 +86,8 @@ dialog_tool_init_outputs (GnmGenericToolState *state, GCallback sensitivity_cb)
 	}
 
 	state->gdao = gnm_dao_new (state->wbcg, NULL);
+	if (state->gdao == NULL)
+		return;
 	gtk_box_pack_start (GTK_BOX (dao_box), state->gdao,
 			    TRUE, TRUE, 0);
 	gtk_widget_show (state->gdao);
@@ -99,18 +105,33 @@ dialog_tool_init_outputs (GnmGenericToolState *state, GCallback sensitivity_cb)
  * Create a dao filled with information from the standard output section
  * of a dialog
  *
- * Returns: (transfer full): the parsed #data_analysis_output_t.
+ * Returns: (transfer full) (nullable): the parsed #data_analysis_output_t,
+ * or %NULL if the output specification is invalid.
  **/
 data_analysis_output_t *
 dao_parse_output (GnmGenericToolState *state)
 {
-	data_analysis_output_t *this_dao =
-		gnm_dao_create_dao (GNM_DAO (state->gdao));
+	data_analysis_output_t *this_dao;
+
+	if (state == NULL || state->gdao == NULL)
+		return NULL;
+
+	this_dao = gnm_dao_create_dao (GNM_DAO (state->gdao));
+	if (this_dao == NULL)
+		return NULL;
 
 	if (this_dao->type == GNM_DAO_OUTPUT_INPLACE) {
 		GnmValue *output_range
 			= gnm_expr_entry_parse_as_value (
 				state->input_entry, state->sheet);
+
+		if (output_range == NULL ||
+		    !VALUE_IS_CELLRANGE (output_range)) {
+			value_release (output_range);
+			dao_free (this_dao);
+			return NULL;
+		}
+
 		dao_load_from_value (this_dao, output_range);
 		value_release (output_range);
 	}

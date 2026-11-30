@@ -133,6 +133,7 @@ advanced_filter_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 	else {
 		GnmAnalysisTool *atool = gnm_advanced_filter_tool_new ();
 		GnmAdvancedFilterTool *ftool = GNM_ADVANCED_FILTER_TOOL (atool);
+		data_analysis_output_type_t out_type = dao->type;
 		ftool->parent.base.range_1 = input;
 		ftool->parent.base.range_2 = criteria;
 		ftool->unique_only_flag = unique;
@@ -143,6 +144,14 @@ advanced_filter_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 		release = FALSE;
 		if (cmd_analysis_tool (GNM_WBC (state->wbcg), state->sheet, dao, atool)) {
 			err = ftool->parent.base.err;
+			/* A trouble return with nothing recorded and an
+			 * output other than "new workbook" (deliberately
+			 * reported as trouble) means the command could not
+			 * be set up; do not close as if it had succeeded.
+			 * Use the code the default: branch reports.  */
+			if (err == analysis_tools_noerr &&
+			    out_type != GNM_DAO_OUTPUT_NEWWORKBOOK)
+				err = analysis_tools_reported_err;
 		} else
 			err = analysis_tools_noerr;
 		g_object_unref (atool);

@@ -9975,7 +9975,7 @@ msgid "Select a function to insert:"
 msgstr "Seleccioneu una funció per a inserir:"
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Cerca d'objectius"
 
 #: ../src/dialogs/goalseek.ui.h:2
@@ -10898,7 +10898,7 @@ msgid "Apply _to:"
 msgstr "_Aplica a:"
 
 #: ../src/dialogs/quit.ui.h:1
-msgid "Some Documents have not Been Saved"
+msgid "Some Documents Have Not Been Saved"
 msgstr "No s'han desat alguns documents"
 
 #: ../src/dialogs/quit.ui.h:3
@@ -11710,7 +11710,7 @@ msgid "Hypothesized _difference of medians:"
 msgstr "_Diferència hipotètica de les medianes:"
 
 #: ../src/dialogs/sign-test.ui.h:1
-msgid "Testing 1 Median"
+msgid "Claims About a Median"
 msgstr "S'està provant una mediana"
 
 #: ../src/dialogs/sign-test.ui.h:13

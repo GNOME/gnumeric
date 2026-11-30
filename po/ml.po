@@ -9029,7 +9029,7 @@ msgid "Current Value:"
 msgstr "സജീവ മൂല്യം:‌"
 
 #: ../src/dialogs/goalseek.ui.h:6
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "ഗോള് സീക്ക്"
 
 #: ../src/dialogs/goalseek.ui.h:7
@@ -9247,7 +9247,7 @@ msgid "Email _Address:"
 msgstr "ഇ-മെയില് വിലാസം:"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "ഹൈപ്പ‌ര്ലിംഗ്"
 
 #: ../src/dialogs/hyperlink.ui.h:3

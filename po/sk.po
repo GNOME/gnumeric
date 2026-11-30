@@ -9226,7 +9226,7 @@ msgid "Current Value:"
 msgstr "Aktuálna hodnota:"
 
 #: ../src/dialogs/goalseek.ui.h:6
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Hľadanie cieľa"
 
 #: ../src/dialogs/goalseek.ui.h:7
@@ -9444,7 +9444,7 @@ msgid "Email _Address:"
 msgstr "_Emailová adresa:"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "Odkaz"
 
 #: ../src/dialogs/hyperlink.ui.h:3
@@ -22526,9 +22526,6 @@ msgstr "Meno šablóny"
 
 #~ msgid "Cut the selection to the clipboard"
 #~ msgstr "Vystrihne výber do schránky"
-
-#~ msgid "Hyperlink"
-#~ msgstr "Odkaz"
 
 #~ msgid "Insert a function into the selected cell"
 #~ msgstr "Vloží funkciu do vybranej bunky"

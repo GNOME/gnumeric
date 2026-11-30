@@ -1516,6 +1516,7 @@ add_text_to_buffer (HFCustomizeState* hf_state, GtkTextBuffer *buffer, char cons
 		if (here[0] == '&' && here[1] == '[') {
 			end = g_utf8_strchr (here, -1, closing);
 			if (end == NULL) {
+				gtk_text_buffer_get_end_iter (buffer, &iter);
 				gtk_text_buffer_insert (buffer, &iter, here, -1);
 				break;
 			} else {
@@ -1559,7 +1560,9 @@ free_hf_state (HFCustomizeState *hf_state)
 	g_return_if_fail (hf_state != NULL);
 
 	g_list_free_full (hf_state->marks, (GDestroyNotify) free_hf_mark_info);
-	g_object_unref (hf_state->gui);
+	/* Do not unref hf_state->gui here: the dialog's "gui" data slot
+	 * (g_object_set_data_full in do_hf_customize) owns that reference
+	 * and releases it when the dialog is destroyed.  */
 	g_free (hf_state);
 }
 
@@ -1900,6 +1903,7 @@ do_hf_dt_format_customize (gboolean date, HFCustomizeState *hf_state)
 	grid = go_gtk_builder_get_widget (gui, "layout-grid");
 	if (grid == NULL) { /* how can this happen? */
 		gtk_widget_destroy (dialog);
+		g_object_unref (hf_dt_state->gui);
 		return NULL;
 	}
 	hf_dt_state->format_sel = format_sel = go_format_sel_new_full (TRUE);
@@ -1919,11 +1923,11 @@ do_hf_dt_format_customize (gboolean date, HFCustomizeState *hf_state)
 		break;
 	default:
 		gtk_widget_destroy (dialog);
+		g_object_unref (hf_dt_state->gui);
 		return NULL;
 	}
 	gtk_widget_destroy (dialog);
 	g_object_unref (hf_dt_state->gui);
-	hf_dt_state->gui = NULL;
 	return result_string;
 }
 
@@ -2647,7 +2651,8 @@ cb_do_print_preview (PrinterSetupState *state)
 	fetch_settings (state);
 	old_pi = state->sheet->print_info;
 	state->sheet->print_info = state->pi;
-	if (state->sheet->sheet_type == GNM_SHEET_OBJECT) {
+	if (state->sheet->sheet_type == GNM_SHEET_OBJECT &&
+	    state->sheet->sheet_objects != NULL) {
 		graph = GOG_GRAPH (sheet_object_graph_get_gog (GNM_SO (state->sheet->sheet_objects->data)));
 		if (graph) {
 			double top, bottom, left, right, edge_to_below_header, edge_to_above_footer, w, h;

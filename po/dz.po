@@ -9107,7 +9107,7 @@ msgid "Current Value:"
 msgstr "ད་ལྟོའི་གནས་གོང་:"
 
 #: ../src/dialogs/goalseek.ui.h:6
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "དམིགས་གཏད་འཚོལ་"
 
 #: ../src/dialogs/goalseek.ui.h:7
@@ -9324,7 +9324,7 @@ msgid "Email _Address:"
 msgstr "གློག་འཕྲིན་ཁ་བྱང་:(_A)"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "ཚད་བརྒལ་འབྲེལ་ལམ་"
 
 #: ../src/dialogs/hyperlink.ui.h:3

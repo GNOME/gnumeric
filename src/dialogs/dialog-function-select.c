@@ -652,15 +652,23 @@ make_expr_example (Sheet *sheet, const char *text,
 	if (consider_format &&
 	    g_ascii_strncasecmp (text, "TEXT(", 5) == 0 &&
 	    g_str_has_suffix (text, ")")) {
-		char *p;
+		int i;
 		tmp_text = g_strdup (text + 5);
-		p = tmp_text + strlen (tmp_text) - 1;
-		while (p >= tmp_text && p[0] != '"') p--;
-		p[0] = 0;
-		while (p >= tmp_text && p[0] != '"') p--;
-		fmt = go_format_new_from_XL (p + 1);
-		while (p >= tmp_text && p[0] != ',') p--;
-		*p = 0;
+		i = (int) strlen (tmp_text) - 1;
+		while (i >= 0 && tmp_text[i] != '"')
+			i--;
+		if (i >= 0) {
+			tmp_text[i] = '\0';
+			while (i >= 0 && tmp_text[i] != '"')
+				i--;
+			if (i >= 0) {
+				fmt = go_format_new_from_XL (tmp_text + i + 1);
+				while (i >= 0 && tmp_text[i] != ',')
+					i--;
+				if (i >= 0)
+					tmp_text[i] = '\0';
+			}
+		}
 	}
 
 	eval_pos_init_sheet (&ep, sheet);

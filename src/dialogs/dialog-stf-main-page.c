@@ -37,15 +37,13 @@ static gboolean
 main_page_set_encoding (StfDialogData *pagedata, const char *enc)
 {
 	char *utf8_data;
-	gsize bytes_read = -1;
-	gsize bytes_written = -1;
 	GError *error = NULL;
 
 	if (!enc) return FALSE;
 
 	utf8_data = g_convert (pagedata->raw_data, pagedata->raw_data_len,
 			       "UTF-8", enc,
-			       &bytes_read, &bytes_written, &error);
+			       NULL, NULL, &error);
 
 	/*
 	 * It _is_ possible to get NULL error, but not have valid UTF-8.
@@ -84,6 +82,11 @@ main_page_update_preview (StfDialogData *pagedata)
 						 INT_MAX,
 						 TRUE);
         unsigned int ui;
+
+	if (pl == NULL) {
+		stf_preview_set_lines (renderdata, NULL);
+		return;
+	}
 
 	pagedata->rowcount = pl->lines->len;
 	pagedata->longest_line = 0;
@@ -192,7 +195,8 @@ encodings_changed_cb (GOCharmapSel *cs, char const *new_charmap,
  * reflect the number of lines the user wants to import
  **/
 static void
-main_page_startrow_changed (GtkSpinButton* button, StfDialogData *data)
+main_page_startrow_changed (G_GNUC_UNUSED GtkSpinButton *button,
+			    StfDialogData *data)
 {
 	main_page_import_range_changed (data);
 }
@@ -203,7 +207,7 @@ main_page_startrow_changed (GtkSpinButton* button, StfDialogData *data)
  * @data: mother struct
  **/
 static void
-main_page_stoprow_changed (GtkSpinButton* button,
+main_page_stoprow_changed (G_GNUC_UNUSED GtkSpinButton *button,
 			   StfDialogData *data)
 {
 	main_page_import_range_changed (data);
@@ -265,10 +269,6 @@ main_page_parseoptions_to_gui (StfDialogData *pagedata)
 {
 	GnmStfParseOptions *po = pagedata->parseoptions;
 
-#if 0
-	go_charmap_sel_set_encoding (pagedata->main.charmap_selector, pagedata->encoding);
-#endif
-
 	switch (po->parsetype) {
 	case PARSE_TYPE_CSV:
 		gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (pagedata->main.main_separated),
@@ -325,6 +325,9 @@ stf_dialog_main_page_init (GtkBuilder *gui, StfDialogData *pagedata)
 	GtkTreeViewColumn *column;
 	const char *encoding_guess;
 
+	g_return_if_fail (gui != NULL);
+	g_return_if_fail (pagedata != NULL);
+
 	encoding_guess = go_guess_encoding (pagedata->raw_data, pagedata->raw_data_len,
 					    "ASCII",
 					    NULL, NULL);
@@ -344,7 +347,14 @@ stf_dialog_main_page_init (GtkBuilder *gui, StfDialogData *pagedata)
 	    !main_page_set_encoding (pagedata, encoding_guess)) {
 		g_warning ("This is not good -- failed to find a valid encoding of data!");
 		pagedata->raw_data_len = 0;
-		main_page_set_encoding (pagedata, "ASCII");
+		if (!main_page_set_encoding (pagedata, "ASCII")) {
+			go_gtk_notice_dialog (GTK_WINDOW (pagedata->dialog),
+					      GTK_MESSAGE_ERROR,
+					      _("The data is not valid in encoding %s; "
+						"please select another encoding."),
+					      "ASCII");
+			return;
+		}
 	}
 	gtk_grid_attach (GTK_GRID (go_gtk_builder_get_widget (gui, "format-grid")),
 			   GTK_WIDGET (pagedata->main.charmap_selector), 1, 0, 1, 1);
@@ -356,9 +366,7 @@ stf_dialog_main_page_init (GtkBuilder *gui, StfDialogData *pagedata)
 	main_page_parseoptions_to_gui (pagedata);
 
 	renderdata = pagedata->main.renderdata = stf_preview_new
-		(pagedata->main.main_data_container,
-		 NULL);
-	renderdata->ignore_formats = TRUE;
+		(pagedata->main.main_data_container);
 
 	main_page_update_preview (pagedata);
 

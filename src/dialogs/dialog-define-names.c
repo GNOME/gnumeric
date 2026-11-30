@@ -154,6 +154,60 @@ name_guru_expand_at_iter (NameGuruState *state, GtkTreeIter *iter)
 
 }
 
+/* Rows that represent a defined name (or a name definition in
+ * progress) store a borrowed GnmNamedExpr * in ITEM_NAME_POINTER.  The
+ * dialog is non-modal and undo/redo can remove names from the workbook
+ * while it is open, so the tree model owns a reference on each stored
+ * name and drops it when the row or the model goes away.  Category
+ * rows (Workbook / sheets) store other pointers and must not be
+ * unreffed.  */
+
+static gboolean
+name_guru_type_has_name (item_type_t type)
+{
+	switch (type) {
+	case item_type_locked_name:
+	case item_type_available_wb_name:
+	case item_type_available_sheet_name:
+	case item_type_foreign_name:
+	case item_type_new_unsaved_wb_name:
+	case item_type_new_unsaved_sheet_name:
+		return TRUE;
+	default:
+		return FALSE;
+	}
+}
+
+static void
+name_guru_unref_iter (GtkTreeModel *model, GtkTreeIter *iter)
+{
+	item_type_t type;
+	GnmNamedExpr *nexpr;
+
+	gtk_tree_model_get (model, iter,
+			    ITEM_TYPE, &type,
+			    ITEM_NAME_POINTER, &nexpr,
+			    -1);
+	if (nexpr != NULL && name_guru_type_has_name (type))
+		expr_name_unref (nexpr);
+}
+
+static gboolean
+name_guru_unref_row (GtkTreeModel *model, G_GNUC_UNUSED GtkTreePath *path,
+		     GtkTreeIter *iter, G_GNUC_UNUSED gpointer data)
+{
+	name_guru_unref_iter (model, iter);
+	return FALSE;
+}
+
+static void
+name_guru_unref_all (NameGuruState *state)
+{
+	if (state->model != NULL)
+		gtk_tree_model_foreach (GTK_TREE_MODEL (state->model),
+					name_guru_unref_row, NULL);
+}
+
 /**
  * name_guru_warned_if_used:
  * @state:
@@ -172,8 +226,8 @@ name_guru_warn (NameGuruState *state,
 	return (!expr_name_in_use (nexpr) ||
 		 go_gtk_query_yes_no
 		(GTK_WINDOW (state->dialog), FALSE,
-		 "The defined name '%s' is in use. "
-		 "Do you really want to delete it?",
+		 _("The defined name '%s' is in use. "
+		   "Do you really want to delete it?"),
 		 expr_name_name (nexpr)));
 }
 
@@ -340,7 +394,7 @@ name_guru_store_names (GList            *list,
 	GList           *l;
 
 	for (l = list; l != NULL; l = l->next) {
-		GnmNamedExpr const *nexpr = l->data;
+		GnmNamedExpr *nexpr = l->data;
 		gboolean         ciseditable, ispastable;
 
 		if (nexpr->is_hidden || expr_name_is_placeholder (nexpr))
@@ -359,6 +413,9 @@ name_guru_store_names (GList            *list,
 		content = expr_name_as_string (nexpr, &state->pp,
 					       sheet_get_conventions (state->sheet));
 
+
+		if (nexpr != NULL)
+			expr_name_ref (nexpr);
 
 		gtk_tree_store_append (state->model, &name_iter,
 				       iter);
@@ -387,6 +444,7 @@ name_guru_populate_list (NameGuruState *state)
 	g_return_if_fail (state != NULL);
 	g_return_if_fail (state->treeview != NULL);
 
+	name_guru_unref_all (state);
 	gtk_tree_store_clear (state->model);
 
 	gtk_tree_store_append (state->model, &iter, NULL);
@@ -545,6 +603,7 @@ cb_name_guru_destroy (NameGuruState *state)
 	WorkbookControl *wbc = GNM_WBC (state->wbcg);
 
 	wb_view_selection_desc (wb_control_view (wbc), TRUE, wbc);
+	name_guru_unref_all (state);
 	g_clear_object (&state->gui);
 	g_clear_object (&state->model);
 
@@ -627,6 +686,7 @@ name_guru_delete (NameGuruState *state, GtkTreeIter *iter, item_type_t type)
 
 		cmd_remove_name (GNM_WBC (state->wbcg), nexpr);
 	}
+	name_guru_unref_iter (GTK_TREE_MODEL (state->model), iter);
 	gtk_tree_store_remove (state->model, iter);
 }
 
@@ -724,6 +784,10 @@ name_guru_move_record (NameGuruState *state, GtkTreeIter *from_iter,
 			    ITEM_VISIBLE, &visible,
 			    -1);
 
+	if (nexpr != NULL)
+		expr_name_ref (nexpr);	/* keep the reference while moving */
+
+	name_guru_unref_iter (GTK_TREE_MODEL (state->model), from_iter);
 	gtk_tree_store_remove (state->model, from_iter);
 
 	name_guru_find_place (state, &new_iter, new_parent_iter, nexpr);
@@ -986,6 +1050,9 @@ cb_name_guru_name_edited (G_GNUC_UNUSED GtkCellRendererText *cell,
 		type = (type == item_type_new_unsaved_wb_name) ?
 			item_type_available_wb_name :
 			item_type_available_sheet_name;
+
+		if (nexpr != NULL)
+			expr_name_ref (nexpr);
 
 		gtk_tree_store_set
 			(state->model, &iter,

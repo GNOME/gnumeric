@@ -10182,7 +10182,7 @@ msgid "Select a function to insert:"
 msgstr "Pilih sebuah fungsi untuk disisipkan:"
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "PencarianSasaran"
 
 #: ../src/dialogs/goalseek.ui.h:2

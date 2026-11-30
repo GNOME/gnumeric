@@ -9450,7 +9450,7 @@ msgid "Select a function to insert:"
 msgstr "挿入する関数を選択します:"
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "ゴールシーク"
 
 #: ../src/dialogs/goalseek.ui.h:2
@@ -9681,7 +9681,7 @@ msgid "Count numbers only"
 msgstr ""
 
 #: ../src/dialogs/hyperlink.ui.h:1
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "ハイパーリンク"
 
 #: ../src/dialogs/hyperlink.ui.h:2
@@ -22671,9 +22671,6 @@ msgstr "シンプルなリストテンプレート"
 
 #~ msgid "F_orecasting"
 #~ msgstr "予測(_O)"
-
-#~ msgid "Hyperlink"
-#~ msgstr "ハイパーリンク"
 
 #~ msgid "Insert a function into the selected cell"
 #~ msgstr "選択したセルの中に関数を挿入します"

@@ -42,10 +42,30 @@
 
 typedef GnmGenericToolState SimulationState;
 
-// Why globals?
-static GtkTextBuffer   *results_buffer;
-static int             results_sim_index;
-static simulation_t    *current_sim;
+/* Per-dialog state.  It is attached to the dialog object so that two
+ * Simulation dialogs (one per workbook) no longer share it; see
+ * sim_data().  */
+typedef struct {
+	GtkTextBuffer *results_buffer;
+	int            results_sim_index;
+	simulation_t   sim;
+	simulation_t  *current_sim;
+} SimulationToolData;
+
+static SimulationToolData *
+sim_data (SimulationState *state)
+{
+	return g_object_get_data (G_OBJECT (state->dialog), "sim-data");
+}
+
+static void
+simulation_tool_data_free (SimulationToolData *data)
+{
+	simulation_tool_destroy (data->current_sim);
+	if (data->results_buffer != NULL)
+		g_object_unref (data->results_buffer);
+	g_free (data);
+}
 
 /**
  * simulation_update_sensitivity_cb:
@@ -220,25 +240,26 @@ update_log (SimulationState *state, simulation_t *sim)
 }
 
 static void
-update_results_view (simulation_t *sim)
+update_results_view (SimulationState *state, simulation_t *sim)
 {
+	SimulationToolData *data = sim_data (state);
 	GString *buf;
 	int     i;
 
 	buf = g_string_new (NULL);
 
-	g_string_append_printf (buf, "Simulation #%d\n\n", results_sim_index + 1);
+	g_string_append_printf (buf, "Simulation #%d\n\n", data->results_sim_index + 1);
 	g_string_append_printf (buf, "%-20s %10s %10s %10s\n", _("Variable"),
 			   _("Min"), _("Average"), _("Max"));
 	for (i = 0; i < sim->n_vars; i++)
 		g_string_append_printf (buf, "%-20s %10" GNM_FORMAT_g " %10"
 					GNM_FORMAT_G " %10" GNM_FORMAT_g "\n",
 				   sim->cellnames [i],
-				   sim->stats [results_sim_index]->min [i],
-				   sim->stats [results_sim_index]->mean [i],
-				   sim->stats [results_sim_index]->max [i]);
+				   sim->stats [data->results_sim_index]->min [i],
+				   sim->stats [data->results_sim_index]->mean [i],
+				   sim->stats [data->results_sim_index]->max [i]);
 
-	gtk_text_buffer_set_text (results_buffer, buf->str, strlen (buf->str));
+	gtk_text_buffer_set_text (data->results_buffer, buf->str, strlen (buf->str));
 	g_string_free (buf, TRUE);
 }
 
@@ -246,38 +267,46 @@ static void
 prev_button_cb (G_GNUC_UNUSED GtkWidget *button,
 		SimulationState *state)
 {
+	SimulationToolData *data = sim_data (state);
 	GtkWidget *w;
 
-	if (results_sim_index > current_sim->first_round)
-		--results_sim_index;
+	if (data->current_sim == NULL)
+		return;
 
-	if (results_sim_index == current_sim->first_round) {
+	if (data->results_sim_index > data->current_sim->first_round)
+		--data->results_sim_index;
+
+	if (data->results_sim_index == data->current_sim->first_round) {
 		w = go_gtk_builder_get_widget (state->gui, "prev-button");
 		gtk_widget_set_sensitive (w, FALSE);
 	}
 
 	w = go_gtk_builder_get_widget (state->gui, "next-button");
 	gtk_widget_set_sensitive (w, TRUE);
-	update_results_view (current_sim);
+	update_results_view (state, data->current_sim);
 }
 
 static void
 next_button_cb (G_GNUC_UNUSED GtkWidget *button,
 		SimulationState *state)
 {
+	SimulationToolData *data = sim_data (state);
 	GtkWidget *w;
 
-	if (results_sim_index < current_sim->last_round)
-		++results_sim_index;
+	if (data->current_sim == NULL)
+		return;
 
-	if (results_sim_index == current_sim->last_round) {
+	if (data->results_sim_index < data->current_sim->last_round)
+		++data->results_sim_index;
+
+	if (data->results_sim_index == data->current_sim->last_round) {
 		w = go_gtk_builder_get_widget (state->gui, "next-button");
 		gtk_widget_set_sensitive (w, FALSE);
 	}
 
 	w = go_gtk_builder_get_widget (state->gui, "prev-button");
 	gtk_widget_set_sensitive (w, TRUE);
-	update_results_view (current_sim);
+	update_results_view (state, data->current_sim);
 }
 
 /**
@@ -293,64 +322,76 @@ static void
 simulation_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 			  SimulationState *state)
 {
+	SimulationToolData      *data = sim_data (state);
+	simulation_t            *sim = &data->sim;
 	data_analysis_output_t  *dao;
 	GtkWidget               *w;
 	gchar const		*err;
-	static simulation_t     sim;
 
-	simulation_tool_destroy (current_sim);
+	/* Old results are about to be replaced.  Disable the navigation
+	 * buttons and drop the pointer before anything can fail, so the
+	 * failure paths below cannot leave the buttons operating on
+	 * freed data.  */
+	w = go_gtk_builder_get_widget (state->gui, "prev-button");
+	gtk_widget_set_sensitive (w, FALSE);
+	w = go_gtk_builder_get_widget (state->gui, "next-button");
+	gtk_widget_set_sensitive (w, FALSE);
 
-	sim.inputs = gnm_expr_entry_parse_as_value
+	simulation_tool_destroy (data->current_sim);
+	data->current_sim = NULL;
+
+	sim->inputs = gnm_expr_entry_parse_as_value
 		(GNM_EXPR_ENTRY (state->input_entry), state->sheet);
 
-	sim.outputs = gnm_expr_entry_parse_as_value
+	sim->outputs = gnm_expr_entry_parse_as_value
 		(state->input_entry_2, state->sheet);
 
         dao = dao_parse_output ((GnmGenericToolState *) state);
 
-	if (prepare_ranges (&sim)) {
+	if (prepare_ranges (sim)) {
 		err = (gchar *) N_("Invalid variable range was given");
 		goto out;
 	}
 
 	w = go_gtk_builder_get_widget (state->gui, "iterations");
-	sim.n_iterations = gtk_spin_button_get_value (GTK_SPIN_BUTTON (w));
+	sim->n_iterations = (gint) CLAMP (gtk_spin_button_get_value (GTK_SPIN_BUTTON (w)),
+					  1.0, (gdouble) G_MAXINT);
 
 	w = go_gtk_builder_get_widget (state->gui, "first_round");
-	sim.first_round = gtk_spin_button_get_value (GTK_SPIN_BUTTON (w)) - 1;
+	sim->first_round = gtk_spin_button_get_value (GTK_SPIN_BUTTON (w)) - 1;
 
 	w = go_gtk_builder_get_widget (state->gui, "last_round");
-	sim.last_round = gtk_spin_button_get_value (GTK_SPIN_BUTTON (w)) - 1;
+	sim->last_round = gtk_spin_button_get_value (GTK_SPIN_BUTTON (w)) - 1;
 
-	if (sim.first_round > sim.last_round) {
+	if (sim->first_round > sim->last_round) {
 		err = (gchar *) N_("First round number should be less than or "
 				   "equal to the number of the last round."
 				   );
 		goto out;
 	}
 
-	current_sim = &sim;
+	data->current_sim = sim;
 
 	w = go_gtk_builder_get_widget (state->gui, "max-time");
-	sim.max_time = gtk_spin_button_get_value (GTK_SPIN_BUTTON (w)) - 1;
+	sim->max_time = gtk_spin_button_get_value (GTK_SPIN_BUTTON (w)) - 1;
 
-	sim.start = g_get_monotonic_time ();
-	err = simulation_tool (GNM_WBC (state->wbcg), dao, &sim);
-	sim.end = g_get_monotonic_time ();
+	sim->start = g_get_monotonic_time ();
+	err = simulation_tool (GNM_WBC (state->wbcg), dao, sim);
+	sim->end = g_get_monotonic_time ();
 
 	if (err == NULL) {
-		results_sim_index = sim.first_round;
-		update_log (state, &sim);
-		update_results_view (&sim);
+		data->results_sim_index = sim->first_round;
+		update_log (state, sim);
+		update_results_view (state, sim);
 
-		if (sim.last_round > results_sim_index) {
+		if (sim->last_round > data->results_sim_index) {
 			w = go_gtk_builder_get_widget (state->gui, "next-button");
 			gtk_widget_set_sensitive (w, TRUE);
 		}
 	}
  out:
-	value_release (sim.inputs);
-	value_release (sim.outputs);
+	value_release (sim->inputs);
+	value_release (sim->outputs);
 	dao_free (dao);
 
 	if (err != NULL)
@@ -371,25 +412,29 @@ static void
 cb_tool_cancel_clicked (G_GNUC_UNUSED GtkWidget *button,
 			GnmGenericToolState *state)
 {
-	simulation_tool_destroy (current_sim);
+	SimulationToolData *data = sim_data (state);
+
+	simulation_tool_destroy (data->current_sim);
+	data->current_sim = NULL;
 	gtk_widget_destroy (state->dialog);
 }
 
 static void
 init_results_view (SimulationState *state)
 {
+	SimulationToolData *data = sim_data (state);
 	GtkTextView     *view;
 	GtkTextTagTable *tag_table;
 
-	if (results_buffer)
-		g_object_unref (results_buffer);
+	if (data->results_buffer)
+		g_object_unref (data->results_buffer);
 
 	tag_table      = gtk_text_tag_table_new ();
-	results_buffer = gtk_text_buffer_new (tag_table);
+	data->results_buffer = gtk_text_buffer_new (tag_table);
 	g_object_unref (tag_table);
 	view = GTK_TEXT_VIEW (go_gtk_builder_get_widget (state->gui,
 						    "results-view"));
-	gtk_text_view_set_buffer (view, results_buffer);
+	gtk_text_view_set_buffer (view, data->results_buffer);
 }
 
 /**
@@ -427,8 +472,13 @@ dialog_simulation (WBCGtk *wbcg, G_GNUC_UNUSED Sheet *sheet)
 			      0))
 		return;
 
+	{
+		SimulationToolData *data = g_new0 (SimulationToolData, 1);
+		g_object_set_data_full (G_OBJECT (state->dialog), "sim-data",
+					data, (GDestroyNotify) simulation_tool_data_free);
+	}
+
 	init_results_view (state);
-	current_sim = NULL;
 
 	w = go_gtk_builder_get_widget (state->gui, "prev-button");
 	gtk_widget_set_sensitive (w, FALSE);
@@ -444,9 +494,6 @@ dialog_simulation (WBCGtk *wbcg, G_GNUC_UNUSED Sheet *sheet)
 	w = go_gtk_builder_get_widget (state->gui, "max-button");
 	gtk_widget_set_sensitive (w, FALSE);
 	gtk_widget_hide (w);
-
-	gnm_dialog_setup_destroy_handlers (GTK_DIALOG (state->dialog), wbcg,
-					   GNM_DIALOG_DESTROY_SHEET_REMOVED);
 
 	gnm_dao_set_put (GNM_DAO (state->gdao), FALSE, FALSE);
 	simulation_update_sensitivity_cb (NULL, state);

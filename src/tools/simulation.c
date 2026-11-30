@@ -439,22 +439,30 @@ simulation_tool_destroy (simulation_t *sim)
 	if (sim == NULL)
 		return;
 
-	/* Free statistics storage. */
-	for (i = 0; i <= sim->last_round; i++)
-		free_stats (sim->stats[i], sim);
-
-	g_free (sim->stats);
-
+	/* Free statistics storage.  Clear the members as we go so that a
+	 * second call (e.g. after a failed OK) is a safe no-op.  */
+	if (sim->stats != NULL) {
+		for (i = 0; i <= sim->last_round; i++)
+			free_stats (sim->stats[i], sim);
+		g_free (sim->stats);
+		sim->stats = NULL;
+	}
 
 	/* Free the names of the cells. */
-	for (i = 0; i < sim->n_vars; i++)
-		g_free (sim->cellnames[i]);
-
-	g_free (sim->cellnames);
+	if (sim->cellnames != NULL) {
+		for (i = 0; i < sim->n_vars; i++)
+			g_free (sim->cellnames[i]);
+		g_free (sim->cellnames);
+		sim->cellnames = NULL;
+	}
 
 	g_slist_free (sim->list_inputs);
+	sim->list_inputs = NULL;
 	g_slist_free (sim->list_outputs);
+	sim->list_outputs = NULL;
 
 	g_free (sim->ref_outputs);
+	sim->ref_outputs = NULL;
 	g_free (sim->ref_inputs);
+	sim->ref_inputs = NULL;
 }

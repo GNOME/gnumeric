@@ -24,7 +24,6 @@
 #include <gnumeric.h>
 #include <dialogs/dialogs.h>
 #include <dialogs/help.h>
-#include <workbook.h>
 #include <workbook-control.h>
 #include <wbc-gtk.h>
 #include <gui-util.h>
@@ -40,7 +39,6 @@ typedef struct {
 	GtkWidget *autosave_on_off;
 	GtkWidget *ok_button;
 	GtkWidget *cancel_button;
-	Workbook  *wb;
 	WBCGtk  *wbcg;
 } autosave_t;
 
@@ -64,8 +62,11 @@ autosave_set_sensitivity (G_GNUC_UNUSED GtkWidget *widget,
 gboolean
 dialog_autosave_prompt (WBCGtk *wbcg)
 {
-	char const *uri   = go_doc_get_uri (
-		wb_control_get_doc (GNM_WBC (wbcg)));
+	char const *uri;
+
+	g_return_val_if_fail (wbcg != NULL, FALSE);
+
+	uri = go_doc_get_uri (wb_control_get_doc (GNM_WBC (wbcg)));
 	GtkWidget *dialog = gtk_message_dialog_new (wbcg_toplevel (wbcg),
 					 GTK_DIALOG_DESTROY_WITH_PARENT,
 					 GTK_MESSAGE_QUESTION,
@@ -113,6 +114,7 @@ void
 dialog_autosave (WBCGtk *wbcg)
 {
 	GtkBuilder *gui;
+	GtkWidget *help_button;
 	autosave_t *state;
 	int secs;
 	gboolean prompt;
@@ -132,7 +134,6 @@ dialog_autosave (WBCGtk *wbcg)
 
 	state = g_new (autosave_t, 1);
 	state->wbcg = wbcg;
-	state->wb   = wb_control_get_workbook (GNM_WBC (wbcg));
 
 	state->dialog = go_gtk_builder_get_widget (gui, "AutoSave");
 	state->minutes_entry = go_gtk_builder_get_widget (gui, "minutes");
@@ -140,12 +141,17 @@ dialog_autosave (WBCGtk *wbcg)
 	state->autosave_on_off = go_gtk_builder_get_widget (gui, "autosave_on_off");
 	state->ok_button = go_gtk_builder_get_widget (gui, "button1");
 	state->cancel_button = go_gtk_builder_get_widget (gui, "button2");
+	help_button = go_gtk_builder_get_widget (gui, "button3");
 
 	if (!state->dialog || !state->minutes_entry || !state->prompt_cb ||
-	    !state->autosave_on_off) {
+	    !state->autosave_on_off || !state->ok_button ||
+	    !state->cancel_button || !help_button) {
 		go_gtk_notice_dialog (wbcg_toplevel (wbcg), GTK_MESSAGE_ERROR,
 				 _("Could not create the autosave dialog."));
+		if (state->dialog != NULL)
+			gtk_widget_destroy (state->dialog);
 		g_free (state);
+		g_object_unref (gui);
 		return;
 	}
 
@@ -170,9 +176,7 @@ dialog_autosave (WBCGtk *wbcg)
 
 	g_object_set_data_full (G_OBJECT (state->dialog),
 		"state", state, (GDestroyNotify)g_free);
-	gnm_init_help_button (
-		go_gtk_builder_get_widget (gui, "button3"),
-		GNUMERIC_HELP_LINK_AUTOSAVE);
+	gnm_init_help_button (help_button, GNUMERIC_HELP_LINK_AUTOSAVE);
 
 	gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (state->autosave_on_off),
 				      secs > 0);

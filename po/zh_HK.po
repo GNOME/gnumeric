@@ -9454,7 +9454,7 @@ msgid "Count numbers only"
 msgstr "僅計數"
 
 #: ../src/dialogs/hyperlink.ui.h:1
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "超連結"
 
 #: ../src/dialogs/hyperlink.ui.h:2
@@ -10105,7 +10105,7 @@ msgid "Save as default settings"
 msgstr "儲存為預設值"
 
 #: ../src/dialogs/quit.ui.h:1
-msgid "Some Documents have not Been Saved"
+msgid "Some Documents Have Not Been Saved"
 msgstr "某些文件尚未儲存"
 
 #: ../src/dialogs/quit.ui.h:3
@@ -10855,7 +10855,7 @@ msgid "Hypothesized _difference of medians:"
 msgstr "假設的中位數差異(_D)："
 
 #: ../src/dialogs/sign-test.ui.h:1
-msgid "Testing 1 Median"
+msgid "Claims About a Median"
 msgstr "正在檢定 1 個中位數"
 
 #: ../src/dialogs/sign-test.ui.h:13

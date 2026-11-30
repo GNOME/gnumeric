@@ -45,14 +45,11 @@ typedef struct {
 	SheetView		*sv;
 
 	GnmSheetSlicer		*slicer;
-	GODataCache		*cache;
-	GODataCacheSource	*source;
 
 	GtkWidget		*notebook;
 	GnmExprEntry		*source_expr;
 
 	GtkTreeView		*treeview;
-	GtkTreeSelection	*selection;
 } DialogDataSlicer;
 
 enum {
@@ -68,8 +65,6 @@ static void
 cb_dialog_data_slicer_destroy (DialogDataSlicer *state)
 {
 	if (NULL != state->slicer)	{ g_object_unref (state->slicer);	state->slicer = NULL; }
-	if (NULL != state->cache)	{ g_object_unref (state->cache);	state->cache = NULL; }
-	if (NULL != state->source)	{ g_object_unref (state->source);	state->source = NULL; }
 	state->dialog = NULL;
 	g_free (state);
 }
@@ -200,12 +195,6 @@ cb_dialog_data_slicer_create_model (DialogDataSlicer *state)
 }
 
 static void
-cb_dialog_data_slicer_selection_changed (GtkTreeSelection *selection,
-					 DialogDataSlicer *state)
-{
-}
-
-static void
 cb_source_expr_changed (DialogDataSlicer *state)
 {
         GnmValue *range;
@@ -241,18 +230,11 @@ dialog_data_slicer (WBCGtk *wbcg, gboolean create)
 	state->dialog	= go_gtk_builder_get_widget (gui, "dialog_data_slicer");
 	state->notebook = go_gtk_builder_get_widget (gui, "notebook");
 	state->slicer	= create ? NULL : gnm_sheet_view_editpos_in_slicer (state->sv);
-	state->cache	= NULL;
-	state->source	= NULL;
 
-	if (NULL == state->slicer) {
+	if (NULL == state->slicer)
 		state->slicer = g_object_new (GNM_SHEET_SLICER_TYPE, NULL);
-	} else {
+	else
 		g_object_ref (state->slicer);
-		g_object_get (G_OBJECT (state->slicer), "cache", &state->cache, NULL);
-		if (NULL != state->cache &&
-		    NULL != (state->source = go_data_cache_get_source (state->cache)))
-		    g_object_ref (state->source);
-	}
 
 	state->source_expr = gnm_expr_entry_new (state->wbcg, TRUE);
 	gnm_expr_entry_set_flags (state->source_expr,
@@ -275,10 +257,6 @@ dialog_data_slicer (WBCGtk *wbcg, gboolean create)
 		row_targets, G_N_ELEMENTS (row_targets), GDK_ACTION_MOVE);
 	gtk_tree_view_enable_model_drag_dest (GTK_TREE_VIEW (state->treeview),
 		row_targets, G_N_ELEMENTS (row_targets), GDK_ACTION_MOVE);
-	state->selection = gtk_tree_view_get_selection (state->treeview);
-	gtk_tree_selection_set_mode (state->selection, GTK_SELECTION_SINGLE);
-	g_signal_connect (state->selection, "changed",
-		G_CALLBACK (cb_dialog_data_slicer_selection_changed), state);
 
 	gtk_tree_view_append_column (state->treeview,
 		gtk_tree_view_column_new_with_attributes ("",
@@ -294,6 +272,9 @@ dialog_data_slicer (WBCGtk *wbcg, gboolean create)
 		GNUMERIC_HELP_LINK_DATA_SLICER);
 	g_object_set_data_full (G_OBJECT (state->dialog),
 		"state", state, (GDestroyNotify)cb_dialog_data_slicer_destroy);
+	gnm_dialog_setup_destroy_handlers (GTK_DIALOG (state->dialog),
+					   wbcg,
+					   GNM_DIALOG_DESTROY_CURRENT_SHEET_REMOVED);
 	wbcg_attach_guru (state->wbcg, state->dialog);
 	gnm_keyed_dialog (wbcg, GTK_WINDOW (state->dialog), DIALOG_KEY);
 	gtk_widget_show (state->dialog);

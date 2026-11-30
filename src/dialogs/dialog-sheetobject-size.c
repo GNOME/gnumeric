@@ -184,6 +184,7 @@ dialog_so_size_load (SOSizeState *state)
 				     state->coords);
 	state->so_size_needs_restore = FALSE;
 	state->so_pos_needs_restore = FALSE;
+	state->so_mode_changed = FALSE;
 }
 
 static GOUndo *
@@ -353,7 +354,7 @@ dialog_so_size (WBCGtk *wbcg, GObject *so)
 	if (gui == NULL)
 		return;
 
-	state = g_new (SOSizeState, 1);
+	state = g_new0 (SOSizeState, 1);
 	state->wbcg  = wbcg;
 	state->sv = wb_control_cur_sheet_view (GNM_WBC (wbcg));
 	state->sheet = sv_sheet (state->sv);

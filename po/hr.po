@@ -9244,7 +9244,7 @@ msgid "Current Value:"
 msgstr "Trenutna vrijednost:"
 
 #: ../src/dialogs/goalseek.ui.h:6
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Ciljano straženje"
 
 #: ../src/dialogs/goalseek.ui.h:7
@@ -9462,7 +9462,7 @@ msgid "Email _Address:"
 msgstr "Adresa e-pošte:"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "Hiperveza"
 
 #: ../src/dialogs/hyperlink.ui.h:3
@@ -22598,9 +22598,6 @@ msgstr "Ime uzorka"
 
 #~ msgid "Cut the selection to the clipboard"
 #~ msgstr "Izreži označeno i spremi u odlagalište"
-
-#~ msgid "Hyperlink"
-#~ msgstr "Hiperveza"
 
 #~ msgid "Insert a function into the selected cell"
 #~ msgstr "Umetni funkciju u izabrane ćelije"

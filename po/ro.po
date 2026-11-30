@@ -10176,7 +10176,7 @@ msgid "Select a function to insert:"
 msgstr ""
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Căutare rezultat"
 
 #: ../src/dialogs/goalseek.ui.h:2

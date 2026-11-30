@@ -93,6 +93,8 @@ typedef struct {
 
 	gulong model_selection_changed_listener;
 	gulong model_row_insertion_listener;
+
+	guint reorder_idle;
 } SheetManager;
 
 enum {
@@ -178,6 +180,7 @@ cb_name_edited (GtkCellRendererText *cell,
 	if (error != NULL) {
 		gtk_widget_set_sensitive (state->apply_names_btn, FALSE);
 		gtk_label_set_text (GTK_LABEL (state->warning), error);
+		g_free (error);
 	} else {
 		gtk_widget_set_sensitive (state->apply_names_btn, changed);
 		gtk_label_set_markup (GTK_LABEL (state->warning),
@@ -1186,6 +1189,11 @@ cb_sheet_order_destroy (SheetManager *state)
 {
 	Workbook *wb = wb_control_get_workbook (GNM_WBC (state->wbcg));
 
+	if (state->reorder_idle != 0) {
+		g_source_remove (state->reorder_idle);
+		state->reorder_idle = 0;
+	}
+
 	/* Stop to listen to changes in the sheet order. */
 	if (state->sheet_order_changed_listener)
 		g_signal_handler_disconnect (G_OBJECT (wb),
@@ -1381,6 +1389,7 @@ cb_dialog_order_changed (G_GNUC_UNUSED GtkListStore *model,
 static gboolean
 dialog_sheet_order_changed_idle_handler (SheetManager *state)
 {
+	state->reorder_idle = 0;
 	dialog_sheet_order_changed (state);
 	return FALSE;
 }
@@ -1392,9 +1401,11 @@ cb_dialog_order_changed_by_insertion (G_GNUC_UNUSED GtkListStore *model,
 			 G_GNUC_UNUSED GtkTreeIter  *iter,
 			 SheetManager *state)
 {
-	g_idle_add_full (G_PRIORITY_HIGH_IDLE,
-			 (GSourceFunc)dialog_sheet_order_changed_idle_handler,
-			 state, NULL);
+	if (state->reorder_idle == 0)
+		state->reorder_idle =
+			g_idle_add_full (G_PRIORITY_HIGH_IDLE,
+					 (GSourceFunc) dialog_sheet_order_changed_idle_handler,
+					 state, NULL);
 }
 
 static void
@@ -1455,6 +1466,7 @@ dialog_sheet_order (WBCGtk *wbcg)
 			 GTK_BUTTONS_CLOSE,
 			 _("Another view is already managing sheets"));
 		go_gtk_dialog_run (GTK_DIALOG (dialog), wbcg_toplevel (wbcg));
+		g_object_unref (gui);
 		return;
 	}
 	g_object_set_data (G_OBJECT (wb), SHEET_ORDER_KEY, (gpointer) gui);

@@ -218,7 +218,7 @@ dhl_set_target_email (HyperlinkState *state, const char* const target)
 	if (!target || *target == '\0')
 		return;
 
-	if (g_str_has_prefix (target, "mailto:"))
+	if (!g_str_has_prefix (target, "mailto:"))
 		return;
 
 	cursor = g_strdup (target + strlen ("mailto:"));
@@ -227,16 +227,18 @@ dhl_set_target_email (HyperlinkState *state, const char* const target)
 	if (subject) {
 		guitext = g_uri_unescape_string (subject + strlen ("?subject="),
 						 NULL);
-		gtk_entry_set_text (GTK_ENTRY (w2), guitext);
+		if (guitext != NULL) {
+			gtk_entry_set_text (GTK_ENTRY (w2), guitext);
+			g_free (guitext);
+		}
 		*subject = '\0';
-		g_free (guitext);
 	}
 
 	guitext = g_uri_unescape_string (cursor, NULL);
-
-	gtk_entry_set_text (GTK_ENTRY (w), guitext);
-
-	g_free (guitext);
+	if (guitext != NULL) {
+		gtk_entry_set_text (GTK_ENTRY (w), guitext);
+		g_free (guitext);
+	}
 	g_free (cursor);
 }
 

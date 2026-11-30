@@ -84,6 +84,8 @@ dialog_col_row (WBCGtk *wbcg,  char const *operation,
 	ColRowState	*state;
 
 	g_return_if_fail (wbcg != NULL);
+	g_return_if_fail (operation != NULL);
+	g_return_if_fail (callback != NULL);
 
 	if (gnm_dialog_raise_if_exists (wbcg, COL_ROW_DIALOG_KEY))
 		return;
@@ -98,6 +100,11 @@ dialog_col_row (WBCGtk *wbcg,  char const *operation,
 	state->gui = gui;
 
 	state->dialog = go_gtk_builder_get_widget (state->gui, "dialog");
+	if (state->dialog == NULL) {
+		g_object_unref (gui);
+		g_free (state);
+		return;
+	}
 
 	state->ok_button = go_gtk_builder_get_widget (state->gui, "ok_button");
 	g_signal_connect (G_OBJECT (state->ok_button),

@@ -8937,7 +8937,7 @@ msgid "Current Value:"
 msgstr "Käesolev väärtus:"
 
 #: ../src/dialogs/goalseek.ui.h:6
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Sihtmärgi otsing"
 
 #: ../src/dialogs/goalseek.ui.h:7
@@ -9156,7 +9156,7 @@ msgid "Email _Address:"
 msgstr "E-posti _aadress:"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "Hüperlink"
 
 #: ../src/dialogs/hyperlink.ui.h:3

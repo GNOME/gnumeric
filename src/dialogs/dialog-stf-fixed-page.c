@@ -86,6 +86,11 @@ calc_char_index (RenderData_t *renderdata, int col, int *dx)
 	PangoFontDescription *font_desc;
 	int ci, width, padx;
 
+	if (cell == NULL) {
+		*dx = 0;
+		return 0;
+	}
+
 	gtk_cell_renderer_get_padding (cell, &padx, NULL);
 
 	g_object_get (G_OBJECT (cell), "font_desc", &font_desc, NULL);
@@ -109,6 +114,10 @@ make_new_column (StfDialogData *pagedata, int col, int dx, gboolean test_only)
 	int charindex;
 	RenderData_t *renderdata = pagedata->fixed.renderdata;
 	int colstart, colend;
+
+	if (col < 0 ||
+	    col >= stf_parse_options_fixed_splitpositions_count (pagedata->parseoptions))
+		return FALSE;
 
 	colstart = (col == 0)
 		? 0
@@ -506,14 +515,16 @@ cb_treeview_motion (GtkWidget *widget,
 
 	stf_preview_find_column (renderdata, x, &col, &dx);
 
-	colstart = (col == 0)
-		? 0
-		: stf_parse_options_fixed_splitpositions_nth (pagedata->parseoptions, col - 1);
-	colend = stf_parse_options_fixed_splitpositions_nth (pagedata->parseoptions, col);
-	colwidth = (colend == -1) ? G_MAXINT : colend - colstart;
-
 	if (col >= 0 && col < renderdata->colcount) {
-		int ci = calc_char_index (renderdata, col, &dx);
+		int ci;
+
+		colstart = (col == 0)
+			? 0
+			: stf_parse_options_fixed_splitpositions_nth (pagedata->parseoptions, col - 1);
+		colend = stf_parse_options_fixed_splitpositions_nth (pagedata->parseoptions, col);
+		colwidth = (colend == -1) ? G_MAXINT : colend - colstart;
+
+		ci = calc_char_index (renderdata, col, &dx);
 		if (ci <= colwidth) {
 			int padx;
 			GtkCellRenderer *cell =
@@ -608,8 +619,7 @@ stf_dialog_fixed_page_init (GtkBuilder *gui, StfDialogData *pagedata)
 
 	/* Set properties */
 	renderdata = pagedata->fixed.renderdata =
-		stf_preview_new (pagedata->fixed.fixed_data_container,
-				 NULL);
+		stf_preview_new (pagedata->fixed.fixed_data_container);
 	pagedata->fixed.ruler_x = -1;
 
 	/* Connect signals */

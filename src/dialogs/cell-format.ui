@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Generated with glade 3.16.1 -->
 <interface>
-  <requires lib="gtk+" version="3.8"/>
+  <requires lib="gtk+" version="3.12"/>
   <object class="GtkAdjustment" id="adjustment1">
     <property name="upper">20</property>
     <property name="step_increment">1</property>
@@ -245,10 +245,10 @@
                     <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
-                    <property name="margin_left">24</property>
+                    <property name="margin_start">24</property>
                     <property name="margin_top">6</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                     <property name="group">halign_justify</property>
                   </object>
@@ -265,9 +265,9 @@
                     <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
-                    <property name="margin_left">24</property>
+                    <property name="margin_start">24</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                     <property name="group">halign_justify</property>
                   </object>
@@ -284,9 +284,9 @@
                     <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
-                    <property name="margin_left">24</property>
+                    <property name="margin_start">24</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                     <property name="group">halign_justify</property>
                   </object>
@@ -301,7 +301,7 @@
                   <object class="GtkLabel" id="halign_indent_label">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">24</property>
+                    <property name="margin_start">24</property>
                     <property name="xalign">0</property>
                     <property name="label" translatable="yes">_Indent:</property>
                     <property name="use_underline">True</property>
@@ -337,7 +337,7 @@
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                     <property name="group">halign_justify</property>
                   </object>
@@ -355,7 +355,7 @@
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                     <property name="group">halign_justify</property>
                   </object>
@@ -373,7 +373,7 @@
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                     <property name="group">halign_justify</property>
                   </object>
@@ -391,7 +391,7 @@
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="active">True</property>
                     <property name="draw_indicator">True</property>
                   </object>
@@ -409,7 +409,7 @@
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                     <property name="group">halign_justify</property>
                   </object>
@@ -445,10 +445,10 @@
                     <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
-                    <property name="margin_left">24</property>
+                    <property name="margin_start">24</property>
                     <property name="margin_top">6</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="active">True</property>
                     <property name="draw_indicator">True</property>
                   </object>
@@ -465,9 +465,9 @@
                     <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
-                    <property name="margin_left">24</property>
+                    <property name="margin_start">24</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                     <property name="group">valign_top</property>
                   </object>
@@ -484,9 +484,9 @@
                     <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
-                    <property name="margin_left">24</property>
+                    <property name="margin_start">24</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                     <property name="group">valign_top</property>
                   </object>
@@ -504,7 +504,7 @@
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                     <property name="group">valign_top</property>
                   </object>
@@ -522,7 +522,7 @@
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                     <property name="group">valign_top</property>
                   </object>
@@ -555,10 +555,10 @@
                     <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
-                    <property name="margin_left">24</property>
+                    <property name="margin_start">24</property>
                     <property name="margin_top">6</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                   </object>
                   <packing>
@@ -575,9 +575,9 @@
                     <property name="sensitive">False</property>
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
-                    <property name="margin_left">24</property>
+                    <property name="margin_start">24</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                   </object>
                   <packing>
@@ -675,7 +675,7 @@
                     <property name="can_focus">False</property>
                     <property name="halign">center</property>
                     <property name="valign">start</property>
-                    <property name="margin_right">24</property>
+                    <property name="margin_end">24</property>
                     <property name="row_spacing">6</property>
                     <property name="column_spacing">6</property>
                     <property name="column_homogeneous">True</property>
@@ -976,7 +976,7 @@
                   <object class="GtkLabel" id="label9">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="xalign">0</property>
                     <property name="label" translatable="yes">Style:</property>
                     <property name="use_underline">True</property>
@@ -992,7 +992,7 @@
                   <object class="GtkGrid" id="border-buttons-grid">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">24</property>
+                    <property name="margin_start">24</property>
                     <property name="border_width">6</property>
                     <property name="row_spacing">6</property>
                     <property name="column_spacing">6</property>
@@ -1192,7 +1192,7 @@
                   <object class="GtkLabel" id="border_color_label">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="label" translatable="yes">C_olor:</property>
                     <property name="use_underline">True</property>
                     <property name="justify">center</property>
@@ -1280,7 +1280,7 @@
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
                     <property name="valign">start</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="label_xalign">0</property>
                     <property name="label_yalign">0</property>
                     <property name="shadow_type">in</property>
@@ -1296,7 +1296,7 @@
                   <object class="GtkLabel" id="back_color_label">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="xalign">0</property>
                     <property name="label" translatable="yes">C_olor:</property>
                     <property name="use_underline">True</property>
@@ -1330,7 +1330,7 @@
                   <object class="GtkLabel" id="pattern_color_label">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="xalign">0</property>
                     <property name="label" translatable="yes">C_olor:</property>
                     <property name="use_underline">True</property>
@@ -1347,7 +1347,7 @@
                   <object class="GtkLabel" id="label58">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="xalign">0</property>
                     <property name="label" translatable="yes">Style:</property>
                   </object>
@@ -1369,7 +1369,7 @@
                       <object class="GtkGrid" id="pattern-grid">
                         <property name="visible">True</property>
                         <property name="can_focus">False</property>
-                        <property name="margin_left">18</property>
+                        <property name="margin_start">18</property>
                         <property name="row_spacing">6</property>
                         <property name="column_spacing">6</property>
                         <child>
@@ -1857,7 +1857,7 @@
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                   </object>
                   <packing>
@@ -1874,7 +1874,7 @@
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                   </object>
                   <packing>
@@ -1908,7 +1908,7 @@
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                   </object>
                   <packing>
@@ -1962,7 +1962,7 @@
                   <object class="GtkLabel" id="label60">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="xalign">0</property>
                     <property name="label" translatable="yes">Allo_w:</property>
                     <property name="use_underline">True</property>
@@ -1980,7 +1980,7 @@
                   <object class="GtkLabel" id="validation_operator_label">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="xalign">0</property>
                     <property name="label" translatable="yes">Con_dition:</property>
                     <property name="use_underline">True</property>
@@ -2039,9 +2039,9 @@
                     <property name="visible">True</property>
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                   </object>
                   <packing>
@@ -2058,7 +2058,7 @@
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                   </object>
                   <packing>
@@ -2088,7 +2088,7 @@
                   <object class="GtkLabel" id="validation_error_action_label">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="xalign">0</property>
                     <property name="label" translatable="yes">Ac_tion:</property>
                     <property name="use_underline">True</property>
@@ -2118,7 +2118,7 @@
                   <object class="GtkLabel" id="validation_error_title_label">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="xalign">0</property>
                     <property name="label" translatable="yes">Titl_e:</property>
                     <property name="use_underline">True</property>
@@ -2136,7 +2136,7 @@
                   <object class="GtkLabel" id="validation_error_msg_label">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="xalign">0</property>
                     <property name="yalign">0</property>
                     <property name="label" translatable="yes">_Message:</property>
@@ -2202,7 +2202,7 @@
                   <object class="GtkLabel" id="validation_expr0_name">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="xalign">0</property>
                   </object>
                   <packing>
@@ -2216,7 +2216,7 @@
                   <object class="GtkLabel" id="validation_expr1_name">
                     <property name="visible">True</property>
                     <property name="can_focus">False</property>
-                    <property name="margin_left">18</property>
+                    <property name="margin_start">18</property>
                     <property name="xalign">0</property>
                   </object>
                   <packing>
@@ -2281,7 +2281,7 @@
                     <property name="can_focus">True</property>
                     <property name="receives_default">False</property>
                     <property name="use_underline">True</property>
-                    <property name="xalign">0</property>
+                    <property name="halign">start</property>
                     <property name="draw_indicator">True</property>
                   </object>
                   <packing>

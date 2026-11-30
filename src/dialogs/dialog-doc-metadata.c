@@ -354,6 +354,8 @@ dialog_doc_metadata_transform_str_to_docprop_vect (const char *str,
 		g_value_take_string (g_value_init (value, G_TYPE_STRING),
 				     g_strcompress (key));
 		gsf_docprop_vector_append (gdpv, value);
+		g_value_unset (value);
+		g_free (value);
 		g_free (key);
 		str = s + 1;
 		while (*str == ' ') {str++;}
@@ -478,8 +480,8 @@ dialog_doc_metadata_transform_docprop_vect_to_str (const GValue *docprop_value,
 	docprop_vector = gsf_value_get_docprop_vector (docprop_value);
 
 	if (docprop_vector != NULL)
-		g_value_set_string (string_value,
-				    gnm_docprop_vector_as_string (docprop_vector));
+		g_value_take_string (string_value,
+				     gnm_docprop_vector_as_string (docprop_vector));
 }
 
 /******************************************************************************
@@ -739,6 +741,9 @@ dialog_doc_metadata_set_gsf_prop_val (DialogDocMetaData *state,
 				      const gchar       *str_val)
 {
 	GType t = G_VALUE_TYPE (prop_value);
+
+	if (str_val == NULL)
+		str_val = "";
 
 	/* The preinstalled transform functions do not handle simple transformations */
 	/* such as from string to double, so we do that ourselves */
@@ -1161,10 +1166,15 @@ dialog_doc_metadata_update_keywords_changed (DialogDocMetaData *state)
 	g_value_set_object (&val, vector);
 	g_object_unref (vector);
 
-	dialog_doc_metadata_set_prop
-		(state, GSF_META_NAME_KEYWORDS,
-		 dialog_doc_metadata_get_prop_val (state, GSF_META_NAME_KEYWORDS, &val),
-		 NULL, GSF_DOCPROP_VECTOR_TYPE);
+	{
+		char *keywords_str = dialog_doc_metadata_get_prop_val
+			(state, GSF_META_NAME_KEYWORDS, &val);
+
+		dialog_doc_metadata_set_prop
+			(state, GSF_META_NAME_KEYWORDS,
+			 keywords_str, NULL, GSF_DOCPROP_VECTOR_TYPE);
+		g_free (keywords_str);
+	}
 
 	g_value_unset (&val);
 }
@@ -1654,7 +1664,7 @@ dialog_doc_metadata_populate_tree_view (gchar             *name,
 		 gsf_doc_prop_get_name (prop),
 		 str_value == NULL ? "" : str_value,
 		 link_value == NULL ? "" : link_value,
-		 dialog_doc_metadata_get_value_type (value));
+		 value != NULL ? dialog_doc_metadata_get_value_type (value) : G_TYPE_INVALID);
 
 	dialog_doc_metadata_update_prop (state, gsf_doc_prop_get_name (prop), str_value, prop);
 

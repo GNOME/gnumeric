@@ -416,14 +416,17 @@ cb_change_from (GtkCellRendererText *cell,
 
 
 		path = gtk_tree_path_new_from_string (path_string);
-		if (gtk_tree_model_get_iter (GTK_TREE_MODEL (state->groups_list),
-					     &iter, path))
-			gtk_list_store_set (state->groups_list, &iter,
-					    GROUP_FROM, val,
-					    -1);
-		else
+		if (!gtk_tree_model_get_iter (GTK_TREE_MODEL (state->groups_list),
+					      &iter, path)) {
 			g_warning ("Did not get a valid iterator");
+			gtk_tree_path_free (path);
+			return;
+		}
 		gtk_tree_path_free (path);
+
+		gtk_list_store_set (state->groups_list, &iter,
+				    GROUP_FROM, val,
+				    -1);
 
 		gtk_tree_model_get (GTK_TREE_MODEL (state->groups_list), &iter,
 				    GROUP_TO, &old_to,
@@ -474,9 +477,9 @@ dialog_kaplan_meier_tool_treeview_add_item  (KaplanMeierToolState *state, guint 
 		GtkTreeIter iter;
 		char * name = g_strdup_printf (_("Group %d"), i);
 		GObject *adjustment_to =
-			G_OBJECT (gtk_adjustment_new (0, 0, G_MAXUSHORT, 1, 1, 1));
+			G_OBJECT (g_object_ref_sink (gtk_adjustment_new (0, 0, G_MAXUSHORT, 1, 1, 1)));
 		GObject *adjustment_from =
-			G_OBJECT (gtk_adjustment_new (0, 0, G_MAXUSHORT, 1, 1, 1));
+			G_OBJECT (g_object_ref_sink (gtk_adjustment_new (0, 0, G_MAXUSHORT, 1, 1, 1)));
 		gtk_list_store_append (state->groups_list, &iter);
 		gtk_list_store_set (state->groups_list, &iter,
 				    GROUP_NAME, name,
@@ -485,6 +488,8 @@ dialog_kaplan_meier_tool_treeview_add_item  (KaplanMeierToolState *state, guint 
 				    GROUP_ADJUSTMENT_FROM, adjustment_from,
 				    GROUP_ADJUSTMENT_TO, adjustment_to,
 				    -1);
+		g_object_unref (adjustment_from);
+		g_object_unref (adjustment_to);
 		g_free (name);
 }
 
@@ -622,7 +627,6 @@ dialog_kaplan_meier_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (kaplan_meier_tool_update_sensitivity_cb),
 			      0))
 	{
-		g_free (state);
 		return 0;
 	}
 

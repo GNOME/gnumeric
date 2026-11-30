@@ -9270,7 +9270,7 @@ msgid "Select a function to insert:"
 msgstr ""
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Buscar Obxectivo"
 
 #: ../src/dialogs/goalseek.ui.h:2
@@ -9479,7 +9479,7 @@ msgid "Count numbers only"
 msgstr ""
 
 #: ../src/dialogs/hyperlink.ui.h:1
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "Ligazón"
 
 #: ../src/dialogs/hyperlink.ui.h:2

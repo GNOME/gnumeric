@@ -9007,7 +9007,7 @@ msgid "Current Value:"
 msgstr "हालको मान:"
 
 #: ../src/dialogs/goalseek.ui.h:6
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "लक्ष्य खोजी"
 
 #: ../src/dialogs/goalseek.ui.h:7
@@ -9224,7 +9224,7 @@ msgid "Email _Address:"
 msgstr "इमेल ठेगाना:"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "हाइपरलिङ्क"
 
 #: ../src/dialogs/hyperlink.ui.h:3

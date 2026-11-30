@@ -42,8 +42,6 @@
 typedef struct {
 	WBCGtk *wbcg;
 	GtkWidget          *dialog;
-	GtkWidget          *ok_button;
-	GtkWidget          *cancel_button;
 	GnmRange const     *sel;
 	Sheet              *sheet;
 	GtkBuilder         *gui;
@@ -76,16 +74,25 @@ cb_delete_cell_ok_clicked (DeleteCellState *state)
 
 	switch (i) {
 	case 0:
-		cmd_shift_rows (wbc, state->sheet,
-				state->sel->end.col + 1,
-				state->sel->start.row,
-				state->sel->end.row, - cols);
+		if (state->sel->end.col >= gnm_sheet_get_last_col (state->sheet)) {
+			/* There is nothing to shift in from the right;
+			 * the operation degenerates to clearing.  */
+			cmd_selection_clear (wbc, CLEAR_VALUES | CLEAR_FORMATS);
+		} else
+			cmd_shift_rows (wbc, state->sheet,
+					state->sel->end.col + 1,
+					state->sel->start.row,
+					state->sel->end.row, - cols);
 		break;
 	case 1:
-		cmd_shift_cols (wbc, state->sheet,
-				state->sel->start.col,
-				state->sel->end.col,
-				state->sel->end.row + 1, - rows);
+		if (state->sel->end.row >= gnm_sheet_get_last_row (state->sheet)) {
+			/* Nothing to shift in from below; clear instead.  */
+			cmd_selection_clear (wbc, CLEAR_VALUES | CLEAR_FORMATS);
+		} else
+			cmd_shift_cols (wbc, state->sheet,
+					state->sel->start.col,
+					state->sel->end.col,
+					state->sel->end.row + 1, - rows);
 		break;
 	case 2:
 		cmd_delete_rows (wbc, state->sheet,
@@ -110,15 +117,19 @@ void
 dialog_delete_cells (WBCGtk *wbcg)
 {
 	DeleteCellState *state;
-	WorkbookControl *wbc = GNM_WBC (wbcg);
-	SheetView	*sv  = wb_control_cur_sheet_view (wbc);
-	Sheet *sheet = sv_sheet (sv);
+	WorkbookControl *wbc;
+	SheetView	*sv;
+	Sheet *sheet;
 	GnmRange const *sel;
 	GtkBuilder *gui;
 	GtkWidget   *w;
 	int  cols, rows;
 
 	g_return_if_fail (wbcg != NULL);
+
+	wbc = GNM_WBC (wbcg);
+	sv  = wb_control_cur_sheet_view (wbc);
+	sheet = sv_sheet (sv);
 
 	if (!(sel = selection_first_range (sv, GO_CMD_CONTEXT (wbc), _("Delete"))))
 		return;
@@ -150,7 +161,7 @@ dialog_delete_cells (WBCGtk *wbcg)
 	if (state->dialog == NULL) {
 		go_gtk_notice_dialog (wbcg_toplevel (wbcg), GTK_MESSAGE_ERROR,
 				 _("Could not create the Delete Cell dialog."));
-		g_free (state);
+		cb_delete_cell_destroy (state);
 		return ;
 	}
 

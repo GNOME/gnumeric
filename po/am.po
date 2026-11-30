@@ -9054,7 +9054,7 @@ msgid "Email _Address:"
 msgstr "ኢሜያል አድራሻ፦ (_A)"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "ማያያዣ ቁልፎች"
 
 #: ../src/dialogs/hyperlink.ui.h:3
@@ -18205,9 +18205,6 @@ msgstr ""
 #, fuzzy
 #~ msgid "Add a scenario"
 #~ msgstr "አጣራ ጨምር"
-
-#~ msgid "Hyperlink"
-#~ msgstr "ማያያዣ ቁልፎች"
 
 #~ msgid "New"
 #~ msgstr "አዲስ"

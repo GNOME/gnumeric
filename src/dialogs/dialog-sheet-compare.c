@@ -33,6 +33,8 @@
 #include <ranges.h>
 #include <cell.h>
 #include <sheet-style.h>
+#include <style-color.h>
+#include <mstyle.h>
 #include <application.h>
 #include <selection.h>
 #include <sheet-view.h>
@@ -526,8 +528,9 @@ oldnew_renderer_func (GtkTreeViewColumn *tree_column,
 			text = g_strdup (_("Unavailable"));
 		}
 	} else if (section == SEC_COLROW) {
-		ColRowInfo const *cr =
-			sheet_colrow_get_info (loc->a.sheet, e, is_cols);
+		ColRowInfo const *cr = (e < 0)
+			? sheet_colrow_get_default (loc->a.sheet, is_cols)
+			: sheet_colrow_get_info (loc->a.sheet, e, is_cols);
 		text = g_strdup_printf ("%.2f pt", cr->size_pts);
 	}
 
@@ -844,13 +847,13 @@ dialog_sheet_compare (WBCGtk *wbcg)
 
 	wb = wb_control_get_workbook (GNM_WBC (wbcg));
 
-	gui = gnm_gtk_builder_load ("res:ui/sheet-compare.ui", NULL, GO_CMD_CONTEXT (wbcg));
-        if (gui == NULL)
-                return;
-
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, SHEET_COMPARE_KEY))
 		return;
+
+	gui = gnm_gtk_builder_load ("res:ui/sheet-compare.ui", NULL, GO_CMD_CONTEXT (wbcg));
+        if (gui == NULL)
+                return;
 
 	layout = gtk_widget_create_pango_layout (GTK_WIDGET (wbcg_toplevel (wbcg)), "Mg19");
 	pango_layout_get_pixel_size (layout, &width, &height);

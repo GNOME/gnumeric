@@ -9894,7 +9894,7 @@ msgid "Select a function to insert:"
 msgstr "Selezionare una funzione da inserire:"
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Ricerca obiettivo"
 
 #: ../src/dialogs/goalseek.ui.h:2
@@ -10125,7 +10125,7 @@ msgid "Count numbers only"
 msgstr ""
 
 #: ../src/dialogs/hyperlink.ui.h:1
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "Collegamento ipertestuale"
 
 #: ../src/dialogs/hyperlink.ui.h:2

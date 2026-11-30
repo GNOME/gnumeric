@@ -93,6 +93,14 @@ cb_fill_series_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 	tool = gnm_fill_series_tool_new ();
 	ftool = GNM_FILL_SERIES_TOOL (tool);
 	dao  = dao_parse_output ((GnmGenericToolState *)state);
+	if (dao == NULL) {
+		g_object_unref (tool);
+		go_gtk_notice_dialog (wbcg_toplevel (state->base.wbcg),
+				      GTK_MESSAGE_ERROR,
+				      "%s", _("The output specification "
+					      "is invalid."));
+		return;
+	}
 
 	/* Read the `Series in' radio buttons. */
 	radio = go_gtk_builder_get_widget (state->base.gui, "series_in_rows");
@@ -235,10 +243,13 @@ void
 dialog_fill_series (WBCGtk *wbcg)
 {
 	FillSeriesState *state;
-	WorkbookControl *wbc = GNM_WBC (wbcg);
-	SheetView       *sv = wb_control_cur_sheet_view (wbc);
+	WorkbookControl *wbc;
+	SheetView       *sv;
 
 	g_return_if_fail (wbcg != NULL);
+
+	wbc = GNM_WBC (wbcg);
+	sv = wb_control_cur_sheet_view (wbc);
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, FILL_SERIES_KEY)) {

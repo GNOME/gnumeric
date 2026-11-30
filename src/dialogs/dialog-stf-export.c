@@ -51,7 +51,6 @@ typedef struct {
 	Workbook		*wb;
 
 	GtkBuilder		*gui;
-	WBCGtk	*wbcg;
 	GtkWindow		*window;
 	GtkWidget		*notebook;
 	GtkWidget		*back_button, *next_button, *finish_button;
@@ -173,7 +172,7 @@ stf_export_dialog_format_page_init (TextExportState *state)
 
 	{
 		char *s;
-		gint pos;
+		gint pos = 0;
 
 		state->format.quotechar = GTK_COMBO_BOX_TEXT (go_gtk_builder_get_widget (state->gui, "format_quotechar"));
 		g_object_get (sobj, "quote", &s, NULL);
@@ -560,10 +559,14 @@ stf_export_dialog_sheet_page_init (TextExportState *state)
 	state->sheets.down	  = go_gtk_builder_get_widget (state->gui, "sheet_down");
 	state->sheets.top	  = go_gtk_builder_get_widget (state->gui, "sheet_top");
 	state->sheets.bottom	  = go_gtk_builder_get_widget (state->gui, "sheet_bottom");
-	gtk_button_set_alignment (GTK_BUTTON (state->sheets.up), 0., .5);
-	gtk_button_set_alignment (GTK_BUTTON (state->sheets.down), 0., .5);
-	gtk_button_set_alignment (GTK_BUTTON (state->sheets.top), 0., .5);
-	gtk_button_set_alignment (GTK_BUTTON (state->sheets.bottom), 0., .5);
+	gnm_button_set_child_align (GTK_BUTTON (state->sheets.up),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
+	gnm_button_set_child_align (GTK_BUTTON (state->sheets.down),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
+	gnm_button_set_child_align (GTK_BUTTON (state->sheets.top),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
+	gnm_button_set_child_align (GTK_BUTTON (state->sheets.bottom),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
 
 	state->sheets.model	  = gtk_list_store_new (STF_EXPORT_COL_MAX,
 		G_TYPE_BOOLEAN, G_TYPE_STRING, G_TYPE_OBJECT, G_TYPE_BOOLEAN);
@@ -707,7 +710,6 @@ stf_export_dialog (WBCGtk *wbcg, GnmStfExport *stfe, Workbook *wb)
 		return TRUE;
 
 	state.wb	  = wb;
-	state.wbcg	  = wbcg;
 	state.window	  = GTK_WINDOW (go_gtk_builder_get_widget (state.gui, "text-export"));
 	state.notebook	  = go_gtk_builder_get_widget (state.gui, "text-export-notebook");
 	state.back_button = go_gtk_builder_get_widget (state.gui, "button-back");

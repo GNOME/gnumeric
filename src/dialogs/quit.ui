@@ -37,7 +37,7 @@
   <object class="GtkDialog" id="quit_dialog">
     <property name="can_focus">False</property>
     <property name="border_width">5</property>
-    <property name="title" translatable="yes">Some Documents have not Been Saved</property>
+    <property name="title" translatable="yes">Some Documents Have Not Been Saved</property>
     <property name="type_hint">dialog</property>
     <child internal-child="vbox">
       <object class="GtkBox" id="quit_dialog_vbox">
@@ -58,7 +58,6 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">True</property>
                 <property name="tooltip_text" translatable="yes">Select all documents for saving</property>
-                <property name="use_action_appearance">False</property>
                 <property name="image">image5</property>
                 <property name="use_underline">True</property>
               </object>
@@ -76,7 +75,6 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">True</property>
                 <property name="tooltip_text" translatable="yes">Unselect all documents for saving</property>
-                <property name="use_action_appearance">False</property>
                 <property name="use_underline">True</property>
               </object>
               <packing>
@@ -105,7 +103,6 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">True</property>
                 <property name="tooltip_text" translatable="yes">Discard changes in all files</property>
-                <property name="use_action_appearance">False</property>
                 <property name="image">image1</property>
                 <property name="use_underline">True</property>
               </object>
@@ -123,7 +120,6 @@
                 <property name="can_focus">True</property>
                 <property name="receives_default">True</property>
                 <property name="tooltip_text" translatable="yes">Resume editing</property>
-                <property name="use_action_appearance">False</property>
                 <property name="image">image2</property>
               </object>
               <packing>
@@ -141,7 +137,6 @@
                 <property name="can_default">True</property>
                 <property name="receives_default">True</property>
                 <property name="tooltip_text" translatable="yes">Save selected documents and then quit</property>
-                <property name="use_action_appearance">False</property>
                 <property name="image">image3</property>
                 <property name="use_underline">True</property>
               </object>
@@ -161,7 +156,6 @@
                 <property name="receives_default">True</property>
                 <property name="has_tooltip">True</property>
                 <property name="tooltip_text" translatable="yes">Save document</property>
-                <property name="use_action_appearance">False</property>
                 <property name="image">image4</property>
                 <property name="use_underline">True</property>
               </object>

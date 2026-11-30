@@ -240,9 +240,11 @@ random_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
 		break;
 	case BetaDistribution:
 		ready = ready &&
-			entry_to_float (GTK_ENTRY (state->par1_entry), &a_float, FALSE) == 0;
+			entry_to_float (GTK_ENTRY (state->par1_entry), &a_float, FALSE) == 0 &&
+			a_float > 0;
 		ready = ready &&
-			entry_to_float (GTK_ENTRY (state->par2_entry), &b_float, FALSE) == 0;
+			entry_to_float (GTK_ENTRY (state->par2_entry), &b_float, FALSE) == 0 &&
+			b_float > 0;
 		break;
 	case PoissonDistribution:
 		ready = ready &&
@@ -555,7 +557,7 @@ random_tool_ok_clicked_cb (GtkWidget *button, RandomToolState *state)
 	case BetaDistribution:
 		err = entry_to_float (GTK_ENTRY (state->par1_entry),
 				      &rtool->param.beta.a, TRUE);
-		err = entry_to_float (GTK_ENTRY (state->par1_entry),
+		err = entry_to_float (GTK_ENTRY (state->par2_entry),
 				      &rtool->param.beta.b, TRUE);
 		break;
 	case PoissonDistribution:

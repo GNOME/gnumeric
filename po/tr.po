@@ -10144,7 +10144,7 @@ msgid "Select a function to insert:"
 msgstr ""
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Sonuç Arama"
 
 #: ../src/dialogs/goalseek.ui.h:2
@@ -10378,7 +10378,7 @@ msgid "Count numbers only"
 msgstr ""
 
 #: ../src/dialogs/hyperlink.ui.h:1
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "URL"
 
 #: ../src/dialogs/hyperlink.ui.h:2
@@ -23193,9 +23193,6 @@ msgstr "Basit bir liste şablonu"
 
 #~ msgid "Cut the selection to the clipboard"
 #~ msgstr "Seçimi taşımak üzere panoya kopyalar"
-
-#~ msgid "Hyperlink"
-#~ msgstr "URL"
 
 #~ msgid "Insert a function into the selected cell"
 #~ msgstr "Seçilen gözeye bir işlev girer"

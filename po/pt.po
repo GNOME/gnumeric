@@ -9699,7 +9699,7 @@ msgid "Select a function to insert:"
 msgstr "Selecionar uma função a inserir:"
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Pesquisa de objetivos"
 
 #: ../src/dialogs/goalseek.ui.h:2
@@ -9908,7 +9908,7 @@ msgid "Count numbers only"
 msgstr "Contar só números"
 
 #: ../src/dialogs/hyperlink.ui.h:1
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "Hiperligação"
 
 #: ../src/dialogs/hyperlink.ui.h:2
@@ -10551,7 +10551,7 @@ msgid "Apply _to:"
 msgstr "Ap_Licar a:"
 
 #: ../src/dialogs/quit.ui.h:1
-msgid "Some Documents have not Been Saved"
+msgid "Some Documents Have Not Been Saved"
 msgstr "Alguns documentos não estão gravados"
 
 #: ../src/dialogs/quit.ui.h:3
@@ -11350,7 +11350,7 @@ msgid "Hypothesized _difference of medians:"
 msgstr "_Diferença de médias hipotética:"
 
 #: ../src/dialogs/sign-test.ui.h:1
-msgid "Testing 1 Median"
+msgid "Claims About a Median"
 msgstr "A testar uma média"
 
 #: ../src/dialogs/sign-test.ui.h:13
@@ -23240,9 +23240,6 @@ msgstr "Um modelo simples de lista"
 
 #~ msgid "Cut the selection to the clipboard"
 #~ msgstr "Cortar a selecção para a área de transferência"
-
-#~ msgid "Hyperlink"
-#~ msgstr "Hiper ligação"
 
 #~ msgid "Insert a function into the selected cell"
 #~ msgstr "Inserir uma função na célula seleccionada"

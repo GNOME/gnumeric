@@ -9028,7 +9028,7 @@ msgid "Current Value:"
 msgstr "Giá trị hiện thời:"
 
 #: ../src/dialogs/goalseek.ui.h:6
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Tìm đích"
 
 #: ../src/dialogs/goalseek.ui.h:7
@@ -9245,7 +9245,7 @@ msgid "Email _Address:"
 msgstr "Đị_a chỉ thư :"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "Siêu liên kết"
 
 #: ../src/dialogs/hyperlink.ui.h:3

@@ -10085,7 +10085,7 @@ msgid "Select a function to insert:"
 msgstr "Wählen Sie die einzufügende Funktion:"
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Zielsuche"
 
 #: ../src/dialogs/goalseek.ui.h:2
@@ -11013,7 +11013,7 @@ msgid "Apply _to:"
 msgstr "Anwenden _auf:"
 
 #: ../src/dialogs/quit.ui.h:1
-msgid "Some Documents have not Been Saved"
+msgid "Some Documents Have Not Been Saved"
 msgstr "Einige Dokumente wurden nicht gespeichert"
 
 #: ../src/dialogs/quit.ui.h:3
@@ -11829,7 +11829,7 @@ msgid "Hypothesized _difference of medians:"
 msgstr "Hypothetische _Differenz zwischen Medianwerten:"
 
 #: ../src/dialogs/sign-test.ui.h:1
-msgid "Testing 1 Median"
+msgid "Claims About a Median"
 msgstr "Ein Medianwert wird getestet"
 
 #: ../src/dialogs/sign-test.ui.h:13

@@ -277,6 +277,7 @@ stf_dialog (WBCGtk *wbcg,
 	pagedata.raw_data_len = data_len < 0 ? (int)strlen (data) : data_len;
 	pagedata.utf8_data = NULL;
 	pagedata.cur = NULL;
+	pagedata.cur_end = NULL;
 
 	pagedata.dialog         = GTK_DIALOG  (go_gtk_builder_get_widget (gui, "stf_dialog"));
 	pagedata.notebook       = GTK_NOTEBOOK (go_gtk_builder_get_widget (gui, "stf_notebook"));
@@ -309,7 +310,8 @@ stf_dialog (WBCGtk *wbcg,
 		dialogresult = g_new (DialogStfResult_t, 1);
 
 		dialogresult->text = pagedata.utf8_data;
-		*((char *)pagedata.cur_end) = 0;
+		if (pagedata.cur_end != NULL)
+			*((char *)pagedata.cur_end) = 0;
 		if (dialogresult->text != pagedata.cur)
 			memmove (dialogresult->text, pagedata.cur, strlen (pagedata.cur) + 1);
 		pagedata.cur = pagedata.utf8_data = NULL;
@@ -392,13 +394,18 @@ void
 stf_dialog_result_attach_formats_to_cr (DialogStfResult_t *dialogresult,
 					GnmCellRegion *cr)
 {
-	unsigned int col, targetcol;
+	unsigned int col, targetcol, nformats;
 
 	g_return_if_fail (dialogresult != NULL);
 	g_return_if_fail (cr != NULL);
 
+	/* formats and col_import_array need not have the same length; bound
+	 * the loop by the import array to avoid reading past its end.  */
+	nformats = MIN (dialogresult->parseoptions->formats->len,
+			dialogresult->parseoptions->col_import_array_len);
+
 	targetcol = 0;
-	for (col = 0; col < dialogresult->parseoptions->formats->len; col++) {
+	for (col = 0; col < nformats; col++) {
 		if (dialogresult->parseoptions->col_import_array[col]) {
 			GOFormat *sf = g_ptr_array_index
 				(dialogresult->parseoptions->formats, col);

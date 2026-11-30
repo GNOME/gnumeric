@@ -161,7 +161,6 @@ frequency_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 	ftool->predetermined = gtk_toggle_button_get_active (
 		GTK_TOGGLE_BUTTON (state->predetermined_button));
 	if (ftool->predetermined) {
-		w = go_gtk_builder_get_widget (state->base.gui, "labels_2_button");
 		ftool->bin = gnm_expr_entry_parse_as_value
 			(GNM_EXPR_ENTRY (state->base.input_entry_2),
 			 state->base.sheet);
@@ -259,7 +258,6 @@ dialog_frequency_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (frequency_tool_update_sensitivity_cb),
 			      0))
 	{
-		g_free (state);
 		return 0;
 	}
 

@@ -115,7 +115,10 @@ get_grid_float_entry (GtkGrid *g, int y, int x, GnmCell *cell, gnm_float *number
 	GOFormat const *format;
 	GtkWidget *w = gtk_grid_get_child_at (g, x, y + 1);
 
-	g_return_val_if_fail (GTK_IS_ENTRY (w), 3);
+	if (!GTK_IS_ENTRY (w)) {
+		*wp = NULL;
+		return TRUE;
+	}
 
 	*wp = GTK_ENTRY (w);
 	format = gnm_cell_get_format (cell);
@@ -156,7 +159,7 @@ tabulate_ok_clicked (G_GNUC_UNUSED GtkWidget *widget, DialogState *dd)
 	tab = gnm_tabulate_new (nrows);
 
 	for (row = 1; row < nrows; row++) {
-		GtkEntry *e_w;
+		GtkEntry *e_w = NULL;
 		GnmExprEntry *w = GNM_EXPR_ENTRY (gtk_grid_get_child_at (dd->grid, COL_CELL, row + 1));
 
 		if (!w || gnm_expr_entry_is_blank (w))
@@ -308,7 +311,7 @@ dialog_tabulate (WBCGtk *wbcg, Sheet *sheet)
 			GNM_EE_MASK);
 
 		gtk_grid_attach (dd->grid, GTK_WIDGET (ge), COL_CELL, i + 1, 1, 1);
-		gtk_widget_set_margin_left (GTK_WIDGET (ge), 18);
+		gtk_widget_set_margin_start (GTK_WIDGET (ge), 18);
 		gtk_widget_show (GTK_WIDGET (ge));
 	}
 
@@ -317,7 +320,7 @@ dialog_tabulate (WBCGtk *wbcg, Sheet *sheet)
 		GNM_EE_SINGLE_RANGE | GNM_EE_SHEET_OPTIONAL,
 		GNM_EE_MASK);
 	gtk_grid_attach (dd->grid, GTK_WIDGET (dd->resultrangetext), 0, 6, 4, 1);
-	gtk_widget_set_margin_left (GTK_WIDGET (dd->resultrangetext), 18);
+	gtk_widget_set_margin_start (GTK_WIDGET (dd->resultrangetext), 18);
 	gtk_widget_show (GTK_WIDGET (dd->resultrangetext));
 
 	g_signal_connect (G_OBJECT (go_gtk_builder_get_widget (gui, "ok_button")),

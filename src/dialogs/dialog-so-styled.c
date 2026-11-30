@@ -49,6 +49,7 @@ dialog_so_styled_free (DialogSOStyled *state)
 {
 	go_object_properties_apply (state->so, state->orig_props, TRUE);
 	go_object_properties_free (state->orig_props);
+	g_object_unref (state->so);
 	g_free (state);
 }
 
@@ -181,7 +182,7 @@ dialog_so_styled (WBCGtk *wbcg, GObject *so, GOStyle *default_style,
 	}
 
 	state = g_new0 (DialogSOStyled, 1);
-	state->so    = G_OBJECT (so);
+	state->so    = G_OBJECT (g_object_ref (so));
 	state->wbcg  = wbcg;
 	state->orig_props = go_object_properties_collect (so);
 	force_new_style (state->so);

@@ -9510,7 +9510,7 @@ msgid "Select a function to insert:"
 msgstr "Select a function to insert:"
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "GoalSeek"
 
 #: ../src/dialogs/goalseek.ui.h:2
@@ -9719,7 +9719,7 @@ msgid "Count numbers only"
 msgstr "Count numbers only"
 
 #: ../src/dialogs/hyperlink.ui.h:1
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "HyperLink"
 
 #: ../src/dialogs/hyperlink.ui.h:2
@@ -10372,7 +10372,7 @@ msgid "Save as default settings"
 msgstr "Save as default settings"
 
 #: ../src/dialogs/quit.ui.h:1
-msgid "Some Documents have not Been Saved"
+msgid "Some Documents Have Not Been Saved"
 msgstr "Some Documents have not Been Saved"
 
 #: ../src/dialogs/quit.ui.h:3
@@ -11129,7 +11129,7 @@ msgid "Hypothesized _difference of medians:"
 msgstr "Hypothesised _difference of medians:"
 
 #: ../src/dialogs/sign-test.ui.h:1
-msgid "Testing 1 Median"
+msgid "Claims About a Median"
 msgstr "Testing 1 Median"
 
 #: ../src/dialogs/sign-test.ui.h:13

@@ -45,7 +45,6 @@ enum {
 typedef struct {
 	WBCGtk *wbcg;
 	GtkWidget          *dialog;
-	GtkWidget          *entry;
 	GtkWidget          *ok_button;
 	GtkWidget          *cancel_button;
 	GtkRadioButton     *custom;
@@ -150,7 +149,12 @@ cb_zoom_ok_clicked (G_GNUC_UNUSED GtkWidget *button, ZoomState *state)
 		WorkbookControl *wbc = GNM_WBC (state->wbcg);
 		double new_zoom = gtk_spin_button_get_value (state->zoom) / 100;
 		sheets = g_slist_reverse (sheets);
-		cmd_zoom (wbc, sheets, new_zoom);
+		if (cmd_zoom (wbc, sheets, new_zoom)) {
+			go_gtk_notice_dialog (GTK_WINDOW (state->dialog),
+					      GTK_MESSAGE_ERROR,
+					      "%s", _("Could not change the zoom."));
+			return;
+		}
 	}
 
 	gtk_widget_destroy (state->dialog);
@@ -166,6 +170,7 @@ dialog_zoom (WBCGtk *wbcg, Sheet *sheet)
 	gboolean is_custom = TRUE;
 	GtkRadioButton *radio;
 	GtkWidget *focus_target;
+	GtkWidget *help_button;
 	GtkBuilder *gui;
 	GtkTreeViewColumn *column;
 
@@ -187,6 +192,12 @@ dialog_zoom (WBCGtk *wbcg, Sheet *sheet)
 	/* Get the list of sheets */
 	state->sheet_list_model = gtk_list_store_new (2, G_TYPE_STRING, G_TYPE_POINTER);
 	state->sheet_list = GTK_TREE_VIEW (go_gtk_builder_get_widget (state->gui, "sheet_list"));
+	if (state->sheet_list == NULL) {
+		g_object_unref (state->sheet_list_model);
+		g_object_unref (gui);
+		g_free (state);
+		return;
+	}
 	gtk_tree_view_set_headers_visible (state->sheet_list, FALSE);
 	gtk_tree_view_set_model (state->sheet_list, GTK_TREE_MODEL (state->sheet_list_model));
 	state->sheet_list_selection = gtk_tree_view_get_selection (state->sheet_list);
@@ -260,11 +271,23 @@ dialog_zoom (WBCGtk *wbcg, Sheet *sheet)
 					   (int)(sheet->last_zoom_factor_used * 100. + .5));
 	}
 	state->ok_button = go_gtk_builder_get_widget (state->gui, "ok_button");
+	if (state->ok_button == NULL) {
+		g_object_unref (state->sheet_list_model);
+		g_object_unref (gui);
+		g_free (state);
+		return;
+	}
 	g_signal_connect (G_OBJECT (state->ok_button),
 		"clicked",
 		G_CALLBACK (cb_zoom_ok_clicked), state);
 
 	state->cancel_button = go_gtk_builder_get_widget (state->gui, "cancel_button");
+	if (state->cancel_button == NULL) {
+		g_object_unref (state->sheet_list_model);
+		g_object_unref (gui);
+		g_free (state);
+		return;
+	}
 	g_signal_connect (G_OBJECT (state->cancel_button),
 		"clicked",
 		G_CALLBACK (cb_zoom_cancel_clicked), state);
@@ -272,9 +295,14 @@ dialog_zoom (WBCGtk *wbcg, Sheet *sheet)
 	gnm_editable_enters (GTK_WINDOW (state->dialog),
 				  GTK_WIDGET (&state->zoom->entry));
 
-	gnm_init_help_button (
-		go_gtk_builder_get_widget (state->gui, "help_button"),
-		GNUMERIC_HELP_LINK_ZOOM);
+	help_button = go_gtk_builder_get_widget (state->gui, "help_button");
+	if (help_button == NULL) {
+		g_object_unref (state->sheet_list_model);
+		g_object_unref (gui);
+		g_free (state);
+		return;
+	}
+	gnm_init_help_button (help_button, GNUMERIC_HELP_LINK_ZOOM);
 
 	gnm_dialog_setup_destroy_handlers (GTK_DIALOG (state->dialog), wbcg,
 					   GNM_DIALOG_DESTROY_SHEET_REMOVED);

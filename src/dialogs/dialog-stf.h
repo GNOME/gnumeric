@@ -2,7 +2,6 @@
 #define GNM_DIALOG_STF_H_
 
 #include <dialogs/dialog-stf-preview.h>
-#include <gui-util.h>
 #include <stf-parse.h>
 #include <goffice/goffice.h>
 
@@ -65,8 +64,6 @@ typedef struct {
 	RenderData_t      *renderdata;
 	GPtrArray         *formats; /* Contains GOFormat* */
 	int                index;
-	gboolean           manual_change;
-	gboolean           sublist_select;
         gboolean          *col_autofit_array;
         gboolean          *col_import_array;
         int                col_import_count;

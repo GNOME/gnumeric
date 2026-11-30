@@ -602,7 +602,7 @@ format_page_update_preview (StfDialogData *pagedata)
 			GtkWidget *format_label = gtk_button_new_with_label
 				(go_format_sel_format_classification (fmt));
 			GtkWidget *format_icon
-				= gtk_image_new_from_stock (GTK_STOCK_INFO, GTK_ICON_SIZE_BUTTON);
+				= gtk_image_new_from_icon_name ("dialog-information", GTK_ICON_SIZE_BUTTON);
 
 			check = gtk_check_button_new_with_label (label_text);
 			g_free (label_text);
@@ -710,7 +710,6 @@ stf_dialog_format_page_prepare (StfDialogData *data)
 		g_ptr_array_add (data->format.formats, go_format_ref (fmt));
 	}
 
-	data->format.manual_change = TRUE;
 	activate_column (data, 0);
 }
 
@@ -770,11 +769,9 @@ stf_dialog_format_page_init (GtkBuilder *gui, StfDialogData *pagedata)
 
 	/* Set properties */
 	pagedata->format.renderdata =
-		stf_preview_new (pagedata->format.format_data_container,
-				 workbook_date_conv (wb_control_get_workbook (GNM_WBC (pagedata->wbcg))));
+		stf_preview_new (pagedata->format.format_data_container);
 	pagedata->format.formats = g_ptr_array_new_with_free_func ((GDestroyNotify)go_format_unref);
 	pagedata->format.index = -1;
-	pagedata->format.manual_change = FALSE;
 
 	/* Update widgets before connecting signals, see #333407.  */
 	gtk_combo_box_set_active (GTK_COMBO_BOX (pagedata->format.format_trim),

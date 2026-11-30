@@ -16,7 +16,6 @@
 #define GNM_TOOL_DIALOGS_H_
 
 #include <gnumeric.h>
-#include <numbers.h>
 #include <widgets/gnm-expr-entry.h>
 
 typedef void (*state_destroy_t) (GnmGenericToolState *state);

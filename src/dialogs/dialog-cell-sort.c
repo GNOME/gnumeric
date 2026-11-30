@@ -45,7 +45,6 @@
 #include <widgets/gnm-expr-entry.h>
 #include <value.h>
 
-#include <gsf/gsf-impl-utils.h>
 #include <gdk/gdkkeysyms.h>
 #include <goffice/goffice.h>
 
@@ -55,13 +54,11 @@
 
 typedef struct {
 	WBCGtk  *wbcg;
-	Workbook  *wb;
 	SheetView *sv;
 	Sheet     *sheet;
 
 	GtkBuilder *gui;
 	GtkWidget *dialog;
-	GtkWidget *warning_dialog;
 	GtkWidget *cancel_button;
 	GtkWidget *ok_button;
 	GtkWidget *up_button;
@@ -97,7 +94,6 @@ enum {
 	ITEM_DESCENDING_IMAGE,
 	ITEM_CASE_SENSITIVE,
 	ITEM_SORT_BY_VALUE,
-	ITEM_MOVE_FORMAT,
 	ITEM_NUMBER,
 	NUM_COLUMNS
 };
@@ -250,7 +246,6 @@ append_data (SortFlowState *state, int i, int index)
 			    : state->image_descending,
 			    ITEM_CASE_SENSITIVE, gnm_conf_get_core_sort_default_by_case (),
 			    ITEM_SORT_BY_VALUE, TRUE,
-			    ITEM_MOVE_FORMAT, TRUE,
 			    ITEM_NUMBER, i,
 			    -1);
 	state->sort_items++;
@@ -458,7 +453,7 @@ cb_dialog_ok_clicked (SortFlowState *state)
 	GnmSortClause *array, *this_array_item;
 	int item = 0;
 	GtkTreeIter iter;
-	gboolean descending, case_sensitive, sort_by_value, move_format;
+	gboolean descending, case_sensitive, sort_by_value;
 	gint number;
 	gint base;
 	char const *text;
@@ -473,7 +468,6 @@ cb_dialog_ok_clicked (SortFlowState *state)
 				    ITEM_DESCENDING,&descending,
 				    ITEM_CASE_SENSITIVE, &case_sensitive,
 				    ITEM_SORT_BY_VALUE, &sort_by_value,
-				    ITEM_MOVE_FORMAT, &move_format,
 				    ITEM_NUMBER, &number,
 				    -1);
 		item++;
@@ -566,7 +560,6 @@ dialog_cell_sort_load_sort_setup (SortFlowState *state, GnmSortData const *data)
 					    : state->image_descending,
 					    ITEM_CASE_SENSITIVE, data->clauses[i].cs,
 					    ITEM_SORT_BY_VALUE, data->clauses[i].val,
-					    ITEM_MOVE_FORMAT, TRUE,
 					    ITEM_NUMBER, id,
 					    -1);
 			g_free (str);
@@ -577,28 +570,33 @@ dialog_cell_sort_load_sort_setup (SortFlowState *state, GnmSortData const *data)
 	set_button_sensitivity (state);
 }
 
-static GnmRange const *
-dialog_load_selection (SortFlowState *state, gboolean *col_rb)
+static void
+dialog_load_selection (SortFlowState *state)
 {
 	GnmRange const *first;
 	GnmSortData const *data;
+	gboolean col_rb;
 
 	first = selection_first_range (state->sv, NULL, NULL);
 
 	if (first != NULL) {
+		col_rb = (first->end.row - first->start.row >
+			  first->end.col - first->start.col);
 		gtk_toggle_button_set_active (
 			GTK_TOGGLE_BUTTON (state->cell_sort_col_rb),
-			(*col_rb = (first->end.row - first->start.row > first->end.col - first->start.col)));
+			col_rb);
 		gnm_expr_entry_load_from_range (state->range_entry,
 						state->sheet, first);
-	} else
+	} else {
+		col_rb = TRUE;
 		gtk_toggle_button_set_active (
 			GTK_TOGGLE_BUTTON (state->cell_sort_col_rb),
-			(*col_rb = TRUE));
+			col_rb);
+	}
 
 	gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (state->cell_sort_header_check),
 				      sheet_range_has_heading
-				      (state->sheet, first, *col_rb, FALSE));
+				      (state->sheet, first, col_rb, FALSE));
 	cb_sort_header_check (state);
 
 	data = gnm_sheet_find_sort_setup (state->sheet,
@@ -607,8 +605,6 @@ dialog_load_selection (SortFlowState *state, gboolean *col_rb)
 		dialog_cell_sort_load_sort_setup (state, data);
 	else
 		cb_update_to_new_range (state);
-
-	return first;
 }
 
 /**
@@ -795,7 +791,13 @@ cb_add_clicked (SortFlowState *state)
 		return;
 	}
 
-	g_return_if_fail (range_add != NULL && state->sel != NULL);
+	if (state->sel == NULL) {
+		/* No valid sort range (yet): reject the addition the same
+		 * way an unparsable range is rejected.  */
+		value_release (range_add);
+		show_add_menu (state);
+		return;
+	}
 
 	gnm_sheet_range_from_value (&grange_sort, state->sel);
 	gnm_sheet_range_from_value (&grange_add, range_add);
@@ -954,7 +956,6 @@ dialog_init (SortFlowState *state)
 	GtkWidget *scrolled;
 	GtkTreeViewColumn *column;
 	GtkCellRenderer *renderer;
-	gboolean col_rb;
 
 	grid = GTK_GRID (go_gtk_builder_get_widget (state->gui, "cell-sort-grid"));
 	/* setup range entry */
@@ -997,8 +998,7 @@ dialog_init (SortFlowState *state)
 	state->model = gtk_list_store_new (NUM_COLUMNS, G_TYPE_STRING,
 					   G_TYPE_STRING, G_TYPE_BOOLEAN,
 					   GDK_TYPE_PIXBUF, G_TYPE_BOOLEAN,
-					   G_TYPE_BOOLEAN, G_TYPE_BOOLEAN,
-					   G_TYPE_INT);
+					   G_TYPE_BOOLEAN, G_TYPE_INT);
 	state->treeview = GTK_TREE_VIEW (
 		gtk_tree_view_new_with_model (GTK_TREE_MODEL (state->model)));
 	state->selection = gtk_tree_view_get_selection (state->treeview);
@@ -1110,11 +1110,16 @@ dialog_init (SortFlowState *state)
 				  G_CALLBACK (cb_clear_clicked), state);
 	gtk_widget_set_sensitive (state->clear_button, FALSE);
 
-	gtk_button_set_alignment (GTK_BUTTON (state->up_button), 0., .5);
-	gtk_button_set_alignment (GTK_BUTTON (state->down_button), 0., .5);
-	gtk_button_set_alignment (GTK_BUTTON (state->add_button), 0., .5);
-	gtk_button_set_alignment (GTK_BUTTON (state->delete_button), 0., .5);
-	gtk_button_set_alignment (GTK_BUTTON (state->clear_button), 0., .5);
+	gnm_button_set_child_align (GTK_BUTTON (state->up_button),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
+	gnm_button_set_child_align (GTK_BUTTON (state->down_button),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
+	gnm_button_set_child_align (GTK_BUTTON (state->add_button),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
+	gnm_button_set_child_align (GTK_BUTTON (state->delete_button),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
+	gnm_button_set_child_align (GTK_BUTTON (state->clear_button),
+				    GTK_ALIGN_START, GTK_ALIGN_CENTER);
 	gnm_init_help_button (
 		go_gtk_builder_get_widget (state->gui, "help_button"),
 		GNUMERIC_HELP_LINK_CELL_SORT);
@@ -1137,7 +1142,7 @@ dialog_init (SortFlowState *state)
 	g_object_set_data_full (G_OBJECT (state->dialog),
 				"state", state, (GDestroyNotify) cb_dialog_destroy);
 
-	dialog_load_selection (state, &col_rb);
+	dialog_load_selection (state);
 
 	cb_sort_selection_changed (state);
 	gnm_expr_entry_grab_focus (GNM_EXPR_ENTRY (state->add_entry), TRUE);
@@ -1163,10 +1168,8 @@ dialog_cell_sort (WBCGtk *wbcg)
 
 	state = g_new (SortFlowState, 1);
 	state->wbcg  = wbcg;
-	state->wb    = wb_control_get_workbook (GNM_WBC (wbcg));
 	state->sv    = wb_control_cur_sheet_view (GNM_WBC (wbcg));
 	state->sheet = sv_sheet (state->sv);
-	state->warning_dialog = NULL;
 	state->sel = NULL;
 	state->sort_items = 0;
 	state->gui = gui;

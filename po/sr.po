@@ -9842,7 +9842,7 @@ msgid "Select a function to insert:"
 msgstr "Изаберите функцију за убацивање:"
 
 #: ../src/dialogs/goalseek.ui.h:1
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Тражење вредности"
 
 #: ../src/dialogs/goalseek.ui.h:2
@@ -10757,7 +10757,7 @@ msgid "Apply _to:"
 msgstr "Примени _на:"
 
 #: ../src/dialogs/quit.ui.h:1
-msgid "Some Documents have not Been Saved"
+msgid "Some Documents Have Not Been Saved"
 msgstr "Неки документи нису сачувани"
 
 #: ../src/dialogs/quit.ui.h:3
@@ -11566,7 +11566,7 @@ msgid "Hypothesized _difference of medians:"
 msgstr "Претпостављена _разлика медијана:"
 
 #: ../src/dialogs/sign-test.ui.h:1
-msgid "Testing 1 Median"
+msgid "Claims About a Median"
 msgstr "Тестирам 1 медијану"
 
 #: ../src/dialogs/sign-test.ui.h:13

@@ -9213,7 +9213,7 @@ msgid "Email _Address:"
 msgstr "주소"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "하이퍼 링크"
 
 #: ../src/dialogs/hyperlink.ui.h:3

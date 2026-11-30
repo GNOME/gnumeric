@@ -481,7 +481,7 @@ create_animation (AboutState *state)
 
 	for (ui = 0; ui < N; ui++) {
 		unsigned pui = permutation[ui];
-		const char *name = contributors[pui].name;
+		const char *name = _(contributors[pui].name);
 		int style = ui % 2;
 
 		if (ui != 0)
@@ -576,15 +576,15 @@ dialog_about (WBCGtk *wbcg)
 		const char *details = contributors[ui].details;
 		unsigned flags = contributors[ui].contributions;
 		if (flags & GNM_ART) {
-			g_ptr_array_add (artists, g_strdup (name));
+			g_ptr_array_add (artists, g_strdup (_(name)));
 		}
 		if (flags & GNM_DOCUMENTATION) {
-			g_ptr_array_add (documenters, g_strdup (name));
+			g_ptr_array_add (documenters, g_strdup (_(name)));
 		}
 		if (flags & ~(GNM_ART | GNM_DOCUMENTATION)) {
 			char *text = details
-				? g_strdup_printf ("%s (%s)", name, details)
-				: g_strdup (name);
+				? g_strdup_printf ("%s (%s)", _(name), _(details))
+				: g_strdup (_(name));
 			g_ptr_array_add (authors, text);
 		}
 	}

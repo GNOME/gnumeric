@@ -27,8 +27,8 @@ dialog_get_password (GtkWindow *parent, const char *filename)
 	g_free (dispname);
 	secondary = _("Encrypted files require a password\nbefore they can be opened.");
 	label = gtk_label_new (NULL);
-	str = g_strdup_printf ("<span weight=\"bold\" size=\"larger\">"
-			       "%s</span>\n\n%s", primary, secondary);
+	str = g_markup_printf_escaped ("<span weight=\"bold\" size=\"larger\">"
+				       "%s</span>\n\n%s", primary, secondary);
 	gtk_label_set_markup (GTK_LABEL (label), str);
 	g_free (primary);
 	g_free (str);
@@ -46,7 +46,8 @@ dialog_get_password (GtkWindow *parent, const char *filename)
 			    TRUE, TRUE, 8);
 	image = gtk_image_new_from_icon_name ("gnumeric-protection-yes-dialog",
 					      GTK_ICON_SIZE_DIALOG);
-	gtk_misc_set_alignment (GTK_MISC (image), 0.5, 0.0);
+	gtk_widget_set_halign (image, GTK_ALIGN_CENTER);
+	gtk_widget_set_valign (image, GTK_ALIGN_START);
 	gtk_box_pack_start (GTK_BOX (hb), image, FALSE, FALSE, 0);
 	vb = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
 	gtk_box_pack_start (GTK_BOX (hb), vb, TRUE, TRUE, 6);

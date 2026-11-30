@@ -56,6 +56,7 @@ cb_view_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 	WorkbookControl *new_wbc;
 	gboolean shared;
 	GdkScreen *screen;
+	GdkDisplay *opened_display = NULL;
 	GSList *buttons = gtk_radio_button_get_group (state->location_elsewhere);
 
 	shared = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (go_gtk_builder_get_widget (state->gui, "view_shared")));
@@ -70,13 +71,12 @@ cb_view_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 		g_assert_not_reached ();
 		return;
 	} else if (buttons->data == state->location_elsewhere) {
-		const char *name = gtk_entry_get_text (state->location_display_name);
-		GdkDisplay *display;
+		const char *name = gtk_entry_get_text (GTK_ENTRY (state->location_display_name));
 		if (!name)
 			return;  /* Just ignore */
 
-		display = gdk_display_open (name);
-		if (!display) {
+		opened_display = gdk_display_open (name);
+		if (!opened_display) {
 			char *error_str =
 				g_strdup_printf (_("Display \"%s\" could not be opened."),
 						 name);
@@ -88,7 +88,7 @@ cb_view_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 			return;
 		}
 
-		screen = gdk_display_get_default_screen (display);
+		screen = gdk_display_get_default_screen (opened_display);
 	} else {
 		screen = g_object_get_data (buttons->data, "screen");
 	}
@@ -107,6 +107,11 @@ cb_view_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 		wbcg_copy_toolbar_visibility (new_wbcg, wbcg);
 		gnm_app_flag_windows_changed_ ();
 	}
+
+	/* The new control (and its windows) hold their own references on
+	 * the screen/display, so drop the one we opened.  */
+	if (opened_display != NULL)
+		g_object_unref (opened_display);
 }
 
 static void
@@ -126,6 +131,7 @@ dialog_new_view (WBCGtk *wbcg)
 {
 	ViewState *state;
 	GtkBuilder *gui;
+	GtkWidget *screens_vbox, *ok_button, *cancel_button, *help_button;
 
 	if (gnm_dialog_raise_if_exists (wbcg, VIEW_DIALOG_KEY))
 		return;
@@ -139,13 +145,27 @@ dialog_new_view (WBCGtk *wbcg)
 	state->dialog = go_gtk_builder_get_widget (gui, "View");
 	state->location_elsewhere = GTK_RADIO_BUTTON (go_gtk_builder_get_widget (gui, "location_elsewhere"));
 	state->location_display_name = GTK_ENTRY (go_gtk_builder_get_widget (gui, "location_display_name"));
-	g_return_if_fail (state->dialog != NULL);
+	screens_vbox = go_gtk_builder_get_widget (gui, "location_screens_vbox");
+	ok_button = go_gtk_builder_get_widget (gui, "ok_button");
+	cancel_button = go_gtk_builder_get_widget (gui, "cancel_button");
+	help_button = go_gtk_builder_get_widget (gui, "help_button");
+
+	if (state->dialog == NULL ||
+	    state->location_elsewhere == NULL ||
+	    state->location_display_name == NULL ||
+	    screens_vbox == NULL ||
+	    go_gtk_builder_get_widget (gui, "view_shared") == NULL ||
+	    ok_button == NULL || cancel_button == NULL || help_button == NULL) {
+		g_object_unref (gui);
+		g_free (state);
+		return;
+	}
 
 	{
 		GdkScreen *this_screen = gtk_window_get_screen (wbcg_toplevel (wbcg));
 		GdkDisplay *this_display = gdk_screen_get_display (this_screen);
 		int n_screens = gdk_display_get_n_screens (this_display);
-		GtkBox *box = GTK_BOX (go_gtk_builder_get_widget (gui, "location_screens_vbox"));
+		GtkBox *box = GTK_BOX (screens_vbox);
 		int i;
 
 		for (i = 0; i < n_screens; i++) {
@@ -173,10 +193,10 @@ dialog_new_view (WBCGtk *wbcg)
 		}
 	}
 
-	g_signal_connect (G_OBJECT (go_gtk_builder_get_widget (gui, "ok_button")),
+	g_signal_connect (G_OBJECT (ok_button),
 			  "clicked",
 			  G_CALLBACK (cb_view_ok_clicked), state);
-	g_signal_connect (G_OBJECT (go_gtk_builder_get_widget (gui, "cancel_button")),
+	g_signal_connect (G_OBJECT (cancel_button),
 			  "clicked",
 			  G_CALLBACK (cb_view_cancel_clicked), state);
 
@@ -186,9 +206,7 @@ dialog_new_view (WBCGtk *wbcg)
 	gnm_editable_enters (GTK_WINDOW (state->dialog),
 				  GTK_WIDGET (state->location_display_name));
 
-	gnm_init_help_button (
-		go_gtk_builder_get_widget (gui, "help_button"),
-		GNUMERIC_HELP_LINK_VIEW);
+	gnm_init_help_button (help_button, GNUMERIC_HELP_LINK_VIEW);
 	gnm_keyed_dialog (wbcg, GTK_WINDOW (state->dialog),
 			       VIEW_DIALOG_KEY);
 

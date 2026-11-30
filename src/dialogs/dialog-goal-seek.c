@@ -281,7 +281,9 @@ cb_dialog_apply_clicked (G_GNUC_UNUSED GtkWidget *button,
 	value_release (state->old_value);
 	state->old_sheet = state->change_cell->base.sheet;
 	state->old_pos = state->change_cell->pos;
-	state->old_value = value_dup (state->change_cell->value);
+	state->old_value = state->change_cell->value
+		? value_dup (state->change_cell->value)
+		: value_new_empty ();
 
 	status = gnumeric_goal_seek (state);
 
@@ -491,7 +493,9 @@ dialog_goal_seek_test (Sheet *sheet, const GnmRange *range)
 
 	state.set_cell = sheet_cell_fetch (sheet, c + 0, r);
 	state.change_cell = sheet_cell_fetch (sheet, c + 1, r);
-	state.old_value = value_dup (state.change_cell->value);
+	state.old_value = state.change_cell->value
+		? value_dup (state.change_cell->value)
+		: value_new_empty ();
 
 	cell = sheet_cell_fetch (sheet, c + 2, r);
 	state.target_value = value_get_as_float (cell->value);
@@ -573,6 +577,7 @@ dialog_goal_seek (WBCGtk *wbcg, Sheet *sheet)
 	if (dialog_init (state)) {
 		go_gtk_notice_dialog (wbcg_toplevel (wbcg), GTK_MESSAGE_ERROR,
 				 _("Could not create the Goal-Seek dialog."));
+		g_object_unref (state->gui);
 		g_free (state);
 		return;
 	}

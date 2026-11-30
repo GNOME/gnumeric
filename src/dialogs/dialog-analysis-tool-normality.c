@@ -150,6 +150,7 @@ normality_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 	gtool->base.group_by = gnm_gui_group_value (state->base.gui, grouped_by_group);
 
 	w = go_gtk_builder_get_widget (state->base.gui, "labels_button");
+	g_return_if_fail (GTK_IS_TOGGLE_BUTTON (w));
         gtool->base.labels = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (w));
 	ntool->alpha = gtk_spin_button_get_value
 		(GTK_SPIN_BUTTON (state->alpha_entry));
@@ -157,6 +158,7 @@ normality_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 	ntool->type = gnm_gui_group_value (state->base.gui, test_group);
 
 	w = go_gtk_builder_get_widget (state->base.gui, "normalprobabilityplot");
+	g_return_if_fail (GTK_IS_TOGGLE_BUTTON (w));
 	ntool->graph = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (w));
 
 	if (!cmd_analysis_tool (GNM_WBC (state->base.wbcg), state->base.sheet, dao, tool))
@@ -201,7 +203,6 @@ dialog_normality_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (normality_tool_update_sensitivity_cb),
 			      0))
 	{
-		g_free (state);
 		return 0;
 	}
 
@@ -210,6 +211,7 @@ dialog_normality_tool (WBCGtk *wbcg, Sheet *sheet)
 		(&state->base, "alpha-entry",
 		 G_CALLBACK (normality_tool_update_sensitivity_cb),
 		 state);
+	g_return_val_if_fail (state->alpha_entry != NULL, 1);
 
 	float_to_entry (GTK_ENTRY (state->alpha_entry), 0.05);
 

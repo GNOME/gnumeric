@@ -448,7 +448,8 @@ dialog_formula_guru_load_string (GtkTreePath * path,
 		gtk_tree_path_free (new_path);
 	}
 
-	g_return_if_fail (okay);
+	if (!okay)
+		return;
 
 	dialog_formula_guru_delete_children (&iter, state);
 	gtk_tree_store_set (state->model, &iter,
@@ -522,6 +523,8 @@ cb_dialog_formula_guru_destroy (FormulaGuruState *state)
 	g_free (state->prefix);
 	g_free (state->suffix);
 	g_free (state->pos);
+	if (state->active_path != NULL)
+		gtk_tree_path_free (state->active_path);
 	if (state->editable)
 		g_object_unref (state->editable);
 	if (state->gui != NULL)
@@ -529,7 +532,6 @@ cb_dialog_formula_guru_destroy (FormulaGuruState *state)
 	gnm_expr_entry_enable_tips (wbcg_get_entry_logical (state->wbcg));
 	if (state->tooltip_widget) {
 		g_object_unref (state->tooltip_widget);
-		g_object_unref (state->tooltip_label);
 	}
 	g_free (state);
 }
@@ -828,8 +830,7 @@ cb_dialog_formula_guru_query_tooltip (G_GNUC_UNUSED GtkWidget  *widget,
 			state->tooltip_widget
 				= gtk_widget_get_toplevel (state->tooltip_label);
 			gtk_widget_show_all (state->tooltip_widget);
-			g_object_ref (state->tooltip_widget);
-			g_object_ref (state->tooltip_label);
+			g_object_ref_sink (state->tooltip_widget);
 		}
 		gtk_tooltip_set_custom (tooltip, state->tooltip_widget);
 		window = gtk_widget_get_toplevel (state->tooltip_widget);
@@ -1073,8 +1074,18 @@ dialog_formula_guru (WBCGtk *wbcg, GnmFunc *fd)
 		fd = gnm_expr_get_func_def (expr);
 
 		sub_str = strstr (full_str, func_str);
-
-		g_return_if_fail (sub_str != NULL);
+		if (sub_str == NULL) {
+			/* The entry text no longer contains the rendering of
+			 * the committed funcall.  Undo the partial setup and
+			 * bail out instead of asserting.  */
+			g_free (func_str);
+			wbcg_edit_finish (wbcg, WBC_EDIT_REJECT, NULL);
+			gnm_expr_entry_enable_tips (wbcg_get_entry_logical (wbcg));
+			g_object_unref (state->gui);
+			g_free (state->pos);
+			g_free (state);
+			return;
+		}
 
 		state->prefix = g_strndup (full_str, sub_str - full_str);
 		state->suffix = g_strdup (sub_str + strlen (func_str));

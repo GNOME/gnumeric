@@ -6177,7 +6177,7 @@ msgstr ""
 "<small>Ubicació: %s</small>"
 
 #: ../src/dialogs/dialog-quit.c:212
-msgid "Some Documents have not Been Saved"
+msgid "Some Documents Have Not Been Saved"
 msgstr "No s'han alçat alguns documents"
 
 #: ../src/dialogs/dialog-quit.c:217
@@ -9094,7 +9094,7 @@ msgid "Current Value:"
 msgstr "Valor actual:"
 
 #: ../src/dialogs/goalseek.ui.h:6
-msgid "GoalSeek"
+msgid "Goal Seek"
 msgstr "Cerca d'objectius"
 
 #: ../src/dialogs/goalseek.ui.h:7
@@ -9291,7 +9291,7 @@ msgid "Email _Address:"
 msgstr "_Adreça de correu electrònic:"
 
 #: ../src/dialogs/hyperlink.ui.h:2
-msgid "HyperLink"
+msgid "Hyperlink"
 msgstr "Enllaç"
 
 #: ../src/dialogs/hyperlink.ui.h:3

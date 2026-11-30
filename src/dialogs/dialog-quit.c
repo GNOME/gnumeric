@@ -33,13 +33,6 @@
 
 #include <glib/gi18n-lib.h>
 
-#include <string.h>
-
-enum {
-	RESPONSE_ALL = 1,
-	RESPONSE_NONE = 2
-};
-
 enum {
 	QUIT_COL_CHECK,
 	QUIT_COL_DOC
@@ -235,7 +228,7 @@ show_quit_dialog (GList *dirty, WBCGtk *wbcg)
 {
 	GtkBuilder *gui;
 	GtkDialog *dialog;
-	gboolean multiple = (dirty->next != NULL);
+	gboolean multiple = (dirty != NULL && dirty->next != NULL);
 	GObject *model;
 	GtkWidget *save_selected_button;
 	GtkCellRenderer *save_renderer;

@@ -128,6 +128,7 @@ summary_cb (int col, int row, GnmValue *v, summary_cb_t *p)
 	 * cell. If so, it's row will be put into *index. */
 	index = g_hash_table_lookup (p->names, tmp);
 	if (index != NULL) {
+		g_free (tmp);
 		dao_set_cell_value (p->dao, 2 + p->col, 3 + *index,
 				    value_dup (v));
 
@@ -198,7 +199,7 @@ scenario_summary (WorkbookControl *wbc,
 
 	/* Go through all scenarios. */
 	cb.row     = 0;
-	cb.names   = g_hash_table_new (g_str_hash, g_str_equal);
+	cb.names   = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
 	cb.sheet   = sheet;
 	cb.results = results;
 	for (cb.col = 0, cur = scenarios; cur != NULL; cb.col++,
@@ -239,7 +240,7 @@ scenario_summary (WorkbookControl *wbc,
 		       GNM_VALIGN_BOTTOM);
 
 	*new_sheet = cb.dao->dst_sheet;
-	// Leaking dao?
+	dao_free (cb.dao);
 }
 
 /********* Scenario Add UI **********************************************/
@@ -399,10 +400,7 @@ dialog_scenario_add (WBCGtk *wbcg)
 			      G_CALLBACK (scenario_add_ok_clicked_cb), NULL,
 			      G_CALLBACK (scenario_add_update_sensitivity_cb),
 			      GNM_EE_SHEET_OPTIONAL))
-	{
-		g_free (state);
 		return;
-	}
 
 	state->name_entry = go_gtk_builder_get_widget (state->base.gui, "name_entry");
 	if (state->name_entry == NULL)
@@ -420,10 +418,6 @@ dialog_scenario_add (WBCGtk *wbcg)
 	g_string_free (buf, TRUE);
 
 	state->base.gdao = NULL;
-
-	gnm_dialog_setup_destroy_handlers (GTK_DIALOG (state->base.dialog),
-					   wbcg,
-					   GNM_DIALOG_DESTROY_SHEET_REMOVED);
 
 	gnm_editable_enters (GTK_WINDOW (state->base.dialog),
 				  GTK_WIDGET (state->name_entry));
@@ -443,13 +437,18 @@ update_comment (ScenariosState *state, const gchar *cells,
 
 	/* Update changing cells box */
 	w = go_gtk_builder_get_widget (state->base.gui, "changing_cells_entry");
+	if (w == NULL)
+		return;
 	gtk_entry_set_text (GTK_ENTRY (w), cells);
 
 	/* Update comment text view */
 	w = go_gtk_builder_get_widget (state->base.gui, "comment_view");
+	if (w == NULL)
+		return;
 	buf = gtk_text_view_get_buffer (GTK_TEXT_VIEW (w));
 
-	gtk_text_buffer_set_text (buf, comment, strlen (comment));
+	gtk_text_buffer_set_text (buf, comment ? comment : "",
+				  comment ? strlen (comment) : 0);
 }
 
 static void
@@ -629,6 +628,57 @@ scenarios_cancel_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 	gtk_widget_destroy (state->base.dialog);
 }
 
+static gboolean
+scenarios_sheet_alive (ScenariosState *state)
+{
+	GPtrArray *sheets = workbook_sheets (state->base.wb);
+	guint i;
+
+	for (i = 0; i < sheets->len; i++)
+		if (g_ptr_array_index (sheets, i) == state->base.sheet)
+			return TRUE;
+
+	return FALSE;
+}
+
+/**
+ * scenarios_state_destroy:
+ *
+ * Cleanup hook run when the dialog is destroyed.  The OK and Cancel
+ * buttons already perform their own cleanup (and clear the fields);
+ * any other destroy path (Escape, window close, sheet removal) must at
+ * least undo the applied scenario values, remove the report sheets and
+ * recover the scenarios that were marked for deletion.
+ **/
+static void
+scenarios_state_destroy (ScenariosState *state)
+{
+	if (scenarios_sheet_alive (state)) {
+		GSList *cur;
+		WorkbookControl *wbc = GNM_WBC (state->base.wbcg);
+
+		restore_old_values (state);
+
+		/* Remove report sheets created on this dialog session. */
+		for (cur = state->new_report_sheets; cur != NULL;
+		     cur = cur->next) {
+			Sheet *sheet = cur->data;
+
+			/* Check that if the focus is on a deleted sheet. */
+			if (wb_control_cur_sheet (wbc) == sheet)
+				wb_control_sheet_focus (wbc, state->base.sheet);
+
+			/* Delete a report sheet. */
+			workbook_sheet_delete (sheet);
+		}
+
+		/* Recover the deleted scenarios. */
+		scenario_recover_all (state->base.sheet);
+	}
+
+	scenario_manager_free (state);
+}
+
 static void
 scenarios_show_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 			   ScenariosState *state)
@@ -651,7 +701,8 @@ scenarios_show_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 
 	state->current = gnm_sheet_scenario_find (state->base.sheet, value);
 	g_free (value);
-	state->undo = gnm_scenario_apply (state->current);
+	if (state->current != NULL)
+		state->undo = gnm_scenario_apply (state->current);
 }
 
 static void
@@ -806,10 +857,14 @@ dialog_scenarios (WBCGtk *wbcg)
 			      G_CALLBACK (scenarios_cancel_clicked_cb),
 			      G_CALLBACK (scenarios_update_sensitivity_cb),
 			      0))
-		goto error_out;
+		/* dialog_tool_init() has already freed state and shown the
+		 * error notice.  */
+		return;
 
 	if (init_scenario_buttons (state))
 		goto error_out;
+
+	state->base.state_destroy = (state_destroy_t) scenarios_state_destroy;
 
 	state->scenarios_treeview = go_gtk_builder_get_widget
 	        (state->base.gui, "scenarios_treeview");
@@ -845,7 +900,9 @@ dialog_scenarios (WBCGtk *wbcg)
  error_out:
 	go_gtk_notice_dialog (wbcg_toplevel (wbcg), GTK_MESSAGE_ERROR,
 			      "%s", error_str);
-	g_free (state);
+	/* The dialog owns the state via its "state" destroy notifier;
+	 * destroying it also frees the state and unregisters the key.  */
+	gtk_widget_destroy (state->base.dialog);
 
 	return;
 }

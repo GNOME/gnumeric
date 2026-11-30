@@ -43,11 +43,7 @@ typedef struct {
 	GtkBuilder	*gui;
 	GtkWidget	*dialog;
 	GtkWidget	*notebook;
-	GtkWidget	*ok_button;
-	GtkWidget	*apply_button;
-	gboolean         destroying;
 
-	Workbook	 *wb;
 	WorkbookView     *wbv;
 	WBCGtk	 *wbcg;
 
@@ -58,7 +54,7 @@ typedef struct {
 /*****************************************************************************/
 /* Some utility routines shared by all pages */
 
-/* Default to the 'View' page but remember which page we were on between
+/* Default to the 'Widgets' page but remember which page we were on between
  * invocations */
 static int attr_dialog_page = 0;
 
@@ -79,7 +75,6 @@ static void
 cb_attr_dialog_dialog_close (G_GNUC_UNUSED GtkWidget *button,
 			     AttrState *state)
 {
-	state->destroying = TRUE;
 	gtk_widget_destroy (state->dialog);
 }
 
@@ -110,7 +105,6 @@ attr_dialog_init_toggle (AttrState *state, char const *name, char const *key)
 		"toggled",
 		G_CALLBACK (cb_widget_changed), state);
 	g_object_set_data (G_OBJECT (w), "GNUMERIC:VIEWPROPERTY", (gpointer) key);
-	return;
 }
 
 static void
@@ -256,7 +250,7 @@ cb_attr_dialog_selection_changed (GtkTreeSelection *selection,
 
 /*****************************************************************************/
 
-static void
+static gboolean
 attr_dialog_impl (AttrState *state)
 {
 	GtkWidget *dialog = go_gtk_builder_get_widget (state->gui, "WorkbookAttr");
@@ -264,12 +258,12 @@ attr_dialog_impl (AttrState *state)
 	GtkTreeSelection  *selection;
 	int i;
 
-	g_return_if_fail (dialog != NULL);
+	if (dialog == NULL)
+		return FALSE;
 
 	/* Initialize */
 	state->dialog			= dialog;
 	state->notebook                 = go_gtk_builder_get_widget (state->gui, "notebook");
-	state->destroying               = FALSE;
 
 	state->tview = GTK_TREE_VIEW(go_gtk_builder_get_widget (state->gui, "itemlist"));
 	state->store = gtk_tree_store_new (NUM_COLUMNS,
@@ -320,6 +314,8 @@ attr_dialog_impl (AttrState *state)
 	gnm_keyed_dialog (state->wbcg, GTK_WINDOW (state->dialog),
 			       WORKBOOK_ATTRIBUTE_KEY);
 	gtk_widget_show (state->dialog);
+
+	return TRUE;
 }
 
 void
@@ -329,6 +325,10 @@ dialog_workbook_attr (WBCGtk *wbcg)
 	AttrState    *state;
 
 	g_return_if_fail (wbcg != NULL);
+
+	/* Do not fight with another guru.  */
+	if (wbcg_get_guru (wbcg) != NULL)
+		return;
 
 	if (gnm_dialog_raise_if_exists (wbcg, WORKBOOK_ATTRIBUTE_KEY))
 		return;
@@ -342,9 +342,15 @@ dialog_workbook_attr (WBCGtk *wbcg)
 	state->gui = gui;
 	state->wbcg = wbcg;
 	state->wbv  = wb_control_view (GNM_WBC (wbcg));
-	state->wb   = wb_control_get_workbook (GNM_WBC (wbcg));
 
-	attr_dialog_impl (state);
+	if (!attr_dialog_impl (state)) {
+		go_gtk_notice_dialog (wbcg_toplevel (wbcg), GTK_MESSAGE_ERROR,
+				      _("Could not create the Workbook "
+					"Attribute dialog."));
+		g_object_unref (gui);
+		g_free (state);
+		return;
+	}
 
 	/* Select the same page the last invocation used */
 	attr_dialog_select_page (state, attr_dialog_page);

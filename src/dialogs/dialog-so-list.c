@@ -59,6 +59,11 @@ init_entry (GnmDialogSOList *state, GtkBuilder *gui, int col, int row,
 	Sheet *sheet = sheet_object_get_sheet (state->so);
 	GnmParsePos pp;
 
+	if (sheet == NULL) {
+		g_object_unref (gee);
+		return NULL;
+	}
+
 	g_return_val_if_fail (w != NULL, NULL);
 
 	gtk_grid_attach (grid, w, col, row, 1, 1);
@@ -81,6 +86,12 @@ cb_so_list_response (GtkWidget *dialog, gint response_id, GnmDialogSOList *state
 		Sheet *sheet = sheet_object_get_sheet (state->so);
 		GnmExprTop const *output;
 		GnmExprTop const *content;
+
+		if (sheet == NULL) {
+			/* The object is no longer attached to a sheet.  */
+			gtk_widget_destroy (dialog);
+			return;
+		}
 
 		parse_pos_init (&pp, sheet->workbook, sheet, 0, 0);
 		output = gnm_expr_entry_parse (state->link_entry,
@@ -115,6 +126,14 @@ cb_so_list_response (GtkWidget *dialog, gint response_id, GnmDialogSOList *state
 	gtk_widget_destroy (dialog);
 }
 
+static void
+so_list_free (GnmDialogSOList *state)
+{
+	if (state->so != NULL)
+		g_object_unref (state->so);
+	g_free (state);
+}
+
 static gboolean
 so_list_init (GnmDialogSOList *state, WBCGtk *wbcg, SheetObject *so)
 {
@@ -126,7 +145,7 @@ so_list_init (GnmDialogSOList *state, WBCGtk *wbcg, SheetObject *so)
                 return TRUE;
 
 	state->wbcg   = wbcg;
-	state->so     = so;
+	state->so     = GNM_SO (g_object_ref (so));
 	state->dialog = go_gtk_builder_get_widget (gui, "SOList");
 
 	gnm_dialog_setup_destroy_handlers (GTK_DIALOG (state->dialog),
@@ -140,6 +159,9 @@ so_list_init (GnmDialogSOList *state, WBCGtk *wbcg, SheetObject *so)
 	texpr = sheet_widget_list_base_get_result_link (so);
 	state->link_entry = init_entry (state, gui, 1, 0, texpr);
 	gnm_expr_top_unref (texpr);
+
+	if (state->content_entry == NULL || state->link_entry == NULL)
+		return TRUE;
 
 	state->as_index_radio = go_gtk_builder_get_widget (gui, "as-index-radio");
 	gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (state->as_index_radio),
@@ -155,7 +177,7 @@ so_list_init (GnmDialogSOList *state, WBCGtk *wbcg, SheetObject *so)
 	gnm_keyed_dialog (state->wbcg, GTK_WINDOW (state->dialog),
 		DIALOG_SO_LIST_KEY);
 	g_object_set_data_full (G_OBJECT (state->dialog),
-		"state", state, g_free);
+		"state", state, (GDestroyNotify) so_list_free);
 	go_gtk_nonmodal_dialog (wbcg_toplevel (state->wbcg),
 		GTK_WINDOW (state->dialog));
 	wbcg_attach_guru (state->wbcg, state->dialog);
@@ -180,6 +202,6 @@ dialog_so_list (WBCGtk *wbcg, GObject *so)
 	if (so_list_init (state, wbcg, GNM_SO (so))) {
 		go_gtk_notice_dialog (wbcg_toplevel (wbcg), GTK_MESSAGE_ERROR,
 			_("Could not create the List Property dialog."));
-		g_free (state);
+		so_list_free (state);
 	}
 }

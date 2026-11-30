@@ -121,6 +121,31 @@ adjust_source_areas (ConsolidateState *state)
 }
 
 /**
+ * count_source_areas:
+ *
+ * Count the non-empty entries in the source-area list.
+ **/
+static int
+count_source_areas (ConsolidateState *state)
+{
+	GtkTreeIter iter;
+	int cnt = 0;
+
+	if (gtk_tree_model_get_iter_first (state->source_areas, &iter)) {
+		do {
+			char *source;
+
+			gtk_tree_model_get (state->source_areas, &iter,
+					    SOURCE_COLUMN, &source, -1);
+			if (source != NULL && *source != 0)
+				cnt++;
+			g_free (source);
+		} while (gtk_tree_model_iter_next (state->source_areas, &iter));
+	}
+	return cnt;
+}
+
+/**
  * construct_consolidate:
  *
  * Builts a new Consolidate structure from the
@@ -167,9 +192,7 @@ construct_consolidate (ConsolidateState *state, data_analysis_output_t  *dao)
 
 	gnm_consolidate_set_mode (cs, mode);
 
-	g_return_val_if_fail (gtk_tree_model_iter_n_children
-			      (state->source_areas,
-			       NULL)> 2, NULL);
+	g_return_val_if_fail (count_source_areas (state) > 0, NULL);
 
 	has_iter = gtk_tree_model_get_iter_first (state->source_areas,
 						  &iter);
@@ -225,8 +248,7 @@ dialog_set_button_sensitivity (G_GNUC_UNUSED GtkWidget *dummy,
 	gboolean ready;
 
 	ready = gnm_dao_is_ready (GNM_DAO (state->base.gdao))
-		&& (gtk_tree_model_iter_n_children
-		    (state->source_areas, NULL)> 2);
+		&& (count_source_areas (state) > 0);
 	gtk_widget_set_sensitive (GTK_WIDGET (state->base.ok_button), ready);
 	return;
 }
