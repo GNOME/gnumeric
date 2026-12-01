@@ -55,7 +55,8 @@ lotus_file_probe (GOFileOpener const *fo, GsfInput *input, GOFileProbeLevel pl)
 	case LOTUS_VERSION_SYMPHONY2:
 		return len == 2;
 
-	case LOTUS_VERSION_123V4: /* Barely and crudely handled.  */
+	case LOTUS_VERSION_123V3: /* Barely and crudely handled.  */
+	case LOTUS_VERSION_123V4:
 	case LOTUS_VERSION_123V6:
 	case LOTUS_VERSION_123V7:
 	case LOTUS_VERSION_123SS98:

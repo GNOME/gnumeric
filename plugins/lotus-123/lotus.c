@@ -19,6 +19,7 @@
 #include <workbook.h>
 #include <cell.h>
 #include <expr.h>
+#include <expr-name.h>
 #include <value.h>
 #include <gutils.h>
 #include <ranges.h>
@@ -2454,6 +2455,45 @@ lotus_read_new (LotusState *state, record_t *r)
 			 */
 			break;
 
+		case LOTUS_USER_RANGE: CHECK_RECORD_SIZE (>= 26) {
+			guint16 range_type = GSF_LE_GET_GUINT16 (r->data);
+
+			/* Type 1 is a range with invalid coordinates.  */
+			if (range_type == 0) {
+				char *name = lotus_get_lmbcs (r->data + 2, 16,
+							      state->lmbcs_group);
+
+				if (name && *name) {
+					GnmRange range;
+					GnmParsePos pp;
+					GnmExprTop const *texpr;
+					char *err = NULL;
+
+					range_init (&range,
+						    r->data[21],
+						    GSF_LE_GET_GUINT16 (r->data + 18),
+						    r->data[25],
+						    GSF_LE_GET_GUINT16 (r->data + 22));
+					range_normalize (&range);
+
+					texpr = gnm_expr_top_new_constant
+						(value_new_cellrange_r
+						 (lotus_get_sheet (state->wb,
+								   r->data[20]),
+						  &range));
+					parse_pos_init (&pp, state->wb, NULL, 0, 0);
+					expr_name_add (&pp, name, texpr, &err, NULL);
+					if (err) {
+						g_warning ("Cannot add Lotus range %s: %s",
+							   name, err);
+						g_free (err);
+					}
+				}
+				g_free (name);
+			}
+			break;
+		}
+
 		case LOTUS_FORMULA2: CHECK_RECORD_SIZE (>= 13) {
 			int row = GSF_LE_GET_GUINT16 (r->data);
 			Sheet *sheet = lotus_get_sheet (state->wb, r->data[2]);
@@ -2653,8 +2693,8 @@ lotus_read_new (LotusState *state, record_t *r)
 		default:
 			g_warning ("Unknown record 0x%x of length %d.", r->type, r->len);
 
+		case LOTUS_SPLIT: /* WINDOWSET in the newer formats.  */
 		case LOTUS_CALCORDER:
-		case LOTUS_USER_RANGE:
 		case LOTUS_SYSTEMRANGE:
 		case LOTUS_DATAFILLNUMS:
 		case LOTUS_PRINTMAIN:
@@ -2664,6 +2704,7 @@ lotus_read_new (LotusState *state, record_t *r)
 		case LOTUS_SORTKEY_DIR:
 		case LOTUS_DTLABELMISC:
 		case LOTUS_DTLABELCELL:
+		case 0x1e: /* Undocumented; a one-byte flag in WK3.  */
 		case LOTUS_CPA:
 		case LOTUS_QUERY:
 		case LOTUS_PERSISTENT_ID:
@@ -2771,6 +2812,7 @@ lotus_read (LotusState *state)
 		default:
 			g_warning ("Unexpected version %x", state->version);
 			/* Fall through.  */
+		case LOTUS_VERSION_123V3:
 		case LOTUS_VERSION_123V4:
 		case LOTUS_VERSION_123V6:
 		case LOTUS_VERSION_123V7:

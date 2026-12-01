@@ -20,6 +20,7 @@
 
 #include <expr.h>
 #include <expr-impl.h>
+#include <expr-name.h>
 #include <parse-util.h>
 #include <value.h>
 #include <gutils.h>
@@ -751,7 +752,7 @@ lotus_parse_formula_new (LotusState *state, GnmParsePos *orig,
 		case LOTUS_FORMULA_VARIABLE: {
 			GnmCellRef a;
 			CHECK_BYTES (6);
-			get_new_cellref (&a, data[1] & 7, data + i + 2, orig);
+			get_new_cellref (&a, data[i + 1] & 7, data + i + 2, orig);
 			if (a.sheet == orig->sheet)
 				a.sheet = NULL;
 			parse_list_push_expr (&stack, gnm_expr_new_cellref (&a));
@@ -762,8 +763,8 @@ lotus_parse_formula_new (LotusState *state, GnmParsePos *orig,
 		case LOTUS_FORMULA_RANGE: {
 			GnmCellRef a, b;
 			CHECK_BYTES (10);
-			get_new_cellref (&a, data[1] & 7, data + i + 2, orig);
-			get_new_cellref (&b, (data[1] >> 3) & 7, data + i + 6, orig);
+			get_new_cellref (&a, data[i + 1] & 7, data + i + 2, orig);
+			get_new_cellref (&b, (data[i + 1] >> 3) & 7, data + i + 6, orig);
 			if (b.sheet == a.sheet)
 				b.sheet = NULL;
 			if (a.sheet == orig->sheet && b.sheet == NULL)
@@ -814,10 +815,37 @@ lotus_parse_formula_new (LotusState *state, GnmParsePos *orig,
 		}
 
 		case LOTUS_FORMULA_NAMED:
-		case LOTUS_FORMULA_ABS_NAMED:
-			g_warning ("Named ranges not implemented.");
-			i += 1;  /* Guess */
+		case LOTUS_FORMULA_ABS_NAMED: {
+			size_t l;
+			char *name;
+			GnmNamedExpr *nexpr;
+
+			CHECK_BYTES (1);
+			l = strnlen (CU2C (data + i + 1), len - i - 1);
+			name = lotus_get_lmbcs (data + i + 1, (int)l,
+						state->lmbcs_group);
+			/* An absolute name reference is prefixed with "$".  */
+			if (name[0] == '$')
+				memmove (name, name + 1, strlen (name));
+
+			nexpr = expr_name_lookup (orig, name);
+			if (nexpr != NULL)
+				parse_list_push_expr
+					(&stack,
+					 gnm_expr_new_name (nexpr, NULL, NULL));
+			else {
+				g_warning ("%s: unknown named range %s",
+					   cell_coord_name (orig->eval.col,
+							    orig->eval.row),
+					   name);
+				parse_list_push_value
+					(&stack, value_new_error_NAME (NULL));
+			}
+
+			g_free (name);
+			i += 2 + l;
 			break;
+		}
 
 		case LOTUS_FORMULA_ERR_RREF:
 			CHECK_BYTES (5);
@@ -930,7 +958,7 @@ GnmExprTop const *
 lotus_parse_formula (LotusState *state, GnmParsePos *pos,
 		     guint8 const *data, guint32 len)
 {
-	const GnmExprTop *result = (state->version >= LOTUS_VERSION_123V4)
+	const GnmExprTop *result = (state->version >= LOTUS_VERSION_123V3)
 		? lotus_parse_formula_new (state, pos, data, len)
 		: lotus_parse_formula_old (state, pos, data, len);
 
