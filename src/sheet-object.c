@@ -867,7 +867,7 @@ sheet_object_draw_cairo (SheetObject const *so, cairo_t *cr, gboolean rtl)
 				width = anchor->offset[2];
 				height = anchor->offset[3];
 			} else
-				sheet_object_default_size ((SheetObject *) so, &width, &height);
+				sheet_object_default_size (so, &width, &height);
 			if (rtl)
 				x = -x - width;
 		} else {
@@ -903,13 +903,13 @@ sheet_object_draw_cairo (SheetObject const *so, cairo_t *cr, gboolean rtl)
 					width -= cell_width * (1. - ((rtl)? anchor->offset[0]: anchor->offset[2]));
 					height -= cell_height * (1 - anchor->offset[3]);
 				} else
-					sheet_object_default_size ((SheetObject *) so, &width, &height);
+					sheet_object_default_size (so, &width, &height);
 			} else {
 				if (sheet_object_can_resize (so)) {
 					width = anchor->offset[2];
 					height = anchor->offset[3];
 				} else
-					sheet_object_default_size ((SheetObject *) so, &width, &height);
+					sheet_object_default_size (so, &width, &height);
 				if (rtl)
 					x = cell_width  * (1 - anchor->offset[0]) - width;
 			}
@@ -1000,7 +1000,7 @@ cell_offset_calc_pt (Sheet const *sheet, int i, gboolean is_col, double offset)
  * Measurements are in pts.
  **/
 void
-sheet_object_default_size (SheetObject *so, double *w, double *h)
+sheet_object_default_size (SheetObject const *so, double *w, double *h)
 {
 	g_return_if_fail (GNM_IS_SO (so));
 	g_return_if_fail (w != NULL);
