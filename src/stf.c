@@ -552,6 +552,13 @@ csv_tsv_probe (GOFileOpener const *fo, GsfInput *input, GOFileProbeLevel pl)
 		if (!enc)
 			return FALSE;
 
+		/* Text files do not contain NUL characters.  Embedded NULs also
+		 * terminate the loop below early.  */
+		if (memchr (header_utf8->str, '\0', header_utf8->len) != NULL) {
+			g_string_free (header_utf8, TRUE);
+			return FALSE;
+		}
+
 		for (p = header_utf8->str; *p; p = g_utf8_next_char (p)) {
 			gunichar uc = g_utf8_get_char (p);
 			/* isprint might not be true for these: */
