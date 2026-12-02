@@ -627,7 +627,6 @@ struct cb_name_loop_check {
 	char const *name;
 	GnmNamedExpr *nexpr;
 
-	gboolean stop_at_name;
 	gboolean res;
 };
 
@@ -635,20 +634,40 @@ static GnmExpr const *
 cb_name_loop_check (GnmExpr const *expr, GnmExprWalk *data)
 {
 	struct cb_name_loop_check *args = data->user;
-
 	GnmNamedExpr const *nexpr2 = gnm_expr_get_name (expr);
-	if (nexpr2) {
-		if ((args->name && !strcmp (nexpr2->name->str, args->name)) ||
-		    args->nexpr == nexpr2 ||
-		    (!args->stop_at_name && nexpr2->texpr &&
-		     /* Is the following right?  It drops args->nexpr */
-		     expr_name_check_for_loop (args->name, nexpr2->texpr))) {
-			args->res = TRUE;
-			data->stop = TRUE;
-		}
+
+	if (nexpr2 != NULL &&
+	    ((args->name != NULL &&
+	      strcmp (expr_name_name (nexpr2), args->name) == 0) ||
+	     args->nexpr == nexpr2)) {
+		args->res = TRUE;
+		data->stop = TRUE;
 	}
 
 	return NULL;
+}
+
+/*
+ * Returns TRUE if the tentative expression @texpr for @nexpr (if
+ * non-NULL) or for the name @name (if non-NULL) would be circular.
+ * The deep walk expands names at most once, so this is safe even if a
+ * circular reference is already present.
+ */
+static gboolean
+expr_name_check_loop (char const *name, GnmNamedExpr *nexpr,
+		      GnmExprTop const *texpr)
+{
+	struct cb_name_loop_check args;
+
+	g_return_val_if_fail (texpr != NULL, TRUE);
+
+	args.name = name;
+	args.nexpr = nexpr;
+	args.res = FALSE;
+
+	gnm_expr_walk_deep (texpr->expr, cb_name_loop_check, &args);
+
+	return args.res;
 }
 
 /**
@@ -658,23 +677,11 @@ cb_name_loop_check (GnmExpr const *expr, GnmExprWalk *data)
  *
  * Returns: %TRUE if defining the tentative name would cause a circular
  * name reference.
- *
- * NOTE: if we already have a circular reference beforehand, we will come
- * to serious grief.
  */
 gboolean
 expr_name_check_for_loop (char const *name, GnmExprTop const *texpr)
 {
-	struct cb_name_loop_check args;
-
-	g_return_val_if_fail (texpr != NULL, TRUE);
-
-	args.name = name;
-	args.nexpr = NULL;
-	args.stop_at_name = FALSE;
-	args.res = FALSE;
-	gnm_expr_walk (texpr->expr, cb_name_loop_check, &args);
-	return args.res;
+	return expr_name_check_loop (name, NULL, texpr);
 }
 
 static void
@@ -1069,7 +1076,9 @@ expr_name_set_pos (GnmNamedExpr *nexpr, GnmParsePos const *pp, char **why)
  * @nexpr: #GnmNamedExpr to change
  * @texpr: (transfer full) (nullable): the new contents
  *
- * Set the content of @nexpr to @texpr.
+ * Set the content of @nexpr to @texpr.  A definition that would make
+ * @nexpr refer to itself, directly or indirectly, is replaced by a
+ * broken reference.
  **/
 void
 expr_name_set_expr (GnmNamedExpr *nexpr, GnmExprTop const *texpr)
@@ -1081,6 +1090,20 @@ expr_name_set_expr (GnmNamedExpr *nexpr, GnmExprTop const *texpr)
 	if (texpr == nexpr->texpr) {
 		gnm_expr_top_unref (texpr);
 		return;
+	}
+
+	if (texpr != NULL && expr_name_check_loop (NULL, nexpr, texpr)) {
+		/*
+		 * Refuse to create a circular definition.  Nobody should
+		 * get here since callers normally check first, but this
+		 * is the choke point.
+		 */
+		if (gnm_debug_flag ("names"))
+			g_printerr ("Refusing circular definition of %s\n",
+				    expr_name_name (nexpr));
+		gnm_expr_top_unref (texpr);
+		texpr = gnm_expr_top_new_constant
+			(value_new_error_REF (NULL));
 	}
 
 	if (nexpr->texpr != NULL) {
@@ -1189,12 +1212,11 @@ cb_expr_name_in_use (G_GNUC_UNUSED gconstpointer key,
 		     GnmNamedExpr *nexpr,
 		     struct cb_expr_name_in_use *pdata)
 {
-	if (!pdata->in_use) {
+	if (!pdata->in_use && nexpr->texpr != NULL) {
 		struct cb_name_loop_check args;
 
 		args.name = NULL;
 		args.nexpr = pdata->nexpr;
-		args.stop_at_name = TRUE;
 		args.res = FALSE;
 		gnm_expr_walk (nexpr->texpr->expr, cb_name_loop_check, &args);
 		pdata->in_use = args.res;

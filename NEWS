@@ -127,6 +127,8 @@ Morten:
 	* Make the tabs scrollable with scroll wheel.
 	* Fix spurious sheet move when using tab scrolling.  [#785]
 	* Fix gui problems with creating names.  [#908]
+	* Improve testing
+	* Fix POCHHAMMER problems with negative arguments.
 
 B.S.:
 	* TEXT speedup.

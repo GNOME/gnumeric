@@ -1065,3 +1065,22 @@
    ...
    fun:py_initgnumeric
 }
+
+# GLib's default main context creates an eventfd that is never closed.
+{
+   Glib/FdNotClosed/eventfd
+   CoreError:FdNotClosed
+   fun:eventfd
+   obj:*libglib-2.0.so*
+   ...
+}
+
+# Fontconfig leaks while parsing its configuration files.
+{
+   Fontconfig/XML_ParseBuffer-leak
+   Memcheck:Leak
+   fun:malloc
+   obj:*libfontconfig.so*
+   ...
+   fun:XML_ParseBuffer
+}

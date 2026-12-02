@@ -9,9 +9,9 @@ gboolean cell_calc_layout (GnmCell const *cell, GnmRenderedValue *rv, int y_dire
 			   int width, int height, int h_center,
 			   GOColor *res_color, gint *res_x, gint *res_y);
 
-void cell_finish_layout (GnmCell *cell, GnmRenderedValue *rv,
-			 int col_width,
-			 gboolean inhibit_overflow);
+GnmRenderedValue *cell_finish_layout (GnmCell *cell, GnmRenderedValue *rv,
+				      int col_width,
+				      gboolean inhibit_overflow);
 
 typedef struct {
 	GdkRGBA extension_marker_color;

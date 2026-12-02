@@ -263,6 +263,10 @@ cell_calc_span (GnmCell const *cell, int *col1, int *col2)
 	}
 
 	rv = gnm_cell_fetch_rendered_value (cell, TRUE);
+	if (rv == NULL) {
+		*col1 = *col2 = cell->pos.col;
+		return;
+	}
 
 	v_align = gnm_style_get_align_v (style);
 	indented_w = cell_width_pixel = gnm_cell_rendered_width (cell);

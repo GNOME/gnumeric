@@ -264,8 +264,8 @@ sv_select_cur_inputs (SheetView *sv)
 		GnmRangeRef const *r = value_get_rangeref (v);
 
 #warning "FIXME: What do we do in these 3D cases?"
-		if ((r->a.sheet == r->b.sheet) &&
-		    (r->a.sheet == NULL || r->a.sheet == sv->sheet)) {
+		if ((r->a.sheet == NULL || r->a.sheet == sv->sheet) &&
+		    (r->b.sheet == NULL || r->b.sheet == r->a.sheet)) {
 		      gint row, col;
 		      row = gnm_cellref_get_row (&r->a, &ep);
 		      col = gnm_cellref_get_col (&r->a, &ep);

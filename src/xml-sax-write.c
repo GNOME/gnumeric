@@ -982,11 +982,27 @@ xml_write_sheet_layout (GnmOutputXML *state)
 	gsf_xml_out_end_element (state->output); /* </gnm:SheetLayout> */
 }
 
-static void
+static char const *
+filter_op_name (GnmFilterOp op)
+{
+	static char const * const names[] =
+		{ "eq", "gt", "lt", "gte", "lte", "ne" };
+
+	if ((unsigned)op >= G_N_ELEMENTS (names))
+		return NULL;
+
+	return names[op];
+}
+
+/*
+ * Returns FALSE (and writes nothing) if the operand cannot be
+ * represented in the file format.
+ */
+static gboolean
 xml_write_filter_expr (GnmOutputXML *state,
 		       GnmFilterCondition const *cond, unsigned i)
 {
-	static char const * const filter_cond_name[] = { "eq", "gt", "lt", "gte", "lte", "ne" };
+	char const *opname = filter_op_name (cond->op[i]);
 	/*
 	 * WARNING WARNING WARNING
 	 * Value and ValueType are _reversed !!!
@@ -995,32 +1011,53 @@ xml_write_filter_expr (GnmOutputXML *state,
 		{ "Op0", "Value0", "ValueType0" },
 		{ "Op1", "Value1", "ValueType1" }
 	};
+	GString *text;
 
-	GString *text = g_string_new (NULL);
+	if (opname == NULL || cond->value[i] == NULL)
+		return FALSE;
+
+	text = g_string_new (NULL);
 	value_get_as_gstring (cond->value[i], text, state->convs);
 	gsf_xml_out_add_cstr_unchecked (state->output,
-		filter_expr_attrs[i].op, filter_cond_name[cond->op[i]]);
+		filter_expr_attrs[i].op, opname);
 	gsf_xml_out_add_int (state->output,
 		filter_expr_attrs[i].valtype, cond->value[i]->v_any.type);
 	gsf_xml_out_add_cstr (state->output,
 		filter_expr_attrs[i].val, text->str);
 	g_string_free (text, TRUE);
+
+	return TRUE;
 }
 
 static void
 xml_write_filter_field (GnmOutputXML *state,
 			GnmFilterCondition const *cond, unsigned i)
 {
+	unsigned type = GNM_FILTER_OP_TYPE_MASK & cond->op[0];
+
+	/*
+	 * An "expr" condition can only hold the simple comparison
+	 * operators.  Readers may have produced others, for example
+	 * MATCH from an ODF regexp autofilter.
+	 */
+	if (type == GNM_FILTER_OP_TYPE_OP &&
+	    (filter_op_name (cond->op[0]) == NULL ||
+	     cond->value[0] == NULL)) {
+		g_warning ("Dropping unsupported filter condition");
+		return;
+	}
+
 	gsf_xml_out_start_element (state->output, GNM "Field");
 	gsf_xml_out_add_int (state->output, "Index", i);
 
-	switch (GNM_FILTER_OP_TYPE_MASK & cond->op[0]) {
-	case 0: gsf_xml_out_add_cstr_unchecked (state->output, "Type", "expr");
+	switch (type) {
+	case GNM_FILTER_OP_TYPE_OP:
+		gsf_xml_out_add_cstr_unchecked (state->output, "Type", "expr");
 		xml_write_filter_expr (state, cond, 0);
-		if (cond->op[1] != GNM_FILTER_UNUSED) {
-			xml_write_filter_expr (state, cond, 1);
-			gsf_xml_out_add_bool (state->output, "IsAnd", cond->is_and);
-		}
+		if (cond->op[1] != GNM_FILTER_UNUSED &&
+		    xml_write_filter_expr (state, cond, 1))
+			gsf_xml_out_add_bool (state->output, "IsAnd",
+					      cond->is_and);
 		break;
 	case GNM_FILTER_OP_TYPE_BLANKS:
 		/*

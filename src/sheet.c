@@ -223,6 +223,10 @@ sheet_set_conventions (Sheet *sheet, GnmConventions const *convs)
 			(gnm_expr_conv_quote (sheet->convs, sheet->name_unquoted),
 			 FALSE);
 	}
+
+	// Rendered formula text depends on the conventions.
+	sheet_range_unrender (sheet, NULL);
+
 	SHEET_FOREACH_VIEW (sheet, sv,
 		sv->edit_pos_changed.content = TRUE;);
 	sheet_mark_dirty (sheet);
@@ -2565,6 +2569,8 @@ sheet_get_nominal_printarea (Sheet const *sheet)
 	if (r->start.row < 0)
 		r->start.row = 0;
 
+	range_normalize (r);
+
 	return r;
 }
 
@@ -2645,9 +2651,10 @@ cb_max_cell_width (GnmCellIter const *iter, struct cb_fit *data)
 			GOFormat const *fmt = gnm_cell_get_format (cell);
 			gboolean overflowed;
 
-			if (!rv)
-				rv = gnm_cell_render_value (cell, TRUE);
-			cell_finish_layout (cell, NULL, iter->ci->size_pixels, FALSE);
+			rv = cell_finish_layout (cell, rv,
+						 iter->ci->size_pixels, FALSE);
+			if (rv == NULL)
+				return NULL;
 
 			overflowed = rv->numeric_overflow;
 			if (go_format_is_general (fmt) &&

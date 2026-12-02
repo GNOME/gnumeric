@@ -1,3 +1,128 @@
+2026-12-02  Morten Welinder <terra@gnome.org>
+
+	* plugins/excel/xlsx-utils.c (xlsx_conventions_new): Make '^'
+	left-associative like Excel.
+	(xlsx_sheet_name_quote, xlsx_add_sheet_name,
+	xlsx_cellref_as_string, xlsx_rangeref_as_string): Quote sheet names
+	the way Excel does, doubling embedded quotes.
+	* samples/regress.gnumeric: Add POCHHAMMER regression checks.
+	* src/cell-draw.c (cell_finish_layout): Return the rendered value
+	that was laid out; render one for filler formats that have not
+	been laid out yet.
+	* src/cell.c (gnm_cell_render_value): Do not cache a NULL rendered
+	value.
+	* src/cellspan.c (cell_calc_span): Handle a NULL rendered value.
+	* src/cmd-edit.c (sv_select_cur_inputs): Treat a NULL end sheet as
+	the start sheet.
+	* src/consolidate.c (retrieve_col_tree): Do not create an inverted
+	range for single-row sources.
+	(cb_row_tree): Advance to the next row, not the next column.
+	* src/dependent.c (link_unlink_cellrange_dep): Resolve range ends
+	the same way evaluation does.
+	* src/expr-name.c (cb_name_loop_check): Do not recurse; the deep
+	walk handles name expansion.
+	(expr_name_check_for_loop): Reimplement cycle-safe on top of
+	gnm_expr_walk_deep.
+	(expr_name_set_expr): A circular definition is stored as a broken
+	reference instead.
+	(cb_expr_name_in_use): Guard a NULL expression.
+	* src/expr.c (gnm_expr_unwrap_paren): New helper.
+	(gnm_expr_get_range, gnm_expr_is_rangeref): Use it, so
+	parenthesized references count as references.
+	(gnm_expr_walk_deep): New public helper walking through named
+	expressions with protection against circular definitions.
+	(gnm_expr_contains_subtotal, gnm_expr_top_is_volatile): Use it, so
+	properties are found through names.
+	(gnm_expr_extract_ref): Treat a name without an expression as a
+	broken reference instead of dereferencing NULL.
+	* src/gnm-format.c (gnm_format_frob_slashes): Do not step past the
+	end of the locale date format when the scan runs out of characters.
+	* src/gutils.c (gnm_pango_matrix_rotate): New helper; like
+	pango_matrix_rotate, but exact at multiples of 90 degrees.
+	* src/parse-util.c (col_parse): Check for overflow before scaling
+	the accumulated column number so long names cannot wrap.
+	(parse_util_init): Make '^' left-associative for the Excel R1C1
+	conventions.
+	(r1c1_rangeref_parse): Preserve the end sheet; use the end sheet's
+	size for full-row and full-column ranges.
+	(rangeref_parse): Fall back to a plain range when the 3D reference
+	lookahead fails; check whole-column ranges against the end sheet;
+	fully initialise broken "#REF!" references.
+	(sheetname_unescape, sheetref_parse): Accept Excel's doubled quotes
+	in sheet names.
+	(wbref_parse): Stop quoted workbook names at the closing quote.
+	* src/parser.y (array_exp): Keep quoted array elements as text.
+	(build_array): Reject empty array constants like Excel does.
+	* src/print-info.c (print_load_repeat_range): Use the sheet's
+	conventions.
+	* src/rendered-value.c (calc_indent): Clamp negative indents
+	instead of wrapping around.
+	(gnm_rendered_value_remeasure): Use gnm_pango_matrix_rotate for
+	exact right angles and treat multiples of 180 degrees as pure
+	mirroring instead of dividing by (nearly) zero.
+	(gnm_rendered_value_destroy, gnm_rendered_value_get_color):
+	Tolerate NULL.
+	* src/sf-gamma.c (pochhammer): For x < 1 reflect into the positive
+	half-plane so pochhammer_small_n never sees an argument below 1;
+	a pole of gamma(x+n) becomes an infinity.
+	* src/sheet.c (cb_max_cell_width): Use the value returned by
+	cell_finish_layout; the cache may replace and free the old one.
+	(sheet_get_nominal_printarea): Normalize the range
+	for inverted corners.
+	(sheet_set_conventions): Unrender cells so displayed formula text
+	follows the conventions.
+	* src/ssconvert.c (setup_range, apply_updates): Reject broken sheet
+	references.
+	* src/sstest.c (regression_style_cmp_order): Remove; test-mstyle
+	covers this now.
+	* src/value.c (value_get_as_float): Never return non-finite values.
+	(value_new_from_string): Do not try to attach a format to empty or
+	boolean results.
+	* src/wbc-gtk-edit.c (wbcg_edit_finish): Convert parse-error byte
+	offsets to character offsets for the entry selection.
+	* src/workbook-cmd-format.c (cb_get_cell_content): Fall back to the
+	cell value when the displayed expression cannot be parsed.
+	* src/xml-sax-write.c (xml_write_filter_expr, xml_write_filter_field):
+	Do not emit filter operators that the file format cannot represent;
+	a second operand that cannot be written is dropped.
+	* test/Makefile.am: Add test-value, test-expr, test-rendered-value,
+	and test-mstyle.
+	* test/common.supp: Suppress GLib's eventfd and fontconfig's
+	configuration-parsing leaks.
+	* test/t2100-parser.pl: Add a --valgrind option.
+	* test/t2101-value.pl: Driver for test-value.  Add a --valgrind
+	option.
+	* test/t2102-expr.pl: Driver for test-expr.  Add a --valgrind
+	option.
+	* test/t2103-rendered-value.pl: Driver for test-rendered-value.
+	Add a --valgrind option.
+	* test/t2104-mstyle.pl: Driver for test-mstyle.
+	* test/test-value.c: New test program for the value API.
+	(test_from_string): Cover formats on empty and boolean values.
+	* test/test-expr.c: New test program for the expression API.
+	(main): Do not let stored configuration affect plugin loading.
+	(test_name): Cover an active name without an expression.
+	(test_walk_deep): Cover deep walking and that circular definitions
+	are refused.
+	* test/test-rendered-value.c: New test program for the rendered-value
+	API.
+	(test_null): New test for NULL rendered values.
+	(test_finish_layout): New test for that.
+	(test_alignment, test_style): Test 180-degree rotations and
+	negative indents.
+	* test/test-mstyle.c: New test program for the style API.
+	(test_hash_cmp): Include the style ordering antisymmetry check moved
+	from sstest.
+	* test/test-parser.c (test_column_overflow): New test for that.
+	(test_array_elements, test_cellrefs, test_conventions_r1c1,
+	test_conventions_xml_io, test_conventions_openoffice,
+	test_conventions_xlsx, test_defined_names, test_error_literals,
+	test_errors, test_invalid_arrays, test_legacy_conventions,
+	test_range_ctor_and_sets, test_roundtrip_arrays, test_sheet_names,
+	test_wide_sheets, test_workbook_prefix, test_3d_reference_limits):
+	Non-default conventions, sheet-name quoting, array element types,
+	error spans, wide sheets, and 3D reference limits.
+
 2026-12-01  Morten Welinder <terra@gnome.org>
 
 	* src/application.c (gnm_app_class_init, gnm_app_recalc_finish,

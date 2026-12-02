@@ -356,9 +356,14 @@ static GnmExpr *
 build_array (GSList *cols)
 {
 	GnmValue *array;
-	int mx, y;
+	GSList *row_list;
+	int mx, y, total = 0;
 
-	if (!cols) {
+	/* "{}" and "{;}" have no elements at all.  */
+	for (row_list = cols; row_list != NULL; row_list = row_list->next)
+		total += g_slist_length (row_list->data);
+
+	if (total == 0) {
 		report_err (state, g_error_new (1, PERR_INVALID_EMPTY,
 			_("An array must have at least 1 element")),
 			state->ptr, 0);
@@ -892,7 +897,8 @@ array_exp:     CONSTANT		{ $$ = $1; }
 		if (!tmp) { YYERROR; }
 		$$ = tmp;
 	 }
-	 | string_opt_quote	{ $$ = parse_string_as_value ($1); }
+	 | STRING		{ $$ = parse_string_as_value ($1); }
+	 | QUOTED_STRING	{ $$ = $1; }
 	 ;
 
 

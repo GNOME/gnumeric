@@ -82,6 +82,7 @@ GnmExpr const *gnm_expr_new_set		(GnmExprList *args);
 GnmExpr const *gnm_expr_new_range_ctor  (GnmExpr const *l, GnmExpr const *r);
 
 GnmValue      *gnm_expr_get_range    (GnmExpr const *expr);
+GnmExpr const *gnm_expr_unwrap_paren (GnmExpr const *expr);
 GnmFunc       *gnm_expr_get_func_def (GnmExpr const *expr);
 GnmExpr const *gnm_expr_get_func_arg (GnmExpr const *expr, int i);
 
@@ -124,6 +125,7 @@ typedef struct GnmExprWalk_ {
 } GnmExprWalk;
 typedef GnmExpr const * (*GnmExprWalkerFunc) (GnmExpr const *expr, GnmExprWalk *data);
 GnmExpr const *gnm_expr_walk (GnmExpr const *expr, GnmExprWalkerFunc walker, gpointer user);
+void gnm_expr_walk_deep (GnmExpr const *expr, GnmExprWalkerFunc walker, gpointer user);
 
 /*****************************************************************************/
 

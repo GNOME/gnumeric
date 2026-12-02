@@ -4,6 +4,10 @@ Makefile
 .libs
 *.o
 test-parser
+test-value
+test-expr
+test-rendered-value
+test-mstyle
 import-db
 *~
 zzufit.tmp

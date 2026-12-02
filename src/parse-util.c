@@ -163,16 +163,25 @@ col_parse (char const *str, GnmSheetSize const *ss,
 	if (!(*relative = (*start != '$')))
 		start++;
 
-	for (ptr = start; col < max ; ptr++)
-		if (('a' <= *ptr && *ptr <= 'z'))
-			col = 26 * (col + 1) + (*ptr - 'a');
-		else if (('A' <= *ptr && *ptr <= 'Z'))
-			col = 26 * (col + 1) + (*ptr - 'A');
+	for (ptr = start; col < max ; ptr++) {
+		int digit;
+
+		if ('a' <= *ptr && *ptr <= 'z')
+			digit = *ptr - 'a';
+		else if ('A' <= *ptr && *ptr <= 'Z')
+			digit = *ptr - 'A';
 		else if (ptr != start) {
 			*res = col;
 			return ptr;
 		} else
 			return NULL;
+
+		/* A long name must not wrap.  With the sheet sizes we
+		 * actually use this cannot trigger.  */
+		if (col > (G_MAXINT - 26 - digit) / 26)
+			return NULL;
+		col = 26 * (col + 1) + digit;
+	}
 	return NULL;
 }
 
@@ -994,8 +1003,9 @@ wbref_parse (GnmConventions const *convs,
 		if (num_escapes < 0)
 			name = g_strndup (start + 1, end - start - 1);
 		else {
-			name = g_malloc (1 + end - start - 2);
-			unquote (name, start+2, end-start-2);
+			/* end points at the closing ']'.  */
+			name = g_malloc (1 + end - start - 3);
+			unquote (name, start + 2, end - start - 3);
 		}
 
 		tmp_wb = (*convs->input.external_wb) (convs, ref_wb, name);
@@ -1008,6 +1018,41 @@ wbref_parse (GnmConventions const *convs,
 	}
 
 	return start;
+}
+
+/* Like go_strunescape, but also accept Excel's doubled-quote escaping of
+ * the quote character, e.g. 'It''s'.  */
+static char const *
+sheetname_unescape (GString *target, char const *str)
+{
+	char quote = *str++;
+	size_t oldlen = target->len;
+
+	while (1) {
+		char c = *str;
+
+		if (c == 0)
+			break;
+		if (c == quote) {
+			if (str[1] == quote) {
+				g_string_append_c (target, quote);
+				str += 2;
+				continue;
+			}
+			return str + 1;
+		}
+		if (c == '\\') {
+			str++;
+			c = *str;
+			if (c == 0)
+				break;
+		}
+		g_string_append_c (target, c);
+		str++;
+	}
+
+	g_string_truncate (target, oldlen);
+	return NULL;
 }
 
 /**
@@ -1034,7 +1079,7 @@ sheetref_parse (GnmConventions const *convs,
 	*sheet = NULL;
 	if (*start == '\'' || *start == '"') {
 		sheet_name = g_string_new (NULL);
-		end = go_strunescape (sheet_name, start);
+		end = sheetname_unescape (sheet_name, start);
 		if (end == NULL) {
 			g_string_free (sheet_name, TRUE);
 			return start;
@@ -1102,6 +1147,7 @@ r1c1_rangeref_parse (GnmRangeRef *res, char const *ptr, GnmParsePos const *pp)
 	char const *tmp;
 	GnmSheetSize const *a_ss, *b_ss;
 	Sheet const *a_sheet, *b_sheet;
+	Sheet *end_sheet = res->b.sheet;
 
 	a_sheet = eval_sheet (res->a.sheet, pp->sheet);
 	b_sheet = eval_sheet (res->b.sheet, a_sheet);
@@ -1122,10 +1168,11 @@ r1c1_rangeref_parse (GnmRangeRef *res, char const *ptr, GnmParsePos const *pp)
 			res->a.col_relative = FALSE;
 			res->a.col = 0;
 			res->b = res->a;
-			res->b.col = a_ss->max_cols - 1;
+			res->b.sheet = end_sheet;
+			res->b.col = b_ss->max_cols - 1;
 			if (ptr[0] != ':' || (ptr[1] != 'R' && ptr[1] != 'r'))
 				return ptr;
-			tmp = r1c1_get_index (ptr+1, a_ss,
+			tmp = r1c1_get_index (ptr+1, b_ss,
 					      &res->b.row, &res->b.row_relative,
 					      FALSE);
 			if (!tmp)
@@ -1140,6 +1187,7 @@ r1c1_rangeref_parse (GnmRangeRef *res, char const *ptr, GnmParsePos const *pp)
 		}
 
 		res->b = res->a;
+		res->b.sheet = end_sheet;
 		if (ptr[0] != ':' || (ptr[1] != 'R' && ptr[1] != 'r') ||
 		    NULL == (tmp = r1c1_get_index (ptr+1, b_ss,
 						   &res->b.row, &res->b.row_relative, FALSE)) ||
@@ -1158,6 +1206,7 @@ r1c1_rangeref_parse (GnmRangeRef *res, char const *ptr, GnmParsePos const *pp)
 		res->a.row_relative = FALSE;
 		res->a.row = 0;
 		res->b = res->a;
+		res->b.sheet = end_sheet;
 		res->b.row = b_ss->max_rows - 1;
 		if (ptr[0] != ':' || (ptr[1] != 'C' && ptr[1] != 'c'))
 			return ptr;
@@ -1205,26 +1254,42 @@ rangeref_parse (GnmRangeRef *res, char const *start, GnmParsePos const *pp,
 	if (ptr == NULL)
 		return start; /* TODO error unknown sheet */
 	if (ptr != start_sheet) {
+		gboolean is_sheet = TRUE;
 		const char *ref;
+		const char *ptr2;
 
-		if (*ptr == ':') { /* 3d ref */
-			ptr = sheetref_parse (convs, ptr+1, &res->b.sheet, wb, FALSE);
-			if (ptr == NULL)
-				return start; /* TODO error unknown sheet */
-		} else
+		res->b.sheet = NULL;
+		if (*ptr == ':') {
+			/* Possible 3d ref.  */
+			ptr2 = sheetref_parse (convs, ptr+1, &res->b.sheet,
+					       wb, FALSE);
+			if (ptr2 == ptr + 1 || *ptr2 != '!')
+				is_sheet = FALSE;
+			else
+				ptr = ptr2;
+		}
+
+		if (is_sheet) {
+			if (*ptr++ != '!')
+				return start; /* TODO syntax error */
+
+			ref = value_error_name (GNM_ERROR_REF, FALSE);
+			if (g_str_has_prefix (ptr, ref)) {
+				res->a.sheet = invalid_sheet;
+				res->a.col = res->a.row = 0;
+				res->a.col_relative = res->a.row_relative = FALSE;
+				res->b = res->a;
+				ptr += strlen (ref);
+				return ptr;
+			}
+		} else {
+			if (start_sheet != start_wb)
+				return start; /* Workbook, but no sheet.  */
+			/* Not a sheet reference after all; the colon (if
+			 * any) separates range endpoints.  */
+			res->a.sheet = NULL;
 			res->b.sheet = NULL;
-
-		if (*ptr++ != '!')
-			return start; /* TODO syntax error */
-
-		ref = value_error_name (GNM_ERROR_REF, FALSE);
-		if (g_str_has_prefix (ptr, ref)) {
-			res->a.sheet = invalid_sheet;
-			res->a.col = res->a.row = 0;
-			res->a.col_relative = res->a.row_relative = FALSE;
-			res->b.sheet = res->a.sheet;
-			ptr += strlen (ref);
-			return ptr;
+			ptr = start_sheet;
 		}
 	} else {
 		if (start_sheet != start_wb)
@@ -1267,7 +1332,7 @@ rangeref_parse (GnmRangeRef *res, char const *start, GnmParsePos const *pp,
 	if (tmp2 == NULL) { /* check for col only ref B:C or R1C1 style */
 		if (*tmp1++ != ':') /* col only requires : even for singleton */
 			return start;
-		tmp2 = col_parse (tmp1, a_ss,
+		tmp2 = col_parse (tmp1, b_ss,
 				  &res->b.col, &res->b.col_relative);
 		if (!tmp2)
 			return start;
@@ -1604,6 +1669,7 @@ parse_util_init (void)
 	convs = gnm_conventions_new ();
 	convs->range_sep_colon		 = TRUE;
 	convs->r1c1_addresses		 = TRUE;
+	convs->exp_is_left_associative	 = TRUE; /* As in Excel and OpenFormula.  */
 	convs->localized_function_names = gnm_conventions_default->localized_function_names;
 	gnm_conventions_xls_r1c1	 = convs;
 }

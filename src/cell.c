@@ -663,7 +663,9 @@ gnm_cell_render_value (GnmCell const *cell, gboolean allow_variable_width)
 				     allow_variable_width,
 				     sheet->last_zoom_factor_used);
 
-	gnm_rvc_store (sheet->rendered_values, cell, rv);
+	/* Do not store a NULL result; that would upset the cache.  */
+	if (rv != NULL)
+		gnm_rvc_store (sheet->rendered_values, cell, rv);
 
 	return rv;
 }

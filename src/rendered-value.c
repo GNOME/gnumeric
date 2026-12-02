@@ -98,7 +98,7 @@ calc_indent (PangoContext *context, const GnmStyle *mstyle)
 			indent = PANGO_PIXELS (n * style_font->go.metrics->avg_digit_width);
 		}
 	}
-	return MIN (indent, 65535);
+	return CLAMP (indent, 0, 65535);
 }
 
 
@@ -119,24 +119,36 @@ gnm_rendered_value_remeasure (GnmRenderedValue *rv)
 		int x0 = 0, x1 = 0;
 		PangoLayoutIter *iter;
 		int l = 0;
-		int lwidth;
+		int lwidth, lheight;
 		PangoMatrix rotmat = PANGO_MATRIX_INIT;
 
-		pango_matrix_rotate (&rotmat, rv->rotation);
-
+		gnm_pango_matrix_rotate (&rotmat, rv->rotation);
 		sin_a = rotmat.xy;
+		cos_a = rotmat.xx;
 		rrv->sin_a_neg = (sin_a < 0);
 		abs_sin_a = fabs (sin_a);
-		cos_a = rotmat.xx;
-		pango_context_set_matrix (context, &rotmat);
-		pango_layout_context_changed (rv->layout);
 
 		rrv->linecount = pango_layout_get_line_count (rv->layout);
 		g_free (rrv->lines);
 		rrv->lines = g_new (struct GnmRenderedRotatedValueInfo, rrv->linecount);
-		pango_layout_get_size (rv->layout, &lwidth, NULL);
 
-		rv->layout_natural_height = 0;
+		if (sin_a == 0) {
+			/*
+			 * A multiple of 180 degrees is a pure mirroring
+			 * with no scaling, so the layout box is also the
+			 * result box.  The computation in the loop below
+			 * would divide by zero.
+			 */
+			pango_layout_get_size (rv->layout, &lwidth, &lheight);
+			x0 = 0;
+			x1 = lwidth;
+			rv->layout_natural_height = lheight;
+		} else {
+			pango_context_set_matrix (context, &rotmat);
+			pango_layout_context_changed (rv->layout);
+			pango_layout_get_size (rv->layout, &lwidth, NULL);
+			rv->layout_natural_height = 0;
+		}
 
 		iter = pango_layout_get_iter (rv->layout);
 		do {
@@ -148,28 +160,38 @@ gnm_rendered_value_remeasure (GnmRenderedValue *rv)
 			pango_layout_iter_get_line_yrange (iter, &ytop, &ybot);
 			baseline = pango_layout_iter_get_baseline (iter);
 			indent = logical.x;
-			if (sin_a < 0)
-				indent -= lwidth;
+			if (sin_a == 0) {
+				/* Bounds were set up above.  */
+				dx = (cos_a < 0) ? lwidth - indent : indent;
+				dy = (cos_a < 0) ? lheight - baseline : baseline;
+			} else {
+				if (sin_a < 0)
+					indent -= lwidth;
 
-			if (l == 0 && rv->noborders)
-				sdx = (int)(baseline * sin_a - ybot / sin_a);
-			dx = sdx + (int)(ybot / sin_a + indent * cos_a);
-			dy = (int)((baseline - ybot) * cos_a - indent * sin_a);
+				if (l == 0 && rv->noborders)
+					sdx = (int)(baseline * sin_a -
+						    ybot / sin_a);
+				dx = sdx + (int)(ybot / sin_a + indent * cos_a);
+				dy = (int)((baseline - ybot) * cos_a -
+					   indent * sin_a);
+
+				/* Left edge.  */
+				x = dx - (int)((baseline - ytop) * sin_a);
+				x0 = MIN (x0, x);
+
+				/* Right edge.  */
+				x = dx + (int)(logical.width * cos_a +
+					       (ybot - baseline) * sin_a);
+				x1 = MAX (x1, x);
+
+				h = logical.width * abs_sin_a +
+					logical.height * cos_a;
+				if (h > rv->layout_natural_height)
+					rv->layout_natural_height = h;
+			}
 
 			rrv->lines[l].dx = dx;
 			rrv->lines[l].dy = dy;
-
-			/* Left edge.  */
-			x = dx - (int)((baseline - ytop) * sin_a);
-			x0 = MIN (x0, x);
-
-			/* Right edge.  */
-			x = dx + (int)(logical.width * cos_a + (ybot - baseline) * sin_a);
-			x1 = MAX (x1, x);
-
-			h = logical.width * abs_sin_a + logical.height * cos_a;
-			if (h > rv->layout_natural_height)
-				rv->layout_natural_height = h;
 
 			l++;
 		} while (pango_layout_iter_next_line (iter));
@@ -181,8 +203,10 @@ gnm_rendered_value_remeasure (GnmRenderedValue *rv)
 			for (l = 0; l < rrv->linecount; l++)
 				rrv->lines[l].dx += dx;
 		}
-		for (l = 0; l < rrv->linecount; l++)
-			rrv->lines[l].dy += rv->layout_natural_height;
+		if (sin_a != 0) {
+			for (l = 0; l < rrv->linecount; l++)
+				rrv->lines[l].dy += rv->layout_natural_height;
+		}
 
 #if 0
 		g_print ("Natural size: %d x %d\n", rv->layout_natural_width, rv->layout_natural_height);
@@ -595,13 +619,16 @@ gnm_rendered_value_new (GnmCell const *cell,
 
 /**
  * gnm_rendered_value_destroy:
- * @rv: (transfer full): #GnmRenderedValue
+ * @rv: (transfer full) (nullable): #GnmRenderedValue
  *
  * Destroys @rv.
  **/
 void
 gnm_rendered_value_destroy (GnmRenderedValue *rv)
 {
+	if (rv == NULL)
+		return;
+
 	if (rv->layout) {
 		g_object_unref (rv->layout);
 		rv->layout = NULL;
@@ -630,13 +657,16 @@ gnm_rendered_value_get_text (GnmRenderedValue const *rv)
 
 /**
  * gnm_rendered_value_get_color:
- * @rv: #GnmRenderedValue
+ * @rv: (nullable): #GnmRenderedValue
  *
  * Returns: the color of @rv.
  **/
 GOColor
 gnm_rendered_value_get_color (GnmRenderedValue const * rv)
 {
+	if (rv == NULL)
+		return GO_COLOR_BLACK;
+
 	return rv->go_fore_color;
 }
 

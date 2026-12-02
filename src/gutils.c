@@ -681,6 +681,36 @@ gnm_pango_attr_list_equal (PangoAttrList const *l1, PangoAttrList const *l2)
 }
 
 /**
+ * gnm_pango_matrix_rotate:
+ * @matrix: (inout): a #PangoMatrix
+ * @degrees: angle in degrees
+ *
+ * Like pango_matrix_rotate, but exact for angles that are a multiple
+ * of 90 degrees.
+ **/
+void
+gnm_pango_matrix_rotate (PangoMatrix *matrix, double degrees)
+{
+	double sin_a, cos_a;
+	double xx, xy, yx, yy;
+
+	g_return_if_fail (matrix != NULL);
+
+	degrees = fmod (degrees, 360);
+	sin_a = go_sinpi (degrees / 180.);
+	cos_a = go_cospi (degrees / 180.);
+	xx = matrix->xx;
+	xy = matrix->xy;
+	yx = matrix->yx;
+	yy = matrix->yy;
+
+	matrix->xx = xx * cos_a - xy * sin_a;
+	matrix->xy = xx * sin_a + xy * cos_a;
+	matrix->yx = yx * cos_a - yy * sin_a;
+	matrix->yy = yx * sin_a + yy * cos_a;
+}
+
+/**
  * gnm_text_base_dir:
  * @text: (nullable): text to examine
  *

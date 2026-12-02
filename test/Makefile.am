@@ -32,7 +32,7 @@
 # 90xx: Misc stuff.
 
 TESTS_EXTENSIONS=.pl
-check_PROGRAMS = test-parser
+check_PROGRAMS = test-parser test-value test-expr test-rendered-value test-mstyle
 
 test_parser_SOURCES = test-parser.c
 test_parser_CPPFLAGS =					\
@@ -45,6 +45,54 @@ test_parser_LDADD =					\
 	$(GNUMERIC_LIBS)				\
 	$(INTLLIBS)
 test_parser_LDFLAGS = -export-dynamic
+
+test_value_SOURCES = test-value.c
+test_value_CPPFLAGS =					\
+	-I$(top_srcdir)					\
+	-I$(top_builddir)				\
+	-I$(top_srcdir)/src				\
+	$(GNUMERIC_CFLAGS)
+test_value_LDADD =					\
+	$(top_builddir)/src/libspreadsheet.la		\
+	$(GNUMERIC_LIBS)				\
+	$(INTLLIBS)
+test_value_LDFLAGS = -export-dynamic
+
+test_expr_SOURCES = test-expr.c
+test_expr_CPPFLAGS =					\
+	-I$(top_srcdir)					\
+	-I$(top_builddir)				\
+	-I$(top_srcdir)/src				\
+	$(GNUMERIC_CFLAGS)
+test_expr_LDADD =					\
+	$(top_builddir)/src/libspreadsheet.la		\
+	$(GNUMERIC_LIBS)				\
+	$(INTLLIBS)
+test_expr_LDFLAGS = -export-dynamic
+
+test_rendered_value_SOURCES = test-rendered-value.c
+test_rendered_value_CPPFLAGS =				\
+	-I$(top_srcdir)					\
+	-I$(top_builddir)				\
+	-I$(top_srcdir)/src				\
+	$(GNUMERIC_CFLAGS)
+test_rendered_value_LDADD =				\
+	$(top_builddir)/src/libspreadsheet.la		\
+	$(GNUMERIC_LIBS)				\
+	$(INTLLIBS)
+test_rendered_value_LDFLAGS = -export-dynamic
+
+test_mstyle_SOURCES = test-mstyle.c
+test_mstyle_CPPFLAGS =					\
+	-I$(top_srcdir)					\
+	-I$(top_builddir)				\
+	-I$(top_srcdir)/src				\
+	$(GNUMERIC_CFLAGS)
+test_mstyle_LDADD =					\
+	$(top_builddir)/src/libspreadsheet.la		\
+	$(GNUMERIC_LIBS)				\
+	$(INTLLIBS)
+test_mstyle_LDFLAGS = -export-dynamic
 
 TESTS =	t1000-statfuns.pl			\
 	t1001-mathfuns.pl			\
@@ -100,6 +148,10 @@ TESTS =	t1000-statfuns.pl			\
 	t2006-cond-format-deps.pl		\
 	t2007-auto-format.pl			\
 	t2100-parser.pl				\
+	t2101-value.pl				\
+	t2102-expr.pl				\
+	t2103-rendered-value.pl			\
+	t2104-mstyle.pl				\
 	t2800-style-optimizer.pl		\
 	t5800-csv-date.pl			\
 	t5801-csv-number.pl			\

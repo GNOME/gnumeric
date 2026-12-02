@@ -149,6 +149,14 @@ struct workbook_cmd_wrap_sort_t {
 	Workbook *wb;
 };
 
+static GnmExpr const *
+expr_from_cell_value (GnmCell const *cell)
+{
+	if (cell->value != NULL)
+		return gnm_expr_new_constant (value_dup (cell->value));
+	return gnm_expr_new_constant (value_new_empty ());
+}
+
 static GnmValue *
 cb_get_cell_content (GnmCellIter const *iter, struct workbook_cmd_wrap_sort_t *cl)
 {
@@ -168,13 +176,14 @@ cb_get_cell_content (GnmCellIter const *iter, struct workbook_cmd_wrap_sort_t *c
 		texpr = gnm_expr_parse_str (text, &pp, GNM_EXPR_PARSE_DEFAULT,
 					    NULL, NULL);
 		g_free (text);
-		expr = gnm_expr_copy (texpr->expr);
-		gnm_expr_top_unref (texpr);
+		if (texpr != NULL) {
+			expr = gnm_expr_copy (texpr->expr);
+			gnm_expr_top_unref (texpr);
+		} else
+			expr = expr_from_cell_value (iter->cell);
 
-	} else if (iter->cell->value != NULL)
-		expr = gnm_expr_new_constant (value_dup (iter->cell->value));
-	else
-		expr = gnm_expr_new_constant (value_new_empty ());
+	} else
+		expr = expr_from_cell_value (iter->cell);
 
 	cl->args = gnm_expr_list_prepend (cl->args, expr);
 	return NULL;

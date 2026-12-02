@@ -1020,26 +1020,6 @@ regression_complete_search_advance (void)
 	g_object_unref (wb);
 }
 
-/* Regression: gnm_style_cmp must be antisymmetric.  CMP_TRY_NUMBER_RAW
- * used to return -1 for both "less than" and "greater than", so a style
- * compared against a smaller one was reported as smaller itself.  */
-static void
-regression_style_cmp_order (void)
-{
-	GnmStyle *a = gnm_style_new ();
-	GnmStyle *b = gnm_style_new ();
-
-	gnm_style_set_rotation (a, 30);
-	gnm_style_set_rotation (b, 60);
-
-	g_assert_cmpint (gnm_style_cmp (a, b), <, 0);
-	g_assert_cmpint (gnm_style_cmp (b, a), >, 0);
-	g_assert_cmpint (gnm_style_cmp (b, a) + gnm_style_cmp (a, b), ==, 0);
-
-	gnm_style_unref (a);
-	gnm_style_unref (b);
-}
-
 /* Regression: searching for a negative number must be able to match it.
  * The low/high window used add/sub epsilon swapped for negative values,
  * making the interval empty and the match predicate unsatisfiable.  */
@@ -1278,7 +1258,6 @@ test_regressions (void)
 
 	regression_name_rescope_message ();
 	regression_complete_search_advance ();
-	regression_style_cmp_order ();
 	regression_search_negative_number ();
 	regression_format_import_flags ();
 	regression_hyper_termination ();

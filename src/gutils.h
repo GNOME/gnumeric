@@ -29,6 +29,8 @@ int gnm_excel_search_impl (const char *needle, const char *haystack,
 
 gboolean gnm_pango_attr_list_equal (PangoAttrList const *l1, PangoAttrList const *l2);
 
+void gnm_pango_matrix_rotate (PangoMatrix *matrix, double degrees);
+
 
 PangoDirection gnm_text_base_dir (const char *text);
 

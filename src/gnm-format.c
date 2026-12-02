@@ -441,7 +441,7 @@ gnm_format_frob_slashes (const char *fmt)
 	gunichar date_sep = '/';
 	const char *s;
 
-	for (s = df->str; *s; s++) {
+	for (s = df->str; *s; ) {
 		switch (*s) {
 		case 'd': case 'm': case 'y':
 			while (g_ascii_isalpha (*s))
@@ -453,10 +453,13 @@ gnm_format_frob_slashes (const char *fmt)
 				date_sep = g_utf8_get_char (s);
 				goto got_date_sep;
 			}
+			if (*s == '\0')
+				goto got_date_sep;
 			break;
 		default:
-			; /* Nothing */
+			break;
 		}
+		s++;
 	}
 got_date_sep:
 

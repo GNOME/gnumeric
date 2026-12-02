@@ -2187,7 +2187,7 @@ print_load_repeat_range (char const *str, GnmRange *r, Sheet const *sheet)
 
 	if (str != rangeref_parse (&res, str,
 				   parse_pos_init_sheet (&pp, sheet),
-				   gnm_conventions_default)) {
+				   sheet_get_conventions (sheet))) {
 		Sheet *start_sheet = (Sheet *)sheet;
 		Sheet *end_sheet = (Sheet *)sheet;
 		gnm_rangeref_normalize_pp (&res, &pp,

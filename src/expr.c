@@ -810,11 +810,14 @@ gnm_expr_extract_ref (GnmRangeRef *res, GnmExpr const *expr,
 		return TRUE;
 	}
 
-	case GNM_EXPR_OP_NAME:
-		if (!expr_name_is_active (expr->name.name))
+	case GNM_EXPR_OP_NAME: {
+		GnmNamedExpr const *nexpr = expr->name.name;
+
+		if (!expr_name_is_active (nexpr) || nexpr->texpr == NULL)
 			return TRUE;
-		return gnm_expr_extract_ref (res, expr->name.name->texpr->expr,
+		return gnm_expr_extract_ref (res, nexpr->texpr->expr,
 					     pos, flags);
+	}
 	default:
 		break;
 	}
@@ -2446,6 +2449,75 @@ cellref_boundingbox (GnmCellRef const *cr, Sheet const *sheet, GnmRange *bound)
 	}
 }
 
+typedef struct {
+	GnmExprWalkerFunc walker;
+	gpointer user;
+
+	/* GnmNamedExpr already expanded.  */
+	GHashTable *visited;
+
+	gboolean stop;
+} GnmExprDeepWalk;
+
+static GnmExpr const *
+cb_walk_deep (GnmExpr const *expr, GnmExprWalk *data)
+{
+	GnmExprDeepWalk *deep = data->user;
+	GnmExprWalk inner;
+	GnmExpr const *res;
+
+	inner.user = deep->user;
+	inner.stop = FALSE;
+	inner.flags = 0;
+
+	res = deep->walker (expr, &inner);
+	if (res != NULL) {
+		/* Deep walking is for searching, not for rewriting.  */
+		gnm_expr_free (res);
+	}
+	if (inner.stop)
+		deep->stop = TRUE;
+
+	if (!deep->stop && GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_NAME) {
+		GnmNamedExpr const *nexpr = expr->name.name;
+
+		if (expr_name_is_active (nexpr) && nexpr->texpr != NULL &&
+		    g_hash_table_add (deep->visited, (gpointer)nexpr))
+			gnm_expr_walk (nexpr->texpr->expr, cb_walk_deep, deep);
+	}
+
+	if (deep->stop)
+		data->stop = TRUE;
+
+	return NULL;
+}
+
+/**
+ * gnm_expr_walk_deep:
+ * @expr: #GnmExpr to walk
+ * @walker: (scope call): callback
+ * @user: data for @walker
+ *
+ * Like gnm_expr_walk, but descends into named expressions.  Every name
+ * is expanded at most once so circular definitions cannot make the walk
+ * loop.  Walkers must not rewrite the expression.
+ **/
+void
+gnm_expr_walk_deep (GnmExpr const *expr, GnmExprWalkerFunc walker,
+		    gpointer user)
+{
+	GnmExprDeepWalk deep;
+
+	deep.walker = walker;
+	deep.user = user;
+	deep.visited = g_hash_table_new (g_direct_hash, g_direct_equal);
+	deep.stop = FALSE;
+
+	gnm_expr_walk (expr, cb_walk_deep, &deep);
+
+	g_hash_table_destroy (deep.visited);
+}
+
 static GnmExpr const *
 cb_contains_subtotal (GnmExpr const *expr, GnmExprWalk *data)
 {
@@ -2468,8 +2540,23 @@ gboolean
 gnm_expr_contains_subtotal (GnmExpr const *expr)
 {
 	gboolean res = FALSE;
-	gnm_expr_walk (expr, cb_contains_subtotal, &res);
+	gnm_expr_walk_deep (expr, cb_contains_subtotal, &res);
 	return res;
+}
+
+/**
+ * gnm_expr_unwrap_paren:
+ * @expr: (nullable): #GnmExpr
+ *
+ * Returns: (transfer none) (nullable): @expr with any enclosing
+ * parentheses removed.
+ */
+GnmExpr const *
+gnm_expr_unwrap_paren (GnmExpr const *expr)
+{
+	while (expr != NULL && GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_PAREN)
+		expr = expr->unary.value;
+	return expr;
 }
 
 /**
@@ -2485,6 +2572,8 @@ gnm_expr_get_range (GnmExpr const *expr)
 {
 	g_return_val_if_fail (expr != NULL, NULL);
 
+	expr = gnm_expr_unwrap_paren (expr);
+
 	switch (GNM_EXPR_GET_OPER (expr)) {
 	case GNM_EXPR_OP_CELLREF:
 		return value_new_cellrange_unsafe (
@@ -2499,9 +2588,6 @@ gnm_expr_get_range (GnmExpr const *expr)
 		if (!expr_name_is_active (expr->name.name))
 			return NULL;
 		return gnm_expr_top_get_range (expr->name.name->texpr);
-
-	case GNM_EXPR_OP_PAREN:
-		return gnm_expr_get_range (expr->unary.value);
 
 	default:
 		return NULL;
@@ -2539,6 +2625,8 @@ gboolean
 gnm_expr_is_rangeref (GnmExpr const *expr)
 {
 	g_return_val_if_fail (expr != NULL, FALSE);
+
+	expr = gnm_expr_unwrap_paren (expr);
 
 	switch (GNM_EXPR_GET_OPER (expr)) {
 	/* would be better if we could differential which functions can return refs */
@@ -3451,7 +3539,7 @@ gnm_expr_top_is_volatile (GnmExprTop const *texpr)
 	 */
 
 	g_return_val_if_fail (GNM_IS_EXPR_TOP (texpr), FALSE);
-	gnm_expr_walk (texpr->expr, cb_is_volatile, &res);
+	gnm_expr_walk_deep (texpr->expr, cb_is_volatile, &res);
 	return res;
 }
 

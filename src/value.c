@@ -725,7 +725,8 @@ value_new_from_string (GnmValueType t, char const *str, GOFormat *sf,
 		return NULL;
 	}
 
-	if (res)
+	if (res != NULL &&
+	    !VALUE_IS_EMPTY (res) && !VALUE_IS_BOOLEAN (res))
 		value_set_fmt (res, sf);
 	return res;
 }
@@ -1449,7 +1450,8 @@ value_get_as_int (GnmValue const *v)
  * value_get_as_float:
  * @v: (nullable): a #GnmValue
  *
- * Returns: @v interpreted as a floating point value.
+ * Returns: @v interpreted as a floating point value.  The result is
+ * always finite.
  */
 gnm_float
 value_get_as_float (GnmValue const *v)
@@ -1461,8 +1463,10 @@ value_get_as_float (GnmValue const *v)
 	case VALUE_EMPTY:
 		return 0.;
 
-	case VALUE_STRING:
-		return gnm_strto (v->v_str.val->str, NULL);
+	case VALUE_STRING: {
+		gnm_float f = gnm_strto (v->v_str.val->str, NULL);
+		return gnm_finite (f) ? f : 0.;
+	}
 
 	case VALUE_CELLRANGE:
 		g_warning ("Getting range as a double: what to do?");

@@ -474,10 +474,16 @@ wbcg_edit_finish (WBCGtk *wbcg, WBCEditResult result,
 						      (GtkWidget *) wbcg_get_entry (wbcg));
 
 				if (perr.begin_char != 0 || perr.end_char != 0) {
-					int offset = expr_txt - txt;
-					gtk_editable_select_region (GTK_EDITABLE (wbcg_get_entry (wbcg)),
-								    offset + perr.begin_char,
-								    offset + perr.end_char);
+					gint base = (gint) g_utf8_pointer_to_offset
+						(txt, expr_txt);
+					gint begin = base + (gint) g_utf8_pointer_to_offset
+						(expr_txt, expr_txt + perr.begin_char);
+					gint end = base + (gint) g_utf8_pointer_to_offset
+						(expr_txt, expr_txt + perr.end_char);
+
+					gtk_editable_select_region
+						(GTK_EDITABLE (wbcg_get_entry (wbcg)),
+						 begin, end);
 				} else
 					gtk_editable_set_position (
 								   GTK_EDITABLE (wbcg_get_entry (wbcg)), -1);

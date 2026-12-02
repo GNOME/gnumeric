@@ -835,10 +835,26 @@ pochhammer (gnm_float x, gnm_float n)
 		return pochhammer_naive (x, (int)n);
 
 	if (gnm_abs (n) < 1) {
-		/* x is big.  */
-		void *state = gnm_quad_start ();
+		/* x is big, or negative.  */
+		void *state;
 		GnmQuad qr;
 		gnm_float r;
+
+		if (x < 1) {
+			/*
+			 * Reflection formula:  (x)_n =
+			 * sin(pi*x)/sin(pi*(x+n)) * (1-x-n)_n.
+			 * The recursive call has an argument of at
+			 * least 1.  At a pole of gamma(x+n) the
+			 * sine ratio is an infinity.
+			 */
+			gnm_float sx = gnm_sinpi (x);
+			gnm_float sxn = gnm_sinpi (x + n);
+
+			return pochhammer (1 - x - n, n) * (sx / sxn);
+		}
+
+		state = gnm_quad_start ();
 		pochhammer_small_n (x, n, &qr);
 		r = gnm_quad_value (&qr);
 		gnm_quad_end (state);

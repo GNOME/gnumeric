@@ -261,7 +261,7 @@ setup_range (GObject *obj, const char *key, Workbook *wb, const char *rtxt)
 	pp.eval.row = 0;
 
 	end = rangeref_parse (&rr, rtxt, &pp, gnm_conventions_default);
-	if (!end || end == rtxt || *end != 0) {
+	if (!end || end == rtxt || *end != 0 || rr.a.sheet == invalid_sheet) {
 		g_printerr ("Invalid range specified.\n");
 		exit (1);
 	}
@@ -1293,7 +1293,7 @@ apply_updates (WorkbookView *wbv)
 
 		eq = rangeref_parse (&rr, s, &pp, gnm_conventions_default);
 		/* eq == s means nothing was parsed, so rr is not valid */
-		if (!eq || eq == s || *eq != '=')
+		if (!eq || eq == s || *eq != '=' || rr.a.sheet == invalid_sheet)
 			goto error;
 
 		parse_pos_init_sheet (&pp2, wb_view_cur_sheet (wbv));

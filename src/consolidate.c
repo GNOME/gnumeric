@@ -442,8 +442,10 @@ retrieve_col_tree (GnmConsolidate *cs)
 				s.start.row = sgr->range.start.row + 1;
 				s.end.row   = sgr->range.end.row;
 
-				gr = gnm_sheet_range_new (sgr->sheet, &s);
-				granges = g_slist_append (granges, gr);
+				if (s.end.row >= s.start.row) {
+					gr = gnm_sheet_range_new (sgr->sheet, &s);
+					granges = g_slist_append (granges, gr);
+				}
 
 				/*
 				 * NOTE: There is no need to duplicate the value
@@ -650,7 +652,7 @@ cb_row_tree (GnmValue const *key, TreeItem *ti, ConsolidateContext *cc)
 
 	simple_consolidate (cs->fd, ti->val, FALSE, cc->dao);
 
-	cc->dao->offset_col++;
+	cc->dao->offset_row++;
 
 	return FALSE;
 }

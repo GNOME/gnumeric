@@ -1076,9 +1076,11 @@ link_unlink_cellrange_dep (GnmDependent *dep, GnmCellPos const *pos,
 {
 	GnmRange range;
 	GnmDependentFlags flag = DEPENDENT_NO_FLAG;
+	Sheet const *start_sheet = eval_sheet (a->sheet, dep->sheet);
+	Sheet const *end_sheet = eval_sheet (b->sheet, start_sheet);
 
-	gnm_cellpos_init_cellref (&range.start, a, pos, dep->sheet);
-	gnm_cellpos_init_cellref (&range.end, b, pos, dep->sheet);
+	gnm_cellpos_init_cellref (&range.start, a, pos, start_sheet);
+	gnm_cellpos_init_cellref (&range.end, b, pos, end_sheet);
 	range_normalize (&range);
 
 	if (a->sheet != NULL) {

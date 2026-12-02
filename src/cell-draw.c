@@ -297,7 +297,21 @@ cell_calc_layout (G_GNUC_UNUSED GnmCell const *cell, GnmRenderedValue *rv, int y
  * handler numerical overflow, filling, etc.
  * (Doesn't currently handle vertical fill.)
  */
-void
+/**
+ * cell_finish_layout:
+ * @cell: #GnmCell
+ * @rv: (nullable): rendered value for @cell, or %NULL
+ * @col_width: column width in pixels
+ * @inhibit_overflow: do not let numeric overflow produce "#####"
+ *
+ * Makes sure @cell's content is laid out as if drawn.  If there is no
+ * rendered value, or a filler format needs a fresh render for the actual
+ * width, the cache entry is replaced; the value that was laid out is
+ * returned.
+ *
+ * Returns: (transfer none) (nullable): the rendered value laid out.
+ **/
+GnmRenderedValue *
 cell_finish_layout (GnmCell *cell, GnmRenderedValue *rv,
 		    int col_width,
 		    gboolean inhibit_overflow)
@@ -314,19 +328,22 @@ cell_finish_layout (GnmCell *cell, GnmRenderedValue *rv,
 	if (!rv)
 		rv = cell_rv;
 
-	if (rv->drawn)
-		return;
+	if (rv != NULL && rv->drawn)
+		return rv;
 
-	if (rv->variable_width && rv == cell_rv &&
-	    !go_format_is_general (gnm_cell_get_format (cell))) {
+	if (rv == NULL ||
+	    (rv == cell_rv && rv->variable_width &&
+	     !go_format_is_general (gnm_cell_get_format (cell)))) {
 		/*
-		 * We get here when entering a new value in a cell
-		 * with a format that has a filler, for example
-		 * one of the standard accounting formats.  We need
-		 * to rerender such that the filler gets a chance
-		 * to expand.
+		 * Either the cell was not rendered, or we get here when
+		 * entering a new value in a cell with a format that has a
+		 * filler, for example one of the standard accounting
+		 * formats.  We need to render such that the filler gets a
+		 * chance to expand.
 		 */
 		rv = gnm_cell_render_value (cell, TRUE);
+		if (rv == NULL)
+			return NULL;
 	}
 
 	might_overflow = rv->might_overflow;
@@ -335,6 +352,8 @@ cell_finish_layout (GnmCell *cell, GnmRenderedValue *rv,
 		dummy_height, dummy_h_center, &dummy_fore_color,
 		&dummy_x, &dummy_y);
 	rv->might_overflow = might_overflow;
+
+	return rv;
 }
 
 

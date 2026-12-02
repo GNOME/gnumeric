@@ -83,6 +83,41 @@ xlsx_lookup_external_wb (GnmConventions const *convs,
 	return g_hash_table_lookup (xconv->extern_wb_by_id, name);
 }
 
+/* Like the standard sheet-name quoting, but escape an embedded quote
+ * character by doubling it, as Excel requires.  */
+static GString *
+xlsx_sheet_name_quote (G_GNUC_UNUSED GnmConventions const *convs,
+		       char const *str)
+{
+	GString *probe = gnm_conventions_default->output.quote_sheet_name
+		(gnm_conventions_default, str);
+	GString *res;
+	char const *p;
+
+	if (probe->str[0] != '\'')
+		return probe;
+
+	res = g_string_new ("'");
+	for (p = str; *p; p++) {
+		if (*p == '\'')
+			g_string_append_c (res, '\'');
+		g_string_append_c (res, *p);
+	}
+	g_string_append_c (res, '\'');
+
+	g_string_free (probe, TRUE);
+	return res;
+}
+
+static void
+xlsx_add_sheet_name (GnmConventionsOut *out, Sheet const *sheet)
+{
+	GString *name = gnm_expr_conv_quote (out->convs, sheet->name_unquoted);
+
+	g_string_append (out->accum, name->str);
+	g_string_free (name, TRUE);
+}
+
 static void
 xlsx_cellref_as_string (GnmConventionsOut *out,
 			GnmCellRef const *cell_ref,
@@ -93,7 +128,7 @@ xlsx_cellref_as_string (GnmConventionsOut *out,
 	/* If it is a non-local reference, add the path to the external sheet */
 	if (sheet != NULL) {
 		xlsx_add_extern_id (out, sheet->workbook);
-		g_string_append (out->accum, sheet->name_quoted);
+		xlsx_add_sheet_name (out, sheet);
 		g_string_append_c (out->accum, '!');
 	}
 	cellref_as_string (out, cell_ref, TRUE);
@@ -108,10 +143,10 @@ xlsx_rangeref_as_string (GnmConventionsOut *out, GnmRangeRef const *ref)
 		xlsx_add_extern_id (out, ref->a.sheet->workbook);
 
 		local_ref.a.sheet = local_ref.b.sheet = NULL;
-		g_string_append (out->accum, ref->a.sheet->name_quoted);
+		xlsx_add_sheet_name (out, ref->a.sheet);
 		if (ref->b.sheet != NULL && ref->a.sheet != ref->b.sheet) {
 			g_string_append_c (out->accum, ':');
-			g_string_append (out->accum, ref->b.sheet->name_quoted);
+			xlsx_add_sheet_name (out, ref->b.sheet);
 		}
 		g_string_append_c (out->accum, '!');
 
@@ -691,12 +726,14 @@ xlsx_conventions_new (gboolean output)
 	gnm_conventions_set_extension (convs, xconv, xlsx_conventions_pdata_free);
 
 	convs->decimal_sep_dot		= TRUE;
+	convs->exp_is_left_associative	= TRUE; /* As in Excel.  */
 	convs->input.range_ref		= rangeref_parse;
 	convs->input.external_wb	= xlsx_lookup_external_wb;
 	convs->input.string		= xlsx_string_parser;
 	convs->output.cell_ref		= xlsx_cellref_as_string;
 	convs->output.range_ref		= xlsx_rangeref_as_string;
 	convs->output.string		= xlsx_output_string;
+	convs->output.quote_sheet_name	= xlsx_sheet_name_quote;
 	convs->range_sep_colon		= TRUE;
 	convs->sheet_name_sep		= '!';
 	convs->arg_sep			= ',';
