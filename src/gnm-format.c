@@ -525,6 +525,7 @@ gnm_format_import (const char *fmt,
 			go_format_unref (res);
 			return res2;
 		}
+		go_format_unref (res2);
 	}
 
 	if (flags & GNM_FORMAT_IMPORT_NULL_INVALID) {

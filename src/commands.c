@@ -2024,7 +2024,7 @@ cmd_selection_format_toggle_font_style_cb (GnmCellIter const *iter, csftfs *clos
 /**
  * cmd_selection_format_toggle_font_style:
  * @wbc: #WorkbookControl
- * @style: #GnmStyle
+ * @style: (transfer full): #GnmStyle
  * @t: style element to toggle
  *
  * Returns: %TRUE if there was a problem.
@@ -8703,10 +8703,17 @@ cmd_autofilter_set_condition (WorkbookControl *wbc,
 
 	undo = gnm_undo_filter_set_condition_new (filter, i,
 						  NULL, TRUE);
-	g_return_val_if_fail (undo != NULL, TRUE);
+	if (undo == NULL) {
+		gnm_filter_condition_free (cond);
+		return TRUE;
+	}
 	redo = gnm_undo_filter_set_condition_new (filter, i,
 						  cond, FALSE);
-	g_return_val_if_fail (redo != NULL, TRUE);
+	if (redo == NULL) {
+		gnm_filter_condition_free (cond);
+		g_object_unref (undo);
+		return TRUE;
+	}
 
 	name = undo_range_name (filter->sheet, &(filter->r));
 	descr = g_strdup_printf (_("Change filter condition for %s"),

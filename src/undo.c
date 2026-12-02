@@ -202,6 +202,9 @@ gnm_undo_filter_set_condition_finalize (GObject *o)
 	gnm_filter_condition_free (ua->cond);
 	ua->cond = NULL;
 
+	gnm_filter_unref (ua->filter);
+	ua->filter = NULL;
+
 	G_OBJECT_CLASS (gnm_undo_filter_set_condition_parent_class)->finalize (o);
 }
 
@@ -307,7 +310,7 @@ gnm_undo_filter_set_condition_new (GnmFilter *filter, unsigned i,
 
 	ua = g_object_new (GNM_TYPE_UNDO_FILTER_SET_CONDITION, NULL);
 
-	ua->filter = filter;
+	ua->filter = gnm_filter_ref (filter);
 	ua->i = i;
 
 	if (retrieve_from_filter)

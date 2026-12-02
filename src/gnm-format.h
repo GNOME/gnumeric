@@ -50,8 +50,8 @@ gboolean gnm_format_has_hour (GOFormat const *fmt,
 			      GnmValue const *value);
 
 typedef enum {
-	GNM_FORMAT_IMPORT_NULL_INVALID,
-	GNM_FORMAT_IMPORT_PATCHUP_INCOMPLETE
+	GNM_FORMAT_IMPORT_NULL_INVALID		= 1 << 0,
+	GNM_FORMAT_IMPORT_PATCHUP_INCOMPLETE	= 1 << 1
 } GnmFormatImportFlags;
 
 GOFormat *gnm_format_import (const char *fmt,

@@ -890,6 +890,7 @@ gnm_pane_dispose (GObject *obj)
 	pane->cursor.expr_range = NULL;
 
 	g_clear_object (&pane->mouse_cursor);
+	g_clear_pointer (&pane->preedit_attrs, pango_attr_list_unref);
 	gnm_pane_clear_obj_size_tip (pane);
 
 	if (pane->drag.ctrl_pts) {

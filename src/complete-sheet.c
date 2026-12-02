@@ -90,8 +90,13 @@ complete_sheet_search_iteration (GnmComplete *complete)
 	    gnm_conf_get_core_gui_editing_autocomplete_min_chars ())
 		return FALSE;
 
-	if (!g_str_has_prefix (cs->current_text, complete->text))
+	if (!g_str_has_prefix (complete->text, cs->current_text))
 		search_strategy_reset_search (cs);
+
+	if (strcmp (cs->current_text, complete->text) != 0) {
+		g_free (cs->current_text);
+		cs->current_text = g_strdup (complete->text);
+	}
 
 	for (i = 0; i < SEARCH_STEPS; i++) {
 		if (!search_strategy_next (cs))

@@ -98,7 +98,7 @@ typedef struct {
 	char                  *locale;
 	gboolean               fixed_locale;
 	char const            *raw_data;     /* Raw bytes, not UTF-8.  */
-	int                    raw_data_len;
+	gsize                  raw_data_len;
 	char                  *utf8_data;    /* raw_data converted into UTF-8.  */
 	char const            *cur;          /* Pointer pointing to position in utf8_data to start parsing */
 	char const            *cur_end;      /* Pointer pointing to position in utf8_data to stop parsing */
@@ -133,7 +133,7 @@ DialogStfResult_t *stf_dialog                           (WBCGtk *wbcg,
 							 gboolean fixed_locale,
 							 char const *source,
 							 char const *data,
-							 int data_len);
+							 gsize data_len);
 void               stf_dialog_result_free               (DialogStfResult_t *dialogresult);
 
 void    stf_dialog_result_attach_formats_to_cr (DialogStfResult_t *dialogresult,

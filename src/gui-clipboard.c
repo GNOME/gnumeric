@@ -239,9 +239,9 @@ paste_to_gnumeric (GtkSelectionData *sel, const char *typ)
  * string. If this is _not_ the case we won't invoke the STF, it is
  * unlikely that the user will actually need it in this case. */
 static gboolean
-text_is_single_cell (gchar const *data, int data_len)
+text_is_single_cell (gchar const *data, gsize data_len)
 {
-	int i;
+	gsize i;
 
 	for (i = 0; i < data_len; i++)
 		if (data[i] == '\n' || data[i] == '\t')
@@ -252,7 +252,7 @@ text_is_single_cell (gchar const *data, int data_len)
 
 static GnmCellRegion *
 text_to_cell_region (WBCGtk *wbcg,
-		     gchar const *data, int data_len,
+		     gchar const *data, gsize data_len,
 		     char const *opt_encoding,
 		     gboolean fixed_encoding)
 {
@@ -279,7 +279,7 @@ text_to_cell_region (WBCGtk *wbcg,
 		size_t bytes_written;
 		char const *enc = opt_encoding ? opt_encoding : "ASCII";
 
-		data_converted = g_convert (data, data_len,
+		data_converted = g_convert (data, (gssize) data_len,
 					    "UTF-8", enc,
 					    NULL, &bytes_written, NULL);
 		if (data_converted) {
@@ -316,9 +316,10 @@ text_to_cell_region (WBCGtk *wbcg,
 		if (dialogresult != NULL) {
 			cr = stf_parse_region (dialogresult->parseoptions,
 					       dialogresult->text, NULL, wb);
-			g_return_val_if_fail (cr != NULL, gnm_cell_region_new (NULL));
-
-			stf_dialog_result_attach_formats_to_cr (dialogresult, cr);
+			if (cr != NULL) {
+				stf_dialog_result_attach_formats_to_cr (dialogresult, cr);
+			} else
+				cr = gnm_cell_region_new (NULL);
 
 			stf_dialog_result_free (dialogresult);
 		} else
@@ -1098,9 +1099,8 @@ x_clipboard_get_cb (GtkClipboard *gclipboard,
 		// We implicitly registered this target when calling
 		// gtk_clipboard_set_can_store. We're supposed to ignore it.
 	} else if (info == INFO_GENERIC_TEXT) {
-		Workbook *wb = clipboard->origin_sheet->workbook;
 		GString *res = cellregion_to_string (clipboard,
-			TRUE, workbook_date_conv (wb));
+			TRUE, clipboard->date_conv);
 		if (res != NULL) {
 			if (debug_clipboard)
 				g_message ("clipboard text of %d bytes",

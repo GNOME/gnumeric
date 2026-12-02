@@ -103,19 +103,53 @@ gnm_soc_finalize (GObject *obj)
 	parent_klass->finalize (obj);
 }
 
+static void
+cb_component_size_changed (GocItem *item, GtkAllocation *allocation)
+{
+	goc_item_set (item, "x", 0., "y", 0.,
+		      "width", allocation->width,
+		      "height", allocation->height,
+		      NULL);
+	goc_item_show (item);
+}
+
 static SheetObjectView *
 gnm_soc_new_view (SheetObject *so, SheetObjectViewContainer *container)
 {
-	GnmPane *pane = GNM_PANE (container);
 	SheetObjectComponent *soc = GNM_SO_COMPONENT (so);
-	GocItem *view = goc_item_new (pane->object_views,
-		so_component_goc_view_get_type (),
-		NULL);
-	goc_item_hide (goc_item_new (GOC_GROUP (view),
-		      GOC_TYPE_COMPONENT,
-		      "object", soc->component,
-		      NULL));
-	return gnm_pane_object_register (so, view, TRUE);
+	GocItem *view;
+
+	if (GNM_IS_PANE (container)) {
+		GnmPane *pane = GNM_PANE (container);
+		view = goc_item_new (pane->object_views,
+			so_component_goc_view_get_type (),
+			NULL);
+		goc_item_hide (goc_item_new (GOC_GROUP (view),
+			      GOC_TYPE_COMPONENT,
+			      "object", soc->component,
+			      NULL));
+		return gnm_pane_object_register (so, view, TRUE);
+	} else {
+		GtkAllocation alloc;
+		GocCanvas *canvas = GOC_CANVAS (container);
+		GocItem *item;
+
+		view = goc_item_new (goc_canvas_get_root (canvas),
+			so_component_goc_view_get_type (),
+			NULL);
+		item = goc_item_new (GOC_GROUP (view),
+			      GOC_TYPE_COMPONENT,
+			      "object", soc->component,
+			      NULL);
+
+		alloc.width = goc_canvas_get_width (canvas);
+		alloc.height = goc_canvas_get_height (canvas);
+		cb_component_size_changed (item, &alloc);
+		g_signal_connect_object (canvas, "size_allocate",
+					 G_CALLBACK (cb_component_size_changed),
+					 item, G_CONNECT_SWAPPED);
+		return (SheetObjectView *) view;
+	}
 }
 
 static GtkTargetList *
@@ -200,18 +234,24 @@ soc_cb_save_as (SheetObject *so, SheetControl *sc)
 	if (gtk_dialog_run (GTK_DIALOG (dlg)) == GTK_RESPONSE_ACCEPT) {
 		char *uri = gtk_file_chooser_get_uri (GTK_FILE_CHOOSER (dlg));
 		GError *err = NULL;
-		GsfOutput *output = gsf_output_gio_new_for_uri (uri, &err);
-		if (err != NULL)
-			go_cmd_context_error (GO_CMD_CONTEXT (wbcg), err);
-		else {
-			guint8 *buf;
-			int length;
+		GsfOutput *output = uri
+			? gsf_output_gio_new_for_uri (uri, &err)
+			: NULL;
+		if (output == NULL) {
+			if (err != NULL)
+				go_cmd_context_error (GO_CMD_CONTEXT (wbcg), err);
+		} else {
+			guint8 *buf = NULL;
+			int length = 0;
 			gpointer user_data = NULL;
 			void (*clearfunc) (gpointer) = NULL;
-			go_component_get_data (soc->component, (gpointer) &buf, &length, &clearfunc, &user_data);
-			gsf_output_write (output, length, buf);
-			if (clearfunc)
-				clearfunc ((user_data)? user_data: buf);
+
+			if (go_component_get_data (soc->component, (gpointer) &buf,
+						   &length, &clearfunc, &user_data)) {
+				gsf_output_write (output, length, buf);
+				if (clearfunc)
+					clearfunc ((user_data)? user_data: buf);
+			}
 			gsf_output_close (output);
 			g_object_unref (output);
 		}
@@ -246,8 +286,11 @@ soc_cb_save_as_image (SheetObject *so, SheetControl *sc)
 	if (!uri)
 		goto out;
 	output = go_file_create (uri, &err);
-	if (!output)
+	if (!output) {
+		if (err != NULL)
+			go_cmd_context_error (GO_CMD_CONTEXT (wbcg), err);
 		goto out;
+	}
 	format_info = go_image_get_format_info (selected_format);
 	sheet_object_write_image (so, format_info->name, resolution, output, &err);
 	g_object_unref (output);
@@ -282,11 +325,19 @@ gnm_soc_write_object (SheetObject const *so, char const *format,
 		      GnmConventions const *convs)
 {
 	SheetObjectComponent *soc = GNM_SO_COMPONENT (so);
-	guint8 *buf;
-	int length;
+	guint8 *buf = NULL;
+	int length = 0;
 	gpointer user_data = NULL;
 	void (*clearfunc) (gpointer) = NULL;
-	go_component_get_data (soc->component, (gpointer) &buf, &length, &clearfunc, &user_data);
+
+	if (!go_component_get_data (soc->component, (gpointer) &buf, &length,
+				    &clearfunc, &user_data)) {
+		if (err != NULL && *err == NULL)
+			*err = g_error_new (gsf_output_error_id (), 0,
+					    _("Component has no data"));
+		return;
+	}
+
 	gsf_output_write (output, length, buf);
 	if (clearfunc)
 		clearfunc ((user_data)? user_data: buf);

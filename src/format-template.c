@@ -472,8 +472,9 @@ sax_style_handler (GsfXMLIn *xin, GnmStyle *style, gpointer user)
 {
 	GnmFT *ft = (GnmFT *)xin->user_state;
 	GnmFTMember *member = ft->members->data;
-	gnm_style_ref (style);
-	member->mstyle = style;
+	if (member->mstyle != NULL)
+		gnm_style_unref (member->mstyle);
+	member->mstyle = gnm_style_ref (style);
 }
 
 static gboolean
@@ -777,8 +778,10 @@ gnm_auto_fmt_filter_edges (GnmFT const *origft)
 	GnmFT *ft = gnm_ft_clone (origft);
 	gboolean is_edge, l = FALSE, r = FALSE, t = FALSE, b = FALSE;
 
-	for (ptr = ft->members; ptr != NULL ; ptr = ptr->next) {
+	for (ptr = ft->members; ptr != NULL ; /* no inc here */) {
 		GnmFTMember *member = ptr->data;
+		ptr = ptr->next;
+
 		if (member->direction != FREQ_DIRECTION_NONE)
 			continue;
 

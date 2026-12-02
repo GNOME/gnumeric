@@ -1050,7 +1050,7 @@ expr_name_set_pos (GnmNamedExpr *nexpr, GnmParsePos const *pp, char **why)
 			const char *fmt = pp->sheet
 				? _("'%s' is already defined in sheet")
 				: _("'%s' is already defined in workbook");
-			*why = g_strdup_printf (fmt, nexpr->name);
+			*why = g_strdup_printf (fmt, nexpr->name->str);
 		}
 		return TRUE;
 	}

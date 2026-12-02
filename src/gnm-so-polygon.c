@@ -258,7 +258,6 @@ gnm_so_polygon_copy (SheetObject *dst, SheetObject const *src)
 	while (i-- > 0)
 		g_array_index (new_sop->points, double, i) =
 			g_array_index (sop->points, double, i);
-	gnm_so_polygon_parent_class->copy (dst, src);
 }
 
 static void

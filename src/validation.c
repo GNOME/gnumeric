@@ -632,8 +632,11 @@ gnm_validation_eval (WorkbookControl *wbc, GnmStyle const *mstyle,
 			GnmValue *list = gnm_expr_top_eval
 				(texpr, &ep,
 				 GNM_EXPR_EVAL_PERMIT_NON_SCALAR | GNM_EXPR_EVAL_PERMIT_EMPTY);
-			GnmValue *res = value_area_foreach (list, &ep, CELL_ITER_IGNORE_BLANK,
-				 (GnmValueIterFunc) cb_validate_custom, val);
+			/* An empty list source contains no value to match.  */
+			GnmValue *res = (list != NULL)
+				? value_area_foreach (list, &ep, CELL_ITER_IGNORE_BLANK,
+						      (GnmValueIterFunc) cb_validate_custom, val)
+				: NULL;
 			value_release (list);
 			if (res == NULL) {
 				GnmParsePos pp;

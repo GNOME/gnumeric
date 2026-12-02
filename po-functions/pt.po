@@ -5861,7 +5861,7 @@ msgstr "x: valor"
 
 #: ../plugins/fn-math/functions.c:313
 msgid "wolfram:Gudermannian.html"
-msgstr "wolfram: Gudermannian.html"
+msgstr "wolfram:Gudermannian.html"
 
 #: ../plugins/fn-math/functions.c:314
 msgid "wiki:en:Gudermannian_function"
@@ -6642,7 +6642,7 @@ msgstr "xn: n-ésimo número"
 
 #: ../plugins/fn-math/functions.c:1717
 msgid "wiki:en:Multinomial_theorem"
-msgstr "wiki:pt_Teorema_multinomial"
+msgstr "wiki:pt:Teorema_multinomial"
 
 #: ../plugins/fn-math/functions.c:1735
 msgid "G_PRODUCT:product of all the values and cells referenced"

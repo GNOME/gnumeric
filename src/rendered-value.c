@@ -132,6 +132,7 @@ gnm_rendered_value_remeasure (GnmRenderedValue *rv)
 		pango_layout_context_changed (rv->layout);
 
 		rrv->linecount = pango_layout_get_line_count (rv->layout);
+		g_free (rrv->lines);
 		rrv->lines = g_new (struct GnmRenderedRotatedValueInfo, rrv->linecount);
 		pango_layout_get_size (rv->layout, &lwidth, NULL);
 

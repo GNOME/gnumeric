@@ -265,7 +265,6 @@ gnumeric_table (GnmFuncEvalInfo *ei, int argc, GnmExprConstPtr const *argv)
 		}
 
 		for (y = rows ; y-- > 0 ; ) {
-			g_signal_emit_by_name (gnm_app_get_app (), "recalc-finished");
 			y_iter = sheet_cell_get (ep->sheet,
 				ep->eval.col-1, y + ep->eval.row);
 			if (NULL == y_iter)

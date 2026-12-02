@@ -228,6 +228,7 @@ ssindex (char const *file, GOIOContext *ioc)
 
 	gsf_xml_out_end_element (state.output); /* </gnumeric> */
 	gsf_output_close (gsf_stdout);
+	g_object_unref (state.output);
 	g_object_unref (gsf_stdout);
 
 	g_object_unref (wb);

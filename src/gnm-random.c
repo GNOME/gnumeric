@@ -277,7 +277,8 @@ mt_setup_win32 (void)
 		res = TRUE;
 	}
 
-	FreeLibrary (hmod);
+	/* No FreeLibrary here: hmod came from GetModuleHandle, which did
+	 * not take a reference, so we must not drop one.  */
 
 	return res;
 }
@@ -1037,7 +1038,7 @@ gnm_random_logarithmic (gnm_float p)
 {
 	gnm_float c, v;
 
-	if (p <= 0 || p >= 1)
+	if (gnm_isnan (p) || p <= 0 || p >= 1)
 		return gnm_nan;
 
 	c = gnm_log1p (-p);

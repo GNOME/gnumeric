@@ -869,7 +869,6 @@ parse_property_based_options (GnmAnalysisTool *atool, GHashTable *args)
 			GEnumClass *eclass = G_ENUM_CLASS (g_type_class_ref (spec->value_type));
 			GEnumValue *ev = g_enum_get_value_by_nick (eclass, arg);
 			int i;
-			g_type_class_unref (eclass);
 			if (ev)
 				i = ev->value;
 			else if (g_ascii_isdigit (*arg)) {
@@ -877,9 +876,11 @@ parse_property_based_options (GnmAnalysisTool *atool, GHashTable *args)
 			} else {
 				g_printerr ("Cannot parse \"%s\" as value for \"%s\"\n",
 					    arg, spec->name);
+				g_type_class_unref (eclass);
 				err = TRUE;
 				break;
 			}
+			g_type_class_unref (eclass);
 			g_object_set (atool, spec->name, i, NULL);
 		} else {
 			// A type we don't handle

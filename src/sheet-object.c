@@ -1607,6 +1607,16 @@ sheet_object_set_anchor_mode (SheetObject *so, GnmSOAnchorMode const *mode)
 
 	if (so->anchor.mode == *mode)
 		return;
+
+	if (so->sheet == NULL) {
+		/*
+		 * Detached object: there is no sheet to translate the
+		 * position through, so just switch the mode.
+		 */
+		so->anchor.mode = *mode;
+		return;
+	}
+
 	sheet_object_anchor_to_pts (&so->anchor, so->sheet, pts);
 	so->anchor.mode = *mode;
 	sheet_object_pts_to_anchor (&so->anchor, so->sheet, pts);

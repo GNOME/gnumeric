@@ -536,7 +536,7 @@ gnm_conf_shutdown (void)
  * gnm_conf_set_persistence:
  * @persist: whether to save changes
  *
- * If @persist is %TRUE, then changes from this point on will not be saved.
+ * If @persist is %FALSE, then changes from this point on will not be saved.
  */
 void
 gnm_conf_set_persistence (gboolean persist)

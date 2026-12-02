@@ -173,6 +173,19 @@ compare_terminator (char const *s, GnmStfParseOptions *parseoptions)
 	return 0;
 }
 
+/* Advance one character without g_utf8_next_char()'s table-driven step:
+ * skip the lead byte, then any continuation bytes.  A NUL -- or any
+ * other non-continuation byte -- ends the walk, so we never run past
+ * the end of a NUL-terminated buffer on truncated UTF-8.  */
+static char const *
+stf_next_char (char const *p)
+{
+	p++;
+	while ((*p & 0xc0) == 0x80)
+		p++;
+	return p;
+}
+
 
 /*******************************************************************************************************
  * STF PARSE OPTIONS : StfParseOptions related
@@ -1017,7 +1030,7 @@ stf_parse_lines (GnmStfParseOptions *parseoptions,
 				data += termlen;
 				break;
 			} else
-				data = g_utf8_next_char (data);
+				data = stf_next_char (data);
 		}
 
 		g_ptr_array_add (pl->lines, line);
@@ -1051,7 +1064,7 @@ stf_parse_find_line (GnmStfParseOptions *parseoptions,
 		} else if (*data == 0) {
 			return data;
 		} else {
-			data = g_utf8_next_char (data);
+			data = stf_next_char (data);
 		}
 	}
 	return data;
@@ -1112,7 +1125,7 @@ stf_parse_options_fixed_autodiscover (GnmStfParseOptions *parseoptions,
 			}
 
 			position++;
-			iterator = g_utf8_next_char (iterator);
+			iterator = stf_next_char (iterator);
 		}
 
 		if (position > max_line_length)
@@ -1220,7 +1233,7 @@ stf_parse_options_fixed_autodiscover (GnmStfParseOptions *parseoptions,
 						}
 					}
 
-					iterator = g_utf8_next_char (iterator);
+					iterator = stf_next_char (iterator);
 					pos++;
 				}
 
@@ -1271,7 +1284,7 @@ stf_parse_options_fixed_autodiscover (GnmStfParseOptions *parseoptions,
 							only_spaces = FALSE;
 					}
 
-					iterator = g_utf8_next_char (iterator);
+					iterator = stf_next_char (iterator);
 					pos++;
 				}
 

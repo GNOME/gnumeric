@@ -1304,7 +1304,12 @@ gnm_cell_copy_new (GnmCellRegion *cr, int col_offset, int row_offset)
 			(GDestroyNotify) gnm_cell_copy_free,
 			NULL);
 
-	g_hash_table_insert (cr->cell_content, res, res);
+	/*
+	 * Replace, not insert: res is both key and value here, so on a
+	 * duplicate offset g_hash_table_insert would free res (as the new
+	 * key) and leave the stored value dangling.
+	 */
+	g_hash_table_replace (cr->cell_content, res, res);
 
 	return res;
 }

@@ -91,7 +91,7 @@
  * dbeta:
  * @x: observation
  * @a: the first shape parameter of the distribution
- * @b: the second scale parameter of the distribution
+ * @b: the second shape parameter of the distribution
  * @give_log: if %TRUE, log of the result will be returned instead
  *
  * Returns: density of the beta distribution.
@@ -101,7 +101,7 @@
  * pbeta:
  * @x: observation
  * @a: the first shape parameter of the distribution
- * @b: the second scale parameter of the distribution
+ * @b: the second shape parameter of the distribution
  * @lower_tail: if %TRUE, the lower tail of the distribution is considered.
  * @log_p: if %TRUE, log of the result will be returned instead
  *
@@ -112,7 +112,7 @@
  * qbeta:
  * @p: probability
  * @a: the first shape parameter of the distribution
- * @b: the second scale parameter of the distribution
+ * @b: the second shape parameter of the distribution
  * @lower_tail: if %TRUE, the lower tail of the distribution is considered.
  * @log_p: if %TRUE, @p is given as log probability
  *
@@ -158,7 +158,7 @@
  * df:
  * @x: observation
  * @n1: the first number of degrees of freedom of the distribution
- * @n2: the first number of degrees of freedom of the distribution
+ * @n2: the second number of degrees of freedom of the distribution
  * @give_log: if %TRUE, log of the result will be returned instead
  *
  * Returns: density of the F distribution.
@@ -168,7 +168,7 @@
  * pf:
  * @x: observation
  * @n1: the first number of degrees of freedom of the distribution
- * @n2: the first number of degrees of freedom of the distribution
+ * @n2: the second number of degrees of freedom of the distribution
  * @lower_tail: if %TRUE, the lower tail of the distribution is considered.
  * @log_p: if %TRUE, log of the result will be returned instead
  *
@@ -179,7 +179,7 @@
  * qf:
  * @p: probability
  * @n1: the first number of degrees of freedom of the distribution
- * @n2: the first number of degrees of freedom of the distribution
+ * @n2: the second number of degrees of freedom of the distribution
  * @lower_tail: if %TRUE, the lower tail of the distribution is considered.
  * @log_p: if %TRUE, @p is given as log probability
  *
@@ -390,7 +390,7 @@
 /**
  * dnbinom:
  * @x: observation
- * @n: the number of trials
+ * @n: the number of successes
  * @psuc: the probability of success in each trial
  * @give_log: if %TRUE, log of the result will be returned instead
  *
@@ -400,7 +400,7 @@
 /**
  * pnbinom:
  * @x: observation
- * @n: the number of trials
+ * @n: the number of successes
  * @psuc: the probability of success in each trial
  * @lower_tail: if %TRUE, the lower tail of the distribution is considered.
  * @log_p: if %TRUE, log of the result will be returned instead
@@ -411,7 +411,7 @@
 /**
  * qnbinom:
  * @p: probability
- * @n: the number of trials
+ * @n: the number of successes
  * @psuc: the probability of success in each trial
  * @lower_tail: if %TRUE, the lower tail of the distribution is considered.
  * @log_p: if %TRUE, @p is given as log probability

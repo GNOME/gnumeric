@@ -750,6 +750,7 @@ gnm_style_dup (GnmStyle const *src)
 	if ((new_style->pango_attrs = src->pango_attrs)) {
 		pango_attr_list_ref (new_style->pango_attrs);
 		new_style->pango_attrs_zoom = src->pango_attrs_zoom;
+		new_style->pango_attrs_height = src->pango_attrs_height;
 	}
 
 	if (src->font) {
@@ -1181,7 +1182,7 @@ gnm_style_equal_elem (GnmStyle const *a, GnmStyle const *b, GnmStyleElement e)
 #define CMP_TRY_NUMBER_RAW(a_,b_)		\
   do {						\
     if ((a_) < (b_)) return -1;			\
-    if ((a_) > (b_)) return -1;			\
+    if ((a_) > (b_)) return 1;			\
   } while (0)
 
 #define CMP_TRY_NUMBER(e_,f_)			\
@@ -1892,6 +1893,7 @@ gnm_style_set_format (GnmStyle *style, GOFormat const *fmt)
 	elem_clear_contents (style, MSTYLE_FORMAT);
 	elem_set (style, MSTYLE_FORMAT);
 	style->format = fmt;
+	gnm_style_clear_pango (style);
 }
 
 /**
@@ -2479,7 +2481,7 @@ add_attr (PangoAttrList *attrs, PangoAttribute *attr)
 }
 
 /**
- * gnm_style_generate_attrs:
+ * gnm_style_get_pango_attrs:
  * @style: style to query
  * @context: the context for the attributes
  * @zoom: zoom level

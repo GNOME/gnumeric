@@ -69,6 +69,8 @@ cmd_slicer_refresh_redo (GnmCommand *cmd, WorkbookControl *wbc)
 	CmdSlicerRefresh *me = CMD_SLICER_REFRESH (cmd);
 	GnmRange const *new_size = gnm_sheet_slicer_get_range (me->slicer);
 
+	if (me->orig_content != NULL)
+		cellregion_unref (me->orig_content);
 	me->orig_size	 = *gnm_sheet_slicer_get_range (me->slicer);
 	me->orig_content = clipboard_copy_range (me->cmd.sheet, &me->orig_size);
 

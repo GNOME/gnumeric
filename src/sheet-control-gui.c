@@ -1589,10 +1589,10 @@ sheet_object_key_pressed (G_GNUC_UNUSED GtkWidget *w, GdkEventKey *event, SheetC
 	case GDK_KEY_Page_Up:
 		if ((event->state & GDK_CONTROL_MASK) != 0){
 			if ((event->state & GDK_SHIFT_MASK) != 0){
-				WorkbookSheetState * old_state = workbook_sheet_state_new (wb);
 				int old_pos = sheet->index_in_wb;
 
 				if (old_pos > 0){
+					WorkbookSheetState * old_state = workbook_sheet_state_new (wb);
 					workbook_sheet_move (sheet, -1);
 					cmd_reorganize_sheets (wbc, old_state, sheet);
 				}
@@ -1607,11 +1607,11 @@ sheet_object_key_pressed (G_GNUC_UNUSED GtkWidget *w, GdkEventKey *event, SheetC
 
 		if ((event->state & GDK_CONTROL_MASK) != 0){
 			if ((event->state & GDK_SHIFT_MASK) != 0){
-				WorkbookSheetState * old_state = workbook_sheet_state_new (wb);
 				int num_sheets = workbook_sheet_count (wb);
 				gint old_pos = sheet->index_in_wb;
 
 				if (old_pos < num_sheets - 1){
+					WorkbookSheetState * old_state = workbook_sheet_state_new (wb);
 					workbook_sheet_move (sheet, 1);
 					cmd_reorganize_sheets (wbc, old_state, sheet);
 				}
@@ -3043,6 +3043,8 @@ scg_objects_drag_commit (SheetControlGUI *scg, int drag_type,
 		*predo = redo;
 		if (undo_title)
 			*undo_title = text;
+		else
+			g_free (text);
 	} else {
 		cmd_generic (GNM_WBC (scg_wbcg (scg)),
 			     text, undo, redo);
@@ -3279,7 +3281,8 @@ scg_comment_display (SheetControlGUI *scg, GnmComment *cc,
 			if (font_colour_set) {
 				/* Imported comments may have a font colour set. */
 				/* If that is the case, we set a background colour. */
-				guint length = strlen (comment_text);
+				guint length = (comment_text != NULL)
+					? strlen (comment_text) : 0;
 				PangoAttribute *attr = pango_attr_foreground_new (0,0,0);
 				attr->start_index = 0;
 				attr->end_index = length;
@@ -3292,6 +3295,8 @@ scg_comment_display (SheetControlGUI *scg, GnmComment *cc,
 			gtk_label_set_attributes (GTK_LABEL (label), comment_markup);
 		}
 		g_free (comment_text);
+		if (comment_markup)
+			pango_attr_list_unref (comment_markup);
 		gtk_widget_set_halign (label, GTK_ALIGN_START);
 		gtk_box_pack_start (GTK_BOX (box), label, TRUE, TRUE, 0);
 
@@ -4137,6 +4142,7 @@ scg_drag_receive_spreadsheet (SheetControlGUI *scg, const gchar *uri)
 
 	} else
 		go_cmd_context_error (GO_CMD_CONTEXT (ioc), err);
+	g_clear_object (&input);
 
 	if (go_io_error_occurred (ioc) ||
 	    go_io_warning_occurred (ioc)) {

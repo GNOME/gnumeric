@@ -1050,6 +1050,7 @@ format_match_decimal_number_with_locale (char const *text, GOFormatFamily *famil
 
 	g_return_val_if_fail (curr != NULL, NULL);
 	g_return_val_if_fail (decimal != NULL, NULL);
+	g_return_val_if_fail (decimal->len > 0, NULL);
 
 	// If thousands separator is a single whitespace character, treat
 	// any whitespace character as such.

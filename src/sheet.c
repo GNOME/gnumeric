@@ -4327,6 +4327,7 @@ sheet_colrow_foreach (Sheet const *sheet,
 	int sub, inner_last, i;
 
 	g_return_val_if_fail (IS_SHEET (sheet), TRUE);
+	g_return_val_if_fail (first >= 0, TRUE);
 
 	if (last == -1)
 		last = colrow_max (is_cols, sheet) - 1;

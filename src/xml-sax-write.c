@@ -1541,7 +1541,17 @@ gnm_xml_file_save_full (G_GNUC_UNUSED GOFileSaver const *fs,
 	WorkbookView *wb_view = GNM_WORKBOOK_VIEW (view);
 
 	if (compress) {
-		gzout  = gsf_output_gzip_new (output, NULL);
+		GError *err = NULL;
+		gzout = gsf_output_gzip_new (output, &err);
+		if (gzout == NULL) {
+			if (!gsf_output_error (output))
+				gsf_output_set_error (output, 0, "%s",
+						      err != NULL
+						      ? err->message
+						      : _("Failed to initialize compression"));
+			g_clear_error (&err);
+			return;
+		}
 		output = gzout;
 	}
 

@@ -460,6 +460,9 @@ wbcg_edit_finish (WBCGtk *wbcg, WBCEditResult result,
 					g_free (tmp);
 			}
 
+			if (texpr_test != NULL)
+				parse_error_free (&perr);
+
 			if (texpr_test == NULL && perr.err != NULL) {
 				ValidationStatus reedit;
 

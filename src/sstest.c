@@ -15,9 +15,12 @@
 #include <parse-util.h>
 #include <expr-name.h>
 #include <expr.h>
+#include <complete-sheet.h>
 #include <search.h>
 #include <sheet.h>
 #include <cell.h>
+#include <mstyle.h>
+#include <gnm-format.h>
 #include <value.h>
 #include <func.h>
 #include <ranges.h>
@@ -148,8 +151,12 @@ dump_externals (GPtrArray *defs, FILE *out)
 				if (g_str_has_prefix (s, "wiki:")) {
 					char *lang, *page;
 					lang = split_at_colon (s + 5, &page);
-					fprintf (out, "<!--#set var=\"wiki_lang\" value=\"%s\" -->", lang);
-					fprintf (out, "<!--#set var=\"wiki\" value=\"%s\" -->", page);
+					if (page != NULL) {
+						fprintf (out, "<!--#set var=\"wiki_lang\" value=\"%s\" -->", lang);
+						fprintf (out, "<!--#set var=\"wiki\" value=\"%s\" -->", page);
+					} else
+						g_printerr ("Malformed wiki external reference for %s: %s\n",
+							    fd->name, s);
 					g_free (lang);
 				}
 				break;
@@ -899,6 +906,389 @@ test_insert_delete (void)
 
 /* ------------------------------------------------------------------------- */
 
+/* Regression: moving a name to a scope that already has a namesake must
+ * report an error message that mentions the name, both for the sheet
+ * and the workbook scope.  Broke when the GOString itself, not its
+ * ->str member, was passed to g_strdup_printf's %s.  */
+static void
+regression_name_rescope_message (void)
+{
+	Workbook *wb;
+	Sheet *sheet;
+	GnmParsePos pp_wb, pp_sheet;
+	GnmExprTop const *texpr;
+	GnmNamedExpr *nexpr;
+	char *why;
+
+	wb = workbook_new ();
+	sheet = workbook_sheet_add (wb, -1,
+				    GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
+
+	parse_pos_init (&pp_wb, wb, NULL, 0, 0);
+	parse_pos_init_sheet (&pp_sheet, sheet);
+
+	/*
+	 * The same name in sheet and workbook scope.  This mirrors what
+	 * cmd_rescope_name_redo (commands.c) does when a name is moved
+	 * to a scope that already has a name by that name.
+	 */
+	texpr = gnm_expr_parse_str ("1", &pp_wb, GNM_EXPR_PARSE_DEFAULT,
+				    gnm_conventions_default, NULL);
+	g_assert (texpr != NULL);
+	nexpr = expr_name_add (&pp_sheet, "RegTest", texpr, NULL, NULL);
+	g_assert (nexpr != NULL);
+
+	texpr = gnm_expr_parse_str ("1", &pp_wb, GNM_EXPR_PARSE_DEFAULT,
+				    gnm_conventions_default, NULL);
+	g_assert (texpr != NULL);
+	g_assert (expr_name_add (&pp_wb, "RegTest", texpr, NULL, NULL) != NULL);
+
+	/* Moving the sheet-local name to workbook scope must fail and
+	 * the message must mention the name.  */
+	why = NULL;
+	g_assert (expr_name_set_pos (nexpr, &pp_wb, &why));
+	g_assert (why != NULL);
+	g_assert (strstr (why, "RegTest") != NULL);
+	g_free (why);
+
+	/* And the other direction, which uses the "in sheet" message.  */
+	nexpr = expr_name_lookup (&pp_wb, "RegTest");
+	g_assert (nexpr != NULL);
+	why = NULL;
+	g_assert (expr_name_set_pos (nexpr, &pp_sheet, &why));
+	g_assert (why != NULL);
+	g_assert (strstr (why, "RegTest") != NULL);
+	g_free (why);
+
+	g_object_unref (wb);
+}
+
+static void
+capture_complete_match (G_GNUC_UNUSED GnmComplete *complete,
+			char const *text, char **out)
+{
+	g_free (*out);
+	*out = g_strdup (text);
+}
+
+/* Regression: the completion search must continue where it left off; a
+ * scan of SEARCH_STEPS cells without a match must not restart at the
+ * entry row.  Broke when g_str_has_prefix's arguments were swapped
+ * without current_text ever being updated, making the reset test true
+ * for all non-empty text.  */
+static void
+regression_complete_search_advance (void)
+{
+	const int col = 1;
+	const int row = 200;
+	const char *search = "RegressionTest";
+	Workbook *wb;
+	Sheet *sheet;
+	GnmComplete *complete;
+	GnmCompleteClass *klass;
+	char *got = NULL;
+	int i;
+
+	wb = workbook_new ();
+	sheet = workbook_sheet_add (wb, -1,
+				    GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
+
+	/* SEARCH_STEPS non-matching cells immediately above the entry.  */
+	for (i = 1; i <= 50; i++)
+		gnm_cell_set_text (sheet_cell_fetch (sheet, col, row - i),
+				   "zzz");
+	/* The match sits just above that.  */
+	gnm_cell_set_text (sheet_cell_fetch (sheet, col, row - 51), search);
+
+	complete = gnm_complete_sheet_new (sheet, col, row);
+	g_signal_connect (complete, "notify-match",
+			  G_CALLBACK (capture_complete_match), &got);
+	gnm_complete_start (complete, search);
+
+	klass = GNM_COMPLETE_CLASS (G_OBJECT_GET_CLASS (complete));
+	g_assert (klass->search_iteration != NULL);
+
+	/* First batch uses up its step budget without a match...  */
+	g_assert (klass->search_iteration (complete));
+	/* ...the next one must continue where it left off.  */
+	g_assert (!klass->search_iteration (complete));
+	g_assert (got != NULL);
+	g_assert_cmpstr (got, ==, search);
+
+	g_free (got);
+	g_object_unref (complete);
+	g_object_unref (wb);
+}
+
+/* Regression: gnm_style_cmp must be antisymmetric.  CMP_TRY_NUMBER_RAW
+ * used to return -1 for both "less than" and "greater than", so a style
+ * compared against a smaller one was reported as smaller itself.  */
+static void
+regression_style_cmp_order (void)
+{
+	GnmStyle *a = gnm_style_new ();
+	GnmStyle *b = gnm_style_new ();
+
+	gnm_style_set_rotation (a, 30);
+	gnm_style_set_rotation (b, 60);
+
+	g_assert_cmpint (gnm_style_cmp (a, b), <, 0);
+	g_assert_cmpint (gnm_style_cmp (b, a), >, 0);
+	g_assert_cmpint (gnm_style_cmp (b, a) + gnm_style_cmp (a, b), ==, 0);
+
+	gnm_style_unref (a);
+	gnm_style_unref (b);
+}
+
+/* Regression: searching for a negative number must be able to match it.
+ * The low/high window used add/sub epsilon swapped for negative values,
+ * making the interval empty and the match predicate unsatisfiable.  */
+static void
+regression_search_negative_number (void)
+{
+	Workbook *wb;
+	Sheet *sheet;
+	GnmSearchReplace *sr;
+	GnmEvalPos ep;
+	GnmSearchReplaceCellResult res;
+	char *err;
+
+	wb = workbook_new ();
+	sheet = workbook_sheet_add (wb, -1,
+				    GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
+	set_cell (sheet, "B2", "-3.5");
+	set_cell (sheet, "C2", "3.5");
+
+	sr = g_object_new (GNM_SEARCH_REPLACE_TYPE,
+			   "search-text", "-3.5",
+			   "is-number", TRUE,
+			   "scope", GNM_SRS_SHEET,
+			   "sheet", sheet,
+			   NULL);
+	err = gnm_search_replace_verify (sr, FALSE);
+	g_assert (err == NULL);
+	g_free (err);
+
+	eval_pos_init (&ep, sheet, 1, 1);
+	g_assert (gnm_search_replace_cell (sr, &ep, FALSE, &res));
+
+	/* Positive control: the window works for positive values too.  */
+	g_object_set (sr, "search-text", "3.5", NULL);
+	err = gnm_search_replace_verify (sr, FALSE);
+	g_assert (err == NULL);
+	g_free (err);
+
+	eval_pos_init (&ep, sheet, 2, 1);
+	g_assert (gnm_search_replace_cell (sr, &ep, FALSE, &res));
+
+	g_object_unref (sr);
+	g_object_unref (wb);
+}
+
+/* Regression: the import flags were not bit values (NULL_INVALID was 0),
+ * so the NULL_INVALID reset was dead and invalid formats came back as
+ * invalid GOFormat objects instead of NULL.  */
+static void
+regression_format_import_flags (void)
+{
+	GOFormat *fmt;
+
+	/* "[" is invalid, and patch-up does not help.  */
+	fmt = gnm_format_import ("[", GNM_FORMAT_IMPORT_NULL_INVALID);
+	g_assert (fmt == NULL);
+
+	fmt = gnm_format_import ("[",
+				 GNM_FORMAT_IMPORT_NULL_INVALID |
+				 GNM_FORMAT_IMPORT_PATCHUP_INCOMPLETE);
+	g_assert (fmt == NULL);
+
+	/* Without NULL_INVALID the invalid format is still returned.  */
+	fmt = gnm_format_import ("[", GNM_FORMAT_IMPORT_PATCHUP_INCOMPLETE);
+	g_assert (fmt != NULL);
+	g_assert (go_format_is_invalid (fmt));
+	go_format_unref (fmt);
+
+	/* Positive control.  */
+	fmt = gnm_format_import ("0.00", GNM_FORMAT_IMPORT_NULL_INVALID);
+	g_assert (fmt != NULL);
+	g_assert (!go_format_is_invalid (fmt));
+	go_format_unref (fmt);
+}
+
+/* Regression: pdhyper's loop condition was ">=" (R's form, restored by
+ * the 2023 re-import), so a zero first term with a zero sum spun for
+ * ever for large x where x-- is a no-op.  This test hangs if the bug
+ * is present.  */
+static void
+regression_hyper_termination (void)
+{
+	gnm_float res;
+
+	/* NB - n + x == 0 exactly here (2^52 - 3*2^52 + 2^53).  */
+	res = phyper (9007199254740992.0,     /* 2^53 */
+		      18014398509481984.0,    /* 2^54 */
+		      4503599627370496.0,     /* 2^52 */
+		      13510798882111488.0,    /* 3*2^52 */
+		      TRUE, FALSE);
+
+	g_assert (gnm_finite (res));
+}
+
+/* Regression: an unterminated &quot;... in decode-ampersands mode made
+ * strstr return NULL, which the lexer then dereferenced.  */
+static void
+regression_parser_missing_quote (void)
+{
+	Workbook *wb;
+	Sheet *sheet;
+	GnmConventions *convs;
+	GnmParsePos pp;
+	GnmParseError perr;
+	GnmExprTop const *texpr;
+
+	wb = workbook_new ();
+	sheet = workbook_sheet_add (wb, -1,
+				    GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
+	parse_pos_init (&pp, wb, sheet, 0, 0);
+
+	convs = gnm_conventions_new ();
+	convs->decode_ampersands = TRUE;
+
+	/* Missing closing quote: must report an error, not crash.  */
+	parse_error_init (&perr);
+	texpr = gnm_expr_parse_str ("&quot;abc", &pp,
+				    GNM_EXPR_PARSE_DEFAULT, convs, &perr);
+	g_assert (texpr == NULL);
+	g_assert (perr.err != NULL);
+	g_assert_cmpint (perr.err->code, ==, PERR_MISSING_CLOSING_QUOTE);
+	parse_error_free (&perr);
+
+	/* Positive control: properly closed, this parses.  */
+	parse_error_init (&perr);
+	texpr = gnm_expr_parse_str ("&quot;abc&quot;", &pp,
+				    GNM_EXPR_PARSE_DEFAULT, convs, &perr);
+	g_assert (texpr != NULL);
+	g_assert (perr.err == NULL);
+	gnm_expr_top_unref (texpr);
+	parse_error_free (&perr);
+
+	g_object_unref (convs);
+	g_object_unref (wb);
+}
+
+/* Regression: the second C of an R1C1 full-column range was parsed
+ * from the ":" instead of the "C", leaving b.col as 0/relative and the
+ * second column unconsumed.  */
+static void
+regression_r1c1_full_col (void)
+{
+	Workbook *wb;
+	Sheet *sheet;
+	GnmParsePos pp;
+	GnmRangeRef ref;
+	char const *start, *end;
+
+	wb = workbook_new ();
+	sheet = workbook_sheet_add (wb, -1,
+				    GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
+	parse_pos_init (&pp, wb, sheet, 0, 0);
+
+	start = "C1:C5";
+	end = rangeref_parse (&ref, start, &pp, gnm_conventions_xls_r1c1);
+	g_assert (end != start);
+	g_assert (*end == '\0');
+	g_assert_cmpint (ref.a.col, ==, 0);
+	g_assert_cmpint (ref.b.col, ==, 4);
+	g_assert_cmpint (ref.b.row, ==, gnm_sheet_get_max_rows (sheet) - 1);
+	g_assert (!ref.a.col_relative && !ref.b.col_relative);
+
+	/* Positive control: the mirrored full-row range.  */
+	start = "R1:R5";
+	end = rangeref_parse (&ref, start, &pp, gnm_conventions_xls_r1c1);
+	g_assert (end != start);
+	g_assert (*end == '\0');
+	g_assert_cmpint (ref.a.row, ==, 0);
+	g_assert_cmpint (ref.b.row, ==, 4);
+	g_assert_cmpint (ref.b.col, ==, gnm_sheet_get_max_cols (sheet) - 1);
+
+	g_object_unref (wb);
+}
+
+/* Regression: the AND/OR/NOT rules did not check the result of
+ * build_logical()/build_not().  Those return NULL when their function
+ * lookup fails (it is documented nullable); the NULL was then handed to
+ * build_exp()/is_signed() for expressions like "=#NOT#1^2" or
+ * "=1 AND 2^3", crashing instead of reporting an error.
+ *
+ * With the functions removed the parser must simply survive; that is
+ * all this test checks.  Removing them cannot be undone, but nothing
+ * else in this program needs them.  */
+static void
+regression_parser_logical_exp (void)
+{
+	static const char *const exprs[] = {
+		"\xc2\xac" "1^2",
+		"1 AND 2^3",
+		"0 OR 1^2"
+	};
+	static const char *const funcs[] = { "NOT", "AND", "OR" };
+	Workbook *wb;
+	Sheet *sheet;
+	GnmParsePos pp;
+	unsigned i;
+
+	/* Make the AND/OR/NOT lookups in the parser fail.  */
+	for (i = 0; i < G_N_ELEMENTS (funcs); i++) {
+		GnmFunc *func = gnm_func_lookup (funcs[i], NULL);
+		g_assert (func != NULL);
+		gnm_func_dispose (func);
+		g_object_unref (func);
+	}
+
+	wb = workbook_new ();
+	sheet = workbook_sheet_add (wb, -1,
+				    GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
+	parse_pos_init (&pp, wb, sheet, 0, 0);
+
+	for (i = 0; i < G_N_ELEMENTS (exprs); i++) {
+		GnmParseError perr;
+		GnmExprTop const *texpr;
+
+		parse_error_init (&perr);
+		texpr = gnm_expr_parse_str (exprs[i], &pp,
+					    GNM_EXPR_PARSE_DEFAULT,
+					    NULL, &perr);
+		/* The bug crashed here; just make sure we survive.  */
+		gnm_expr_top_unref (texpr);
+		parse_error_free (&perr);
+	}
+
+	g_object_unref (wb);
+}
+
+/* Regression tests for specific bugs that have been fixed.  Each block
+ * here should pass with the fix in place and fail with it reverted.  */
+
+static void
+test_regressions (void)
+{
+	const char *test_name = "test_regressions";
+
+	mark_test_start (test_name);
+
+	regression_name_rescope_message ();
+	regression_complete_search_advance ();
+	regression_style_cmp_order ();
+	regression_search_negative_number ();
+	regression_format_import_flags ();
+	regression_hyper_termination ();
+	regression_parser_missing_quote ();
+	regression_r1c1_full_col ();
+	regression_parser_logical_exp ();
+
+	mark_test_end (test_name);
+}
+
 /* ------------------------------------------------------------------------- */
 
 static gboolean
@@ -1089,7 +1479,7 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 			}
 			if (check_xrefs && check_argument_refs (aend + 1, fd)) {
 				g_printerr ("%s: Invalid argument reference, %s, in argument\n",
-					    aend + 1, fd->name);
+					    fd->name, aend + 1);
 				res = 1;
 			}
 			argname = g_strndup (text, aend - text);
@@ -1156,7 +1546,7 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 
 				ref = g_strndup (p, e - p);
 				if (!gnm_func_lookup (ref, NULL)) {
-					g_printerr ("%s: unknown SEEALSO record\reference %s",
+					g_printerr ("%s: unknown SEEALSO record\nreference %s\n",
 						    fd->name, ref);
 					res = 1;
 				}
@@ -2018,16 +2408,22 @@ rand_fractile_test (gnm_float const *vals, int N, int nf,
 	for (i = 1; i < nf - 1; i++) {
 		if (!(fractiles[i] <= fractiles[i + 1])) {
 			g_printerr ("Severe fractile ordering problem.\n");
+			g_free (fractilecount);
+			g_free (expected);
 			return FALSE;
 		}
 
 		if (probs && !(probs[i] <= probs[i + 1])) {
 			g_printerr ("Severe cumulative probabilities ordering problem.\n");
+			g_free (fractilecount);
+			g_free (expected);
 			return FALSE;
 		}
 	}
 	if (probs && (probs[1] < 0 || probs[nf - 1] > 1)) {
 		g_printerr ("Severe cumulative probabilities range problem.\n");
+		g_free (fractilecount);
+		g_free (expected);
 		return FALSE;
 	}
 
@@ -2497,7 +2893,7 @@ test_random_randnorm (int N)
 	const int nf = G_N_ELEMENTS (fractiles);
 
 	expr = g_strdup_printf ("=RANDNORM(%.10" GNM_FORMAT_g ",%.10" GNM_FORMAT_g ")",
-				mean_target, var_target);
+				mean_target, gnm_sqrt (var_target));
 	vals = test_random_normality (N, expr, &mean, &var, &adtest, &cvmtest, &lkstest, &sftest);
 	g_free (expr);
 
@@ -4251,9 +4647,16 @@ test_recalc (GOCmdContext *cc, const char *url)
 {
 	GOIOContext *io_context = go_io_context_new (cc);
 	WorkbookView *wbv = workbook_view_new_from_uri (url, NULL, io_context, NULL);
-	Workbook *wb = wb_view_get_workbook (wbv);
+	Workbook *wb;
 	GPtrArray *cells, *base_values;
 	unsigned ui;
+
+	if (wbv == NULL) {
+		g_object_unref (io_context);
+		return;
+	}
+
+	wb = wb_view_get_workbook (wbv);
 
 	workbook_recalc_all (wb);
 
@@ -4480,6 +4883,7 @@ main (int argc, char const **argv)
 
 	MAYBE_DO ("test_insdel_rowcol_names") test_insdel_rowcol_names ();
 	MAYBE_DO ("test_insert_delete") test_insert_delete ();
+	MAYBE_DO ("test_regressions") test_regressions ();
 	MAYBE_DO ("test_func_help") test_func_help ();
 	MAYBE_DO ("test_nonascii_numbers") test_nonascii_numbers ();
 	MAYBE_DO ("test_stf_parse") test_stf_parse ();

@@ -718,6 +718,7 @@ get_font (void)
 				g_free (s);
 			}
 		}
+		g_object_unref (set);
 	}
 
 	if ((mask & PANGO_FONT_MASK_FAMILY) == 0 || size == 0) {
@@ -4135,8 +4136,13 @@ cb_selection_changed (GtkTreeSelection *selection,
 				gtk_tree_path_free (path);
 			}
 		}
+		/*
+		 * A detached view (goffice's offscreen box unparents the
+		 * widget while scrolling) has no canvas ancestor; update
+		 * the widget state without writing back to the cell.
+		 */
 		sheet_widget_list_base_set_selection
-			(swl, pos, scg_wbc (scanvas->scg));
+			(swl, pos, scanvas != NULL ? scg_wbc (scanvas->scg) : NULL);
 	}
 }
 

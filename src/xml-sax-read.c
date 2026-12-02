@@ -793,10 +793,14 @@ xml_sax_sheet_start (GsfXMLIn *xin, xmlChar const **attrs)
 		state->hide_grid = state->display_outlines =
 		state->outline_symbols_below = state->outline_symbols_right =
 		state->text_is_rtl = state->is_protected = -1;
+	g_free (state->expr_conv_name);
 	state->expr_conv_name = NULL;
 	state->visibility = GNM_SHEET_VISIBILITY_VISIBLE;
+	gnm_color_unref (state->tab_color);
 	state->tab_color = NULL;
+	gnm_color_unref (state->tab_text_color);
 	state->tab_text_color = NULL;
+	gnm_color_unref (state->grid_color);
 	state->grid_color = NULL;
 	state->sheet_zoom = 1.; /* default */
 
@@ -941,8 +945,10 @@ xml_sax_sheet_name (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 		state->expr_conv_name = NULL;
 	}
 	g_object_set (sheet, "visibility", state->visibility, NULL);
+	gnm_color_unref (sheet->tab_color);
 	sheet->tab_color = state->tab_color;
 	state->tab_color = NULL;
+	gnm_color_unref (sheet->tab_text_color);
 	sheet->tab_text_color = state->tab_text_color;
 	state->tab_text_color = NULL;
 	if (state->grid_color) {
@@ -2447,6 +2453,23 @@ xml_sax_cell_content (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 		XML_CHECK2 (y >= 0 &&
 			    y <= gnm_sheet_get_max_rows (sheet) - size_rows,
 			    { go_format_unref (value_fmt); g_free (value_result); });
+		if (cr->cell_content != NULL) {
+			GnmCellPos here;
+			here.col = x;
+			here.row = y;
+			if (g_hash_table_lookup (cr->cell_content, &here) != NULL) {
+				/*
+				 * The first cell at a position wins.  In
+				 * particular this keeps array-element copies
+				 * created from an array corner.
+				 */
+				g_warning ("XML-IO: Duplicate cell at Col=%d Row=%d",
+					   col, row);
+				go_format_unref (value_fmt);
+				g_free (value_result);
+				return;
+			}
+		}
 		cc = gnm_cell_copy_new (cr, x, y);
 		parse_pos_init (&pos, NULL, sheet, col, row);
 	} else {

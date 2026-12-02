@@ -1042,9 +1042,10 @@ cb_set_pdf_option (const char *key, const char *value,
 		g_ptr_array_unref (sheets);
 
 		if (!object_seen) {
-			*err = g_error_new (go_error_invalid (), 0,
-					    _("There is no object with name "
-					      "\'%s\'"), value);
+			if (err != NULL)
+				*err = g_error_new (go_error_invalid (), 0,
+						    _("There is no object with name "
+						      "\'%s\'"), value);
 			return TRUE;
 		}
 
@@ -1059,8 +1060,9 @@ cb_set_pdf_option (const char *key, const char *value,
 		} else for (i = 0; i < workbook_sheet_count (wb); i++) {
 			Sheet *sheet = workbook_sheet_by_index (wb, i);
 			if (print_info_set_paper (sheet->print_info, value)) {
-				*err = g_error_new (go_error_invalid (), 0,
-						    _("Unknown paper size"));
+				if (err != NULL)
+					*err = g_error_new (go_error_invalid (), 0,
+							    _("Unknown paper size"));
 
 				return TRUE;
 			}

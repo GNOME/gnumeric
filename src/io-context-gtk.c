@@ -76,11 +76,11 @@ cb_icg_window_destroyed (GObject *window, GnmIOContextGtk *icg)
 }
 
 static gboolean
-cb_hide_splash (G_GNUC_UNUSED GtkWidget *widget,
+cb_hide_splash (GtkWidget *widget,
 		G_GNUC_UNUSED GdkEventButton *event,
-		GnmIOContextGtk *icg)
+		G_GNUC_UNUSED gpointer user_data)
 {
-	gtk_widget_hide (GTK_WIDGET (icg->window));
+	gtk_widget_hide (widget);
 	return TRUE;
 }
 
@@ -310,7 +310,8 @@ icg_processing_file (GOIOContext *ioc, char const *file)
 				while (p > shown_text && G_IS_DIR_SEPARATOR (p[-1]))
 					p--;
 				if (p > shown_text && shown_text + len - p < maxlen) {
-					p--;
+					/* Back up over a whole character, not a byte. */
+					p = g_utf8_prev_char (p);
 					continue;
 				}
 				p = g_strdup_printf ("...%s", last_p);

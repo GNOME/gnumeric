@@ -346,6 +346,7 @@ gnm_so_path_draw_cairo (SheetObject const *so, cairo_t *cr,
 		PangoFontDescription *desc = pango_font_description_from_string ("Sans 10");
 		PangoRectangle r;
 		pango_layout_set_font_description (pl, desc);
+		pango_font_description_free (desc);
 		pango_layout_set_text (pl, sop->text, -1);
 		pango_layout_set_attributes (pl, sop->markup);
 		pango_layout_set_width (pl, pl_width);
@@ -497,7 +498,6 @@ gnm_so_path_copy (SheetObject *dst, SheetObject const *src)
 		for (i = 0; i < sop->paths->len; i++)
 			g_ptr_array_add (new_sop->paths, go_path_ref (g_ptr_array_index (sop->paths, i)));
 	}
-	gnm_so_path_parent_class->copy (dst, src);
 }
 
 static void

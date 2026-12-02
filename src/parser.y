@@ -208,6 +208,7 @@ report_err (ParserState *state, GError *err,
 	    char const *last, int guesstimate_of_length)
 {
 	if (state->error != NULL) {
+		g_clear_error (&state->error->err);
 		state->error->err    	 = err;
 		state->error->end_char   = last - state->start;
 		state->error->begin_char = state->error->end_char - guesstimate_of_length;
@@ -296,6 +297,9 @@ build_logical (GnmExpr *l, gboolean is_and, GnmExpr *r)
 	if (or_func == NULL)
 		or_func = gnm_func_lookup ("OR", NULL);
 
+	if ((is_and ? and_func : or_func) == NULL)
+		return NULL;
+
 	unregister_allocation (r);
 	unregister_allocation (l);
 	return register_expr_allocation
@@ -311,6 +315,9 @@ build_not (GnmExpr *expr)
 
 	if (not_func == NULL)
 		not_func = gnm_func_lookup ("NOT", NULL);
+	if (not_func == NULL)
+		return NULL;
+
 	unregister_allocation (expr);
 	return register_expr_allocation
 		(gnm_expr_new_funcall1 (not_func, expr));
@@ -319,6 +326,9 @@ build_not (GnmExpr *expr)
 static GnmExpr *
 build_exp (GnmExpr *l, GnmExpr *r)
 {
+	if (!l || !r)
+		return NULL;
+
 	if (is_signed (l)) {
 		/* See bug 115941 */
 		l = build_unary_op (GNM_EXPR_OP_PAREN, l);
@@ -355,7 +365,7 @@ build_array (GSList *cols)
 		return NULL;
 	}
 
-	mx = g_list_length (cols->data);
+	mx = g_slist_length (cols->data);
 	array = value_new_array_empty (mx, g_slist_length (cols));
 
 	y = 0;
@@ -641,8 +651,8 @@ exp:	  CONSTANT 	{ $$ = $1; }
 	| exp '-' exp	{ $$ = build_binop ($1, GNM_EXPR_OP_SUB,	$3); }
 	| exp '*' exp	{ $$ = build_binop ($1, GNM_EXPR_OP_MULT,	$3); }
 	| exp '/' exp	{ $$ = build_binop ($1, GNM_EXPR_OP_DIV,	$3); }
-	| exp tok_RIGHT_EXP exp { $$ = build_exp ($1, $3); }
-	| exp tok_LEFT_EXP  exp { $$ = build_exp ($1, $3); }
+	| exp tok_RIGHT_EXP exp { $$ = build_exp ($1, $3); if ($$ == NULL) { YYERROR; } }
+	| exp tok_LEFT_EXP  exp { $$ = build_exp ($1, $3); if ($$ == NULL) { YYERROR; } }
 	| exp '&' exp	{ $$ = build_binop ($1, GNM_EXPR_OP_CAT,	$3); }
 	| exp '=' exp	{ $$ = build_binop ($1, GNM_EXPR_OP_EQUAL,	$3); }
 	| exp '<' exp	{ $$ = build_binop ($1, GNM_EXPR_OP_LT,		$3); }
@@ -650,8 +660,8 @@ exp:	  CONSTANT 	{ $$ = $1; }
 	| exp tok_GTE exp	{ $$ = build_binop ($1, GNM_EXPR_OP_GTE,	$3); }
 	| exp tok_NE  exp	{ $$ = build_binop ($1, GNM_EXPR_OP_NOT_EQUAL,	$3); }
 	| exp tok_LTE exp	{ $$ = build_binop ($1, GNM_EXPR_OP_LTE,	$3); }
-	| exp tok_AND exp	{ $$ = build_logical ($1, TRUE,	$3); }
-	| exp tok_OR  exp	{ $$ = build_logical ($1, FALSE, $3); }
+	| exp tok_AND exp	{ $$ = build_logical ($1, TRUE,	$3); if ($$ == NULL) { YYERROR; } }
+	| exp tok_OR  exp	{ $$ = build_logical ($1, FALSE, $3); if ($$ == NULL) { YYERROR; } }
 	| exp RANGE_INTERSECT exp {
 		$$ = build_intersect ($1, $3);
 		if ($$ == NULL) { YYERROR; }
@@ -665,7 +675,7 @@ exp:	  CONSTANT 	{ $$ = $1; }
 		/* Don't fold here.  */
 		$$ = build_unary_op (GNM_EXPR_OP_UNARY_PLUS, $2);
 	}
-        | tok_NOT exp { $$ = build_not ($2); }
+        | tok_NOT exp { $$ = build_not ($2); if ($$ == NULL) { YYERROR; } }
         | exp '%' { $$ = build_unary_op (GNM_EXPR_OP_PERCENTAGE, $1); }
 
 	| '(' arg_list ')' {
@@ -1095,13 +1105,14 @@ yylex (void)
 			state->ptr += 5;
 			p = state->ptr;
 			double_quote_loop:
-				state->ptr = strstr (state->ptr, quotes_end);
-			if (!*state->ptr) {
+				end = strstr (state->ptr, quotes_end);
+			if (end == NULL) {
 				report_err (state, g_error_new (1, PERR_MISSING_CLOSING_QUOTE,
 								_("Could not find matching closing quote")),
 					    p, 1);
 				return INVALID_TOKEN;
 			}
+			state->ptr = end;
 			if (g_str_has_prefix (state->ptr + 6, quotes_end)) {
 				state->ptr += 2 * 6;
 				goto double_quote_loop;

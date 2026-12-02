@@ -1209,6 +1209,7 @@ gnm_fact2 (int x)
 		}
 
 		gnm_quad_end (state);
+		init = TRUE;
 	}
 
 	return table[x];

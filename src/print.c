@@ -184,7 +184,7 @@ printing_instance_delete (PrintingInstance *pi)
  * gnm_print_sheet_objects:
  * @cr: #cairo_t
  * @sheet: #Sheet
- * @range: (nullable): #GnmRange
+ * @range: #GnmRange
  * @base_x: base X coordinate
  * @base_y: base Y coordinate
  *

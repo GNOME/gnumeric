@@ -41,7 +41,11 @@ main_page_set_encoding (StfDialogData *pagedata, const char *enc)
 
 	if (!enc) return FALSE;
 
-	utf8_data = g_convert (pagedata->raw_data, pagedata->raw_data_len,
+	if (pagedata->raw_data_len > G_MAXSSIZE)
+		return FALSE;
+
+	utf8_data = g_convert (pagedata->raw_data,
+			       (gssize) pagedata->raw_data_len,
 			       "UTF-8", enc,
 			       NULL, NULL, &error);
 

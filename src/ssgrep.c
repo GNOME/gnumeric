@@ -205,7 +205,7 @@ static void
 cb_check_strings (G_GNUC_UNUSED gpointer key, gpointer str, gpointer user_data)
 {
 	StringTableSearch *state = user_data;
-	char *clean = g_utf8_strdown (key, -1);
+	char *clean = g_utf8_strdown (((GOString const *)key)->str, -1);
 	char const *orig = g_hash_table_lookup (state->targets, clean);
 	if (NULL != orig)
 		add_result (state, clean, go_string_get_ref_count (str));
@@ -248,7 +248,8 @@ cb_check_module (gpointer name, gpointer code, gpointer user_data)
 }
 
 static void
-cb_dump_results (gpointer name, gpointer count)
+cb_dump_results (gpointer name, gpointer count,
+		 G_GNUC_UNUSED gpointer user_data)
 {
 	g_print ("\t%s : %u\n", (char const *)name, GPOINTER_TO_UINT (count));
 }
@@ -269,7 +270,7 @@ search_string_table (Workbook *wb, char const *file_name, GHashTable *targets)
 		g_hash_table_foreach (modules, &cb_check_module, &state);
 	if (NULL != state.results) {
 		g_print ("%s\n", file_name);
-		g_hash_table_foreach (state.results, (GHFunc)&cb_dump_results, NULL);
+		g_hash_table_foreach (state.results, &cb_dump_results, NULL);
 		g_hash_table_destroy (state.results);
 	}
 }
@@ -519,6 +520,21 @@ main (int argc, char const **argv)
 
 		i = 2;
 		N = argc - i;
+	}
+
+	if (ssgrep_pattern != NULL && ssgrep_pattern[0] != '\0') {
+		GnmSearchReplace *sr = g_object_new (GNM_SEARCH_REPLACE_TYPE,
+						     "search-text", ssgrep_pattern,
+						     "is-regexp", TRUE,
+						     NULL);
+		char *err = gnm_search_replace_verify (sr, FALSE);
+
+		g_object_unref (sr);
+		if (err != NULL) {
+			g_printerr (_("%s: %s\n"), g_get_prgname (), err);
+			g_free (err);
+			return 2;
+		}
 	}
 
 	if (argv[i] == NULL) {

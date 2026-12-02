@@ -78,6 +78,8 @@ cell_register_span (GnmCell const *cell, int left, int right)
 
 	row = cell->pos.row;
 	ri = sheet_row_get (cell->base.sheet, row);
+	if (ri == NULL)
+		return;
 
 	if (left == right)
 		return;
@@ -122,8 +124,7 @@ cell_unregister_span (GnmCell const *cell)
 	g_return_if_fail (cell != NULL);
 
 	ri = sheet_row_get (cell->base.sheet, cell->pos.row);
-
-	if (ri->spans == NULL)
+	if (ri == NULL || ri->spans == NULL)
 		return;
 
 	g_hash_table_foreach_remove (ri->spans,

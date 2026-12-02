@@ -352,6 +352,8 @@ wb_control_parse_and_jump (WorkbookControl *wbc, char const *text)
 		return FALSE;
 
 	sv = wb_control_cur_sheet_view (wbc);
+	if (sv == NULL)
+		return FALSE;
 	parse_pos_init_editpos (&pp, sv);
 	target = value_new_cellrange_parsepos_str (&pp, text,
 						   GNM_EXPR_PARSE_DEFAULT);

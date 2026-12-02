@@ -1387,7 +1387,7 @@ workbook_view_save (WorkbookView *wbv, GOCmdContext *context)
  * @input: #GsfInput to read data from.
  * @uri: (nullable): URI
  * @file_opener: (nullable): #GOFileOpener
- * @io_context: (nullable): Context to display errors.
+ * @io_context: Context to display errors.
  * @encoding: (nullable): Encoding for @file_opener that understands it
  *
  * Reads @uri file using given file opener @file_opener, or probes for a valid
@@ -1408,6 +1408,7 @@ workbook_view_new_from_input (GsfInput *input,
 	g_return_val_if_fail (GSF_IS_INPUT(input), NULL);
 	g_return_val_if_fail (file_opener == NULL ||
 			      GO_IS_FILE_OPENER (file_opener), NULL);
+	g_return_val_if_fail (io_context != NULL, NULL);
 
 	/* NOTE : we could support gzipped anything here if we wanted to
 	 * by adding a wrapper, but there is no framework for remembering that

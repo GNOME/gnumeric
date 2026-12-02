@@ -251,7 +251,7 @@ stf_dialog (WBCGtk *wbcg,
 	    gboolean fixed_locale,
 	    const char *source,
 	    const char *data,
-	    int data_len)
+	    gsize data_len)
 {
 	GtkBuilder *gui;
 	DialogStfResult_t *dialogresult;
@@ -274,7 +274,7 @@ stf_dialog (WBCGtk *wbcg,
 	pagedata.wbcg = wbcg;
 	pagedata.source = source;
 	pagedata.raw_data = data;
-	pagedata.raw_data_len = data_len < 0 ? (int)strlen (data) : data_len;
+	pagedata.raw_data_len = data_len;
 	pagedata.utf8_data = NULL;
 	pagedata.cur = NULL;
 	pagedata.cur_end = NULL;

@@ -162,6 +162,7 @@ static GNM_ACTION_DEF (cb_file_sendto) {
 			g_free (tmp);
 
 			err = go_gtk_url_show (url, screen);
+			g_free (url);
 
 			if (err != NULL) {
 				go_cmd_context_error (GO_CMD_CONTEXT (io_context), err);
@@ -981,6 +982,9 @@ hide_show_detail_real (WBCGtk *wbcg, gboolean is_cols, gboolean show)
 	char const *operation = show ? _("Show Detail") : _("Hide Detail");
 	GnmRange const *r = selection_first_range (sv, GO_CMD_CONTEXT (wbc),
 						operation);
+
+	if (r == NULL)
+		return;
 
 	/* This operation can only be performed on a whole existing group */
 	if (sheet_colrow_can_group (sv_sheet (sv), r, is_cols)) {
@@ -1957,6 +1961,11 @@ static GNM_ACTION_DEF (cb_format_row_unhide)
 
 static GNM_ACTION_DEF (cb_file_menu)
 {
+	/* Cancel the pending one-shot timer before loading.  */
+	if (wbcg->template_loader_handler != 0) {
+		g_source_remove (wbcg->template_loader_handler);
+		wbcg->template_loader_handler = 0;
+	}
 	wbcg_load_templates (wbcg);
 }
 

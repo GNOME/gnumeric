@@ -1450,6 +1450,7 @@ gnm_check_for_plugins_missing (char const **ids, GtkWindow *parent)
 				   "but cannot be found."), *ids);
 			gnm_go_error_info_dialog_show (parent,
 							 error);
+			go_error_info_free (error);
 			return TRUE;
 		} else if (!go_plugin_is_active (pi)) {
 			GOErrorInfo *error;
@@ -1459,6 +1460,7 @@ gnm_check_for_plugins_missing (char const **ids, GtkWindow *parent)
 				 go_plugin_get_name (pi));
 			gnm_go_error_info_dialog_show (parent,
 							 error);
+			go_error_info_free (error);
 			return TRUE;
 		}
 	}

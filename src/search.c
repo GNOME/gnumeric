@@ -113,13 +113,8 @@ check_number (GnmSearchReplace *sr)
 
 	if (v) {
 		gnm_float f = value_get_as_float (v);
-		if (f < 0) {
-			sr->low_number = gnm_add_epsilon (f);
-			sr->high_number = gnm_sub_epsilon (f);
-		} else {
-			sr->low_number = gnm_sub_epsilon (f);
-			sr->high_number = gnm_add_epsilon (f);
-		}
+		sr->low_number = gnm_sub_epsilon (f);
+		sr->high_number = gnm_add_epsilon (f);
 		value_release (v);
 		return TRUE;
 	} else {
@@ -400,6 +395,8 @@ gnm_search_replace_comment (GnmSearchReplace *sr,
 	if (!res->comment) return FALSE;
 
 	res->old_text = cell_comment_text_get (res->comment);
+	if (res->old_text == NULL)
+		return FALSE;
 
 	norm_text = gnm_search_normalize (res->old_text);
 

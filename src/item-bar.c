@@ -460,8 +460,10 @@ item_bar_draw_region (GocItem const *item, cairo_t *cr,
 		}
 
 		do {
-			if (col >= gnm_sheet_get_max_cols (sheet))
+			if (col >= gnm_sheet_get_max_cols (sheet)) {
+				gtk_style_context_restore (ctxt);
 				return TRUE;
+			}
 
 			/* DO NOT enable resizing all until we get rid of
 			 * resize_start_pos.  It will be wrong if things ahead
@@ -627,8 +629,10 @@ item_bar_draw_region (GocItem const *item, cairo_t *cr,
 		}
 
 		do {
-			if (row >= gnm_sheet_get_max_rows (sheet))
+			if (row >= gnm_sheet_get_max_rows (sheet)) {
+				gtk_style_context_restore (ctxt);
 				return TRUE;
+			}
 
 			/* DO NOT enable resizing all until we get rid of
 			 * resize_start_pos.  It will be wrong if things ahead

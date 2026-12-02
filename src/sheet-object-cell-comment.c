@@ -148,8 +148,10 @@ comment_view_set_bounds (SheetObjectView *sov, double const *coords, gboolean vi
 		goc_item_set (item, "points", points, NULL);
 		goc_points_unref (points);
 		goc_item_show (GOC_ITEM (sov));
-	} else
+	} else {
+		goc_points_unref (points);
 		goc_item_hide (GOC_ITEM (sov));
+	}
 }
 
 static gboolean

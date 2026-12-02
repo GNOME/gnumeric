@@ -249,7 +249,8 @@ colrow_state_list_foreach (ColRowStateList *list,
 	int i = base;
 	ColRowStateList *l;
 	ColRowInfo cri;
-	double scale = colrow_compute_pixel_scale (sheet, is_cols);
+	double scale = (sheet != NULL)
+		? colrow_compute_pixel_scale (sheet, is_cols) : 1.;
 
 	// This sets various fields we do not have
 	memset (&cri, 0, sizeof (cri));
@@ -267,7 +268,14 @@ colrow_state_list_foreach (ColRowStateList *list,
 		cri.visible = state->visible;
 		// This is a temporary ColRowInfo so we don't need to
 		// gnm_sheet_mark_colrow_changed
-		colrow_compute_pixels_from_pts (&cri, sheet, is_cols, scale);
+		if (sheet != NULL)
+			colrow_compute_pixels_from_pts (&cri, sheet, is_cols, scale);
+		else {
+			int margin = is_cols
+				? 2 * GNM_COL_MARGIN : 2 * GNM_ROW_MARGIN;
+			int pixels = (int)(cri.size_pts * scale + 0.5);
+			cri.size_pixels = MAX (pixels, margin + 1);
+		}
 
 		for (l = 0; l < rle->length; l++) {
 			iter.pos = i++;

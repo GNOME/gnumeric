@@ -743,6 +743,7 @@ gnm_go_data_vector_load_values (GODataVector *dat)
 	(void)go_data_vector_get_len (dat); /* force calculation */
 
 	if (dat->len <= 0 || !vec->dep.sheet) {
+		g_free (dat->values);
 		dat->values = NULL;
 		dat->minimum = go_nan;
 		dat->maximum = go_nan;

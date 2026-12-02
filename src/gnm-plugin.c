@@ -104,7 +104,8 @@ plugin_service_function_group_read_xml (GOPluginService *service, xmlNode *tree,
 		for (node = functions_node->xmlChildrenNode; node != NULL; node = node->next) {
 			gchar *func_name;
 
-			if (strcmp (CXML2C (node->name), "function") != 0)
+			if (node->name == NULL ||
+			    strcmp (CXML2C (node->name), "function") != 0)
 				continue;
 
 			func_name = xml2c (go_xml_node_get_cstr (node, "name"));
@@ -253,6 +254,8 @@ plugin_service_function_group_deactivate (GOPluginService *service, GOErrorInfo 
 
 		// This should not happen, but if it were to, having a handler
 		// of some other object is not going to be good.
+		if (func == NULL)
+			continue;
 		if (gnm_func_get_in_use (func))
 			g_signal_handlers_disconnect_by_func
 				(plugin, G_CALLBACK (delayed_ref_notify), func);
@@ -419,6 +422,7 @@ plugin_service_ui_read_xml (GOPluginService *service, xmlNode *tree, GOErrorInfo
 
 				lang = go_xml_node_get_cstr (label_node, "lang");
 				if (lang != NULL) {
+					g_free (label);
 					label = xml2c (xmlNodeGetContent (label_node));
 					xmlFree (lang);
 				}
@@ -655,6 +659,7 @@ plugin_service_solver_read_xml (GOPluginService *service, xmlNode *tree,
 		type = GNM_SOLVER_NLP;
 	else {
 		*ret_error = go_error_info_new_str (_("Invalid solver model type."));
+		xmlFree (s_type);
 		return;
 	}
 	xmlFree (s_type);

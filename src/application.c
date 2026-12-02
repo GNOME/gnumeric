@@ -891,7 +891,7 @@ gnm_app_class_init (GObjectClass *gobject_klass)
 		NULL, NULL,
 		g_cclosure_marshal_VOID__VOID,
 		G_TYPE_NONE, 0);
-	signals[RECALC_FINISHED] = g_signal_new ("recalc_clear_caches",
+	signals[RECALC_CLEAR_CACHES] = g_signal_new ("recalc_clear_caches",
 		GNM_APP_TYPE,
 		G_SIGNAL_RUN_LAST,
 		G_STRUCT_OFFSET (GnmAppClass, recalc_clear_caches),
@@ -1160,14 +1160,14 @@ gnm_app_recalc_finish (void)
 	app->recalc_count--;
 	if (app->recalc_count == 0) {
 		gnm_app_recalc_clear_caches ();
-		g_signal_emit_by_name (gnm_app_get_app (), "recalc-finished");
+		g_signal_emit (G_OBJECT (app), signals[RECALC_FINISHED], 0);
 	}
 }
 
 void
 gnm_app_recalc_clear_caches (void)
 {
-	g_signal_emit_by_name (gnm_app_get_app (), "recalc-clear-caches");
+	g_signal_emit (G_OBJECT (app), signals[RECALC_CLEAR_CACHES], 0);
 }
 
 gboolean

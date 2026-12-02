@@ -1273,7 +1273,8 @@ gnm_sheet_filter_insdel_colrow (Sheet *sheet,
 					 (GFreeFunc)gnm_filter_unref,
 					 g_free);
 				*pundo = go_undo_combine (*pundo, u);
-			}
+			} else
+				g_free (range);
 			gnm_filter_update_active (filter);
 			gnm_filter_reapply (filter);
 		}

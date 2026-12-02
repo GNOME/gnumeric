@@ -1,3 +1,136 @@
+2026-12-01  Morten Welinder <terra@gnome.org>
+
+	* src/application.c (gnm_app_class_init, gnm_app_recalc_finish,
+	gnm_app_recalc_clear_caches): Fix signal registration and
+	emission.
+	* src/cell-draw.h (cell_draw): Fix parameter names.
+	* src/cellspan.c (cell_register_span, cell_unregister_span):
+	Handle a missing row info.
+	* src/clipboard.c (gnm_cell_copy_new): Use g_hash_table_replace.
+	* src/colrow.c (colrow_state_list_foreach): Support NULL sheet.
+	* src/commands.c (cmd_selection_format_toggle_font_style):
+	Document @style as transfer full.
+	(cmd_autofilter_set_condition): Free condition and undo on failure.
+	* src/complete-sheet.c (complete_sheet_search_iteration): Fix
+	prefix test; update current_text.
+	* src/consolidate.c (gnm_consolidate_unref): Avoid double decrement.
+	* src/criteria.c (gnm_criteria_match): Remove duplicate condition.
+	* src/dialogs/dialog-stf-main-page.c (main_page_set_encoding):
+	Reject data too large for g_convert.
+	* src/dialogs/dialog-stf.c (stf_dialog): Take a gsize length.
+	* src/dialogs/dialog-stf.h (StfDialogData, stf_dialog): Use gsize
+	for lengths.
+	* src/expr-name.c (expr_name_set_pos): Fix %s argument.
+	* src/format-template.c (sax_style_handler): Unref replaced style.
+	(gnm_auto_fmt_filter_edges): Advance before freeing.
+	* src/func.c (function_call_with_exprs): Free arguments on error.
+	* src/func-builtin.c (gnumeric_table): Drop spurious emission.
+	* src/gnm-commands-slicer.c (cmd_slicer_refresh_redo): Unref old
+	content.
+	* src/gnm-format.c (gnm_format_import): Unref invalid result.
+	* src/gnm-format.h (GnmFormatImportFlags): Give flags bit values.
+	* src/gnm-pane.c (gnm_pane_dispose): Free preedit attributes.
+	* src/gnm-plugin.c (plugin_service_function_group_read_xml,
+	plugin_service_ui_read_xml, plugin_service_solver_read_xml): Fix
+	NULL check and leaks.
+	* src/gnm-random.c (mt_setup_win32): Do not FreeLibrary a
+	GetModuleHandle handle.
+	(gnm_random_logarithmic): Reject NaN.
+	* src/gnm-so-path.c (gnm_so_path_draw_cairo): Free font
+	description.  (gnm_so_path_copy): Drop redundant parent call.
+	* src/gnm-so-polygon.c (gnm_so_polygon_copy): Drop redundant
+	parent call.
+	* src/gnumeric-conf.c (gnm_conf_set_persistence): Fix
+	documentation.
+	* src/go-data-cache-field.c (go_data_cache_field_is_base): Drop
+	debugging output.
+	* src/go-data-cache.c (go_data_cache_set_val,
+	go_data_cache_set_index): Fix value handling and NULL name.
+	* src/graph.c (gnm_go_data_vector_load_values): Free old values.
+	* src/gui-clipboard.c (text_is_single_cell, text_to_cell_region):
+	Use gsize; handle missing cell region.
+	(x_clipboard_get_cb): Use the clipboard's date conventions.
+	* src/gui-util.c (gnm_check_for_plugins_missing): Free error info.
+	* src/io-context-gtk.c (cb_hide_splash): Hide the passed widget.
+	(icg_processing_file): Trim on character boundaries.
+	* src/item-bar.c (item_bar_draw_region): Restore style context on
+	early returns.
+	* src/item-grid.c (item_grid_draw_region): Reject inverted ranges.
+	* src/mathfunc.c (pdhyper): Use ">" in the convergence test.
+	* src/mstyle.c (gnm_style_dup): Copy cached pango height.
+	(CMP_TRY_NUMBER_RAW): Fix comparison result.
+	(gnm_style_set_format): Invalidate pango attributes.
+	(gnm_style_get_pango_attrs): Fix documentation name.
+	* src/number-match.c (format_match_decimal_number_with_locale):
+	Reject empty decimal separator.
+	* src/outoflinedocs.c: Fix parameter descriptions.
+	* src/parse-util.c (wb_rel_uri): Handle missing URIs.
+	(r1c1_rangeref_parse): Consume the right character.
+	(std_expr_name_handler): Handle NULL output sheet.
+	* src/parse-util.h (GnmExprParseFlags): Fix flag value.
+	* src/parser.y (report_err): Clear the previous error.
+	(build_logical, build_not, build_exp): Handle NULL and YYERROR.
+	(build_array): Use g_slist_length.
+	(yylex): Handle missing closing quote.
+	* src/print-info.c (cb_set_pdf_option): Handle NULL error slot.
+	* src/print.c (gnm_print_sheet_objects): Fix @range documentation.
+	* src/rendered-value.c (gnm_rendered_value_remeasure): Free old
+	line info.
+	* src/search.c (check_number): Fix the epsilon window.
+	(gnm_search_replace_comment): Handle NULL comment text.
+	* src/sf-gamma.c (gnm_fact2): Mark table as initialized.
+	* src/sheet-control-gui.c (sheet_object_key_pressed): Create state
+	only when moving.
+	(scg_objects_drag_commit): Free unused title.
+	(scg_comment_display): Handle NULL text; unref markup.
+	(scg_drag_receive_spreadsheet): Unref input.
+	* src/sheet-filter.c (gnm_sheet_filter_insdel_colrow): Free range
+	without undo.
+	* src/sheet-object-cell-comment.c (comment_view_set_bounds):
+	Unref points when hidden.
+	* src/sheet-object-component.c (gnm_soc_new_view): Support
+	non-pane containers.
+	(soc_cb_save_as, soc_cb_save_as_image, gnm_soc_write_object):
+	Handle missing data and report errors.
+	* src/sheet-object-graph.c (sog_cb_save_as): Report errors.
+	(bubble_end): Detach and replace the plot.
+	* src/sheet-object-image.c (soi_cb_save_as): Report errors.
+	* src/sheet-object-widget.c (get_font): Unref settings.
+	(cb_selection_changed): Handle detached views.
+	* src/sheet-object.c (sheet_object_set_anchor_mode): Handle
+	detached objects.
+	* src/sheet.c (sheet_colrow_foreach): Reject negative first index.
+	* src/ssconvert.c (parse_property_based_options): Unref class
+	after use.
+	* src/ssgrep.c (cb_check_strings): Use the GOString text.
+	(cb_dump_results): Fix callback signature.
+	(main): Validate the pattern.
+	* src/ssindex.c (ssindex): Unref the XML output.
+	* src/sstest.c (dump_externals): Skip malformed references.
+	(rand_fractile_test): Free on early return.
+	(test_random_randnorm): Pass the standard deviation.
+	(test_recalc): Handle load failure.
+	(test_regressions): New; regression tests.
+	* src/stf-parse.c (stf_next_char): New; use it when advancing
+	over text.
+	* src/undo.c (gnm_undo_filter_set_condition_new,
+	gnm_undo_filter_set_condition_finalize): Reference the filter.
+	* src/validation.c (gnm_validation_eval): Handle empty list.
+	* src/value.c (value_release): Do not free value_zero.
+	* src/wbc-gtk-actions.c (cb_file_sendto): Free URL.
+	(hide_show_detail_real): Handle missing range.
+	(cb_file_menu): Cancel pending template timer.
+	* src/wbc-gtk-edit.c (wbcg_edit_finish): Free parse error.
+	* src/workbook-control.c (wb_control_parse_and_jump): Handle
+	missing sheet view.
+	* src/workbook-view.c (workbook_view_new_from_input): Require
+	io_context.
+	* src/xml-sax-read.c (xml_sax_sheet_start, xml_sax_sheet_name):
+	Unref replaced colors.
+	(xml_sax_cell_content): Ignore duplicate cells.
+	* src/xml-sax-write.c (gnm_xml_file_save_full): Handle gzip
+	failure.
+
 2026-09-20  Morten Welinder <terra@gnome.org>
 
 	* configure.ac: Post-release bump.

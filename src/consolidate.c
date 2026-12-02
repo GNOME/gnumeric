@@ -163,7 +163,7 @@ gnm_consolidate_unref (GnmConsolidate *cs)
 {
 	cs->ref_count--;
 	if (cs->ref_count == 0)
-		gnm_consolidate_free (cs, TRUE);
+		gnm_consolidate_free (cs, FALSE);
 }
 
 /**

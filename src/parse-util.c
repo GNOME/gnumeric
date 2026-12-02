@@ -282,7 +282,13 @@ wb_rel_uri (Workbook *wb, Workbook *ref_wb)
 {
 	char const *uri = go_doc_get_uri ((GODoc *)wb);
 	char const *ref_uri = go_doc_get_uri ((GODoc *)ref_wb);
-	char *rel_uri = go_url_make_relative (uri, ref_uri);
+	char *rel_uri;
+
+	/* Unsaved workbooks have no URI.  */
+	if (uri == NULL || ref_uri == NULL)
+		return g_strdup (uri != NULL ? uri : "");
+
+	rel_uri = go_url_make_relative (uri, ref_uri);
 
 	if (rel_uri == NULL || rel_uri[0] == '/') {
 		g_free (rel_uri);
@@ -1155,7 +1161,7 @@ r1c1_rangeref_parse (GnmRangeRef *res, char const *ptr, GnmParsePos const *pp)
 		res->b.row = b_ss->max_rows - 1;
 		if (ptr[0] != ':' || (ptr[1] != 'C' && ptr[1] != 'c'))
 			return ptr;
-		tmp = r1c1_get_index (ptr, b_ss,
+		tmp = r1c1_get_index (ptr + 1, b_ss,
 				      &res->b.col, &res->b.col_relative,
 				      TRUE);
 		if (!tmp)
@@ -1333,10 +1339,11 @@ std_expr_name_handler (GnmConventionsOut *out, GnmExprName const *name)
 	}
 
 	if (name->optional_scope != NULL) {
-		Workbook *out_wb = out->pp->wb
-			? out->pp->wb
-			: out->pp->sheet->workbook;
-		if (name->optional_scope->workbook != out_wb) {
+		Workbook *out_wb = out->pp->wb;
+		if (out_wb == NULL && out->pp->sheet != NULL)
+			out_wb = out->pp->sheet->workbook;
+		if (out_wb != NULL &&
+		    name->optional_scope->workbook != out_wb) {
 			char *rel_uri = wb_rel_uri (name->optional_scope->workbook, out_wb);
 			g_string_append_c (target, '[');
 			g_string_append (target, rel_uri);

@@ -364,8 +364,11 @@ sog_cb_save_as (SheetObject *so, SheetControl *sc)
 	if (!uri)
 		goto out;
 	output = go_file_create (uri, &err);
-	if (!output)
+	if (!output) {
+		if (err != NULL)
+			go_cmd_context_error (GO_CMD_CONTEXT (wbcg), err);
 		goto out;
+	}
 	format_info = go_image_get_format_info (selected_format);
 	sheet_object_write_image (so, format_info->name, resolution, output, &err);
 	g_object_unref (output);
@@ -1094,9 +1097,26 @@ bubble_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *unknown)
 {
 	GuppiReadState *state = (GuppiReadState *)xin->user_state;
 	if (xin->content->str && 0 == strcmp (xin->content->str, "true")) {
-		g_object_unref (state->plot);
-		state->plot = gog_plot_new_by_name ("GogBubblePlot");
+		/*
+		 * Replace the plot attached in plot_type_start.  The old
+		 * plot belongs to the chart, so it must be detached from
+		 * it before the reference can be dropped.
+		 */
+		GogPlot *old = state->plot;
+		GogPlot *plot = gog_plot_new_by_name ("GogBubblePlot");
+
+		if (plot == NULL)
+			return;
+
 		gog_object_add_by_name2 (state->chart, "Backplane", NULL);
+		plot = (GogPlot *) gog_object_add_by_name2 (
+			state->chart, "Plot", GOG_OBJECT (plot));
+
+		if (plot != NULL) {
+			if (gog_object_clear_parent (GOG_OBJECT (old)))
+				g_object_unref (old);
+			state->plot = plot;
+		}
 	}
 }
 

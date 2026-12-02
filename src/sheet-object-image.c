@@ -343,8 +343,11 @@ soi_cb_save_as (SheetObject *so, SheetControl *sc)
 		goto out;
 
 	output = go_file_create (uri, &err);
-	if (!output)
+	if (!output) {
+		if (err != NULL)
+			go_cmd_context_error (GO_CMD_CONTEXT (wbcg), err);
 		goto out;
+	}
 	format_info = go_image_get_format_info (sel_fmt);
 	sheet_object_write_image (so, (format_info? format_info->name: NULL), -1.0, output, &err);
 	gsf_output_close (output);

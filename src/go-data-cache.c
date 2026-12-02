@@ -342,7 +342,8 @@ go_data_cache_set_val (GODataCache *cache,
 	switch (f->ref_type) {
 	case GO_DATA_CACHE_FIELD_TYPE_NONE:
 		g_warning ("attempt to set a value for grouped/calculated field #%d : '%s'",
-			   f->indx, f->name->str);
+			   f->indx, f->name != NULL ? f->name->str : "?");
+		go_val_free (v);
 		return;
 
 	case GO_DATA_CACHE_FIELD_TYPE_INLINE:
@@ -385,7 +386,7 @@ go_data_cache_set_index (GODataCache *cache,
 	switch (f->ref_type) {
 	case GO_DATA_CACHE_FIELD_TYPE_NONE:
 		g_warning ("attempt to get value from grouped/calculated field #%d : '%s'",
-			   f->indx, f->name->str);
+			   f->indx, f->name != NULL ? f->name->str : "?");
 		return;
 	case GO_DATA_CACHE_FIELD_TYPE_INLINE: {
 		GOVal *v = go_val_new_empty ();

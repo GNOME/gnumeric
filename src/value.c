@@ -752,6 +752,9 @@ value_release (GnmValue *value)
 		return;
 
 	case VALUE_FLOAT:
+		/* value_zero is a static singleton, do not free it.  */
+		if (value == value_zero)
+			return;
 		CHUNK_FREE (value_float_pool, &value->v_float);
 		return;
 

@@ -525,7 +525,8 @@ item_grid_draw_region (GocItem const *item, cairo_t *cr,
 
 	/* if everything is hidden no need to draw */
 	if (end_col < ig->bound.start.col || start_col > ig->bound.end.col ||
-	    end_row < ig->bound.start.row || start_row > ig->bound.end.row)
+	    end_row < ig->bound.start.row || start_row > ig->bound.end.row ||
+	    start_col > end_col || start_row > end_row)
 		return TRUE;
 
 	/* Respan all rows that need it.  */

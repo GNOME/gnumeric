@@ -19,7 +19,7 @@ typedef struct {
 } GnmCellDrawStyle;
 
 void cell_draw (GnmCell const *cell, cairo_t* cr,
-		int x, int y, int height, int width, int h_center,
+		int x, int y, int width, int height, int h_center,
 		gboolean show_extension_markers,
 		GnmCellDrawStyle const *style);
 

@@ -3082,7 +3082,13 @@ static gnm_float pdhyper (gnm_float x, gnm_float NR, gnm_float NB, gnm_float n, 
     gnm_float sum = 0;
     gnm_float term = 1;
 
-    while (x > 0 && term >= GNM_EPSILON * sum) {
+    /*
+     * Note: ">" and not ">=".  term and sum can both be zero while x
+     * is still positive, e.g. when NB - n + x cancels exactly; with
+     * ">=" the loop would then spin forever for large x where x-- is
+     * a no-op.  Keep this when re-importing from R.
+     */
+    while (x > 0 && term > GNM_EPSILON * sum) {
 	term *= x * (NB - n + x) / (n + 1 - x) / (NR + 1 - x);
 	sum += term;
 	x--;

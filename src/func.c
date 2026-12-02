@@ -1502,8 +1502,10 @@ function_call_with_exprs (GnmFuncEvalInfo *ei)
 				tmp = args[i] = value_new_int (0);
 			}
 
-			if (!VALUE_IS_NUMBER (tmp))
+			if (!VALUE_IS_NUMBER (tmp)) {
+				free_values (args, i + 1);
 				return value_new_error_VALUE (ei->pos);
+			}
 			break;
 
 		case 's':
