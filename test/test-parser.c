@@ -1673,12 +1673,15 @@ main (int argc, char **argv)
 {
 	GOErrorInfo *errs = NULL;
 	int res;
+	GOCmdContext *ctxt;
 
 	argv = (char **) gnm_pre_parse_init (argc, (char const **) argv);
+	gnm_init ();
+
 	g_test_init (&argc, &argv, NULL);
 
-	gnm_init ();
-	gnm_plugins_init (GO_CMD_CONTEXT (gnm_cmd_context_stderr_new ()));
+	ctxt = GO_CMD_CONTEXT (gnm_cmd_context_stderr_new ());
+	gnm_plugins_init (ctxt);
 	go_plugin_db_activate_plugin_list (go_plugins_get_available_plugins (),
 					   &errs);
 	if (errs != NULL)
@@ -1687,6 +1690,7 @@ main (int argc, char **argv)
 	register_parser_tests ();
 	res = g_test_run ();
 
+	g_object_unref (ctxt);
 	gnm_shutdown ();
 	gnm_pre_parse_shutdown ();
 
