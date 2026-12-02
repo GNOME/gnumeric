@@ -2,6 +2,8 @@ Makefile.in
 Makefile
 .deps
 .libs
+*.o
+test-parser
 import-db
 *~
 zzufit.tmp

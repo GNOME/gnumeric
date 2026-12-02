@@ -6,7 +6,9 @@
 # 18xx:   Operators
 # 19xx:   Evaluation modes, regressions
 #
-# 2xxx: Internal sstest
+# 2xxx: C-based testing
+# 20xx:   sstest
+# 21xx:   Test suites for specific parts of code
 #
 # 3xxx: Introspection tests
 #
@@ -30,6 +32,20 @@
 # 90xx: Misc stuff.
 
 TESTS_EXTENSIONS=.pl
+check_PROGRAMS = test-parser
+
+test_parser_SOURCES = test-parser.c
+test_parser_CPPFLAGS =					\
+	-I$(top_srcdir)					\
+	-I$(top_builddir)				\
+	-I$(top_srcdir)/src				\
+	$(GNUMERIC_CFLAGS)
+test_parser_LDADD =					\
+	$(top_builddir)/src/libspreadsheet.la		\
+	$(GNUMERIC_LIBS)				\
+	$(INTLLIBS)
+test_parser_LDFLAGS = -export-dynamic
+
 TESTS =	t1000-statfuns.pl			\
 	t1001-mathfuns.pl			\
 	t1002-finfuns.pl			\
@@ -83,6 +99,7 @@ TESTS =	t1000-statfuns.pl			\
 	t2005-recalc.pl				\
 	t2006-cond-format-deps.pl		\
 	t2007-auto-format.pl			\
+	t2100-parser.pl				\
 	t2800-style-optimizer.pl		\
 	t5800-csv-date.pl			\
 	t5801-csv-number.pl			\
