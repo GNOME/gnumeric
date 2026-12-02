@@ -25,6 +25,7 @@
 #include <sheet.h>
 #include <value.h>
 #include <func.h>
+#include <expr-name.h>
 #include <gnm-format.h>
 
 #include <string.h>
@@ -1638,6 +1639,935 @@ test_roundtrip_operators (void)
 }
 
 /* ------------------------------------------------------------------------- */
+/* Array literals (chunk 3)						     */
+/* ------------------------------------------------------------------------- */
+
+/* Parse @text, which must be an array literal, and return its value.  The
+ * value belongs to @texpr, which the caller releases.  */
+static GnmValue const *
+parse_array (ParserFixture *f, char const *text, GnmExprTop const **ptexpr)
+{
+	GnmExprTop const *texpr = parse_ok (f, text);
+	GnmValue const *v;
+
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_CONSTANT);
+	v = gnm_expr_top_get_constant (texpr);
+	g_assert (v != NULL);
+	g_assert_cmpint (v->v_any.type, ==, VALUE_ARRAY);
+	*ptexpr = texpr;
+	return v;
+}
+
+/* The evaluation position matching the fixture's parse position.  */
+static GnmEvalPos const *
+fixture_ep (ParserFixture *f, GnmEvalPos *ep)
+{
+	return eval_pos_init_pos (ep, f->pp.sheet, &f->pp.eval);
+}
+
+static GnmValue const *
+array_elem (ParserFixture *f, GnmValue const *v, int x, int y)
+{
+	GnmEvalPos ep;
+	return value_area_get_x_y (v, x, y, fixture_ep (f, &ep));
+}
+
+static int
+array_width (ParserFixture *f, GnmValue const *v)
+{
+	GnmEvalPos ep;
+	return value_area_get_width (v, fixture_ep (f, &ep));
+}
+
+static int
+array_height (ParserFixture *f, GnmValue const *v)
+{
+	GnmEvalPos ep;
+	return value_area_get_height (v, fixture_ep (f, &ep));
+}
+
+static void
+test_array_dimensions (void)
+{
+	/* Columns are separated by "," and rows by ";".  */
+	static struct {
+		char const *text;
+		int width, height;
+	} const cases[] = {
+		{ "{1}",		1, 1 },
+		{ "{1,2,3}",		3, 1 },
+		{ "{1;2;3}",		1, 3 },
+		{ "{1,2;3,4}",		2, 2 },
+		{ "{1,2;3,4;5,6}",	2, 3 },
+		{ "{1,2,3;4,5,6}",	3, 2 },
+		/* Blanks after separators are skipped.  */
+		{ "{1, 2; 3, 4}",	2, 2 }
+	};
+	ParserFixture *f = fixture_new ();
+	unsigned i;
+
+	for (i = 0; i < G_N_ELEMENTS (cases); i++) {
+		GnmExprTop const *texpr;
+		GnmValue const *v = parse_array (f, cases[i].text, &texpr);
+
+		if (array_width (f, v) != cases[i].width ||
+		    array_height (f, v) != cases[i].height)
+			g_test_message ("Wrong size for \"%s\".", cases[i].text);
+		g_assert_cmpint (array_width (f, v), ==, cases[i].width);
+		g_assert_cmpint (array_height (f, v), ==, cases[i].height);
+		gnm_expr_top_unref (texpr);
+	}
+
+	fixture_free (f);
+}
+
+static void
+test_array_elements (void)
+{
+	ParserFixture *f = fixture_new ();
+	GnmExprTop const *texpr;
+	GnmValue const *v;
+	int x, y;
+
+	/* Elements land in the right place: x is the column, y the row.  */
+	v = parse_array (f, "{1,2,3;4,5,6}", &texpr);
+	for (y = 0; y < 2; y++) {
+		for (x = 0; x < 3; x++) {
+			GnmValue const *e = array_elem (f, v, x, y);
+			g_assert_cmpint (e->v_any.type, ==, VALUE_FLOAT);
+			g_assert_cmpfloat (value_get_as_float (e), ==,
+					   1 + x + 3 * y);
+		}
+	}
+	gnm_expr_top_unref (texpr);
+
+	/* Elements can be of different types.  */
+	v = parse_array (f, "{1,\"a\",TRUE,#N/A}", &texpr);
+	g_assert_cmpint (array_elem (f, v, 0, 0)->v_any.type, ==, VALUE_FLOAT);
+	g_assert_cmpint (array_elem (f, v, 1, 0)->v_any.type, ==, VALUE_STRING);
+	g_assert_cmpstr (value_peek_string (array_elem (f, v, 1, 0)), ==, "a");
+	g_assert_cmpint (array_elem (f, v, 2, 0)->v_any.type, ==, VALUE_BOOLEAN);
+	g_assert (value_get_as_checked_bool (array_elem (f, v, 2, 0)));
+	g_assert_cmpint (array_elem (f, v, 3, 0)->v_any.type, ==, VALUE_ERROR);
+	g_assert_cmpint (value_error_classify (array_elem (f, v, 3, 0)), ==,
+			 GNM_ERROR_NA);
+	gnm_expr_top_unref (texpr);
+
+	/* A sign in front of a number belongs to the number.  */
+	v = parse_array (f, "{-1,+2,-0.5}", &texpr);
+	g_assert_cmpfloat (value_get_as_float (array_elem (f, v, 0, 0)), ==, -1);
+	g_assert_cmpfloat (value_get_as_float (array_elem (f, v, 1, 0)), ==, 2);
+	g_assert_cmpfloat (value_get_as_float (array_elem (f, v, 2, 0)), ==, -0.5);
+	gnm_expr_top_unref (texpr);
+
+	/* Separators and quotes inside strings are just text.  */
+	v = parse_array (f, "{\"a,b\",\"c;d\"}", &texpr);
+	g_assert_cmpint (array_width (f, v), ==, 2);
+	g_assert_cmpint (array_height (f, v), ==, 1);
+	g_assert_cmpstr (value_peek_string (array_elem (f, v, 0, 0)), ==, "a,b");
+	g_assert_cmpstr (value_peek_string (array_elem (f, v, 1, 0)), ==, "c;d");
+	gnm_expr_top_unref (texpr);
+
+	v = parse_array (f, "{\"a\\\"b\"}", &texpr);
+	g_assert_cmpstr (value_peek_string (array_elem (f, v, 0, 0)), ==, "a\"b");
+	gnm_expr_top_unref (texpr);
+
+	/* Error values may be elements.  */
+	v = parse_array (f, "{#DIV/0!,#N/A}", &texpr);
+	g_assert_cmpint (value_error_classify (array_elem (f, v, 0, 0)), ==,
+			 GNM_ERROR_DIV0);
+	g_assert_cmpint (value_error_classify (array_elem (f, v, 1, 0)), ==,
+			 GNM_ERROR_NA);
+	gnm_expr_top_unref (texpr);
+
+	fixture_free (f);
+}
+
+static void
+test_invalid_arrays (void)
+{
+	static char const *const rows_differ[] = {
+		"{1,2;3}", "{1;2,3}", "{1,2,3;4,5}", "{1,2;3,4;5}"
+	};
+	/* Array elements must be literal constants.  */
+	static char const *const not_constants[] = {
+		"{1+2,3}", "{A1,B1}", "{SUM(1,2),3}", "{A1:B2}",
+		"{{1,2},{3,4}}", "{(1),2}", "{1,2}{3,4}"
+	};
+	/* Unbalanced or misplaced braces.  */
+	static char const *const unbalanced[] = {
+		"{1,2", "1,2}", "{1,2;", "{1,2;3,4", "}{", "}1,2{",
+		"{1 2}", "{1;2,}}", "{{1,2}"
+	};
+	ParserFixture *f = fixture_new ();
+	unsigned i;
+
+	for (i = 0; i < G_N_ELEMENTS (rows_differ); i++)
+		parse_fails (f, rows_differ[i], PERR_ASYMETRIC_ARRAY);
+	for (i = 0; i < G_N_ELEMENTS (not_constants); i++)
+		parse_must_fail (f, not_constants[i]);
+	for (i = 0; i < G_N_ELEMENTS (unbalanced); i++)
+		parse_must_fail (f, unbalanced[i]);
+
+	fixture_free (f);
+}
+
+static void
+test_arrays_in_expressions (void)
+{
+	static struct {
+		char const *text;
+		char const *shape;
+	} const cases[] = {
+		{ "{1,2}+1",		"(+ {1,2} 1)" },
+		{ "1+{1,2}",		"(+ 1 {1,2})" },
+		{ "{1,2}*{3,4}",	"(* {1,2} {3,4})" },
+		{ "{1,2;3,4}^2",	"(^ {1,2;3,4} 2)" },
+		{ "{1,2}&\"x\"",	"(& {1,2} \"x\")" },
+		{ "{1,2}=3",		"(= {1,2} 3)" },
+		{ "-{1,2}",		"(neg {1,2})" },
+		{ "+{1,2}",		"(plus {1,2})" },
+		{ "{1,2}%",		"(% {1,2})" },
+		{ "({1,2})",		"(paren {1,2})" },
+		{ "{1,2}*2+{3,4}",	"(+ (* {1,2} 2) {3,4})" }
+	};
+	ParserFixture *f = fixture_new ();
+	GnmExprTop const *texpr;
+	unsigned i;
+
+	for (i = 0; i < G_N_ELEMENTS (cases); i++)
+		assert_shape (f, cases[i].text, cases[i].shape);
+
+	/* Arrays as function arguments.  */
+	texpr = parse_ok (f, "SUM({1,2;3,4})");
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_FUNCALL);
+	g_assert_cmpint (texpr->expr->func.argc, ==, 1);
+	g_assert_cmpint (GNM_EXPR_GET_OPER (texpr->expr->func.argv[0]), ==,
+			 GNM_EXPR_OP_CONSTANT);
+	gnm_expr_top_unref (texpr);
+
+	/* The commas inside braces are not argument separators.  */
+	texpr = parse_ok (f, "SUM({1,2},{3,4})");
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_FUNCALL);
+	g_assert_cmpint (texpr->expr->func.argc, ==, 2);
+	gnm_expr_top_unref (texpr);
+
+	texpr = parse_ok (f, "SUM({1,2,3},4)");
+	g_assert_cmpint (texpr->expr->func.argc, ==, 2);
+	gnm_expr_top_unref (texpr);
+
+	/* After the closing brace parsing is back to normal.  */
+	texpr = parse_ok (f, "SUM({1,2},3,4)");
+	g_assert_cmpint (texpr->expr->func.argc, ==, 3);
+	gnm_expr_top_unref (texpr);
+
+	fixture_free (f);
+}
+
+static void
+test_roundtrip_arrays (void)
+{
+	static char const *const exprs[] = {
+		"{1}", "{1,2,3}", "{1;2;3}", "{1,2;3,4}", "{1,2,3;4,5,6}",
+		"{-1,2}", "{-1,+2}", "{1.5,-2.25,1e10}",
+		"{\"a\",\"b\"}", "{\"a,b\",\"c;d\"}", "{\"a\\\"b\"}",
+		"{\"a\\\\b\"}", "{\"\",\"x\"}",
+		"{TRUE,FALSE}", "{1,\"a\",TRUE,#N/A}", "{#DIV/0!;#VALUE!}",
+		"{1,2}+{3,4}", "SUM({1,2;3,4},5)", "-{1,2}", "({1,2})"
+	};
+	ParserFixture *f = fixture_new ();
+	unsigned i;
+
+	for (i = 0; i < G_N_ELEMENTS (exprs); i++) {
+		GnmExprTop const *first = parse_ok (f, exprs[i]);
+		char *text = gnm_expr_top_as_string (first, &f->pp,
+						     gnm_conventions_default);
+		GnmExprTop const *second = parse_ok (f, text);
+		char *text2;
+
+		if (!gnm_expr_top_equal (first, second))
+			g_test_message ("Round-trip changed \"%s\": "
+					"printed \"%s\".", exprs[i], text);
+		g_assert (gnm_expr_top_equal (first, second));
+
+		text2 = gnm_expr_top_as_string (second, &f->pp,
+						gnm_conventions_default);
+		g_assert_cmpstr (text, ==, text2);
+
+		g_free (text2);
+		gnm_expr_top_unref (second);
+		g_free (text);
+		gnm_expr_top_unref (first);
+	}
+
+	fixture_free (f);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Sheet references, 3D references and defined names (chunk 4)		     */
+/* ------------------------------------------------------------------------- */
+
+static Sheet *
+fixture_add_sheet (ParserFixture *f, char const *name)
+{
+	Sheet *sheet = workbook_sheet_add (f->wb, -1,
+					   GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
+	if (name)
+		g_object_set (sheet, "name", name, NULL);
+	return sheet;
+}
+
+/* Sheet1 (from fixture_new) plus Sheet2, Sheet3 and sheets whose names need
+ * quoting or look like something else.  */
+static void
+fixture_add_sheets (ParserFixture *f)
+{
+	fixture_add_sheet (f, NULL);		/* Sheet2 */
+	fixture_add_sheet (f, NULL);		/* Sheet3 */
+	fixture_add_sheet (f, "My Sheet");
+	fixture_add_sheet (f, "It's");
+	fixture_add_sheet (f, "2020");
+	fixture_add_sheet (f, "A1");
+	fixture_add_sheet (f, "R1C1");
+	fixture_add_sheet (f, "Plain");
+}
+
+static Sheet *
+sheet_named (ParserFixture *f, char const *name)
+{
+	Sheet *sheet = workbook_sheet_by_name (f->wb, name);
+	g_assert (sheet != NULL);
+	return sheet;
+}
+
+/* Define the name @name as @text, in the scope of @sheet (or the workbook
+ * when @sheet is NULL).  */
+static GnmNamedExpr *
+fixture_add_name (ParserFixture *f, Sheet *sheet,
+		  char const *name, char const *text)
+{
+	GnmParsePos pp;
+	GnmExprTop const *texpr;
+	GnmNamedExpr *nexpr;
+	char *err = NULL;
+
+	parse_pos_init (&pp, f->wb, sheet, 0, 0);
+	texpr = gnm_expr_parse_str (text, &pp, GNM_EXPR_PARSE_DEFAULT,
+				    gnm_conventions_default, NULL);
+	g_assert (texpr != NULL);
+	nexpr = expr_name_add (&pp, name, texpr, &err, NULL);
+	g_assert (nexpr != NULL);
+	g_assert (err == NULL);
+	return nexpr;
+}
+
+static GnmCellRef const *
+parse_cellref (ParserFixture *f, char const *text, GnmExprTop const **ptexpr)
+{
+	GnmExprTop const *texpr = parse_ok (f, text);
+	GnmCellRef const *ref = gnm_expr_top_get_cellref (texpr);
+
+	g_assert (ref != NULL);
+	*ptexpr = texpr;
+	return ref;
+}
+
+static void
+test_sheet_names (void)
+{
+	static struct {
+		char const *text;
+		char const *sheet;
+		int col, row;
+	} const cases[] = {
+		{ "Sheet1!A1",		"Sheet1",	0, 0 },
+		{ "Sheet2!C3",		"Sheet2",	2, 2 },
+		{ "Plain!B2",		"Plain",	1, 1 },
+		/* Quotes are optional when not needed.  */
+		{ "'Plain'!B2",		"Plain",	1, 1 },
+		{ "'Sheet1'!A1",	"Sheet1",	0, 0 },
+		/* A space needs quotes.  */
+		{ "'My Sheet'!A1",	"My Sheet",	0, 0 },
+		{ "'My Sheet'!$B$3",	"My Sheet",	1, 2 },
+		/* Quotes are escaped with a backslash.  */
+		{ "'It\\'s'!A1",	"It's",		0, 0 },
+		/* Names that look like numbers or references.  */
+		{ "'2020'!A1",		"2020",		0, 0 },
+		{ "'A1'!B2",		"A1",		1, 1 },
+		{ "'R1C1'!B2",		"R1C1",		1, 1 },
+		/* Sheet names are matched without regard to case.  */
+		{ "plain!b2",		"Plain",	1, 1 },
+		{ "PLAIN!B2",		"Plain",	1, 1 },
+		{ "'my sheet'!A1",	"My Sheet",	0, 0 }
+	};
+	ParserFixture *f = fixture_new ();
+	unsigned i;
+
+	fixture_add_sheets (f);
+
+	for (i = 0; i < G_N_ELEMENTS (cases); i++) {
+		GnmExprTop const *texpr;
+		GnmCellRef const *ref = parse_cellref (f, cases[i].text, &texpr);
+
+		if (ref->sheet != sheet_named (f, cases[i].sheet))
+			g_test_message ("\"%s\" refers to the wrong sheet.",
+					cases[i].text);
+		g_assert (ref->sheet == sheet_named (f, cases[i].sheet));
+		g_assert_cmpint (ref->col, ==, cases[i].col);
+		g_assert_cmpint (ref->row, ==, cases[i].row);
+		gnm_expr_top_unref (texpr);
+	}
+
+	/* The sheet applies to both ends of a range.  */
+	{
+		GnmExprTop const *texpr = parse_ok (f, "'My Sheet'!A1:B2");
+		GnmValue *range = gnm_expr_top_get_range (texpr);
+		GnmRangeRef const *rr;
+
+		g_assert (range != NULL);
+		rr = value_get_rangeref (range);
+		g_assert (rr->a.sheet == sheet_named (f, "My Sheet"));
+		g_assert (rr->b.sheet == NULL || rr->b.sheet == rr->a.sheet);
+		g_assert_cmpint (rr->b.col, ==, 1);
+		g_assert_cmpint (rr->b.row, ==, 1);
+		value_release (range);
+		gnm_expr_top_unref (texpr);
+	}
+
+	/* A reference without a sheet has none recorded.  */
+	{
+		GnmExprTop const *texpr;
+		GnmCellRef const *ref = parse_cellref (f, "A1", &texpr);
+		g_assert (ref->sheet == NULL);
+		gnm_expr_top_unref (texpr);
+	}
+
+	fixture_free (f);
+}
+
+static void
+test_invalid_sheet_refs (void)
+{
+	static char const *const unknown[] = {
+		"NoSuch!A1", "'No Such'!A1", "'No Such'!A1:B2", "''!A1",
+		/* A space needs quotes, so this is the sheet "Sheet".  */
+		"My Sheet!A1"
+	};
+	static char const *const bad[] = {
+		/* Doubled quotes are not an escape here.  */
+		"'It''s'!A1",
+		/* Missing pieces.  */
+		"!A1", "Sheet1!", "'My Sheet'!", "Sheet1!Sheet1!A1",
+		"Sheet1!!A1", "'Sheet1!A1"
+	};
+	ParserFixture *f = fixture_new ();
+	unsigned i;
+
+	fixture_add_sheets (f);
+
+	for (i = 0; i < G_N_ELEMENTS (unknown); i++)
+		parse_fails (f, unknown[i], PERR_UNKNOWN_SHEET);
+	for (i = 0; i < G_N_ELEMENTS (bad); i++)
+		parse_must_fail (f, bad[i]);
+
+	/* Out of range cells in a known sheet are not references.  */
+	parse_must_fail (f, "Sheet1!A0");
+
+	fixture_free (f);
+}
+
+static void
+test_sheet_ref_printing (void)
+{
+	static struct {
+		char const *text;
+		gboolean quoted;
+	} const cases[] = {
+		{ "Sheet1!A1",		FALSE },
+		{ "Plain!B2",		FALSE },
+		{ "'Plain'!B2",		FALSE },
+		{ "plain!b2",		FALSE },
+		{ "'My Sheet'!A1",	TRUE },
+		{ "'my sheet'!A1",	TRUE },
+		{ "'It\\'s'!A1",	TRUE },
+		{ "'2020'!A1",		TRUE },
+		{ "'A1'!B2",		TRUE }
+	};
+	ParserFixture *f = fixture_new ();
+	unsigned i;
+
+	fixture_add_sheets (f);
+
+	for (i = 0; i < G_N_ELEMENTS (cases); i++) {
+		GnmExprTop const *first = parse_ok (f, cases[i].text);
+		char *text = gnm_expr_top_as_string (first, &f->pp,
+						     gnm_conventions_default);
+		GnmExprTop const *second;
+
+		/* Sheet names that need quotes get them, and the others do
+		 * not.  */
+		if ((text[0] == '\'') != cases[i].quoted)
+			g_test_message ("\"%s\" printed as \"%s\".",
+					cases[i].text, text);
+		g_assert_cmpint (text[0] == '\'', ==, cases[i].quoted);
+
+		/* The sheet is printed under its own name, whatever the
+		 * spelling in the input.  */
+		g_assert (strchr (text, '!') != NULL);
+
+		second = parse_ok (f, text);
+		g_assert (gnm_expr_top_equal (first, second));
+
+		gnm_expr_top_unref (second);
+		g_free (text);
+		gnm_expr_top_unref (first);
+	}
+
+	/* The same sheet spelled differently prints the same.  */
+	{
+		static char const *const same[] = {
+			"Plain!B2", "'Plain'!B2", "plain!b2", "PLAIN!B2"
+		};
+		char *reference = NULL;
+
+		for (i = 0; i < G_N_ELEMENTS (same); i++) {
+			GnmExprTop const *texpr = parse_ok (f, same[i]);
+			char *text = gnm_expr_top_as_string
+				(texpr, &f->pp, gnm_conventions_default);
+
+			if (reference == NULL)
+				reference = text;
+			else {
+				g_assert_cmpstr (text, ==, reference);
+				g_free (text);
+			}
+			gnm_expr_top_unref (texpr);
+		}
+		g_free (reference);
+	}
+
+	fixture_free (f);
+}
+
+static void
+test_3d_references (void)
+{
+	ParserFixture *f = fixture_new ();
+	GnmExprTop const *texpr;
+	GnmValue *range;
+	GnmRangeRef const *rr;
+
+	fixture_add_sheets (f);
+
+	/* A single cell across several sheets is a range of sheets.  */
+	texpr = parse_ok (f, "Sheet1:Sheet3!B2");
+	range = gnm_expr_top_get_range (texpr);
+	g_assert (range != NULL);
+	rr = value_get_rangeref (range);
+	g_assert (rr->a.sheet == sheet_named (f, "Sheet1"));
+	g_assert (rr->b.sheet == sheet_named (f, "Sheet3"));
+	g_assert_cmpint (rr->a.col, ==, 1);
+	g_assert_cmpint (rr->a.row, ==, 1);
+	g_assert_cmpint (rr->b.col, ==, 1);
+	g_assert_cmpint (rr->b.row, ==, 1);
+	value_release (range);
+	gnm_expr_top_unref (texpr);
+
+	/* Likewise for a block of cells.  */
+	texpr = parse_ok (f, "Sheet1:Sheet3!A1:C4");
+	range = gnm_expr_top_get_range (texpr);
+	g_assert (range != NULL);
+	rr = value_get_rangeref (range);
+	g_assert (rr->a.sheet == sheet_named (f, "Sheet1"));
+	g_assert (rr->b.sheet == sheet_named (f, "Sheet3"));
+	g_assert_cmpint (rr->a.col, ==, 0);
+	g_assert_cmpint (rr->a.row, ==, 0);
+	g_assert_cmpint (rr->b.col, ==, 2);
+	g_assert_cmpint (rr->b.row, ==, 3);
+	value_release (range);
+	gnm_expr_top_unref (texpr);
+
+	/* A quoted sheet name can be the last sheet.  */
+	texpr = parse_ok (f, "Sheet1:'My Sheet'!A1");
+	range = gnm_expr_top_get_range (texpr);
+	g_assert (range != NULL);
+	rr = value_get_rangeref (range);
+	g_assert (rr->a.sheet == sheet_named (f, "Sheet1"));
+	g_assert (rr->b.sheet == sheet_named (f, "My Sheet"));
+	value_release (range);
+	gnm_expr_top_unref (texpr);
+
+	/* "Sheet1!A1:Sheet3!B2" is the same as "Sheet1:Sheet3!A1:B2".  */
+	{
+		GnmExprTop const *a = parse_ok (f, "Sheet1!A1:Sheet3!B2");
+		GnmExprTop const *b = parse_ok (f, "Sheet1:Sheet3!A1:B2");
+
+		g_assert (gnm_expr_top_equal (a, b));
+		gnm_expr_top_unref (b);
+		gnm_expr_top_unref (a);
+	}
+
+	/* Unknown sheets, or a 3D reference in a quoted lump.  */
+	parse_must_fail (f, "Sheet1:NoSuch!A1");
+	parse_must_fail (f, "NoSuch:Sheet3!A1");
+	parse_must_fail (f, "'Sheet1:Sheet3'!A1");
+
+	fixture_free (f);
+}
+
+static void
+test_defined_names (void)
+{
+	ParserFixture *f = fixture_new ();
+	GnmExprTop const *texpr;
+	GnmNamedExpr *wb_name, *local_name;
+	Sheet *other;
+
+	fixture_add_sheets (f);
+	other = sheet_named (f, "My Sheet");
+
+	wb_name = fixture_add_name (f, NULL, "WbName", "Sheet1!$A$1:$B$2");
+	local_name = fixture_add_name (f, f->sheet, "Local", "7");
+	fixture_add_name (f, NULL, "Answer", "42");
+
+	/* A workbook level name.  */
+	texpr = parse_ok (f, "WbName");
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_NAME);
+	g_assert (texpr->expr->name.name == wb_name);
+	g_assert (!expr_name_is_placeholder (texpr->expr->name.name));
+	gnm_expr_top_unref (texpr);
+
+	/* A sheet level name, found from its own sheet ... */
+	texpr = parse_ok (f, "Local");
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_NAME);
+	g_assert (texpr->expr->name.name == local_name);
+	gnm_expr_top_unref (texpr);
+
+	texpr = parse_ok (f, "Sheet1!Local");
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_NAME);
+	g_assert (texpr->expr->name.name == local_name);
+	g_assert (texpr->expr->name.optional_scope == f->sheet);
+	gnm_expr_top_unref (texpr);
+
+	/* ... but not from another sheet, whether that is the position of
+	 * the parse or the sheet written in front of the name.  */
+	f->pp.sheet = other;
+	texpr = parse_ok (f, "Local");
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_NAME);
+	g_assert (texpr->expr->name.name != local_name);
+	g_assert (expr_name_is_placeholder (texpr->expr->name.name));
+	gnm_expr_top_unref (texpr);
+
+	/* Workbook level names are still visible there.  */
+	texpr = parse_ok (f, "WbName");
+	g_assert (texpr->expr->name.name == wb_name);
+	gnm_expr_top_unref (texpr);
+	f->pp.sheet = f->sheet;
+
+	texpr = parse_ok (f, "'My Sheet'!Local");
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_NAME);
+	g_assert (texpr->expr->name.name != local_name);
+	g_assert (expr_name_is_placeholder (texpr->expr->name.name));
+	g_assert (texpr->expr->name.optional_scope == other);
+	gnm_expr_top_unref (texpr);
+
+	/* A sheet in front of a workbook level name does not hide it.  */
+	texpr = parse_ok (f, "'My Sheet'!WbName");
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_NAME);
+	g_assert (texpr->expr->name.name == wb_name);
+	g_assert (texpr->expr->name.optional_scope == other);
+	gnm_expr_top_unref (texpr);
+
+	/* "[]" explicitly names the workbook scope.  */
+	texpr = parse_ok (f, "[]WbName");
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_NAME);
+	g_assert (texpr->expr->name.name == wb_name);
+	g_assert (texpr->expr->name.optional_wb_scope == f->wb);
+	gnm_expr_top_unref (texpr);
+
+	/* Unknown names parse by default, as placeholders.  */
+	texpr = parse_ok (f, "NoSuchName");
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_NAME);
+	g_assert (expr_name_is_placeholder (texpr->expr->name.name));
+	gnm_expr_top_unref (texpr);
+
+	/* An unknown sheet in front of a known name is still an error.  */
+	parse_fails (f, "NoSuch!WbName", PERR_UNKNOWN_SHEET);
+
+	fixture_free (f);
+}
+
+static void
+test_shadowed_names (void)
+{
+	ParserFixture *f = fixture_new ();
+	GnmNamedExpr *wb_dup, *local_dup, *wb_only;
+	GnmExprTop const *first, *second;
+	char *text;
+
+	wb_dup = fixture_add_name (f, NULL, "Dup", "1");
+	local_dup = fixture_add_name (f, f->sheet, "Dup", "2");
+	wb_only = fixture_add_name (f, NULL, "WbOnly", "3");
+
+	/* The sheet level name shadows the workbook level one ... */
+	first = parse_ok (f, "Dup");
+	g_assert (first->expr->name.name == local_dup);
+	gnm_expr_top_unref (first);
+
+	/* ... unless "[]" asks for the workbook level one.  */
+	first = parse_ok (f, "[]Dup");
+	g_assert (first->expr->name.name == wb_dup);
+	g_assert (wb_dup != local_dup);
+
+	/* Here the "[]" is needed, so the printer must keep it.  */
+	text = gnm_expr_top_as_string (first, &f->pp, gnm_conventions_default);
+	second = parse_ok (f, text);
+	g_assert (second->expr->name.name == wb_dup);
+	g_assert (gnm_expr_top_equal (first, second));
+	g_assert (strstr (text, "[]") != NULL);
+	g_free (text);
+	gnm_expr_top_unref (second);
+	gnm_expr_top_unref (first);
+
+	/* When nothing is shadowed the "[]" is redundant and may be dropped,
+	 * but the printed text must mean the same name.  */
+	first = parse_ok (f, "[]WbOnly");
+	g_assert (first->expr->name.name == wb_only);
+	text = gnm_expr_top_as_string (first, &f->pp, gnm_conventions_default);
+	second = parse_ok (f, text);
+	g_assert (second->expr->name.name == wb_only);
+	g_free (text);
+	gnm_expr_top_unref (second);
+	gnm_expr_top_unref (first);
+
+	fixture_free (f);
+}
+
+static void
+test_names_in_expressions (void)
+{
+	static struct {
+		char const *text;
+		char const *shape;
+	} const cases[] = {
+		{ "Answer+1",		"(+ Answer 1)" },
+		{ "-Answer",		"(neg Answer)" },
+		{ "Answer%",		"(% Answer)" },
+		{ "Answer^2",		"(^ Answer 2)" },
+		{ "Answer=WbName",	"(= Answer WbName)" },
+		{ "WbName A1",		"(isect WbName A1)" },
+		{ "A1:B2 WbName",	"(isect A1:B2 WbName)" },
+		{ "Sheet1!Local*2",	"(* Sheet1!Local 2)" }
+	};
+	ParserFixture *f = fixture_new ();
+	GnmExprTop const *texpr;
+	unsigned i;
+
+	fixture_add_name (f, NULL, "WbName", "Sheet1!$A$1:$B$2");
+	fixture_add_name (f, f->sheet, "Local", "7");
+	fixture_add_name (f, NULL, "Answer", "42");
+
+	for (i = 0; i < G_N_ELEMENTS (cases); i++)
+		assert_shape (f, cases[i].text, cases[i].shape);
+
+	/* As function arguments.  */
+	texpr = parse_ok (f, "SUM(WbName,Answer)");
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_FUNCALL);
+	g_assert_cmpint (texpr->expr->func.argc, ==, 2);
+	g_assert_cmpint (GNM_EXPR_GET_OPER (texpr->expr->func.argv[0]), ==,
+			 GNM_EXPR_OP_NAME);
+	g_assert_cmpint (GNM_EXPR_GET_OPER (texpr->expr->func.argv[1]), ==,
+			 GNM_EXPR_OP_NAME);
+	gnm_expr_top_unref (texpr);
+
+	/* A name followed by a parenthesis is a function call, not a name.  */
+	texpr = parse_ok (f, "Answer(1)");
+	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_FUNCALL);
+	gnm_expr_top_unref (texpr);
+
+	fixture_free (f);
+}
+
+static void
+test_name_spelling (void)
+{
+	/* Letters, digits and underscores, also non-ASCII letters.  */
+	static char const *const valid[] = {
+		"_under", "name_with_digits1", "MixedCase", "x", "A1B2",
+		"\xc3\xa6\xc3\xb8\xc3\xa5"
+	};
+	/* Digits first, punctuation, and spellings that are cell references
+	 * in R1C1 notation (those are reserved for names in A1 notation as
+	 * well).  */
+	static char const *const invalid[] = {
+		"1abc", "name.with.dots", "R1C1", "R2C3", "r1c1"
+	};
+	ParserFixture *f = fixture_new ();
+	unsigned i;
+
+	for (i = 0; i < G_N_ELEMENTS (valid); i++) {
+		GnmExprTop const *texpr = parse_ok (f, valid[i]);
+		g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_NAME);
+		g_assert_cmpstr (expr_name_name (texpr->expr->name.name), ==,
+				 valid[i]);
+		gnm_expr_top_unref (texpr);
+	}
+
+	for (i = 0; i < G_N_ELEMENTS (invalid); i++)
+		parse_must_fail (f, invalid[i]);
+
+	fixture_free (f);
+}
+
+static void
+test_workbook_prefix (void)
+{
+	ParserFixture *f = fixture_new ();
+
+	fixture_add_name (f, NULL, "WbName", "Sheet1!$A$1:$B$2");
+
+	/* There are no other workbooks to refer to.  */
+	parse_fails (f, "[Book1]Sheet1!A1", PERR_UNKNOWN_WORKBOOK);
+	parse_fails (f, "[Book1]WbName", PERR_UNKNOWN_WORKBOOK);
+	parse_fails (f, "[Book1]", PERR_UNKNOWN_WORKBOOK);
+
+	/* "[]" is only for names.  */
+	parse_must_fail (f, "[]");
+	parse_must_fail (f, "[]Sheet1!A1");
+	parse_must_fail (f, "[]A1");
+
+	fixture_free (f);
+}
+
+static void
+test_workbook_level_position (void)
+{
+	ParserFixture *f = fixture_new ();
+	GnmParsePos pp;
+	GnmParseError perr;
+	GnmExprTop const *texpr;
+	GnmNamedExpr *wb_name, *local_name;
+
+	wb_name = fixture_add_name (f, NULL, "WbName", "Sheet1!$A$1:$B$2");
+	local_name = fixture_add_name (f, f->sheet, "Local", "7");
+
+	/* A position that has a workbook but no sheet.  */
+	parse_pos_init (&pp, f->wb, NULL, 0, 0);
+
+	/* Sheets are found through the workbook.  */
+	parse_error_init (&perr);
+	texpr = gnm_expr_parse_str ("Sheet1!C3", &pp, GNM_EXPR_PARSE_DEFAULT,
+				    gnm_conventions_default, &perr);
+	g_assert (texpr != NULL);
+	g_assert (gnm_expr_top_get_cellref (texpr)->sheet == f->sheet);
+	gnm_expr_top_unref (texpr);
+	parse_error_free (&perr);
+
+	/* So are workbook level names, but sheet level ones are not.  */
+	parse_error_init (&perr);
+	texpr = gnm_expr_parse_str ("WbName", &pp, GNM_EXPR_PARSE_DEFAULT,
+				    gnm_conventions_default, &perr);
+	g_assert (texpr != NULL);
+	g_assert (texpr->expr->name.name == wb_name);
+	gnm_expr_top_unref (texpr);
+	parse_error_free (&perr);
+
+	parse_error_init (&perr);
+	texpr = gnm_expr_parse_str ("Local", &pp, GNM_EXPR_PARSE_DEFAULT,
+				    gnm_conventions_default, &perr);
+	g_assert (texpr != NULL);
+	g_assert (texpr->expr->name.name != local_name);
+	gnm_expr_top_unref (texpr);
+	parse_error_free (&perr);
+
+	/* Without a sheet, explicit sheet references cannot be forced.  */
+	parse_error_init (&perr);
+	texpr = gnm_expr_parse_str
+		("A1", &pp, GNM_EXPR_PARSE_FORCE_EXPLICIT_SHEET_REFERENCES,
+		 gnm_conventions_default, &perr);
+	g_assert (texpr == NULL);
+	g_assert (perr.err != NULL);
+	g_assert_cmpint (perr.err->code, ==, PERR_SHEET_IS_REQUIRED);
+	parse_error_free (&perr);
+
+	/* ... but an already explicit sheet is fine.  */
+	parse_error_init (&perr);
+	texpr = gnm_expr_parse_str
+		("Sheet1!A1", &pp, GNM_EXPR_PARSE_FORCE_EXPLICIT_SHEET_REFERENCES,
+		 gnm_conventions_default, &perr);
+	g_assert (texpr != NULL);
+	gnm_expr_top_unref (texpr);
+	parse_error_free (&perr);
+
+	fixture_free (f);
+}
+
+static void
+test_empty_parentheses (void)
+{
+	ParserFixture *f = fixture_new ();
+
+	parse_fails (f, "()", PERR_INVALID_EMPTY);
+	parse_fails (f, "1+()", PERR_INVALID_EMPTY);
+
+	/* Function calls, on the other hand, may have no arguments.  */
+	{
+		GnmExprTop const *texpr = parse_ok (f, "PI()");
+		g_assert_cmpint (texpr->expr->func.argc, ==, 0);
+		gnm_expr_top_unref (texpr);
+	}
+
+	fixture_free (f);
+}
+
+static void
+test_roundtrip_references (void)
+{
+	static char const *const exprs[] = {
+		"Sheet2!A1", "Sheet2!$A$1", "Sheet2!A1:B2", "Sheet2!K:Z",
+		"Sheet2!3:5", "'My Sheet'!A1", "'My Sheet'!A1:B2",
+		"'It\\'s'!A1", "'2020'!A1", "'A1'!B2", "'R1C1'!B2",
+		"Plain!B2",
+		"Sheet1:Sheet3!B2", "Sheet1:Sheet3!A1:C4",
+		"Sheet1:'My Sheet'!A1", "Sheet1:'My Sheet'!A1:B2",
+		"SUM(Sheet2!A1:A3,'My Sheet'!B1)",
+		"WbName", "Sheet1!Local", "'My Sheet'!WbName",
+		"WbName A1", "Answer+Sheet2!A1"
+	};
+	ParserFixture *f = fixture_new ();
+	unsigned i;
+
+	fixture_add_sheets (f);
+	fixture_add_name (f, NULL, "WbName", "Sheet1!$A$1:$B$2");
+	fixture_add_name (f, f->sheet, "Local", "7");
+	fixture_add_name (f, NULL, "Answer", "42");
+
+	for (i = 0; i < G_N_ELEMENTS (exprs); i++) {
+		GnmExprTop const *first = parse_ok (f, exprs[i]);
+		char *text = gnm_expr_top_as_string (first, &f->pp,
+						     gnm_conventions_default);
+		GnmExprTop const *second = parse_ok (f, text);
+		char *text2;
+
+		if (!gnm_expr_top_equal (first, second))
+			g_test_message ("Round-trip changed \"%s\": "
+					"printed \"%s\".", exprs[i], text);
+		g_assert (gnm_expr_top_equal (first, second));
+
+		text2 = gnm_expr_top_as_string (second, &f->pp,
+						gnm_conventions_default);
+		g_assert_cmpstr (text, ==, text2);
+
+		g_free (text2);
+		gnm_expr_top_unref (second);
+		g_free (text);
+		gnm_expr_top_unref (first);
+	}
+
+	fixture_free (f);
+}
+
+/* ------------------------------------------------------------------------- */
 
 static void
 register_parser_tests (void)
@@ -1666,6 +2596,27 @@ register_parser_tests (void)
 	g_test_add_func ("/parser/invalid-operators", test_invalid_operators);
 	g_test_add_func ("/parser/roundtrip-operators",
 			 test_roundtrip_operators);
+	g_test_add_func ("/parser/array-dimensions", test_array_dimensions);
+	g_test_add_func ("/parser/array-elements", test_array_elements);
+	g_test_add_func ("/parser/invalid-arrays", test_invalid_arrays);
+	g_test_add_func ("/parser/arrays-in-expressions",
+			 test_arrays_in_expressions);
+	g_test_add_func ("/parser/roundtrip-arrays", test_roundtrip_arrays);
+	g_test_add_func ("/parser/sheet-names", test_sheet_names);
+	g_test_add_func ("/parser/invalid-sheet-refs", test_invalid_sheet_refs);
+	g_test_add_func ("/parser/sheet-ref-printing", test_sheet_ref_printing);
+	g_test_add_func ("/parser/3d-references", test_3d_references);
+	g_test_add_func ("/parser/defined-names", test_defined_names);
+	g_test_add_func ("/parser/shadowed-names", test_shadowed_names);
+	g_test_add_func ("/parser/names-in-expressions",
+			 test_names_in_expressions);
+	g_test_add_func ("/parser/name-spelling", test_name_spelling);
+	g_test_add_func ("/parser/workbook-prefix", test_workbook_prefix);
+	g_test_add_func ("/parser/workbook-level-position",
+			 test_workbook_level_position);
+	g_test_add_func ("/parser/empty-parentheses", test_empty_parentheses);
+	g_test_add_func ("/parser/roundtrip-references",
+			 test_roundtrip_references);
 }
 
 int
