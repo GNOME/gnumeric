@@ -63,6 +63,25 @@ Click C3
 Press [<Control>v]
 Expect C3 1250%
 
+# --- Fill down and fill right ---
+Click I1
+Type =A2 [Return]
+Select I1:I3
+Action CopyDown
+Expect I1 42
+Expect I2 −12.5
+Expect I3 TRUE
+ExpectEntry I2 =A3
+ExpectEntry I3 =A4
+
+Click J5
+Type 7 [Return]
+Select J5:L5
+Action CopyRight
+Expect J5 7
+Expect K5 7
+Expect L5 7
+
 # --- Cut/paste is a move; references follow ---
 Click D1
 Type =A2+100 [Return]
@@ -123,6 +142,81 @@ Click H1
 Press [Delete]
 Expect H1 ""
 
+# --- More font styles ---
+Click H2
+Type double-under [Return]
+Click H2
+Action FontDoubleUnderline
+Expect H2 double-under
+Click H3
+Type double-low [Return]
+Click H3
+Action FontDoubleLowUnderline
+Expect H3 double-low
+Click H4
+Type single-low [Return]
+Click H4
+Action FontSingleLowUnderline
+Expect H4 single-low
+Click H5
+Type strike [Return]
+Click H5
+Action FontStrikeThrough
+Expect H5 strike
+
+# --- General versus Number formats ---
+Click F2
+Type 12.75 [Return]
+Click F2
+Action FormatAsPercentage
+Expect F2 1275%
+Action FormatAsGeneral
+Expect F2 12.75
+Action FormatAsNumber
+Expect F2 13
+Action FormatAsGeneral
+Expect F2 12.75
+Action FormatAsNumber
+Expect F2 13
+
+# --- Scientific, time, and date formats ---
+Click F3
+Type 12345.6 [Return]
+Click F3
+Action FormatAsScientific
+Expect F3 1.23E+04
+
+# The exact date/time rendering is locale dependent, so only exercise
+# the formats here; the saved file pins them.
+Click F4
+Type 0.5 [Return]
+Click F4
+Action FormatAsTime
+
+Click F5
+Type 30000 [Return]
+Click F5
+Action FormatAsDate
+
+# --- Vertical alignment ---
+Click H6
+Type top [Return]
+Click H6
+Action AlignTop
+Expect H6 top
+
+Click H7
+Type middle [Return]
+Click H7
+Action AlignVCenter
+Expect H7 middle
+
+Click H8
+Type bottom [Return]
+Click H8
+Action AlignBottom
+Expect H8 bottom
+
 # --- Undo/redo ---
 Click G1
 Type 5 [Return]
@@ -179,5 +273,13 @@ Action FontBold
 Press [<Control>z]
 Press [<Control>y]
 Expect G5 700%
+
+# The named actions behave like the keyboard shortcuts.
+Click G7
+Type 4 [Return]
+Action Undo
+Expect G7 ""
+Action Redo
+Expect G7 4
 
 Save out.gnumeric

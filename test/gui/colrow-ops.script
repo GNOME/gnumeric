@@ -231,6 +231,32 @@ Expect B8 "$123,456,789.00"
 Action Undo
 ExpectOverflow B8
 
+# The named action version of the same auto-fit.
+Click A5
+Click B8
+Action ColumnAutoSize
+Expect B8 "$123,456,789.00"
+Action Undo
+ExpectOverflow B8
+
+# Put a reference in A11 before entering the two-line text in A10.  A10
+# is auto-sized as the text is entered, but A11 is not, giving
+# RowAutoSize something to actually resize.  Undo the auto-fit and then
+# the entry so the saved reference has no font-dependent row height.
+Click A11
+Type =A10 [Return]
+Click A10
+Type "abc"
+Press [<Alt>Return]
+Type "def" [Return]
+Click A2
+Click A11
+Action RowAutoSize
+Action Undo
+Action Undo
+Expect A10 ""
+ExpectEntry A11 =A10
+
 # --- Sheet 4: insert columns ---
 Action InsertSheetAtEnd
 Click tab 4
@@ -324,6 +350,15 @@ Click[right] column D
 MenuSelect "Column" -> "Unhide"
 Expect C2 keep
 
+# The named actions do the same as the context menu.
+Click G2
+Type "named column" [Return]
+Select G2
+Action ColumnHide
+Select F2:H2
+Action ColumnUnhide
+Expect G2 "named column"
+
 # Hide row 3 through the row header's context menu.
 Click E3
 Type "row3" [Return]
@@ -338,6 +373,15 @@ Click[shift] row 6
 Click[right] row 4
 MenuSelect "Row" -> "Unhide"
 Expect E3 row3
+
+# The named actions do the same as the context menu.
+Click G7
+Type "named row" [Return]
+Select G7
+Action RowHide
+Select G6:G8
+Action RowUnhide
+Expect G7 "named row"
 
 Save out.gnumeric
 
