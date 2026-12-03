@@ -423,6 +423,7 @@ libspreadsheet_la_SOURCES =		\
 	gnumeric-simple-canvas.c		\
 	graph.c					\
 	gui-clipboard.c				\
+	gui-debug.c				\
 	gui-file.c				\
 	gui-util.c				\
 	gutils.c				\
@@ -563,6 +564,7 @@ libspreadsheet_include_HEADERS =		\
 	go-val.h				\
 	graph.h					\
 	gui-clipboard.h				\
+	gui-debug.h				\
 	gui-file.h				\
 	gui-util.h				\
 	gutils.h				\

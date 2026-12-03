@@ -1,0 +1,45 @@
+# Click targets other than cells: row and column headers, the select-all
+# corner and the sheet tabs.
+Click A1
+Press 1 [Return]
+Click A2
+Press 2 [Return]
+
+Click row 3
+ExpectSelection $3:$3
+Click column B
+ExpectSelection $B:$B
+Click[ctrl] column D                # adds to the selection
+ExpectSelection $B:$B,$D:$D
+Click row 2
+Click[shift] row 5                  # extends it
+ExpectSelection $2:$5
+Click[right] row 4                  # inside the selection, which is kept
+ExpectSelection $2:$5
+Press [Escape]                      # closes the context menu
+Click row 500                       # scrolled into view first
+ExpectSelection $500:$500
+
+# The corner selects everything, so this clears A1 and A2.
+Click corner
+Press [Delete]
+Expect A1 ""
+Expect A2 ""
+
+# Sheet tabs, by name and by number.
+Click InsertSheetAtEnd
+ExpectSheet Sheet1
+Click tab Sheet2
+ExpectSheet Sheet2
+Click A1
+Press "on sheet two" [Return]
+Click tab 1
+ExpectSheet Sheet1
+Expect A1 ""
+Click tab "Sheet2"
+Expect A1 "on sheet two"
+Click[right] tab Sheet1             # switches too, and pops up a menu
+Press [Escape]
+ExpectSheet Sheet1
+
+Save out.gnumeric

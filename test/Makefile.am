@@ -12,6 +12,9 @@
 #
 # 3xxx: Introspection tests
 #
+# 4xxx: GUI tests (need a virtual X display; see src/gui-debug.c)
+# 40xx:   Scripted GUI sessions, compared to reference workbooks
+#
 # 5xxx: Importers
 # 5800:   csv
 # 59xx:   Minor formats with import-db
@@ -153,6 +156,7 @@ TESTS =	t1000-statfuns.pl			\
 	t2103-rendered-value.pl			\
 	t2104-mstyle.pl				\
 	t2800-style-optimizer.pl		\
+	t4000-gui-scripts.pl			\
 	t5800-csv-date.pl			\
 	t5801-csv-number.pl			\
 	t5802-csv-separator.pl			\
@@ -331,10 +335,21 @@ if HAVE_PYTHON_GI
 endif
 endif
 
+GUI_TEST_FILES =						\
+	gui/copy-paste-bold.script			\
+	gui/copy-paste-bold.ref.gnumeric		\
+	gui/click-targets.script			\
+	gui/click-targets.ref.gnumeric			\
+	gui/mouse-buttons.script			\
+	gui/mouse-buttons.ref.gnumeric			\
+	gui/typing.script				\
+	gui/typing.ref.gnumeric
+
 EXTRA_DIST = GnumericTest.pm \
 	$(SUPPS) $(TESTS) \
 	$(INTROSPECTION_SUPPS) $(INTROSPECTION_TSTS) \
 	normalize-gnumeric \
+	$(GUI_TEST_FILES) \
 	ods-ext-schema.patch ooxml-schema.patch
 
 # Groups of tests for convenience

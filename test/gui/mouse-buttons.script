@@ -1,0 +1,40 @@
+# Buttons, repeated clicks, and press-hold-move-release.
+
+# A double click edits the cell in place.
+Click A1
+Press 12 [Return]
+Click[double] A1
+Press x [Return]
+Expect A1 12x
+
+# A right click opens a context menu, which grabs the keyboard: [Down] and
+# [Escape] go to the menu and the cursor stays in C3.
+Click[right] C3
+Press [Down] [Escape]
+Press "menu was up" [Return]
+Expect C3 "menu was up"
+
+# Dragging: press, move, release.
+Click[down] B5
+Sleep 20                            # holding is not instant
+Move C6
+Move D7
+Click[up] D7
+ExpectSelection $B$5:$D$7
+Press 7 [<Control>Return]           # fills the whole selection
+Expect B5 7
+Expect C6 7
+Expect D7 7
+
+# Without a move in between, press and release are not a drag.
+Click[down] F1
+Click[up] F3
+ExpectSelection $F$1
+
+# A drag over row headers selects the rows.
+Click[down] row 10
+Move row 12
+Click[up] row 12
+ExpectSelection $10:$12
+
+Save out.gnumeric

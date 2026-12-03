@@ -1,0 +1,31 @@
+# Typing text: spaces, brackets and quotes need quoting, see Press in
+# src/gui-debug.c.
+Click A1
+Press "hello, world" [Return]     # a space inside a string
+Expect A1 "hello, world"
+
+Click A2
+Press '[not a key]' [Return]      # brackets are only keys when bare
+Expect A2 "[not a key]"
+
+Click A3
+Press "it's" ' a "quote"' [Return]
+Expect A3 "it's a \"quote\""
+
+Click A4
+Press "a\"b\\c" [Return]          # backslash makes the next char literal
+Expect A4 "a\"b\\c"
+
+Click A5
+Press "x # y" [Return]            # a # inside a string is not a comment
+Expect A5 "x # y"                 # and neither in Expect
+
+Click A6
+Press abc" "def [Return]          # strings can be glued to plain text
+Expect A6 "abc def"
+
+Click A7
+Press 1 2 3 [Return]              # unquoted white space is never typed
+Expect A7 123
+
+Save out.gnumeric

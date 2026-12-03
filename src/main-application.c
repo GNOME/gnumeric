@@ -11,6 +11,7 @@
  */
 
 #include <gnumeric-config.h>
+#include <gui-debug.h>
 #include <glib/gi18n.h>
 #include <gnumeric.h>
 #include <libgnumeric.h>
@@ -340,6 +341,8 @@ main (int argc, char const **argv)
 
 		gnm_io_context_gtk_discharge_splash (GNM_IO_CONTEXT_GTK (ioc));
 		g_object_unref (ioc);
+
+		gnm_gui_debug_start ();
 
 		gtk_main ();
 	}

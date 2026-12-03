@@ -4,6 +4,10 @@ use Exporter;
 use File::Basename qw(fileparse);
 use Config;
 use XML::Parser;
+use IO::Select;
+use POSIX ();
+use Fcntl;
+use File::Temp ();
 
 $| = 1;
 
@@ -14,7 +18,7 @@ $| = 1;
 			   test_ssindex sstest test_command message subtest
                            test_tool
                            setup_python_environment
-                           make_absolute
+                           make_absolute start_virtual_display
 			   $ssconvert $sstest $ssdiff $ssgrep $gnumeric
                            $topsrc $top_builddir
 			   $subtests $samples corpus $PERL $PYTHON);
@@ -1044,6 +1048,181 @@ sub report_skip {
     print "SKIP -- $txt\n";
     # 77 is magic for automake
     exit 77;
+}
+
+# -----------------------------------------------------------------------------
+# Virtual displays, for the tests that need real GTK widgets.
+#
+# start_virtual_display() starts the first of Xvfb and Xephyr that works, and
+# points the environment at it so that child processes use it.  It skips the
+# whole test (exit 77) when none can be started.  Xephyr is nested, so it needs
+# the DISPLAY of a parent server.  The server is stopped, and its files
+# removed, when the script ends.
+
+my $vd_owner = 0;			# pid that started the server
+my $vd_pid = 0;				# the server, 0 when not running
+my $vd_log = 'virtual-x-server.log';	# its output
+
+END {
+    # Keep the exit status; waitpid() would clobber $? and mask a
+    # valgrind induced die.
+    local $?;
+    if ($vd_owner == $$) {
+	&_vd_stop ();
+	unlink $vd_log;
+    }
+}
+
+sub _vd_stop {
+    return unless $vd_pid;
+    kill 'TERM', $vd_pid;
+    waitpid ($vd_pid, 0);
+    $vd_pid = 0;
+}
+
+# True if the server has exited (and has been reaped).
+sub _vd_exited {
+    return 1 unless $vd_pid;
+    my $r = waitpid ($vd_pid, POSIX::WNOHANG ());
+    return 0 unless $r == $vd_pid || $r == -1;
+    $vd_pid = 0;
+    return 1;
+}
+
+sub _vd_log_text {
+    return -r $vd_log ? &read_file ($vd_log) : '';
+}
+
+# Run a server with its output going to the log file.  CHILD_SETUP, if
+# given, runs in the child just before exec.  Returns the pid.
+sub _vd_spawn {
+    my ($child_setup, @cmd) = @_;
+
+    open (my $log, '>', $vd_log) or die "Cannot create $vd_log: $!\n";
+    $vd_owner = $$;
+    my $pid = fork ();
+    die "Cannot fork: $!\n" unless defined $pid;
+    if ($pid == 0) {
+	open (STDOUT, '>&', $log);
+	open (STDERR, '>&', $log);
+	&$child_setup () if $child_setup;
+	{
+	    no warnings 'exec';
+	    exec { $cmd[0] } @cmd;
+	}
+	# _exit, so that the child does not run our END block.
+	POSIX::_exit (127);
+    }
+    close $log;
+    return $pid;
+}
+
+# Each starter returns (\%env, $description) on success, where %env gives
+# the environment to use (an undefined value means "unset it"), and
+# (undef, $error, $server_log) on failure.
+
+# Start an X server that reports its display number on a pipe.
+sub _vd_x_server {
+    my ($name, $program, @args) = @_;
+
+    # The server needs a place to put its unix socket.
+    mkdir '/tmp/.X11-unix' unless -d '/tmp/.X11-unix';
+
+    # Let the server pick a free display and report the number back to us
+    # when it is ready to accept connections.
+    my ($rfd, $wfd);
+    pipe ($rfd, $wfd) or die "Cannot create a pipe: $!\n";
+    fcntl ($wfd, F_SETFD, 0) or die "Cannot clear close-on-exec: $!\n";
+
+    $vd_pid = &_vd_spawn (sub { close $rfd },
+			  $program, '-displayfd', fileno ($wfd), @args);
+    close $wfd;
+
+    my $display;
+    {
+	my $sel = IO::Select->new ($rfd);
+	my $buf = '';
+	my $deadline = time () + 20;
+
+	# Some servers write the number and the terminating newline
+	# separately.  Read until the newline (or EOF): closing our end
+	# after the first piece would make the server's second write fail
+	# with EPIPE, which is fatal to it.
+	while ($buf !~ /\n/ && (my $left = $deadline - time ()) > 0) {
+	    last unless $sel->can_read ($left);
+	    my $n = sysread ($rfd, $buf, 16, length $buf);
+	    last unless $n;
+	}
+	$display = $1 if $buf =~ /^(\d+)/;
+    }
+    close $rfd;
+
+    if (!defined $display) {
+	my $log = &_vd_log_text ();
+	&_vd_stop ();
+	return (undef, "$name failed to start", $log);
+    }
+
+    return ({ DISPLAY => ":$display",
+	      WAYLAND_DISPLAY => undef,
+	      GDK_BACKEND => 'x11' },
+	    "$name on :$display");
+}
+
+sub _vd_xvfb {
+    my $xvfb = &find_program ('Xvfb', 1);
+    return (undef, 'Xvfb is not available', undef) unless defined $xvfb;
+
+    # GLX is disabled: widget creation does not need it, and some drivers
+    # crash the server while initializing it.
+    return &_vd_x_server ('Xvfb', $xvfb,
+			  '-screen', '0', '1280x1024x24',
+			  '-extension', 'GLX', '-nolisten', 'tcp');
+}
+
+sub _vd_xephyr {
+    my $xephyr = &find_program ('Xephyr', 1);
+    return (undef, 'Xephyr is not available', undef) unless defined $xephyr;
+
+    # Xephyr is nested, so it needs the inherited DISPLAY of a parent server.
+    return (undef, 'Xephyr needs a parent DISPLAY', undef)
+	unless defined $ENV{'DISPLAY'} && $ENV{'DISPLAY'} ne '';
+
+    return &_vd_x_server ('Xephyr', $xephyr,
+			  '-screen', '1280x1024x24',
+			  '-extension', 'GLX', '-nolisten', 'tcp');
+}
+
+sub start_virtual_display {
+    my (@errors, @logs);
+
+    foreach my $start (\&_vd_xvfb, \&_vd_xephyr) {
+	my ($env, $what, $log) = &$start ();
+
+	if ($env) {
+	    foreach my $key (keys %$env) {
+		if (defined $env->{$key}) {
+		    $ENV{$key} = $env->{$key};
+		} else {
+		    delete $ENV{$key};
+		}
+	    }
+	    # The canberra sound module forks for PulseAudio when a Gdk
+	    # event sound plays, which confuses valgrind's per-process
+	    # accounting.  Tests have no business making noise anyway.
+	    delete $ENV{'GTK_MODULES'};
+
+	    print "Virtual display: $what\n";
+	    return $what;
+	}
+
+	push @errors, $what if defined $what;
+	push @logs, $log if defined $log && $log ne '';
+    }
+
+    &dump_indented (join ('', @logs));
+    &report_skip (@errors ? join ('; ', @errors)
+		  : 'no virtual display is available');
 }
 
 # -----------------------------------------------------------------------------
