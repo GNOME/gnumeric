@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnumeric 0.45\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/gnumeric/issues\n"
-"POT-Creation-Date: 2026-12-01 00:53+0000\n"
-"PO-Revision-Date: 2026-12-01 15:45+0200\n"
+"POT-Creation-Date: 2026-12-03 04:06+0000\n"
+"PO-Revision-Date: 2026-12-03 20:15+0200\n"
 "Last-Translator: Yuri Chornoivan <yurchor@ukr.net>\n"
 "Language-Team: Ukrainian <trans-uk@lists.fedoraproject.org>\n"
 "Language: uk\n"
@@ -20,7 +20,7 @@ msgstr ""
 "X-Generator: Lokalize 25.12.1\n"
 
 #: ../org.gnumeric.gnumeric.desktop.in.h:1 ../src/dialogs/wbcg.ui.h:1
-#: ../src/func-builtin.c:555
+#: ../src/func-builtin.c:554
 msgid "Gnumeric"
 msgstr "Gnumeric"
 
@@ -29,7 +29,7 @@ msgid "Spreadsheet"
 msgstr "Електронна таблиця"
 
 #. Keep in sync with .desktop file
-#: ../org.gnumeric.gnumeric.desktop.in.h:3 ../src/main-application.c:255
+#: ../org.gnumeric.gnumeric.desktop.in.h:3 ../src/main-application.c:256
 msgid "Gnumeric Spreadsheet"
 msgstr "Електронна таблиця Gnumeric"
 
@@ -113,7 +113,7 @@ msgid "Applix (*.as)"
 msgstr "Applix (*.as)"
 
 #: ../plugins/dif/dif.c:71 ../plugins/excel/ms-excel-read.c:7273
-#: ../plugins/openoffice/openoffice-read.c:14568 ../src/xml-sax-read.c:3933
+#: ../plugins/openoffice/openoffice-read.c:14568 ../src/xml-sax-read.c:3956
 msgid "Reading file..."
 msgstr "Зчитування файлу…"
 
@@ -222,7 +222,7 @@ msgid "Invalid content of ss:data element, received '%s'"
 msgstr "Некоректний вміст елемента ss:data — отримано «%s»"
 
 #: ../plugins/excel/excel-xml-read.c:1215
-#: ../plugins/openoffice/openoffice-read.c:14760 ../src/xml-sax-read.c:3950
+#: ../plugins/openoffice/openoffice-read.c:14760 ../src/xml-sax-read.c:3973
 msgid "XML document not well formed!"
 msgstr "Документ XML сформовано неправильно!"
 
@@ -884,7 +884,7 @@ msgstr "%s версії %s"
 
 #: ../plugins/fn-info/functions.c:595 ../src/dialogs/dialog-cell-format.c:880
 #: ../src/dialogs/dialog-cell-format.c:2354
-#: ../src/dialogs/dialog-cell-format.c:2362 ../src/wbc-gtk-actions.c:3840
+#: ../src/dialogs/dialog-cell-format.c:2362 ../src/wbc-gtk-actions.c:3849
 msgid "Automatic"
 msgstr "Автоматично"
 
@@ -924,7 +924,7 @@ msgstr "Логічні функції"
 msgid "Functions for manipulating truth values"
 msgstr "Функції для роботи із логічними даними"
 
-#: ../plugins/fn-logical/plugin.xml.in.h:3 ../src/func-builtin.c:565
+#: ../plugins/fn-logical/plugin.xml.in.h:3 ../src/func-builtin.c:564
 msgid "Logic"
 msgstr "Логіка"
 
@@ -948,7 +948,7 @@ msgstr "Математичні функції"
 msgid "Mathematical Functions"
 msgstr "Математичні функції"
 
-#: ../plugins/fn-math/plugin.xml.in.h:3 ../src/func-builtin.c:550
+#: ../plugins/fn-math/plugin.xml.in.h:3 ../src/func-builtin.c:549
 msgid "Mathematics"
 msgstr "Математика"
 
@@ -1500,7 +1500,7 @@ msgstr "Вираз «%s» не починається із розпізнано�
 
 #: ../plugins/openoffice/openoffice-read.c:2550
 #: ../plugins/openoffice/openoffice-write.c:5448
-#: ../plugins/openoffice/openoffice-write.c:5460 ../src/ssgrep.c:356
+#: ../plugins/openoffice/openoffice-write.c:5460 ../src/ssgrep.c:357
 msgid "cell"
 msgstr "комірка"
 
@@ -2319,7 +2319,7 @@ msgstr "Файл не містить словник «%s»."
 msgid "Object \"%s\" is not a dictionary."
 msgstr "Об'єкт «%s» не є словником."
 
-#: ../plugins/python-loader/python-loader.c:841 ../src/gnm-plugin.c:866
+#: ../plugins/python-loader/python-loader.c:841 ../src/gnm-plugin.c:871
 #, c-format
 msgid "Unknown action: %s"
 msgstr "Невідома дія: %s"
@@ -3716,7 +3716,7 @@ msgstr ""
 "упорядковування."
 
 #: ../schemas/org.gnome.gnumeric.gschema.xml.in.in.h:79
-#: ../src/dialogs/dialog-preferences.c:820 ../src/wbc-gtk-actions.c:3330
+#: ../src/dialogs/dialog-preferences.c:820 ../src/wbc-gtk-actions.c:3339
 msgid "Sort Ascending"
 msgstr "Зростаюче сортування"
 
@@ -4024,7 +4024,7 @@ msgstr "Стирання рядків %s"
 msgid "Deleting row %s"
 msgstr "Стирання рядка %s"
 
-#: ../src/commands.c:1673 ../src/commands.c:1674 ../src/sheet.c:5324
+#: ../src/commands.c:1673 ../src/commands.c:1674 ../src/sheet.c:5332
 msgid "Clear"
 msgstr "Очистити"
 
@@ -4293,7 +4293,7 @@ msgstr "Ви справді хочете вставити копії %s?"
 #. Check arrays or merged regions in src or target regions
 #: ../src/commands.c:3516 ../src/commands.c:3711 ../src/commands.c:3712
 #: ../src/commands.c:3717 ../src/item-cursor.c:1053
-#: ../src/wbc-gtk-actions.c:575
+#: ../src/wbc-gtk-actions.c:576
 msgid "Autofill"
 msgstr "Автозаповнення"
 
@@ -4542,7 +4542,7 @@ msgstr "Налаштувати кнопку-варіант"
 msgid "Configure Checkbox"
 msgstr "Налаштувати поле для позначки"
 
-#: ../src/commands.c:8434 ../src/sheet-object-widget.c:1955
+#: ../src/commands.c:8434 ../src/sheet-object-widget.c:1956
 msgid "Configure Adjustment"
 msgstr "Налаштувати коригування"
 
@@ -4582,37 +4582,37 @@ msgstr "Розширити автофільтр до %s"
 msgid "Remove Autofilter from %s"
 msgstr "Вилучити автофільтр з %s"
 
-#: ../src/commands.c:8712
+#: ../src/commands.c:8719
 #, c-format
 msgid "Change filter condition for %s"
 msgstr "Змінити умову фільтрування для %s"
 
-#: ../src/commands.c:8788 ../src/wbc-gtk-actions.c:2414
+#: ../src/commands.c:8795 ../src/wbc-gtk-actions.c:2423
 msgid "Clear All Page Breaks"
 msgstr "Вилучити усі розриви сторінок"
 
-#: ../src/commands.c:8823 ../src/wbc-gtk.c:1652
+#: ../src/commands.c:8830 ../src/wbc-gtk.c:1652
 msgid "Add Column Page Break"
 msgstr "Додати розрив сторінки за стовпчиками"
 
-#: ../src/commands.c:8823 ../src/wbc-gtk.c:1662
+#: ../src/commands.c:8830 ../src/wbc-gtk.c:1662
 msgid "Add Row Page Break"
 msgstr "Додати розрив сторінки за рядками"
 
-#: ../src/commands.c:8826 ../src/wbc-gtk.c:1649
+#: ../src/commands.c:8833 ../src/wbc-gtk.c:1649
 msgid "Remove Column Page Break"
 msgstr "Вилучити розрив сторінки за стовпчиками"
 
-#: ../src/commands.c:8826 ../src/wbc-gtk.c:1659
+#: ../src/commands.c:8833 ../src/wbc-gtk.c:1659
 msgid "Remove Row Page Break"
 msgstr "Вилучити розрив сторінки за рядками"
 
-#: ../src/consolidate.c:947
+#: ../src/consolidate.c:949
 #, c-format
 msgid "Consolidating to (%s)"
 msgstr "Консолідуємо до (%s)"
 
-#: ../src/consolidate.c:953 ../src/consolidate.c:960
+#: ../src/consolidate.c:955 ../src/consolidate.c:962
 #: ../src/dialogs/consolidate.ui.h:1
 msgid "Data Consolidation"
 msgstr "Консолідація даних"
@@ -5215,7 +5215,7 @@ msgid "Group %d"
 msgstr "Група %d"
 
 #: ../src/dialogs/dialog-analysis-tool-kaplan-meier.c:527
-#: ../src/wbc-gtk-actions.c:1041
+#: ../src/wbc-gtk-actions.c:1045
 msgid "Group"
 msgstr "Згрупувати"
 
@@ -5787,7 +5787,7 @@ msgid "Double Low"
 msgstr "Подвійне низьке"
 
 #: ../src/dialogs/dialog-cell-format.c:469 ../src/dialogs/dialog-search.c:388
-#: ../src/func.c:1201 ../src/wbc-gtk-actions.c:3442
+#: ../src/func.c:1201 ../src/wbc-gtk-actions.c:3451
 msgid "Number"
 msgstr "Число"
 
@@ -5843,13 +5843,13 @@ msgstr "Формат комірок"
 msgid "Border"
 msgstr "Тло"
 
-#: ../src/dialogs/dialog-cell-format.c:2358 ../src/wbc-gtk-actions.c:3886
+#: ../src/dialogs/dialog-cell-format.c:2358 ../src/wbc-gtk-actions.c:3895
 msgid "Clear Background"
 msgstr "Очистити тло"
 
 #: ../src/dialogs/dialog-cell-format.c:2358
 #: ../src/dialogs/cell-format-cond.ui.h:12 ../src/dialogs/cell-format.ui.h:90
-#: ../src/wbc-gtk-actions.c:3888 ../src/wbc-gtk-actions.c:3889
+#: ../src/wbc-gtk-actions.c:3897 ../src/wbc-gtk-actions.c:3898
 msgid "Background"
 msgstr "Тло"
 
@@ -6268,8 +6268,8 @@ msgid "Could not create the Name Guru."
 msgstr "Не вдалося створити Ґуру назв."
 
 #: ../src/dialogs/dialog-delete-cells.c:134
-#: ../src/dialogs/scenario-manager.ui.h:4 ../src/wbc-gtk-actions.c:338
-#: ../src/wbc-gtk-actions.c:352
+#: ../src/dialogs/scenario-manager.ui.h:4 ../src/wbc-gtk-actions.c:339
+#: ../src/wbc-gtk-actions.c:353
 msgid "Delete"
 msgstr "Вилучити"
 
@@ -6590,16 +6590,16 @@ msgid ""
 "One of the data ranges is no longer valid. Please check the ranges and try "
 "again."
 msgstr ""
-"Один із діапазонів даних більше не є коректним. Перевірте діапазони та спробу"
-"йте ще раз."
+"Один із діапазонів даних більше не є коректним. Перевірте діапазони та "
+"спробуйте ще раз."
 
 #: ../src/dialogs/dialog-merge.c:280
 msgid ""
 "Merging whole-column (unbounded) data ranges is not supported. Please select "
 "a bounded range."
 msgstr ""
-"Підтримки об’єднання діапазонів даних, що охоплюють цілі стовпчики (необмежен"
-"их діапазонів), не передбачено. Виберіть обмежений діапазон."
+"Підтримки об’єднання діапазонів даних, що охоплюють цілі стовпчики "
+"(необмежених діапазонів), не передбачено. Виберіть обмежений діапазон."
 
 #: ../src/dialogs/dialog-merge.c:292
 msgid "One field is not part of the merge zone!"
@@ -6799,7 +6799,7 @@ msgstr "Автокоригування"
 #: ../src/dialogs/dialog-preferences.c:1219
 #: ../src/dialogs/dialog-sheet-compare.c:208
 #: ../src/dialogs/cell-format-cond.ui.h:10 ../src/dialogs/cell-format.ui.h:38
-#: ../src/wbc-gtk-actions.c:4433 ../src/widgets/gnm-fontbutton.c:1190
+#: ../src/wbc-gtk-actions.c:4442 ../src/widgets/gnm-fontbutton.c:1190
 msgid "Font"
 msgstr "Шрифт"
 
@@ -6811,7 +6811,7 @@ msgstr "Файли"
 msgid "Tools"
 msgstr "Інструменти"
 
-#: ../src/dialogs/dialog-preferences.c:1222 ../src/wbc-gtk-actions.c:4116
+#: ../src/dialogs/dialog-preferences.c:1222 ../src/wbc-gtk-actions.c:4125
 msgid "Undo"
 msgstr "Скасувати"
 
@@ -7379,22 +7379,22 @@ msgid "Font color"
 msgstr "Колір шрифту"
 
 #. ALSO "<control>2"
-#: ../src/dialogs/dialog-sheet-compare.c:209 ../src/wbc-gtk-actions.c:3669
+#: ../src/dialogs/dialog-sheet-compare.c:209 ../src/wbc-gtk-actions.c:3678
 #: ../src/widgets/gnm-text-view.c:330
 msgid "Bold"
 msgstr "Товстий"
 
 #. ALSO "<control>3"
-#: ../src/dialogs/dialog-sheet-compare.c:210 ../src/wbc-gtk-actions.c:3677
+#: ../src/dialogs/dialog-sheet-compare.c:210 ../src/wbc-gtk-actions.c:3686
 msgid "Italic"
 msgstr "Курсивний"
 
 #. ALSO "<control>4"
-#: ../src/dialogs/dialog-sheet-compare.c:211 ../src/wbc-gtk-actions.c:3685
+#: ../src/dialogs/dialog-sheet-compare.c:211 ../src/wbc-gtk-actions.c:3694
 msgid "Underline"
 msgstr "Підкреслення"
 
-#: ../src/dialogs/dialog-sheet-compare.c:212 ../src/wbc-gtk-actions.c:3714
+#: ../src/dialogs/dialog-sheet-compare.c:212 ../src/wbc-gtk-actions.c:3723
 msgid "Strikethrough"
 msgstr "Перекреслення"
 
@@ -7428,7 +7428,7 @@ msgstr "Відступ"
 msgid "Rotation"
 msgstr "Обертання"
 
-#: ../src/dialogs/dialog-sheet-compare.c:222 ../src/wbc-gtk-actions.c:2804
+#: ../src/dialogs/dialog-sheet-compare.c:222 ../src/wbc-gtk-actions.c:2813
 msgid "Direction"
 msgstr "Напрямок"
 
@@ -7501,18 +7501,18 @@ msgstr "Так"
 msgid "No"
 msgstr "Ні"
 
-#: ../src/dialogs/dialog-sheet-compare.c:379 ../src/wbc-gtk-actions.c:3436
+#: ../src/dialogs/dialog-sheet-compare.c:379 ../src/wbc-gtk-actions.c:3445
 msgid "General"
 msgstr "Загальний"
 
 #. start sub menu
 #: ../src/dialogs/dialog-sheet-compare.c:380 ../src/dialogs/cell-format.ui.h:42
-#: ../src/sheet-control-gui.c:2338 ../src/wbc-gtk-actions.c:3901
+#: ../src/sheet-control-gui.c:2338 ../src/wbc-gtk-actions.c:3910
 msgid "Left"
 msgstr "Ліворуч"
 
 #: ../src/dialogs/dialog-sheet-compare.c:381 ../src/dialogs/cell-format.ui.h:43
-#: ../src/sheet-control-gui.c:2341 ../src/wbc-gtk-actions.c:3903
+#: ../src/sheet-control-gui.c:2341 ../src/wbc-gtk-actions.c:3912
 msgid "Right"
 msgstr "Праворуч"
 
@@ -7526,7 +7526,7 @@ msgid "Fill"
 msgstr "Заповнення"
 
 #: ../src/dialogs/dialog-sheet-compare.c:384
-#: ../src/dialogs/dialog-sheet-compare.c:398 ../src/wbc-gtk-actions.c:3753
+#: ../src/dialogs/dialog-sheet-compare.c:398 ../src/wbc-gtk-actions.c:3762
 msgid "Justify"
 msgstr "За шириною"
 
@@ -7535,7 +7535,7 @@ msgid "Center across selection"
 msgstr "Центрувати за позначеним"
 
 #: ../src/dialogs/dialog-sheet-compare.c:386
-#: ../src/dialogs/dialog-sheet-compare.c:399 ../src/wbc-gtk-actions.c:3742
+#: ../src/dialogs/dialog-sheet-compare.c:399 ../src/wbc-gtk-actions.c:3751
 msgid "Distributed"
 msgstr "Розподілено"
 
@@ -7546,7 +7546,7 @@ msgstr "Вгору"
 
 #: ../src/dialogs/dialog-sheet-compare.c:396
 #: ../src/dialogs/autofilter-top10.ui.h:3 ../src/dialogs/cell-format.ui.h:44
-#: ../src/wbc-gtk-actions.c:3909
+#: ../src/wbc-gtk-actions.c:3918
 msgid "Bottom"
 msgstr "Вниз"
 
@@ -7576,7 +7576,7 @@ msgid "Right-to-left"
 msgstr "Справа ліворуч"
 
 #: ../src/dialogs/dialog-sheet-compare.c:410
-#: ../src/dialogs/dialog-stf-export.ui.h:19 ../src/sheet-object-graph.c:823
+#: ../src/dialogs/dialog-stf-export.ui.h:19 ../src/sheet-object-graph.c:826
 msgid "Auto"
 msgstr "Авто"
 
@@ -7968,7 +7968,7 @@ msgstr ""
 msgid "Column %d"
 msgstr "Стовпчик %d"
 
-#: ../src/dialogs/dialog-stf-main-page.c:153
+#: ../src/dialogs/dialog-stf-main-page.c:157
 #, c-format
 msgid "%d of %d line to import"
 msgid_plural "%d of %d lines to import"
@@ -7977,23 +7977,23 @@ msgstr[1] "Імпортування %d з %d рядків"
 msgstr[2] "Імпортування %d з %d рядків"
 msgstr[3] "Імпортування %d з %d рядка"
 
-#: ../src/dialogs/dialog-stf-main-page.c:176
-#: ../src/dialogs/dialog-stf-main-page.c:353
+#: ../src/dialogs/dialog-stf-main-page.c:180
+#: ../src/dialogs/dialog-stf-main-page.c:357
 #, c-format
 msgid "The data is not valid in encoding %s; please select another encoding."
 msgstr ""
 "Кодування %s є некоректним для цих даних. Будь ласка, виберіть інше "
 "кодування."
 
-#: ../src/dialogs/dialog-stf-main-page.c:377 ../src/wbc-gtk-actions.c:3386
+#: ../src/dialogs/dialog-stf-main-page.c:381 ../src/wbc-gtk-actions.c:3395
 msgid "Line"
 msgstr "Лінія"
 
-#: ../src/dialogs/dialog-stf-main-page.c:389
+#: ../src/dialogs/dialog-stf-main-page.c:393
 msgid "Text"
 msgstr "Текст"
 
-#: ../src/dialogs/dialog-stf-main-page.c:402
+#: ../src/dialogs/dialog-stf-main-page.c:406
 #, c-format
 msgid "Data (from %s)"
 msgstr "Дані (з %s)"
@@ -8079,12 +8079,10 @@ msgid "Cell Markers"
 msgstr "Позначки комірок"
 
 #: ../src/dialogs/dialog-workbook-attr.c:348
-#| msgid "Could not create the Properties dialog."
 msgid "Could not create the Workbook Attribute dialog."
 msgstr "Не вдалося створити вікно атрибутів робочої книги."
 
 #: ../src/dialogs/dialog-zoom.c:155
-#| msgid "Could not create the goto dialog."
 msgid "Could not change the zoom."
 msgstr "Не вдалося змінити масштаб."
 
@@ -8316,7 +8314,7 @@ msgstr "не містить"
 msgid "Items"
 msgstr "Записи"
 
-#: ../src/dialogs/autofilter-top10.ui.h:5 ../src/wbc-gtk-actions.c:3461
+#: ../src/dialogs/autofilter-top10.ui.h:5 ../src/wbc-gtk-actions.c:3470
 msgid "Percentage"
 msgstr "Частка"
 
@@ -8458,7 +8456,6 @@ msgid "⇐ _Add"
 msgstr "⇐ _Додати"
 
 #: ../src/dialogs/cell-format-cond.ui.h:5
-#| msgid "Re_place"
 msgid "⇐ Re_place"
 msgstr "⇐ За_мінити"
 
@@ -8503,14 +8500,14 @@ msgid "In a list"
 msgstr "У списку"
 
 #: ../src/dialogs/cell-format.ui.h:5 ../src/dialogs/hf-config.ui.h:8
-#: ../src/wbc-gtk-actions.c:3473
+#: ../src/wbc-gtk-actions.c:3482
 msgid "Date"
 msgstr "Дата"
 
 #: ../src/dialogs/cell-format.ui.h:6 ../src/dialogs/hf-config.ui.h:10
 #: ../src/tools/analysis-exp-smoothing.c:932
 #: ../src/tools/analysis-exp-smoothing.c:1247
-#: ../src/tools/analysis-kaplan-meier.c:267 ../src/wbc-gtk-actions.c:3479
+#: ../src/tools/analysis-kaplan-meier.c:267 ../src/wbc-gtk-actions.c:3488
 msgid "Time"
 msgstr "Час"
 
@@ -9070,7 +9067,7 @@ msgid "Correlation"
 msgstr "Кореляція"
 
 #: ../src/dialogs/covariance.ui.h:1 ../src/tools/analysis-tools.c:499
-#: ../src/tools/analysis-tools.c:506 ../src/wbc-gtk-actions.c:2970
+#: ../src/tools/analysis-tools.c:506 ../src/wbc-gtk-actions.c:2979
 msgid "Covariance"
 msgstr "Коваріація"
 
@@ -9196,9 +9193,6 @@ msgid "_Use ssmedian"
 msgstr "_Використати ssmedian"
 
 #: ../src/dialogs/descriptive-stats.ui.h:13
-#| msgid ""
-#| "Use the ssmedian function with interval width 1 rather than the "
-#| "traditional median function.  "
 msgid ""
 "Use the ssmedian function with interval width 1 rather than the traditional "
 "median function."
@@ -9632,8 +9626,8 @@ msgstr "Обрізка:"
 msgid "Source Locale:"
 msgstr "Локаль джерела:"
 
-#: ../src/dialogs/dialog-zoom.ui.h:1 ../src/wbc-gtk-actions.c:4173
-#: ../src/wbc-gtk-actions.c:4193
+#: ../src/dialogs/dialog-zoom.ui.h:1 ../src/wbc-gtk-actions.c:4182
+#: ../src/wbc-gtk-actions.c:4202
 msgid "Zoom"
 msgstr "Масштабування"
 
@@ -9920,12 +9914,12 @@ msgstr "Заповнення послідовністю"
 msgid "Series in:"
 msgstr "Послідовність у:"
 
-#: ../src/dialogs/fill-series.ui.h:3 ../src/wbc-gtk-actions.c:2159
-#: ../src/wbc-gtk-actions.c:2522
+#: ../src/dialogs/fill-series.ui.h:3 ../src/wbc-gtk-actions.c:2168
+#: ../src/wbc-gtk-actions.c:2531
 msgid "_Row"
 msgstr "Рядок"
 
-#: ../src/dialogs/fill-series.ui.h:4 ../src/wbc-gtk-actions.c:2516
+#: ../src/dialogs/fill-series.ui.h:4 ../src/wbc-gtk-actions.c:2525
 msgid "_Column"
 msgstr "С_товпчик"
 
@@ -9993,7 +9987,7 @@ msgstr "Ввести як функцію масиву"
 msgid "Quote unknown names"
 msgstr "Брати у лапки невідомі назви"
 
-#: ../src/dialogs/fourier-analysis.ui.h:1 ../src/wbc-gtk-actions.c:3001
+#: ../src/dialogs/fourier-analysis.ui.h:1 ../src/wbc-gtk-actions.c:3010
 msgid "Fourier Analysis"
 msgstr "Аналіз Фур'є"
 
@@ -10021,7 +10015,6 @@ msgid "_Maximum number of categories:"
 msgstr "_Максимальна кількість категорій:"
 
 #: ../src/dialogs/frequency.ui.h:13
-#| msgid "_Predetermined categories\t"
 msgid "_Predetermined categories"
 msgstr "_Попередньо визначені категорії"
 
@@ -10376,7 +10369,6 @@ msgid "_Groups"
 msgstr "_Групи"
 
 #: ../src/dialogs/kaplan-meier.ui.h:13
-#| msgid "Show graph "
 msgid "Show graph"
 msgstr "Показати графік"
 
@@ -10572,8 +10564,8 @@ msgstr "Вставити п_осилання"
 msgid "<b>Paste type</b>"
 msgstr "<b>Тип вставлення</b>"
 
-#: ../src/dialogs/paste-special.ui.h:4 ../src/wbc-gtk-actions.c:2422
-#: ../src/wbc-gtk-actions.c:2510
+#: ../src/dialogs/paste-special.ui.h:4 ../src/wbc-gtk-actions.c:2431
+#: ../src/wbc-gtk-actions.c:2519
 msgid "_All"
 msgstr "_Все"
 
@@ -10601,7 +10593,7 @@ msgstr "_Формати"
 msgid "Paste cell formats (number formats, colors, borders, etc.) only"
 msgstr "Вставити лише форматування (форматування чисел, кольори, рамку тощо)"
 
-#: ../src/dialogs/paste-special.ui.h:11 ../src/wbc-gtk-actions.c:2433
+#: ../src/dialogs/paste-special.ui.h:11 ../src/wbc-gtk-actions.c:2442
 msgid "Co_mments"
 msgstr "К_оментарі"
 
@@ -10766,7 +10758,7 @@ msgstr "Налаштування Gnumeric"
 #: ../src/dialogs/principal-components.ui.h:1
 #: ../src/tools/analysis-principal-components.c:70
 #: ../src/tools/analysis-principal-components.c:77
-#: ../src/wbc-gtk-actions.c:3007
+#: ../src/wbc-gtk-actions.c:3016
 msgid "Principal Components Analysis"
 msgstr "Метод головних компонент"
 
@@ -11677,8 +11669,8 @@ msgstr "Результати"
 msgid "Manage Sheets"
 msgstr "Керування аркушами"
 
-#: ../src/dialogs/sheet-order.ui.h:2 ../src/wbc-gtk-actions.c:2123
-#: ../src/wbc-gtk-actions.c:2305
+#: ../src/dialogs/sheet-order.ui.h:2 ../src/wbc-gtk-actions.c:2132
+#: ../src/wbc-gtk-actions.c:2314
 msgid "_Insert"
 msgstr "Вставка"
 
@@ -11741,12 +11733,10 @@ msgid "Data Shuffling"
 msgstr "Перемішування даних"
 
 #: ../src/dialogs/shuffle.ui.h:2
-#| msgid "Input Range: "
 msgid "Input Range:"
 msgstr "Вхідний діапазон:"
 
 #: ../src/dialogs/shuffle.ui.h:3
-#| msgid "Shuffle Method: "
 msgid "Shuffle Method:"
 msgstr "Метод перемішування:"
 
@@ -12095,7 +12085,7 @@ msgstr "Час, що минув:"
 msgid "Radiobutton Properties"
 msgstr "Властивості кнопки-перемикача"
 
-#: ../src/dialogs/so-scrollbar.ui.h:1 ../src/sheet-object-widget.c:2119
+#: ../src/dialogs/so-scrollbar.ui.h:1 ../src/sheet-object-widget.c:2120
 msgid "Scrollbar Properties"
 msgstr "Властивості смужки гортання"
 
@@ -12257,26 +12247,26 @@ msgstr ""
 "Цей пункт визначає, чи буде показано малі червоні стрілочки на позначення "
 "того, що вміст було обрізано у відповідному напрямку."
 
-#: ../src/expr-name.c:732
+#: ../src/expr-name.c:739
 #, c-format
 msgid "'%s' has a circular reference"
 msgstr "«%s» містить циклічне посилання"
 
-#: ../src/expr-name.c:756 ../src/expr-name.c:1051
+#: ../src/expr-name.c:763 ../src/expr-name.c:1058
 #, c-format
 msgid "'%s' is already defined in sheet"
 msgstr "«%s» вже визначено на аркуші"
 
-#: ../src/expr-name.c:757 ../src/expr-name.c:1052
+#: ../src/expr-name.c:764 ../src/expr-name.c:1059
 #, c-format
 msgid "'%s' is already defined in workbook"
 msgstr "«%s» вже визначено у робочій книзі"
 
-#: ../src/expr.c:989
+#: ../src/expr.c:992
 msgid "Internal type error"
 msgstr "Помилка внутрішнього типу"
 
-#: ../src/expr.c:1664
+#: ../src/expr.c:1667
 msgid "Unknown evaluation error"
 msgstr "Невідома помилка у виразі"
 
@@ -12285,11 +12275,11 @@ msgstr "Невідома помилка у виразі"
 msgid "Invalid template file: %s"
 msgstr "Невірний шаблонний файл: %s"
 
-#: ../src/format-template.c:540
+#: ../src/format-template.c:541
 msgid "Error while opening autoformat template"
 msgstr "Помилка під час спроби відкрити шаблон автоформату"
 
-#: ../src/format-template.c:739
+#: ../src/format-template.c:740
 #, c-format
 msgid "%d row"
 msgid_plural "%d rows"
@@ -12298,7 +12288,7 @@ msgstr[1] "%d ряд"
 msgstr[2] "%d ряд"
 msgstr[3] "%d ряд"
 
-#: ../src/format-template.c:740
+#: ../src/format-template.c:741
 #, c-format
 msgid "%d col"
 msgid_plural "%d cols"
@@ -12307,14 +12297,14 @@ msgstr[1] "%d ст"
 msgstr[2] "%d ст"
 msgstr[3] "%d ст"
 
-#: ../src/format-template.c:742
+#: ../src/format-template.c:743
 #, c-format
 msgid "The target region is too small.  It should be at least %s by %s"
 msgstr ""
 "Область призначення є надто малою. Розмір області має бути рівним принаймні "
 "%s на %s"
 
-#: ../src/format-template.c:748
+#: ../src/format-template.c:749
 #, c-format
 msgid "The target region is too small.  It should be at least %d column wide"
 msgid_plural ""
@@ -12332,7 +12322,7 @@ msgstr[3] ""
 "Ця ділянка призначення є надто малою. Ділянка призначення повинна містити "
 "принаймні один стовпчик у ширину"
 
-#: ../src/format-template.c:754
+#: ../src/format-template.c:755
 #, c-format
 msgid "The target region is too small.  It should be at least %d row high"
 msgid_plural ""
@@ -12416,26 +12406,26 @@ msgid "This function should not be called directly."
 msgstr "Цю функцію не слід викликати безпосередньо."
 
 #. xgettext : see po-functions/README.translators
-#: ../src/func-builtin.c:344
+#: ../src/func-builtin.c:343
 msgid "IF:conditional expression"
 msgstr "IF:вираз умови"
 
 #. xgettext : see po-functions/README.translators
-#: ../src/func-builtin.c:346
+#: ../src/func-builtin.c:345
 msgid "cond:condition"
 msgstr "cond:умова"
 
 #. xgettext : see po-functions/README.translators
-#: ../src/func-builtin.c:348
+#: ../src/func-builtin.c:347
 msgid "trueval:value to use if condition is true"
 msgstr "trueval:значення, яким слід скористатися, що умова справджується"
 
 #. xgettext : see po-functions/README.translators
-#: ../src/func-builtin.c:350
+#: ../src/func-builtin.c:349
 msgid "falseval:value to use if condition is false"
 msgstr "falseval:значення, яким слід скористатися, якщо умова не виконується"
 
-#: ../src/func-builtin.c:351
+#: ../src/func-builtin.c:350
 msgid ""
 "This function first evaluates the condition.  If the result is true, it will "
 "then evaluate and return the second argument.  Otherwise, it will evaluate "
@@ -12484,7 +12474,7 @@ msgstr "Скаляр"
 msgid "Any"
 msgstr "Будь-який"
 
-#: ../src/gnm-commands-slicer.c:119
+#: ../src/gnm-commands-slicer.c:121
 #, c-format
 msgid "Refreshing DataSlicer in %s"
 msgstr "Оновлення DataSlicer у %s"
@@ -12529,7 +12519,7 @@ msgstr "500%"
 msgid "Chart Viewer"
 msgstr "Переглядач діаграм"
 
-#: ../src/gnm-pane.c:2099
+#: ../src/gnm-pane.c:2100
 #, c-format
 msgid ""
 "%.1f x %.1f pts\n"
@@ -12538,19 +12528,19 @@ msgstr ""
 "%.1f x %.1f пт\n"
 "%d x %d пікселів"
 
-#: ../src/gnm-plugin.c:130
+#: ../src/gnm-plugin.c:131
 msgid "Missing function category name."
 msgstr "Не вказано назви категорії функції."
 
-#: ../src/gnm-plugin.c:134
+#: ../src/gnm-plugin.c:135
 msgid "Function group is empty."
 msgstr "Група функцій є порожньою."
 
-#: ../src/gnm-plugin.c:175
+#: ../src/gnm-plugin.c:176
 msgid "No load_stub method.\n"
 msgstr "Немає методу load_stub.\n"
 
-#: ../src/gnm-plugin.c:282
+#: ../src/gnm-plugin.c:285
 #, c-format
 msgid "%d function in category \"%s\""
 msgid_plural "Group of %d functions in category \"%s\""
@@ -12559,17 +12549,17 @@ msgstr[1] "%d функції у категорії «%s»"
 msgstr[2] "%d функцій у категорії «%s»"
 msgstr[3] "%d функція у категорії «%s»"
 
-#: ../src/gnm-plugin.c:393
+#: ../src/gnm-plugin.c:396
 msgid "Missing file name."
 msgstr "Відсутня назва файла."
 
-#: ../src/gnm-plugin.c:500
+#: ../src/gnm-plugin.c:504
 #, c-format
 msgid "Cannot read UI description from %s: %s"
 msgstr "Не вдалося прочитати опис інтерфейсу з %s: %s"
 
 #. xgettext : %d gives the number of actions. This is input to ngettext.
-#: ../src/gnm-plugin.c:529
+#: ../src/gnm-plugin.c:533
 #, c-format
 msgid "User interface with %d action"
 msgid_plural "User interface with %d actions"
@@ -12578,25 +12568,25 @@ msgstr[1] "Інтерфейс користувача з %d діями"
 msgstr[2] "Інтерфейс користувача з %d діями"
 msgstr[3] "Інтерфейс користувача з %d дією"
 
-#: ../src/gnm-plugin.c:657
+#: ../src/gnm-plugin.c:661
 msgid "Invalid solver model type."
 msgstr "Некоректний тип моделі розв'язувача."
 
-#: ../src/gnm-plugin.c:676
+#: ../src/gnm-plugin.c:681
 msgid "Missing fields in plugin file"
 msgstr "Не вказано поля у файлі додатка"
 
-#: ../src/gnm-plugin.c:719
+#: ../src/gnm-plugin.c:724
 #, c-format
 msgid "Solver Algorithm %s"
 msgstr "Алгоритм розв'язувача %s"
 
-#: ../src/gnm-plugin.c:822 ../src/gnm-plugin.c:894 ../src/gnm-plugin.c:940
+#: ../src/gnm-plugin.c:827 ../src/gnm-plugin.c:899 ../src/gnm-plugin.c:945
 #, c-format
 msgid "Module file \"%s\" has invalid format."
 msgstr "Файл модуля «%s» має неправильний формат."
 
-#: ../src/gnm-plugin.c:826 ../src/gnm-plugin.c:897
+#: ../src/gnm-plugin.c:831 ../src/gnm-plugin.c:902
 #, c-format
 msgid "File doesn't contain \"%s\" array."
 msgstr "Файл не містить масиву «%s»."
@@ -12776,7 +12766,7 @@ msgstr "Попередження"
 msgid "The plugin with id %s is required but cannot be found."
 msgstr "Потрібен додаток із ідентифікатором %s, але його не знайдено."
 
-#: ../src/gui-util.c:1457
+#: ../src/gui-util.c:1458
 #, c-format
 msgid "The %s plugin is required but is not loaded."
 msgstr "Потрібен додаток %s, але його не завантажено."
@@ -12806,12 +12796,12 @@ msgctxt "Stock label"
 msgid "_OK"
 msgstr "_Гаразд"
 
-#: ../src/gutils.c:1152
+#: ../src/gutils.c:1182
 #, c-format
 msgid "Unknown sheet \"%s\""
 msgstr "Невідомий аркуш «%s»"
 
-#: ../src/gutils.c:1172
+#: ../src/gutils.c:1202
 #, c-format
 msgid "Invalid export option \"%s\" for format %s"
 msgstr "Некоректний параметр експортування «%s» для формату %s"
@@ -12830,16 +12820,16 @@ msgstr "Не вдалося активувати адресу «%s»"
 msgid "Unable to open '%s'"
 msgstr "Не вдалося відкрити «%s»"
 
-#: ../src/item-bar.c:872
+#: ../src/item-bar.c:876
 msgid "Width:"
 msgstr "Ширина:"
 
-#: ../src/item-bar.c:872
+#: ../src/item-bar.c:876
 msgid "Height:"
 msgstr "Висота:"
 
 #. xgettext: This is input to ngettext based on the number of pixels.
-#: ../src/item-bar.c:877
+#: ../src/item-bar.c:881
 #, c-format
 msgid "(%d pixel)"
 msgid_plural "(%d pixels)"
@@ -12849,18 +12839,18 @@ msgstr[2] "(%d пікселів)"
 msgstr[3] "(%d піксель)"
 
 #. xgettext: This is input to ngettext based on the integer number of points.
-#: ../src/item-bar.c:882
+#: ../src/item-bar.c:886
 #, c-format
 msgid "%d.00 pt"
 msgstr "%d.00 пт"
 
-#: ../src/item-bar.c:882
+#: ../src/item-bar.c:886
 #, c-format
 msgid "%d.00 pts"
 msgstr "%d.00 пт"
 
 #. xgettext: The number of points here is always a fractional number, ie. not an integer.
-#: ../src/item-bar.c:886
+#: ../src/item-bar.c:890
 #, c-format
 msgid "%.2f pts"
 msgstr "%.2f пт"
@@ -12871,7 +12861,7 @@ msgstr "Перемістити"
 
 #: ../src/item-cursor.c:844 ../src/sheet-control-gui.c:2272
 #: ../src/sheet-object.c:318 ../src/sheet-object.c:336
-#: ../src/wbc-gtk-actions.c:2105
+#: ../src/wbc-gtk-actions.c:2114
 msgid "_Copy"
 msgstr "Скопіювати"
 
@@ -12946,32 +12936,32 @@ msgstr "Параметри Gnumeric"
 msgid "Show Gnumeric Options"
 msgstr "Показати параметри Gnumeric"
 
-#: ../src/main-application.c:62
+#: ../src/main-application.c:63
 msgid "Specify the size and location of the initial window"
 msgstr "Вказати розмір і розміщення початкового вікна"
 
-#: ../src/main-application.c:63
+#: ../src/main-application.c:64
 msgid "WIDTHxHEIGHT+XOFF+YOFF"
 msgstr "ШИРИНАxВИСОТА+ЗСУВ_X+ЗСУВ_Y"
 
-#: ../src/main-application.c:66
+#: ../src/main-application.c:67
 msgid "Don't show splash screen"
 msgstr "Не показувати вікно вітання"
 
-#: ../src/main-application.c:68
+#: ../src/main-application.c:69
 msgid "Don't display warning dialogs when importing"
 msgstr "Не показувати вікон попередження під час імпортування"
 
-#: ../src/main-application.c:77
+#: ../src/main-application.c:78
 msgid "Exit immediately after loading the selected books"
 msgstr "Негайно вийти після завантаження позначених книг"
 
-#: ../src/main-application.c:111
+#: ../src/main-application.c:112
 msgid "[FILE ...]"
 msgstr "[ФАЙЛ ...]"
 
-#: ../src/main-application.c:128 ../src/ssconvert.c:1684 ../src/ssdiff.c:948
-#: ../src/ssgrep.c:451 ../src/ssindex.c:259
+#: ../src/main-application.c:129 ../src/ssconvert.c:1685 ../src/ssdiff.c:948
+#: ../src/ssgrep.c:452 ../src/ssindex.c:260
 #, c-format
 msgid ""
 "%s\n"
@@ -12981,108 +12971,108 @@ msgstr ""
 "Віддайте команду «%s --help», щоб побачити повний список доступних "
 "параметрів.\n"
 
-#: ../src/parser.y:353
+#: ../src/parser.y:368
 #, c-format
 msgid "An array must have at least 1 element"
 msgstr "У масиві має бути хоча б 1 елемент"
 
-#: ../src/parser.y:379
+#: ../src/parser.y:394
 #, c-format
 msgid "Arrays must be rectangular"
 msgstr "Масиви мають бути прямокутними"
 
-#: ../src/parser.y:405
+#: ../src/parser.y:420
 #, c-format
 msgid "Constructed ranges use simple references"
 msgstr "Похідні діапазони використовують прості посилання"
 
-#: ../src/parser.y:429 ../src/parser.y:448
+#: ../src/parser.y:444 ../src/parser.y:463
 #, c-format
 msgid "All entries in the set must be references"
 msgstr "Усі записи у наборі мають бути посиланнями"
 
-#: ../src/parser.y:496
+#: ../src/parser.y:511
 #, c-format
 msgid "Name '%s' does not exist in sheet '%s'"
 msgstr "Назви «%s» не існує в аркуші «%s»"
 
-#: ../src/parser.y:499
+#: ../src/parser.y:514
 #, c-format
 msgid "Name '%s' does not exist"
 msgstr "Назви «%s» не існує"
 
-#: ../src/parser.y:513
+#: ../src/parser.y:528
 #, c-format
 msgid "'%s' cannot be used as a name"
 msgstr "«%s» не можна використовувати як назв"
 
-#: ../src/parser.y:571
+#: ../src/parser.y:586
 #, c-format
 msgid "Unknown sheet '%s'"
 msgstr "Невідомий аркуш «%s»"
 
-#: ../src/parser.y:674
+#: ../src/parser.y:689
 #, c-format
 msgid "() is an invalid expression"
 msgstr "() є некоректним виразом"
 
-#: ../src/parser.y:721
+#: ../src/parser.y:736
 #, c-format
 msgid "Name '%s' does not exist in workbook"
 msgstr "Назви «%s» у робочій книзі не існує"
 
-#: ../src/parser.y:778
+#: ../src/parser.y:793
 #, c-format
 msgid "Unknown workbook '%s'"
 msgstr "Невідома книга «%s»"
 
-#: ../src/parser.y:795
+#: ../src/parser.y:810
 #, c-format
 msgid "Unknown workbook"
 msgstr "Невідома робоча книга"
 
-#: ../src/parser.y:1101 ../src/parser.y:1381
+#: ../src/parser.y:1117 ../src/parser.y:1398
 #, c-format
 msgid "Could not find matching closing quote"
 msgstr "Не вдалося знайти відповідну завершальну лапку"
 
-#: ../src/parser.y:1241
+#: ../src/parser.y:1258
 #, c-format
 msgid "Sheet name is required"
 msgstr "Необхідна назва аркуша"
 
-#: ../src/parser.y:1296 ../src/parser.y:1305 ../src/parser.y:1329
+#: ../src/parser.y:1313 ../src/parser.y:1322 ../src/parser.y:1346
 #, c-format
 msgid "The number is out of range"
 msgstr "Число за межами діапазону"
 
-#: ../src/parser.y:1363
+#: ../src/parser.y:1380
 #, c-format
 msgid "Improperly formatted error token"
 msgstr "Жетон помилки неналежного форматування"
 
-#: ../src/parser.y:1619
+#: ../src/parser.y:1636
 #, c-format
 msgid "Multiple expressions are not supported in this context"
 msgstr ""
 "У цьому контексті не передбачено підтримки роботи із декількома виразами"
 
-#: ../src/parser.y:1642
+#: ../src/parser.y:1659
 #, c-format
 msgid "Could not find matching opening parenthesis"
 msgstr "Не вдалося знайти відповідної початкової дужки"
 
-#: ../src/parser.y:1646
+#: ../src/parser.y:1663
 #, c-format
 msgid "Could not find matching closing parenthesis"
 msgstr "Не вдалося знайти відповідної завершальної дужки"
 
-#: ../src/parser.y:1650
+#: ../src/parser.y:1667
 #, c-format
 msgid "Invalid expression"
 msgstr "Неправильний вираз"
 
-#: ../src/parser.y:1654
+#: ../src/parser.y:1671
 #, c-format
 msgid "Unexpected token %c"
 msgstr "Неочікуваний символ %c"
@@ -13117,17 +13107,17 @@ msgstr "Шлях"
 msgid "Title"
 msgstr "Заголовок"
 
-#: ../src/print-info.c:1046
+#: ../src/print-info.c:1047
 #, c-format
 msgid "There is no object with name '%s'"
 msgstr "Немає об'єкта із назвою «%s»"
 
-#: ../src/print-info.c:1063
+#: ../src/print-info.c:1065
 #, c-format
 msgid "Unknown paper size"
 msgstr "Невідомий розмір паперу"
 
-#: ../src/print-info.c:1097
+#: ../src/print-info.c:1099
 msgid "PDF export"
 msgstr "Експорт у PDF"
 
@@ -13228,23 +13218,23 @@ msgstr "Діапазон друку Gnumeric"
 msgid "Print to File"
 msgstr "Друкувати у файл"
 
-#: ../src/search.c:165
+#: ../src/search.c:160
 msgid "Searching for regular expressions and numbers are mutually exclusive."
 msgstr "Не можна одночасно шукати за формальним виразом і шукати числа."
 
-#: ../src/search.c:169
+#: ../src/search.c:164
 msgid "The search text must be a number."
 msgstr "Текст для пошуку має бути числом."
 
-#: ../src/search.c:176
+#: ../src/search.c:171
 msgid "You must specify a range to search."
 msgstr "Потрібно вказати діапазон пошуку."
 
-#: ../src/search.c:180
+#: ../src/search.c:175
 msgid "The search range is invalid."
 msgstr "Діапазон пошуку неправильний."
 
-#: ../src/selection.c:420 ../src/wbc-gtk-actions.c:1264
+#: ../src/selection.c:420 ../src/wbc-gtk-actions.c:1268
 #, c-format
 msgid "%s does not support multiple ranges"
 msgstr "У %s не передбачено підтримки декількох діапазонів"
@@ -13262,7 +13252,7 @@ msgstr "%d кв."
 msgid "(empty)"
 msgstr "(порожньо)"
 
-#: ../src/sheet-control-gui.c:2184 ../src/wbc-gtk-actions.c:382
+#: ../src/sheet-control-gui.c:2184 ../src/wbc-gtk-actions.c:383
 #, c-format
 msgid "Remove %d Link"
 msgid_plural "Remove %d Links"
@@ -13272,11 +13262,11 @@ msgstr[2] "Вилучити %d посилань"
 msgstr[3] "Вилучити %d посилання"
 
 #: ../src/sheet-control-gui.c:2270 ../src/sheet-object.c:335
-#: ../src/wbc-gtk-actions.c:2281
+#: ../src/wbc-gtk-actions.c:2290
 msgid "Cu_t"
 msgstr "Вирізати"
 
-#: ../src/sheet-control-gui.c:2274 ../src/wbc-gtk-actions.c:2288
+#: ../src/sheet-control-gui.c:2274 ../src/wbc-gtk-actions.c:2297
 msgid "_Paste"
 msgstr "Вставити"
 
@@ -13369,30 +13359,30 @@ msgstr "_Умовне форматування…"
 msgid "_Unmerge"
 msgstr "_Роз'єднати"
 
-#: ../src/sheet-control-gui.c:2363 ../src/wbc-gtk-actions.c:2829
+#: ../src/sheet-control-gui.c:2363 ../src/wbc-gtk-actions.c:2838
 msgid "Auto Fit _Width"
 msgstr "Авто_ширина"
 
-#: ../src/sheet-control-gui.c:2364 ../src/wbc-gtk-actions.c:2823
+#: ../src/sheet-control-gui.c:2364 ../src/wbc-gtk-actions.c:2832
 msgid "Auto Fit _Height"
 msgstr "Ав_товисота"
 
 #. start sub menu
-#: ../src/sheet-control-gui.c:2370 ../src/wbc-gtk-actions.c:2838
+#: ../src/sheet-control-gui.c:2370 ../src/wbc-gtk-actions.c:2847
 msgid "_Width..."
 msgstr "_Ширина…"
 
-#: ../src/sheet-control-gui.c:2371 ../src/wbc-gtk-actions.c:2844
+#: ../src/sheet-control-gui.c:2371 ../src/wbc-gtk-actions.c:2853
 msgid "_Auto Fit Width"
 msgstr "_Автоширина"
 
 #: ../src/sheet-control-gui.c:2372 ../src/sheet-control-gui.c:2380
-#: ../src/wbc-gtk-actions.c:2850 ../src/wbc-gtk-actions.c:2884
+#: ../src/wbc-gtk-actions.c:2859 ../src/wbc-gtk-actions.c:2893
 msgid "_Hide"
 msgstr "При_ховати"
 
 #: ../src/sheet-control-gui.c:2373 ../src/sheet-control-gui.c:2381
-#: ../src/wbc-gtk-actions.c:2857 ../src/wbc-gtk-actions.c:2891
+#: ../src/wbc-gtk-actions.c:2866 ../src/wbc-gtk-actions.c:2900
 msgid "_Unhide"
 msgstr "По_казати"
 
@@ -13401,7 +13391,7 @@ msgstr "По_казати"
 msgid "Hei_ght..."
 msgstr "В_исота…"
 
-#: ../src/sheet-control-gui.c:2379 ../src/wbc-gtk-actions.c:2878
+#: ../src/sheet-control-gui.c:2379 ../src/wbc-gtk-actions.c:2887
 msgid "_Auto Fit Height"
 msgstr "_Автовисота"
 
@@ -13547,12 +13537,12 @@ msgstr[2] "Змінити розмір %d об'єктів"
 msgstr[3] "Змінити розмір об'єкта"
 
 #. xgettext: this is a by-line for cell comments
-#: ../src/sheet-control-gui.c:3255
+#: ../src/sheet-control-gui.c:3257
 #, c-format
 msgid "By %s:"
 msgstr "За %s:"
 
-#: ../src/sheet-merge.c:78 ../src/wbc-gtk-actions.c:3424
+#: ../src/sheet-merge.c:78 ../src/wbc-gtk-actions.c:3433
 msgid "Merge"
 msgstr "Об'єднати"
 
@@ -13597,63 +13587,68 @@ msgstr "Н_ижче"
 msgid "Pus_h to Back"
 msgstr "_На задній план"
 
-#: ../src/sheet-object.c:337 ../src/wbc-gtk-actions.c:2091
+#: ../src/sheet-object.c:337 ../src/wbc-gtk-actions.c:2100
 msgid "_Delete"
 msgstr "С_терти"
 
-#: ../src/sheet-object.c:339 ../src/wbc-gtk-actions.c:2054
+#: ../src/sheet-object.c:339 ../src/wbc-gtk-actions.c:2063
 msgid "Print"
 msgstr "Друкувати"
 
-#: ../src/sheet-object-component.c:182 ../src/sheet-object-graph.c:320
+#: ../src/sheet-object-component.c:216 ../src/sheet-object-graph.c:320
 #: ../src/sheet-object-image.c:310
 #, c-format
 msgid "Unknown failure while saving image"
 msgstr "Невідома помилка під час збереження зображення"
 
-#: ../src/sheet-object-component.c:191
+#: ../src/sheet-object-component.c:225
 msgid "Save as"
 msgstr "Зберегти як"
 
-#: ../src/sheet-object-component.c:268 ../src/sheet-object-graph.c:431
-#: ../src/sheet-object-image.c:367
+#: ../src/sheet-object-component.c:311 ../src/sheet-object-graph.c:434
+#: ../src/sheet-object-image.c:370
 msgid "_Save As Image"
 msgstr "З_берегти як зображення"
+
+#: ../src/sheet-object-component.c:337
+#, c-format
+msgid "Component has no data"
+msgstr "У компоненті немає даних"
 
 #: ../src/sheet-object-graph.c:312
 #, c-format
 msgid "Unknown image format"
 msgstr "Невідомий формат зображення"
 
-#: ../src/sheet-object-graph.c:432
+#: ../src/sheet-object-graph.c:435
 msgid "Open in _New Window"
 msgstr "Відкрити у _новому вікні"
 
-#: ../src/sheet-object-graph.c:433
+#: ../src/sheet-object-graph.c:436
 msgid "Copy to New Graph S_heet"
 msgstr "Копіювати до нового а_ркуша графіки"
 
-#: ../src/sheet-object-graph.c:819
+#: ../src/sheet-object-graph.c:822
 msgid "Series as:"
 msgstr "Послідовності як:"
 
 #. Translators: Series as "Columns"
-#: ../src/sheet-object-graph.c:825
+#: ../src/sheet-object-graph.c:828
 msgctxt "graph"
 msgid "Columns"
 msgstr "Стовпчики"
 
 #. Translators: Series as "Rows"
-#: ../src/sheet-object-graph.c:827
+#: ../src/sheet-object-graph.c:830
 msgctxt "graph"
 msgid "Rows"
 msgstr "Рядки"
 
-#: ../src/sheet-object-graph.c:831
+#: ../src/sheet-object-graph.c:834
 msgid "Use first series as shared abscissa"
 msgstr "Перша послідовність — спільна абсциса"
 
-#: ../src/sheet-object-graph.c:834
+#: ../src/sheet-object-graph.c:837
 msgid "New graph sheet"
 msgstr "Новий графічний аркуш"
 
@@ -13662,72 +13657,72 @@ msgid ""
 "Because of GTK bug #705640, a sheet object widget is not being printed."
 msgstr "Через ваду GTK 705640, віджет об'єкта аркуша не буде надруковано."
 
-#: ../src/sheet-object-widget.c:461 ../src/wbc-gtk-actions.c:3344
+#: ../src/sheet-object-widget.c:461 ../src/wbc-gtk-actions.c:3353
 msgid "Frame"
 msgstr "Кадр"
 
-#: ../src/sheet-object-widget.c:993 ../src/wbc-gtk-actions.c:3410
+#: ../src/sheet-object-widget.c:994 ../src/wbc-gtk-actions.c:3419
 #: ../templates/autoformat/autoformat.3D.button.xml.in.h:1
 msgid "Button"
 msgstr "Кнопка"
 
-#: ../src/sheet-object-widget.c:1023
+#: ../src/sheet-object-widget.c:1024
 msgid "Pressed Button"
 msgstr "Натиснута кнопка"
 
-#: ../src/sheet-object-widget.c:1038
+#: ../src/sheet-object-widget.c:1039
 msgid "Released Button"
 msgstr "Відпущена кнопка"
 
 #. FIXME: This text sucks:
-#: ../src/sheet-object-widget.c:1612
+#: ../src/sheet-object-widget.c:1613
 msgid "Change widget"
 msgstr "Змінити віджет"
 
-#: ../src/sheet-object-widget.c:1956
+#: ../src/sheet-object-widget.c:1957
 msgid "Adjustment Properties"
 msgstr "Властивості коригування"
 
-#: ../src/sheet-object-widget.c:2118
+#: ../src/sheet-object-widget.c:2119
 msgid "Configure Scrollbar"
 msgstr "Налаштувати смужку гортання"
 
-#: ../src/sheet-object-widget.c:2224
+#: ../src/sheet-object-widget.c:2225
 msgid "Configure Spinbutton"
 msgstr "Налаштувати кнопку-лічильник"
 
-#: ../src/sheet-object-widget.c:2225
+#: ../src/sheet-object-widget.c:2226
 msgid "Spinbutton Properties"
 msgstr "Властивості кнопки-лічильника"
 
-#: ../src/sheet-object-widget.c:2331
+#: ../src/sheet-object-widget.c:2332
 msgid "Configure Slider"
 msgstr "Налаштувати повзунок"
 
-#: ../src/sheet-object-widget.c:2332
+#: ../src/sheet-object-widget.c:2333
 msgid "Slider Properties"
 msgstr "Властивості повзунка"
 
-#: ../src/sheet-object-widget.c:2535
+#: ../src/sheet-object-widget.c:2536
 #, c-format
 msgid "CheckBox %d"
 msgstr "Графа для відмітки %d"
 
 #. FIXME: This text sucks:
-#: ../src/sheet-object-widget.c:2583
+#: ../src/sheet-object-widget.c:2584
 msgid "Clicking checkbox"
 msgstr "Клацання на пункті для позначки"
 
-#: ../src/sheet-object-widget.c:3166 ../src/wbc-gtk-actions.c:3416
+#: ../src/sheet-object-widget.c:3167 ../src/wbc-gtk-actions.c:3425
 msgid "RadioButton"
 msgstr "Перемикач"
 
 #. FIXME: This text sucks:
-#: ../src/sheet-object-widget.c:3217
+#: ../src/sheet-object-widget.c:3218
 msgid "Clicking radiobutton"
 msgstr "Клацання на перемикачі"
 
-#: ../src/sheet-object-widget.c:3730
+#: ../src/sheet-object-widget.c:3731
 msgid "Clicking in list"
 msgstr "Клацання у списку"
 
@@ -13740,7 +13735,7 @@ msgid "Cut"
 msgstr "Вирізати"
 
 #. Oh, yeah?
-#: ../src/sheet.c:897
+#: ../src/sheet.c:901
 msgid ""
 "This is a special version of Gnumeric.  It has been compiled\n"
 "with support for a very large number of columns.  Access to the\n"
@@ -13752,47 +13747,47 @@ msgstr ""
 "TRUE може призвести до конфлікту із обробником сталої із\n"
 "тією самою назвою. Слід очікувати некоректної поведінки."
 
-#: ../src/sheet.c:957
+#: ../src/sheet.c:961
 msgid "Display Zeros"
 msgstr "Показати нулі"
 
-#: ../src/sheet.c:958
+#: ../src/sheet.c:962
 msgid "Control whether zeros are shown are blanked out."
 msgstr "Керує тим, чи буде показано замість нулів порожні місця."
 
-#: ../src/sheet.c:963
+#: ../src/sheet.c:967
 msgid "Display Grid"
 msgstr "Показувати сітку"
 
-#: ../src/sheet.c:964
+#: ../src/sheet.c:968
 msgid "Control whether the grid is shown."
 msgstr "Керує тим, чи буде показано сітку."
 
-#: ../src/sheet.c:3918
+#: ../src/sheet.c:3925
 msgid "Target region contains merged cells"
 msgstr "Діапазон призначення містить об'єднані комірки"
 
-#: ../src/sheet.c:3983
+#: ../src/sheet.c:3990
 msgid "cannot operate on merged cells"
 msgstr "неможливо оперувати на об'єднаних комірках"
 
-#: ../src/sheet.c:3996
+#: ../src/sheet.c:4003
 msgid "cannot operate on array formulæ"
 msgstr "неможливо оперувати на формулах масиву"
 
-#: ../src/sheet.c:5757
+#: ../src/sheet.c:5765
 msgid "Insert Columns"
 msgstr "Вставити стовпчики"
 
-#: ../src/sheet.c:5775
+#: ../src/sheet.c:5783
 msgid "Delete Columns"
 msgstr "Стерти стовпчики"
 
-#: ../src/sheet.c:5793
+#: ../src/sheet.c:5801
 msgid "Insert Rows"
 msgstr "Вставити рядки"
 
-#: ../src/sheet.c:5811
+#: ../src/sheet.c:5819
 msgid "Delete Rows"
 msgstr "Стерти рядки"
 
@@ -13890,7 +13885,7 @@ msgstr "Запустити розв'язувач"
 msgid "Tool test specs"
 msgstr "Специфікації перевірки інструментів"
 
-#: ../src/ssconvert.c:317 ../src/ssconvert.c:1156
+#: ../src/ssconvert.c:317 ../src/ssconvert.c:1157
 msgid "Cannot parse export options."
 msgstr "Не вдалося обробити параметри експортування."
 
@@ -13959,18 +13954,18 @@ msgstr "Розв'язувач було запущено, але його роб�
 msgid "Solver: %s\n"
 msgstr "Розв'язувач: %s\n"
 
-#: ../src/ssconvert.c:1131
+#: ../src/ssconvert.c:1132
 #, c-format
 msgid "Invalid export option \"%s=%s\" for image export"
 msgstr ""
 "Некоректний параметр експортування «%s=%s» для експортування зображень"
 
-#: ../src/ssconvert.c:1311
+#: ../src/ssconvert.c:1312
 #, c-format
 msgid "Failed to set cell %s\n"
 msgstr "Не вдалося встановити комірку %s\n"
 
-#: ../src/ssconvert.c:1349
+#: ../src/ssconvert.c:1350
 #, c-format
 msgid ""
 "Unknown exporter '%s'.\n"
@@ -13979,7 +13974,7 @@ msgstr ""
 "Невідомий засіб експортування «%s».\n"
 "Спробуйте --list-exporters, щоб переглянути список можливостей.\n"
 
-#: ../src/ssconvert.c:1373
+#: ../src/ssconvert.c:1374
 #, c-format
 msgid ""
 "Unable to guess exporter to use for '%s'.\n"
@@ -13988,12 +13983,12 @@ msgstr ""
 "Не вдалося визначити засіб експортування для використання для «%s».\n"
 "Спробуйте --list-exporters, щоб переглянути список можливостей.\n"
 
-#: ../src/ssconvert.c:1379
+#: ../src/ssconvert.c:1380
 #, c-format
 msgid "Using exporter %s\n"
 msgstr "З використанням засобу експортування %s\n"
 
-#: ../src/ssconvert.c:1385
+#: ../src/ssconvert.c:1386
 #, c-format
 msgid ""
 "An output file name or an explicit export type is required.\n"
@@ -14002,7 +13997,7 @@ msgstr ""
 "Має бути вказано назву файла для виведення або явний тип експортування.\n"
 "Спробуйте --list-exporters, щоб переглянути список можливостей.\n"
 
-#: ../src/ssconvert.c:1395
+#: ../src/ssconvert.c:1396
 #, c-format
 msgid ""
 "Unknown importer '%s'.\n"
@@ -14011,36 +14006,36 @@ msgstr ""
 "Невідомий засіб імпортування «%s».\n"
 "Скористайтеся --list-importers, щоб переглянути список можливих варіантів.\n"
 
-#: ../src/ssconvert.c:1428 ../src/ssconvert.c:1602
+#: ../src/ssconvert.c:1429 ../src/ssconvert.c:1603
 #, c-format
 msgid "Loading %s failed\n"
 msgstr "Не вдалося завантажити %s\n"
 
-#: ../src/ssconvert.c:1465
+#: ../src/ssconvert.c:1466
 #, c-format
 msgid "--goal-seek only works on the current sheet\n"
 msgstr "--goal-seek працює лише для поточного аркуша\n"
 
-#: ../src/ssconvert.c:1495
+#: ../src/ssconvert.c:1496
 #, c-format
 msgid "Resizing to %dx%d\n"
 msgstr "Змінюємо розміри до %dx%d\n"
 
-#: ../src/ssconvert.c:1508
+#: ../src/ssconvert.c:1509
 #, c-format
 msgid "Resizing of sheet %s failed\n"
 msgstr "Не вдалося змінити розміри аркуша %s\n"
 
-#: ../src/ssconvert.c:1514
+#: ../src/ssconvert.c:1515
 #, c-format
 msgid "Invalid resize specification \"%s\"\n"
 msgstr "Некоректна специфікація зміни розміру «%s»\n"
 
-#: ../src/ssconvert.c:1672 ../src/ssconvert.c:1751
+#: ../src/ssconvert.c:1673 ../src/ssconvert.c:1752
 msgid "INFILE [OUTFILE]"
 msgstr "ВХІДНИЙ_ФАЙЛ [ВИХІДНИЙ_ФАЙЛ]"
 
-#: ../src/ssconvert.c:1691
+#: ../src/ssconvert.c:1692
 #, c-format
 msgid ""
 "ssconvert version '%s'\n"
@@ -14051,12 +14046,12 @@ msgstr ""
 "каталог даних := «%s»\n"
 "каталог бібліотек := «%s»\n"
 
-#: ../src/ssconvert.c:1697
+#: ../src/ssconvert.c:1698
 #, c-format
 msgid "--export-file-per-sheet and --merge-to are incompatible\n"
 msgstr "--export-file-per-sheet і --merge-to є несумісними\n"
 
-#: ../src/ssconvert.c:1749 ../src/ssdiff.c:967 ../src/ssindex.c:270
+#: ../src/ssconvert.c:1750 ../src/ssdiff.c:967 ../src/ssindex.c:271
 #, c-format
 msgid "Usage: %s [OPTION...] %s\n"
 msgstr "Користування: %s [ПАРАМЕТР...] %s\n"
@@ -14250,19 +14245,19 @@ msgstr "Шукати лише цілі слова"
 msgid "Recalculate all cells"
 msgstr "Переобчислити усі комірки"
 
-#: ../src/ssgrep.c:367
+#: ../src/ssgrep.c:368
 msgid "result"
 msgstr "результат"
 
-#: ../src/ssgrep.c:376
+#: ../src/ssgrep.c:377
 msgid "comment"
 msgstr "коментар"
 
-#: ../src/ssgrep.c:444
+#: ../src/ssgrep.c:445
 msgid "PATTERN INFILE..."
 msgstr "ВЗІРЕЦЬ ВХІДНИЙ_ФАЙЛ…"
 
-#: ../src/ssgrep.c:458
+#: ../src/ssgrep.c:459
 #, c-format
 msgid ""
 "version '%s'\n"
@@ -14273,15 +14268,21 @@ msgstr ""
 "Каталог даних: «%s»\n"
 "Каталог бібліотек: «%s»\n"
 
-#: ../src/ssgrep.c:478
+#: ../src/ssgrep.c:479
 #, c-format
 msgid "%s: Cannot read %s: %s\n"
 msgstr "%s: не вдалося прочитати %s: %s\n"
 
-#: ../src/ssgrep.c:508
+#: ../src/ssgrep.c:509
 #, c-format
 msgid "%s: Missing pattern\n"
 msgstr "%s: пропущено взірець\n"
+
+#: ../src/ssgrep.c:534
+#, c-format
+#| msgid "%s: %s"
+msgid "%s: %s\n"
+msgstr "%s: %s\n"
 
 #: ../src/ssindex.c:52
 msgid "List MIME types which ssindex is able to read"
@@ -14291,11 +14292,11 @@ msgstr "Список типів MIME, які може читати ssindex"
 msgid "Index the given files"
 msgstr "Покажчик вказаних файлів"
 
-#: ../src/ssindex.c:252 ../src/ssindex.c:272
+#: ../src/ssindex.c:253 ../src/ssindex.c:273
 msgid "INFILE..."
 msgstr "ВХІДНИЙ_ФАЙЛ…"
 
-#: ../src/ssindex.c:266
+#: ../src/ssindex.c:267
 #, c-format
 msgid ""
 "ssindex version '%s'\n"
@@ -14323,14 +14324,14 @@ msgstr "Некоректне значення параметра %s: «%s»"
 msgid "Text (configurable)"
 msgstr "Текст (налаштовуваний)"
 
-#: ../src/stf-parse.c:1491
+#: ../src/stf-parse.c:1504
 msgid ""
 "There are more rows of data than there is room for in the sheet.  Extra rows "
 "will be ignored."
 msgstr ""
 "У даних більше рядків, ніж місця на аркуші. Зайві рядки буде проігноровано."
 
-#: ../src/stf-parse.c:1496
+#: ../src/stf-parse.c:1509
 msgid ""
 "There are more columns of data than there is room for in the sheet.  Extra "
 "columns will be ignored."
@@ -15630,7 +15631,7 @@ msgstr "Табуляція"
 #. There is no explicit noun associated with the second %d in english, the
 #. meaning is really "%d rows of all %d rows match"
 #. This is input to ngettext.
-#: ../src/undo.c:251
+#: ../src/undo.c:254
 #, c-format
 msgid "%d row of %d matches"
 msgid_plural "%d rows of %d match"
@@ -15641,7 +15642,7 @@ msgstr[3] "відповідним є %d рядок з %d"
 
 #. xgettext: The %d gives the number of rows that match.
 #. This is input to ngettext.
-#: ../src/undo.c:260
+#: ../src/undo.c:263
 #, c-format
 msgid "%d row matches"
 msgid_plural "%d rows match"
@@ -15721,17 +15722,17 @@ msgstr "«%s» не є цілим числом"
 msgid "'%s' is not a valid date"
 msgstr "«%s» не є правильною датою"
 
-#: ../src/validation.c:644
+#: ../src/validation.c:647
 #, c-format
 msgid "%s does not contain the new value."
 msgstr "%s не містить нового значення."
 
-#: ../src/validation.c:680
+#: ../src/validation.c:683
 #, c-format
 msgid "%s is not true."
 msgstr "%s не справджується."
 
-#: ../src/validation.c:719
+#: ../src/validation.c:722
 #, c-format
 msgid "%s is out of permitted range"
 msgstr "%s лежить поза припустимим діапазоном"
@@ -15776,29 +15777,29 @@ msgstr "#SPILL!"
 msgid "Unable to create a temporary directory."
 msgstr "Не вдалося створити тимчасовий каталог."
 
-#: ../src/wbc-gtk-actions.c:187 ../src/workbook-view.c:1359
+#: ../src/wbc-gtk-actions.c:188 ../src/workbook-view.c:1359
 msgid "Default file saver is not available."
 msgstr "Типова функція збереження недоступна."
 
-#: ../src/wbc-gtk-actions.c:212 ../src/wbc-gtk-actions.c:2389
+#: ../src/wbc-gtk-actions.c:213 ../src/wbc-gtk-actions.c:2398
 msgid "Set Print Area"
 msgstr "Встановити область друку"
 
-#: ../src/wbc-gtk-actions.c:216
+#: ../src/wbc-gtk-actions.c:217
 #, c-format
 msgid "Set Print Area to %s"
 msgstr "Встановити область друку %s"
 
-#: ../src/wbc-gtk-actions.c:235 ../src/wbc-gtk-actions.c:2394
+#: ../src/wbc-gtk-actions.c:236 ../src/wbc-gtk-actions.c:2403
 msgid "Clear Print Area"
 msgstr "Очистити область друку"
 
-#: ../src/wbc-gtk-actions.c:496
+#: ../src/wbc-gtk-actions.c:497
 #, c-format
 msgid "Comment in cell %s!%s"
 msgstr "Коментар в комірці %s!%s"
 
-#: ../src/wbc-gtk-actions.c:537
+#: ../src/wbc-gtk-actions.c:538
 #, c-format
 msgid ""
 "In cell %s, the current contents\n"
@@ -15821,31 +15822,31 @@ msgstr ""
 #. * selected region, (use selection_apply).  Arrays and Merged regions
 #. * are permitted.
 #.
-#: ../src/wbc-gtk-actions.c:852
+#: ../src/wbc-gtk-actions.c:853
 msgid "Insert rows"
 msgstr "Вставити рядки"
 
-#: ../src/wbc-gtk-actions.c:869
+#: ../src/wbc-gtk-actions.c:870
 msgid "Insert columns"
 msgstr "Вставити стовпчики"
 
-#: ../src/wbc-gtk-actions.c:981 ../src/wbc-gtk-actions.c:1013
+#: ../src/wbc-gtk-actions.c:982 ../src/wbc-gtk-actions.c:1017
 msgid "Show Detail"
 msgstr "Показати подробиці"
 
-#: ../src/wbc-gtk-actions.c:981 ../src/wbc-gtk-actions.c:1013
+#: ../src/wbc-gtk-actions.c:982 ../src/wbc-gtk-actions.c:1017
 msgid "Hide Detail"
 msgstr "Приховати подробиці"
 
-#: ../src/wbc-gtk-actions.c:988
+#: ../src/wbc-gtk-actions.c:992
 msgid "can only be performed on an existing group"
 msgstr "може бути здійснено лише на наявній групі"
 
-#: ../src/wbc-gtk-actions.c:1041
+#: ../src/wbc-gtk-actions.c:1045
 msgid "Ungroup"
 msgstr "Розгрупувати"
 
-#: ../src/wbc-gtk-actions.c:1095
+#: ../src/wbc-gtk-actions.c:1099
 #, c-format
 msgid ""
 "Unable to start the help browser (%s).\n"
@@ -15858,597 +15859,597 @@ msgstr ""
 "\n"
 "%s"
 
-#: ../src/wbc-gtk-actions.c:1184
+#: ../src/wbc-gtk-actions.c:1188
 msgid "Unable to read the image file."
 msgstr "Не вдалося прочитати файл зображення."
 
-#: ../src/wbc-gtk-actions.c:1265
+#: ../src/wbc-gtk-actions.c:1269
 msgid "Sort"
 msgstr "Сортувати"
 
-#: ../src/wbc-gtk-actions.c:1420
+#: ../src/wbc-gtk-actions.c:1424
 msgid "Choose object file"
 msgstr "Вибрати файл об'єкта"
 
-#: ../src/wbc-gtk-actions.c:1499
+#: ../src/wbc-gtk-actions.c:1503
 msgid "Set Horizontal Alignment"
 msgstr "Встановити горизонтальне вирівнювання"
 
-#: ../src/wbc-gtk-actions.c:1533
+#: ../src/wbc-gtk-actions.c:1537
 msgid "Set Vertical Alignment"
 msgstr "Встановити вертикальне вирівнювання"
 
-#: ../src/wbc-gtk-actions.c:1678
+#: ../src/wbc-gtk-actions.c:1682
 msgid "Format as General"
 msgstr "Формат – загальний"
 
-#: ../src/wbc-gtk-actions.c:1684
+#: ../src/wbc-gtk-actions.c:1688
 msgid "Format as Number"
 msgstr "Формат – число"
 
-#: ../src/wbc-gtk-actions.c:1701
+#: ../src/wbc-gtk-actions.c:1705
 msgid "Format as Currency"
 msgstr "Формат – валютний"
 
-#: ../src/wbc-gtk-actions.c:1709
+#: ../src/wbc-gtk-actions.c:1713
 msgid "Format as Accounting"
 msgstr "Формат – обліковий"
 
-#: ../src/wbc-gtk-actions.c:1715
+#: ../src/wbc-gtk-actions.c:1719
 msgid "Format as Percentage"
 msgstr "Формат – відсотки"
 
-#: ../src/wbc-gtk-actions.c:1722
+#: ../src/wbc-gtk-actions.c:1726
 msgid "Format as Scientific"
 msgstr "Форматувати як «Інженерний»"
 
-#: ../src/wbc-gtk-actions.c:1730
+#: ../src/wbc-gtk-actions.c:1734
 msgid "Format as Time"
 msgstr "Формат – час"
 
-#: ../src/wbc-gtk-actions.c:1737
+#: ../src/wbc-gtk-actions.c:1741
 msgid "Format as Date"
 msgstr "Формат – дата"
 
-#: ../src/wbc-gtk-actions.c:1761
+#: ../src/wbc-gtk-actions.c:1765
 msgid "Add Borders"
 msgstr "Додати рамку"
 
-#: ../src/wbc-gtk-actions.c:1761
+#: ../src/wbc-gtk-actions.c:1765
 msgid "Remove borders"
 msgstr "Вилучити рамку"
 
-#: ../src/wbc-gtk-actions.c:1874
+#: ../src/wbc-gtk-actions.c:1878
 msgid "Increase precision"
 msgstr "Збільшити точність"
 
-#: ../src/wbc-gtk-actions.c:1877
+#: ../src/wbc-gtk-actions.c:1881
 msgid "Decrease precision"
 msgstr "Зменшити точність"
 
-#: ../src/wbc-gtk-actions.c:1879
+#: ../src/wbc-gtk-actions.c:1883
 msgid "Toggle thousands separator"
 msgstr "Перемкнути роздільник тисяч"
 
-#: ../src/wbc-gtk-actions.c:1887
+#: ../src/wbc-gtk-actions.c:1891
 msgid "Copy down"
 msgstr "Скопіювати нижче"
 
 #. xgettext: copy from the cell to the left into current cell --
 #. this has nothing whatsoever to do with copyright.
-#: ../src/wbc-gtk-actions.c:1895
+#: ../src/wbc-gtk-actions.c:1899
 msgid "Copy right"
 msgstr "Скопіювати праворуч"
 
-#: ../src/wbc-gtk-actions.c:1982
+#: ../src/wbc-gtk-actions.c:1991
 msgid "Toggle displaying formulæ"
 msgstr "Увімкнути або вимкнути показ формул"
 
-#: ../src/wbc-gtk-actions.c:1983
+#: ../src/wbc-gtk-actions.c:1992
 msgid "Toggle showing zeros"
 msgstr "Увімкнути або вимкнути показ нулів"
 
-#: ../src/wbc-gtk-actions.c:1984
+#: ../src/wbc-gtk-actions.c:1993
 msgid "Toggle showing gridlines"
 msgstr "Увімкнути або вимкнути лінії сітки"
 
-#: ../src/wbc-gtk-actions.c:1985
+#: ../src/wbc-gtk-actions.c:1994
 msgid "Toggle showing column headers"
 msgstr "Увімкнути або вимкнути показ заголовків стовпчиків"
 
-#: ../src/wbc-gtk-actions.c:1986
+#: ../src/wbc-gtk-actions.c:1995
 msgid "Toggle showing row headers"
 msgstr "Увімкнути або вимкнути показ заголовків рядків"
 
-#: ../src/wbc-gtk-actions.c:1987
+#: ../src/wbc-gtk-actions.c:1996
 msgid "Toggle showing outlines"
 msgstr "Увімкнути або вимкнути показ контурів"
 
-#: ../src/wbc-gtk-actions.c:1988
+#: ../src/wbc-gtk-actions.c:1997
 msgid "Toggle where to show outlines vertically"
 msgstr "Увімкнути або вимкнути показ контурів вертикально"
 
-#: ../src/wbc-gtk-actions.c:1989
+#: ../src/wbc-gtk-actions.c:1998
 msgid "Toggle where to show outlines horizontally"
 msgstr "Увімкнути або вимкнути показ контурів горизонтально"
 
-#: ../src/wbc-gtk-actions.c:1990
+#: ../src/wbc-gtk-actions.c:1999
 msgid "Toggle whether to show r1c1-style references"
 msgstr "Увімкнути або вимкнути показ посилань у стилі r1c1"
 
-#: ../src/wbc-gtk-actions.c:1991
+#: ../src/wbc-gtk-actions.c:2000
 msgid "Toggle sheet text direction"
 msgstr "Увімкнути або вимкнути напрямок тексту на аркуші"
 
-#: ../src/wbc-gtk-actions.c:1996
+#: ../src/wbc-gtk-actions.c:2005
 msgid "_File"
 msgstr "_Файл"
 
-#: ../src/wbc-gtk-actions.c:2001
+#: ../src/wbc-gtk-actions.c:2010
 msgid "New From Template"
 msgstr "Створити з шаблона"
 
-#: ../src/wbc-gtk-actions.c:2005
+#: ../src/wbc-gtk-actions.c:2014
 msgid "_New"
 msgstr "Нова"
 
-#: ../src/wbc-gtk-actions.c:2007
+#: ../src/wbc-gtk-actions.c:2016
 msgid "Create a new workbook"
 msgstr "Створити нову книгу"
 
-#: ../src/wbc-gtk-actions.c:2015
+#: ../src/wbc-gtk-actions.c:2024
 msgid "Open a file"
 msgstr "Відкрити файл"
 
-#: ../src/wbc-gtk-actions.c:2023
+#: ../src/wbc-gtk-actions.c:2032
 msgid "Save the current workbook"
 msgstr "Зберегти поточну книгу"
 
-#: ../src/wbc-gtk-actions.c:2031
+#: ../src/wbc-gtk-actions.c:2040
 msgid "Save the current workbook with a different name"
 msgstr "Зберегти поточну робочу книгу із іншою назвою"
 
-#: ../src/wbc-gtk-actions.c:2036
+#: ../src/wbc-gtk-actions.c:2045
 msgid "Sen_d To..."
 msgstr "_Надіслати до…"
 
-#: ../src/wbc-gtk-actions.c:2037
+#: ../src/wbc-gtk-actions.c:2046
 msgid "Send the current file via email"
 msgstr "Надіслати поточний файл електронною поштою"
 
-#: ../src/wbc-gtk-actions.c:2042
+#: ../src/wbc-gtk-actions.c:2051
 msgid "Page Set_up..."
 msgstr "_Попередній перегляд…"
 
-#: ../src/wbc-gtk-actions.c:2043
+#: ../src/wbc-gtk-actions.c:2052
 msgid "Setup the page settings for your current printer"
 msgstr "Встановити параметри сторінки для вашого поточного принтера"
 
-#: ../src/wbc-gtk-actions.c:2048
+#: ../src/wbc-gtk-actions.c:2057
 msgid "Print Pre_view"
 msgstr "_Попередній перегляд друку"
 
-#: ../src/wbc-gtk-actions.c:2049
+#: ../src/wbc-gtk-actions.c:2058
 msgid "Print preview"
 msgstr "Перегляд друку"
 
-#: ../src/wbc-gtk-actions.c:2056
+#: ../src/wbc-gtk-actions.c:2065
 msgid "Print the current file"
 msgstr "Надрукувати поточний файл."
 
-#: ../src/wbc-gtk-actions.c:2060
+#: ../src/wbc-gtk-actions.c:2069
 msgid "Print Area & Breaks"
 msgstr "Область друку і розриви"
 
-#: ../src/wbc-gtk-actions.c:2063
+#: ../src/wbc-gtk-actions.c:2072
 msgid "Full _History..."
 msgstr "Увесь _журнал…"
 
-#: ../src/wbc-gtk-actions.c:2064
+#: ../src/wbc-gtk-actions.c:2073
 msgid "Access previously used file"
 msgstr "Доступ до раніше використаного файла"
 
-#: ../src/wbc-gtk-actions.c:2069
+#: ../src/wbc-gtk-actions.c:2078
 msgid "_Close"
 msgstr "Закрити"
 
-#: ../src/wbc-gtk-actions.c:2071
+#: ../src/wbc-gtk-actions.c:2080
 msgid "Close the current file"
 msgstr "Закрити поточний файл"
 
-#: ../src/wbc-gtk-actions.c:2076
+#: ../src/wbc-gtk-actions.c:2085
 msgid "_Quit"
 msgstr "Ви_йти"
 
-#: ../src/wbc-gtk-actions.c:2078
+#: ../src/wbc-gtk-actions.c:2087
 msgid "Quit the application"
 msgstr "Вийти з програми"
 
-#: ../src/wbc-gtk-actions.c:2083
+#: ../src/wbc-gtk-actions.c:2092
 msgid "_Edit"
 msgstr "Виправити"
 
-#: ../src/wbc-gtk-actions.c:2087
+#: ../src/wbc-gtk-actions.c:2096
 msgid "C_lear"
 msgstr "Очистити"
 
-#: ../src/wbc-gtk-actions.c:2094
+#: ../src/wbc-gtk-actions.c:2103
 msgid "_Modify"
 msgstr "З_мінити"
 
-#: ../src/wbc-gtk-actions.c:2097
+#: ../src/wbc-gtk-actions.c:2106
 msgid "S_heet"
 msgstr "Аркуш"
 
-#: ../src/wbc-gtk-actions.c:2100
+#: ../src/wbc-gtk-actions.c:2109
 msgid "_Select"
 msgstr "Вибрати"
 
-#: ../src/wbc-gtk-actions.c:2107
+#: ../src/wbc-gtk-actions.c:2116
 msgid "Copy the selection"
 msgstr "Скопіювати вибране"
 
-#: ../src/wbc-gtk-actions.c:2113
+#: ../src/wbc-gtk-actions.c:2122
 msgid "_View"
 msgstr "Вигляд"
 
-#: ../src/wbc-gtk-actions.c:2116
+#: ../src/wbc-gtk-actions.c:2125
 msgid "_Windows"
 msgstr "Вік_на"
 
-#: ../src/wbc-gtk-actions.c:2119
+#: ../src/wbc-gtk-actions.c:2128
 msgid "_Toolbars"
 msgstr "_Панелі інструментів"
 
-#: ../src/wbc-gtk-actions.c:2127
+#: ../src/wbc-gtk-actions.c:2136
 msgid "_Object"
 msgstr "_Об'єкт"
 
-#: ../src/wbc-gtk-actions.c:2130
+#: ../src/wbc-gtk-actions.c:2139
 msgid "S_pecial"
 msgstr "Спеціальна"
 
-#: ../src/wbc-gtk-actions.c:2134
+#: ../src/wbc-gtk-actions.c:2143
 msgid "Func_tion Wrapper"
 msgstr "Обгортка ф_ункції"
 
-#: ../src/wbc-gtk-actions.c:2137
+#: ../src/wbc-gtk-actions.c:2146
 msgid "_Name..."
 msgstr "_Назва…"
 
-#: ../src/wbc-gtk-actions.c:2139
+#: ../src/wbc-gtk-actions.c:2148
 msgid "Insert a defined name"
 msgstr "Вставити визначену назву"
 
-#: ../src/wbc-gtk-actions.c:2144
+#: ../src/wbc-gtk-actions.c:2153
 msgid "F_ormat"
 msgstr "Формат"
 
-#: ../src/wbc-gtk-actions.c:2147
+#: ../src/wbc-gtk-actions.c:2156
 msgid "_Cells"
 msgstr "_Комірки"
 
-#: ../src/wbc-gtk-actions.c:2150
+#: ../src/wbc-gtk-actions.c:2159
 msgid "_Text"
 msgstr "_Текст"
 
-#: ../src/wbc-gtk-actions.c:2153 ../src/wbc-gtk-actions.c:3683
+#: ../src/wbc-gtk-actions.c:2162 ../src/wbc-gtk-actions.c:3692
 msgid "_Underline"
 msgstr "_Підкреслений"
 
-#: ../src/wbc-gtk-actions.c:2156
+#: ../src/wbc-gtk-actions.c:2165
 msgid "C_olumn"
 msgstr "Стовпчик"
 
-#: ../src/wbc-gtk-actions.c:2162 ../src/wbc-gtk-actions.c:2311
+#: ../src/wbc-gtk-actions.c:2171 ../src/wbc-gtk-actions.c:2320
 msgid "_Sheet"
 msgstr "Аркуш"
 
-#: ../src/wbc-gtk-actions.c:2166
+#: ../src/wbc-gtk-actions.c:2175
 msgid "_Tools"
 msgstr "Інструменти"
 
-#: ../src/wbc-gtk-actions.c:2169
+#: ../src/wbc-gtk-actions.c:2178
 msgid "Sce_narios"
 msgstr "С_ценарії"
 
-#: ../src/wbc-gtk-actions.c:2173
+#: ../src/wbc-gtk-actions.c:2182
 msgid "_Statistics"
 msgstr "С_татистика"
 
-#: ../src/wbc-gtk-actions.c:2176
+#: ../src/wbc-gtk-actions.c:2185
 msgid "_Descriptive Statistics"
 msgstr "_Описова статистика"
 
-#: ../src/wbc-gtk-actions.c:2179
+#: ../src/wbc-gtk-actions.c:2188
 msgid "Fre_quency Tables"
 msgstr "_Частотні таблиці"
 
-#: ../src/wbc-gtk-actions.c:2182
+#: ../src/wbc-gtk-actions.c:2191
 msgid "De_pendent Observations"
 msgstr "З_алежні спостереження"
 
-#: ../src/wbc-gtk-actions.c:2185
+#: ../src/wbc-gtk-actions.c:2194
 msgid "F_orecast"
 msgstr "Про_гноз"
 
-#: ../src/wbc-gtk-actions.c:2188
+#: ../src/wbc-gtk-actions.c:2197
 msgid "_One Sample Tests"
 msgstr "Од_новибіркові перевірки"
 
-#: ../src/wbc-gtk-actions.c:2191
+#: ../src/wbc-gtk-actions.c:2200
 msgid "Claims About a Me_dian"
 msgstr "Гіпотези щодо мед_іан"
 
-#: ../src/wbc-gtk-actions.c:2194
+#: ../src/wbc-gtk-actions.c:2203
 msgid "_Two Sample Tests"
 msgstr "Дв_овибіркові перевірки"
 
-#: ../src/wbc-gtk-actions.c:2197
+#: ../src/wbc-gtk-actions.c:2206
 msgid "Claims About Two Me_dians"
 msgstr "Гіпотези щодо двох м_едіан"
 
-#: ../src/wbc-gtk-actions.c:2200
+#: ../src/wbc-gtk-actions.c:2209
 msgid "Claims About Two _Means"
 msgstr "Гіпотези щодо _математичних сподівань"
 
-#: ../src/wbc-gtk-actions.c:2203
+#: ../src/wbc-gtk-actions.c:2212
 msgid "_Multiple Sample Tests"
 msgstr "_Багатовибіркові перевірки."
 
-#: ../src/wbc-gtk-actions.c:2206
+#: ../src/wbc-gtk-actions.c:2215
 msgid "_ANOVA"
 msgstr "_Дисперсійний аналіз"
 
-#: ../src/wbc-gtk-actions.c:2209
+#: ../src/wbc-gtk-actions.c:2218
 msgid "Contin_gency Table"
 msgstr "Таблиця спр_яженості"
 
-#: ../src/wbc-gtk-actions.c:2213
+#: ../src/wbc-gtk-actions.c:2222
 msgid "_Data"
 msgstr "_Дані"
 
-#: ../src/wbc-gtk-actions.c:2216
+#: ../src/wbc-gtk-actions.c:2225
 msgid "_Filter"
 msgstr "_Фільтр"
 
-#: ../src/wbc-gtk-actions.c:2219
+#: ../src/wbc-gtk-actions.c:2228
 msgid "F_ill"
 msgstr "З_аповнення"
 
-#: ../src/wbc-gtk-actions.c:2222
+#: ../src/wbc-gtk-actions.c:2231
 msgid "_Random Generators"
 msgstr "Генератори _випадкових чисел"
 
-#: ../src/wbc-gtk-actions.c:2225
+#: ../src/wbc-gtk-actions.c:2234
 msgid "_Group and Outline"
 msgstr "_Група і схема"
 
-#: ../src/wbc-gtk-actions.c:2228
+#: ../src/wbc-gtk-actions.c:2237
 msgid "Import _Data"
 msgstr "Імпортувати д_ані"
 
-#: ../src/wbc-gtk-actions.c:2231
+#: ../src/wbc-gtk-actions.c:2240
 msgid "E_xport Data"
 msgstr "Е_кспортувати дані"
 
-#: ../src/wbc-gtk-actions.c:2234
+#: ../src/wbc-gtk-actions.c:2243
 msgid "Data S_licer"
 msgstr "З_різ даних"
 
-#: ../src/wbc-gtk-actions.c:2238
+#: ../src/wbc-gtk-actions.c:2247
 msgid "_Help"
 msgstr "Довідка"
 
-#: ../src/wbc-gtk-actions.c:2243 ../src/wbc-gtk-actions.c:2439
+#: ../src/wbc-gtk-actions.c:2252 ../src/wbc-gtk-actions.c:2448
 msgid "_Contents"
 msgstr "_Зміст"
 
-#: ../src/wbc-gtk-actions.c:2245
+#: ../src/wbc-gtk-actions.c:2254
 msgid "Open a viewer for Gnumeric's documentation"
 msgstr "Відкрити вікно перегляду документації з Gnumeric"
 
-#: ../src/wbc-gtk-actions.c:2250
+#: ../src/wbc-gtk-actions.c:2259
 msgid "_Functions"
 msgstr "_Функції"
 
-#: ../src/wbc-gtk-actions.c:2251
+#: ../src/wbc-gtk-actions.c:2260
 msgid "Functions help"
 msgstr "Довідка з функцій"
 
-#: ../src/wbc-gtk-actions.c:2255
+#: ../src/wbc-gtk-actions.c:2264
 msgid "Gnumeric on the _Web"
 msgstr "Gnumeric в і_нтернеті"
 
-#: ../src/wbc-gtk-actions.c:2256
+#: ../src/wbc-gtk-actions.c:2265
 msgid "Browse to Gnumeric's website"
 msgstr "Перегляд сайта Gnumeric"
 
-#: ../src/wbc-gtk-actions.c:2260
+#: ../src/wbc-gtk-actions.c:2269
 msgid "_Live Assistance"
 msgstr "_Інтерактивна допомога"
 
-#: ../src/wbc-gtk-actions.c:2261
+#: ../src/wbc-gtk-actions.c:2270
 msgid "See if anyone is available to answer questions"
 msgstr "Спробувати знайти когось, кому можна задати питання"
 
-#: ../src/wbc-gtk-actions.c:2265
+#: ../src/wbc-gtk-actions.c:2274
 msgid "Report a _Problem"
 msgstr "Сповістити про _проблему"
 
-#: ../src/wbc-gtk-actions.c:2266
+#: ../src/wbc-gtk-actions.c:2275
 msgid "Report problem"
 msgstr "Повідомити про проблему"
 
-#: ../src/wbc-gtk-actions.c:2271
+#: ../src/wbc-gtk-actions.c:2280
 msgid "_About"
 msgstr "_Про програму"
 
-#: ../src/wbc-gtk-actions.c:2272
+#: ../src/wbc-gtk-actions.c:2281
 msgid "About this application"
 msgstr "Про програму"
 
-#: ../src/wbc-gtk-actions.c:2283
+#: ../src/wbc-gtk-actions.c:2292
 msgid "Cut the selection"
 msgstr "Вирізати вибране"
 
-#: ../src/wbc-gtk-actions.c:2290
+#: ../src/wbc-gtk-actions.c:2299
 msgid "Paste the clipboard"
 msgstr "Вставити кишеню"
 
-#: ../src/wbc-gtk-actions.c:2300
+#: ../src/wbc-gtk-actions.c:2309
 msgid "_Manage Sheets..."
 msgstr "_Керування аркушами…"
 
-#: ../src/wbc-gtk-actions.c:2301
+#: ../src/wbc-gtk-actions.c:2310
 msgid "Manage the sheets in this workbook"
 msgstr "Керування аркушами у цій робочій книзі"
 
-#: ../src/wbc-gtk-actions.c:2306 ../src/wbc-gtk-actions.c:2312
+#: ../src/wbc-gtk-actions.c:2315 ../src/wbc-gtk-actions.c:2321
 msgid "Insert a new sheet"
 msgstr "Вставити нову таблицю"
 
-#: ../src/wbc-gtk-actions.c:2316
+#: ../src/wbc-gtk-actions.c:2325
 msgid "_Append"
 msgstr "_Додати"
 
-#: ../src/wbc-gtk-actions.c:2317
+#: ../src/wbc-gtk-actions.c:2326
 msgid "Append a new sheet"
 msgstr "Дописати новий аркуш"
 
-#: ../src/wbc-gtk-actions.c:2321
+#: ../src/wbc-gtk-actions.c:2330
 msgid "_Duplicate"
 msgstr "_Дублювати"
 
-#: ../src/wbc-gtk-actions.c:2322
+#: ../src/wbc-gtk-actions.c:2331
 msgid "Make a copy of the current sheet"
 msgstr "Зробити копію поточного аркуша"
 
-#: ../src/wbc-gtk-actions.c:2326
+#: ../src/wbc-gtk-actions.c:2335
 msgid "_Remove"
 msgstr "Видалити"
 
-#: ../src/wbc-gtk-actions.c:2327
+#: ../src/wbc-gtk-actions.c:2336
 msgid "Irrevocably remove an entire sheet"
 msgstr "Безповоротне видалення всієї таблиці"
 
-#: ../src/wbc-gtk-actions.c:2331
+#: ../src/wbc-gtk-actions.c:2340
 msgid "Re_name..."
 msgstr "Пере_йменувати…"
 
-#: ../src/wbc-gtk-actions.c:2332
+#: ../src/wbc-gtk-actions.c:2341
 msgid "Rename the current sheet"
 msgstr "Перейменувати поточний аркуш"
 
-#: ../src/wbc-gtk-actions.c:2336 ../src/wbc-gtk.c:583
+#: ../src/wbc-gtk-actions.c:2345 ../src/wbc-gtk.c:583
 msgid "Resize..."
 msgstr "Змінити розмір…"
 
-#: ../src/wbc-gtk-actions.c:2337
+#: ../src/wbc-gtk-actions.c:2346
 msgid "Change the size of the current sheet"
 msgstr "Змінити розмір поточного аркуша"
 
-#: ../src/wbc-gtk-actions.c:2344
+#: ../src/wbc-gtk-actions.c:2353
 msgid "_New View..."
 msgstr "Н_ова панель перегляду…"
 
-#: ../src/wbc-gtk-actions.c:2345
+#: ../src/wbc-gtk-actions.c:2354
 msgid "Create a new view of the workbook"
 msgstr "Створити нову панель перегляду робочої книги"
 
-#: ../src/wbc-gtk-actions.c:2352
+#: ../src/wbc-gtk-actions.c:2361
 msgid "View _Properties..."
 msgstr "_Властивості перегляду…"
 
-#: ../src/wbc-gtk-actions.c:2353
+#: ../src/wbc-gtk-actions.c:2362
 msgid "Modify the view properties"
 msgstr "Зміна властивостей перегляду"
 
-#: ../src/wbc-gtk-actions.c:2359
+#: ../src/wbc-gtk-actions.c:2368
 msgid "View _Statusbar"
 msgstr "Перегляд с_мужки стану"
 
-#: ../src/wbc-gtk-actions.c:2360
+#: ../src/wbc-gtk-actions.c:2369
 msgid "Toggle visibility of statusbar"
 msgstr "Перемкнути видимість смужки стану"
 
-#: ../src/wbc-gtk-actions.c:2368
+#: ../src/wbc-gtk-actions.c:2377
 msgid "F_ull Screen"
 msgstr "На в_есь екран"
 
-#: ../src/wbc-gtk-actions.c:2370
+#: ../src/wbc-gtk-actions.c:2379
 msgid "Switch to or from full screen mode"
 msgstr "Перемкнутися у повноекранний режим або вимкнути цей режим"
 
-#: ../src/wbc-gtk-actions.c:2382
+#: ../src/wbc-gtk-actions.c:2391
 msgid "Document Proper_ties..."
 msgstr "В_ластивості документа…"
 
-#: ../src/wbc-gtk-actions.c:2383
+#: ../src/wbc-gtk-actions.c:2392
 msgid "Edit document properties"
 msgstr "Редагувати властивості документа"
 
-#: ../src/wbc-gtk-actions.c:2390
+#: ../src/wbc-gtk-actions.c:2399
 msgid "Use the current selection as print area"
 msgstr "Використати поточну позначену область як область друку"
 
-#: ../src/wbc-gtk-actions.c:2395
+#: ../src/wbc-gtk-actions.c:2404
 msgid "Undefine the print area"
 msgstr "Скасувати визначення області друку"
 
-#: ../src/wbc-gtk-actions.c:2399
+#: ../src/wbc-gtk-actions.c:2408
 msgid "Show Print Area"
 msgstr "Показати область друку"
 
-#: ../src/wbc-gtk-actions.c:2400
+#: ../src/wbc-gtk-actions.c:2409
 msgid "Select the print area"
 msgstr "Вибрати область друку"
 
-#: ../src/wbc-gtk-actions.c:2404
+#: ../src/wbc-gtk-actions.c:2413
 msgid "Set Column Page Break"
 msgstr "Встановити розрив сторінки за стовпчиком"
 
-#: ../src/wbc-gtk-actions.c:2405
+#: ../src/wbc-gtk-actions.c:2414
 msgid "Split the page to the left of this column"
 msgstr "Розділити сторінку ліворуч від цього стовпчика"
 
-#: ../src/wbc-gtk-actions.c:2409
+#: ../src/wbc-gtk-actions.c:2418
 msgid "Set Row Page Break"
 msgstr "Встановити розрив сторінки за рядком"
 
-#: ../src/wbc-gtk-actions.c:2410
+#: ../src/wbc-gtk-actions.c:2419
 msgid "Split the page above this row"
 msgstr "Розділити сторінку над цим рядком"
 
-#: ../src/wbc-gtk-actions.c:2415
+#: ../src/wbc-gtk-actions.c:2424
 msgid "Remove all manual pagebreaks from this sheet"
 msgstr "Вилучити з цього аркуша усі встановлені вручну розриви сторінок"
 
-#: ../src/wbc-gtk-actions.c:2423
+#: ../src/wbc-gtk-actions.c:2432
 msgid "Clear the selected cells' formats, comments, and contents"
 msgstr "Очистити формати, коментарі та вміст комірки"
 
-#: ../src/wbc-gtk-actions.c:2427
+#: ../src/wbc-gtk-actions.c:2436
 msgid "_Formats & Hyperlinks"
 msgstr "_Формати і гіперпосилання"
 
-#: ../src/wbc-gtk-actions.c:2428
+#: ../src/wbc-gtk-actions.c:2437
 msgid "Clear the selected cells' formats and hyperlinks"
 msgstr "Зняти форматування і гіперпосилання з позначених комірок"
 
-#: ../src/wbc-gtk-actions.c:2434
+#: ../src/wbc-gtk-actions.c:2443
 msgid "Delete the selected cells' comments"
 msgstr "Вилучити коментарі з позначених комірок"
 
-#: ../src/wbc-gtk-actions.c:2440
+#: ../src/wbc-gtk-actions.c:2449
 msgid "Clear the selected cells' contents"
 msgstr "Очистити вміст комірки"
 
-#: ../src/wbc-gtk-actions.c:2445
+#: ../src/wbc-gtk-actions.c:2454
 msgid "A_ll Filtered Rows"
 msgstr "_Усі фільтровані рядки"
 
-#: ../src/wbc-gtk-actions.c:2446
+#: ../src/wbc-gtk-actions.c:2455
 msgid ""
 "Clear the selected cells' formats, comments, and contents in the filtered "
 "rows"
@@ -16456,492 +16457,492 @@ msgstr ""
 "Очистити формати, коментарі та вміст позначених комірок у фільтрованих "
 "фільтрованих рядках"
 
-#: ../src/wbc-gtk-actions.c:2450
+#: ../src/wbc-gtk-actions.c:2459
 msgid "F_ormats & Hyperlinks in Filtered Rows"
 msgstr "Фо_мати і гіперпосилання у фільтрованих рядках"
 
-#: ../src/wbc-gtk-actions.c:2451
+#: ../src/wbc-gtk-actions.c:2460
 msgid "Clear the selected cells' formats and hyperlinks in the filtered rows"
 msgstr ""
 "Зняти форматування і гіперпосилання з позначених комірок у фільтрованих "
 "рядках"
 
-#: ../src/wbc-gtk-actions.c:2456
+#: ../src/wbc-gtk-actions.c:2465
 msgid "Comme_nts in Filtered Rows"
 msgstr "Коме_нтарі у фільтрованих рядках"
 
-#: ../src/wbc-gtk-actions.c:2457
+#: ../src/wbc-gtk-actions.c:2466
 msgid "Delete the selected cells' comments in the filtered rows"
 msgstr "Вилучити коментарі позначених комірок у фільтрованих рядках"
 
-#: ../src/wbc-gtk-actions.c:2462
+#: ../src/wbc-gtk-actions.c:2471
 msgid "Content_s of Filtered Rows"
 msgstr "В_міст фільтрованих рядків"
 
-#: ../src/wbc-gtk-actions.c:2463
+#: ../src/wbc-gtk-actions.c:2472
 msgid "Clear the selected cells' contents in the filtered rows"
 msgstr "Очистити вміст комірок у фільтрованих рядках"
 
-#: ../src/wbc-gtk-actions.c:2471 ../src/wbc-gtk-actions.c:2710
+#: ../src/wbc-gtk-actions.c:2480 ../src/wbc-gtk-actions.c:2719
 msgid "_Rows"
 msgstr "_Рядки"
 
-#: ../src/wbc-gtk-actions.c:2472
+#: ../src/wbc-gtk-actions.c:2481
 msgid "Delete the row(s) containing the selected cells"
 msgstr "Вилучити рядки, що містять позначені комірки"
 
-#: ../src/wbc-gtk-actions.c:2478 ../src/wbc-gtk-actions.c:2703
+#: ../src/wbc-gtk-actions.c:2487 ../src/wbc-gtk-actions.c:2712
 msgid "_Columns"
 msgstr "С_товпчики"
 
-#: ../src/wbc-gtk-actions.c:2479
+#: ../src/wbc-gtk-actions.c:2488
 msgid "Delete the column(s) containing the selected cells"
 msgstr "Вилучити стовпчики, що містять позначені комірки"
 
-#: ../src/wbc-gtk-actions.c:2483 ../src/wbc-gtk-actions.c:2496
-#: ../src/wbc-gtk-actions.c:2688 ../src/wbc-gtk-actions.c:2695
+#: ../src/wbc-gtk-actions.c:2492 ../src/wbc-gtk-actions.c:2505
+#: ../src/wbc-gtk-actions.c:2697 ../src/wbc-gtk-actions.c:2704
 msgid "C_ells..."
 msgstr "_Комірки…"
 
-#: ../src/wbc-gtk-actions.c:2485 ../src/wbc-gtk-actions.c:2498
+#: ../src/wbc-gtk-actions.c:2494 ../src/wbc-gtk-actions.c:2507
 msgid "Delete the selected cells, shifting others into their place"
 msgstr "Вилучити позначені комірки, зсунувши інші на їхнє місце"
 
-#: ../src/wbc-gtk-actions.c:2490
+#: ../src/wbc-gtk-actions.c:2499
 msgid "_Hyperlinks"
 msgstr "_Гіперпосилання"
 
-#: ../src/wbc-gtk-actions.c:2491
+#: ../src/wbc-gtk-actions.c:2500
 msgid "Delete the selected cells' hyperlinks"
 msgstr "Вилучити посилання з позначених комірок"
 
-#: ../src/wbc-gtk-actions.c:2512
+#: ../src/wbc-gtk-actions.c:2521
 msgid "Select all cells in the spreadsheet"
 msgstr "Вибрати всі комірки в таблиці"
 
-#: ../src/wbc-gtk-actions.c:2518
+#: ../src/wbc-gtk-actions.c:2527
 msgid "Select an entire column"
 msgstr "Вибрати весь стовпчик"
 
-#: ../src/wbc-gtk-actions.c:2524
+#: ../src/wbc-gtk-actions.c:2533
 msgid "Select an entire row"
 msgstr "Вибрати весь рядок"
 
-#: ../src/wbc-gtk-actions.c:2529
+#: ../src/wbc-gtk-actions.c:2538
 msgid "Arra_y"
 msgstr "М_асив"
 
-#: ../src/wbc-gtk-actions.c:2531
+#: ../src/wbc-gtk-actions.c:2540
 msgid "Select an array of cells"
 msgstr "Вибрати масив комірок"
 
-#: ../src/wbc-gtk-actions.c:2535
+#: ../src/wbc-gtk-actions.c:2544
 msgid "_Depends"
 msgstr "За_лежить"
 
-#: ../src/wbc-gtk-actions.c:2537
+#: ../src/wbc-gtk-actions.c:2546
 msgid "Select all the cells that depend on the current edit cell"
 msgstr "Вибрати усі комірки які залежать від поточної."
 
-#: ../src/wbc-gtk-actions.c:2541
+#: ../src/wbc-gtk-actions.c:2550
 msgid "_Inputs"
 msgstr "В_хідні дані"
 
-#: ../src/wbc-gtk-actions.c:2543
+#: ../src/wbc-gtk-actions.c:2552
 msgid "Select all the cells are used by the current edit cell"
 msgstr "Позначити усі комірки, які використано у поточній редагованій комірці"
 
-#: ../src/wbc-gtk-actions.c:2548
+#: ../src/wbc-gtk-actions.c:2557
 msgid "Next _Object"
 msgstr "Наступний _об'єкт"
 
-#: ../src/wbc-gtk-actions.c:2550
+#: ../src/wbc-gtk-actions.c:2559
 msgid "Select the next sheet object"
 msgstr "Позначити наступний об'єкт аркуша"
 
-#: ../src/wbc-gtk-actions.c:2556 ../src/wbc-gtk.c:2910
+#: ../src/wbc-gtk-actions.c:2565 ../src/wbc-gtk.c:2910
 msgid "Go to Top"
 msgstr "Перейти догори"
 
-#: ../src/wbc-gtk-actions.c:2557
+#: ../src/wbc-gtk-actions.c:2566
 msgid "Go to the top of the data"
 msgstr "Перейти до верхньої частини даних"
 
-#: ../src/wbc-gtk-actions.c:2562 ../src/wbc-gtk.c:2911
+#: ../src/wbc-gtk-actions.c:2571 ../src/wbc-gtk.c:2911
 msgid "Go to Bottom"
 msgstr "Перейти донизу"
 
-#: ../src/wbc-gtk-actions.c:2563
+#: ../src/wbc-gtk-actions.c:2572
 msgid "Go to the bottom of the data"
 msgstr "Перейти до нижньої частини даних"
 
-#: ../src/wbc-gtk-actions.c:2568 ../src/wbc-gtk.c:2912
+#: ../src/wbc-gtk-actions.c:2577 ../src/wbc-gtk.c:2912
 msgid "Go to First"
 msgstr "Перейти до першої"
 
-#: ../src/wbc-gtk-actions.c:2569
+#: ../src/wbc-gtk-actions.c:2578
 msgid "Go to the first data cell"
 msgstr "Перейти до першої комірки даних"
 
-#: ../src/wbc-gtk-actions.c:2574 ../src/wbc-gtk.c:2913
+#: ../src/wbc-gtk-actions.c:2583 ../src/wbc-gtk.c:2913
 msgid "Go to Last"
 msgstr "Перейти до останньої"
 
-#: ../src/wbc-gtk-actions.c:2575
+#: ../src/wbc-gtk-actions.c:2584
 msgid "Go to the last data cell"
 msgstr "Перейти до останньої комірки даних"
 
-#: ../src/wbc-gtk-actions.c:2580
+#: ../src/wbc-gtk-actions.c:2589
 msgid "_Go to Cell..."
 msgstr "Пе_рейти до комірки…"
 
-#: ../src/wbc-gtk-actions.c:2582
+#: ../src/wbc-gtk-actions.c:2591
 msgid "Jump to a specified cell"
 msgstr "Перейти до вказаної комірки"
 
-#: ../src/wbc-gtk-actions.c:2588 ../src/wbc-gtk-actions.c:2590
+#: ../src/wbc-gtk-actions.c:2597 ../src/wbc-gtk-actions.c:2599
 msgid "Go to Current Cell Indicator"
 msgstr "Перейти до індикатора поточної комірки"
 
-#: ../src/wbc-gtk-actions.c:2596
+#: ../src/wbc-gtk-actions.c:2605
 msgid "Repeat"
 msgstr "Повторити"
 
-#: ../src/wbc-gtk-actions.c:2598
+#: ../src/wbc-gtk-actions.c:2607
 msgid "Repeat the previous action"
 msgstr "Повторити попередню дію"
 
-#: ../src/wbc-gtk-actions.c:2603
+#: ../src/wbc-gtk-actions.c:2612
 msgid "P_aste Special..."
 msgstr "Спеціальна вставка…"
 
-#: ../src/wbc-gtk-actions.c:2605
+#: ../src/wbc-gtk-actions.c:2614
 msgid "Paste with optional filters and transformations"
 msgstr "Вставка з необов'язковими фільтрами та перетвореннями"
 
-#: ../src/wbc-gtk-actions.c:2611 ../src/wbc-gtk-actions.c:2742
+#: ../src/wbc-gtk-actions.c:2620 ../src/wbc-gtk-actions.c:2751
 msgid "Co_mment..."
 msgstr "_Коментувати…"
 
-#: ../src/wbc-gtk-actions.c:2612
+#: ../src/wbc-gtk-actions.c:2621
 msgid "Edit the selected cell's comment"
 msgstr "Редагувати коментар до вибраних комірок"
 
-#: ../src/wbc-gtk-actions.c:2617 ../src/wbc-gtk-actions.c:2748
+#: ../src/wbc-gtk-actions.c:2626 ../src/wbc-gtk-actions.c:2757
 msgid "Hyper_link..."
 msgstr "Гіп_ерпосилання…"
 
-#: ../src/wbc-gtk-actions.c:2619
+#: ../src/wbc-gtk-actions.c:2628
 msgid "Edit the selected cell's hyperlink"
 msgstr "Редагувати гіперпосилання у позначеній комірці"
 
-#: ../src/wbc-gtk-actions.c:2624
+#: ../src/wbc-gtk-actions.c:2633
 msgid "_Auto generate names..."
 msgstr "Автостворення назв…"
 
-#: ../src/wbc-gtk-actions.c:2625
+#: ../src/wbc-gtk-actions.c:2634
 msgid "Use the current selection to create names"
 msgstr "Використовувати поточний вибір для створення назв"
 
-#: ../src/wbc-gtk-actions.c:2632
+#: ../src/wbc-gtk-actions.c:2641
 msgid "S_earch..."
 msgstr "По_шук…"
 
-#: ../src/wbc-gtk-actions.c:2634
+#: ../src/wbc-gtk-actions.c:2643
 msgid "Search for something"
 msgstr "Шукати щось"
 
-#: ../src/wbc-gtk-actions.c:2639
+#: ../src/wbc-gtk-actions.c:2648
 msgid "Search _& Replace..."
 msgstr "Пошук із заміно_ю…"
 
-#: ../src/wbc-gtk-actions.c:2641
+#: ../src/wbc-gtk-actions.c:2650
 msgid "Search for something and replace it with something else"
 msgstr "Пошук чогось із заміною на щось інше"
 
-#: ../src/wbc-gtk-actions.c:2646
+#: ../src/wbc-gtk-actions.c:2655
 msgid "Recalculate"
 msgstr "Перерахувати"
 
-#: ../src/wbc-gtk-actions.c:2648
+#: ../src/wbc-gtk-actions.c:2657
 msgid "Recalculate the spreadsheet"
 msgstr "Перерахувати таблицю"
 
-#: ../src/wbc-gtk-actions.c:2654
+#: ../src/wbc-gtk-actions.c:2663
 msgid "Preferences..."
 msgstr "Налаштування…"
 
-#: ../src/wbc-gtk-actions.c:2655
+#: ../src/wbc-gtk-actions.c:2664
 msgid "Change Gnumeric Preferences"
 msgstr "Змінити налаштування Gnumeric"
 
-#: ../src/wbc-gtk-actions.c:2661 ../src/wbc-gtk.c:1684
+#: ../src/wbc-gtk-actions.c:2670 ../src/wbc-gtk.c:1684
 msgid "_Freeze Panes"
 msgstr "За_фіксувати панелі"
 
-#: ../src/wbc-gtk-actions.c:2662 ../src/wbc-gtk.c:1687
+#: ../src/wbc-gtk-actions.c:2671 ../src/wbc-gtk.c:1687
 msgid "Freeze the top left of the sheet"
 msgstr "Зафіксувати верхній лівий кут аркуша"
 
 #. dubious
-#: ../src/wbc-gtk-actions.c:2667
+#: ../src/wbc-gtk-actions.c:2676
 msgid "_Zoom..."
 msgstr "Масштаб…"
 
-#: ../src/wbc-gtk-actions.c:2668
+#: ../src/wbc-gtk-actions.c:2677
 msgid "Zoom the spreadsheet in or out"
 msgstr "Збільшення та зменшення масштабу таблиці"
 
-#: ../src/wbc-gtk-actions.c:2673
+#: ../src/wbc-gtk-actions.c:2682
 msgid "Zoom _In"
 msgstr "З_більшити"
 
-#: ../src/wbc-gtk-actions.c:2675
+#: ../src/wbc-gtk-actions.c:2684
 msgid "Increase the zoom to make things larger"
 msgstr "Збільшити масштаб, щоб зробити усе більшим"
 
-#: ../src/wbc-gtk-actions.c:2680
+#: ../src/wbc-gtk-actions.c:2689
 msgid "Zoom _Out"
 msgstr "З_меншити"
 
-#: ../src/wbc-gtk-actions.c:2682
+#: ../src/wbc-gtk-actions.c:2691
 msgid "Decrease the zoom to make things smaller"
 msgstr "Зменшити масштаб, щоб зробити усе меншим"
 
-#: ../src/wbc-gtk-actions.c:2690 ../src/wbc-gtk-actions.c:2697
+#: ../src/wbc-gtk-actions.c:2699 ../src/wbc-gtk-actions.c:2706
 msgid "Insert new cells"
 msgstr "Вставити нові комірки"
 
-#: ../src/wbc-gtk-actions.c:2704
+#: ../src/wbc-gtk-actions.c:2713
 msgid "Insert new columns"
 msgstr "Вставити нові стовпчики"
 
-#: ../src/wbc-gtk-actions.c:2711
+#: ../src/wbc-gtk-actions.c:2720
 msgid "Insert new rows"
 msgstr "Вставити нові рядки"
 
-#: ../src/wbc-gtk-actions.c:2717
+#: ../src/wbc-gtk-actions.c:2726
 msgid "C_hart..."
 msgstr "Д_іаграма…"
 
-#: ../src/wbc-gtk-actions.c:2718
+#: ../src/wbc-gtk-actions.c:2727
 msgid "Insert a Chart"
 msgstr "Вставити діаграму"
 
-#: ../src/wbc-gtk-actions.c:2723
+#: ../src/wbc-gtk-actions.c:2732
 msgid "_New..."
 msgstr "_Створити…"
 
-#: ../src/wbc-gtk-actions.c:2724
+#: ../src/wbc-gtk-actions.c:2733
 msgid "Insert a new Goffice component object"
 msgstr "Уставити новий об'єкт компонента Goffice"
 
-#: ../src/wbc-gtk-actions.c:2729
+#: ../src/wbc-gtk-actions.c:2738
 msgid "_From File..."
 msgstr "З _файла…"
 
-#: ../src/wbc-gtk-actions.c:2730
+#: ../src/wbc-gtk-actions.c:2739
 msgid "Insert a new Goffice component object from a file"
 msgstr "Вставити новий об'єкт компонента Goffice з файла"
 
-#: ../src/wbc-gtk-actions.c:2735
+#: ../src/wbc-gtk-actions.c:2744
 msgid "_Image..."
 msgstr "_Зображення…"
 
-#: ../src/wbc-gtk-actions.c:2736
+#: ../src/wbc-gtk-actions.c:2745
 msgid "Insert an image"
 msgstr "Вставити зображення"
 
-#: ../src/wbc-gtk-actions.c:2743
+#: ../src/wbc-gtk-actions.c:2752
 msgid "Insert a comment"
 msgstr "Вставити коментар"
 
-#: ../src/wbc-gtk-actions.c:2750
+#: ../src/wbc-gtk-actions.c:2759
 msgid "Insert a Hyperlink"
 msgstr "Вставити гіперпосилання"
 
-#: ../src/wbc-gtk-actions.c:2755
+#: ../src/wbc-gtk-actions.c:2764
 msgid "Sort (_Descending)"
 msgstr "Сортування за с_паданням"
 
-#: ../src/wbc-gtk-actions.c:2756
+#: ../src/wbc-gtk-actions.c:2765
 msgid "Wrap with SORT (descending)"
 msgstr "Огорнути у SORT (за спаданням)"
 
-#: ../src/wbc-gtk-actions.c:2761
+#: ../src/wbc-gtk-actions.c:2770
 msgid "Sort (_Ascending)"
 msgstr "Сортування за з_ростанням"
 
-#: ../src/wbc-gtk-actions.c:2762
+#: ../src/wbc-gtk-actions.c:2771
 msgid "Wrap with SORT (ascending)"
 msgstr "Огорнути у SORT (за зростанням)"
 
-#: ../src/wbc-gtk-actions.c:2768
+#: ../src/wbc-gtk-actions.c:2777
 msgid "Current _Date"
 msgstr "Пото_чна дата"
 
-#: ../src/wbc-gtk-actions.c:2770
+#: ../src/wbc-gtk-actions.c:2779
 msgid "Insert the current date into the selected cell(s)"
 msgstr "Вставити поточну дату у вибрані комірки"
 
-#: ../src/wbc-gtk-actions.c:2775
+#: ../src/wbc-gtk-actions.c:2784
 msgid "Current _Time"
 msgstr "Поточний _час"
 
-#: ../src/wbc-gtk-actions.c:2777
+#: ../src/wbc-gtk-actions.c:2786
 msgid "Insert the current time into the selected cell(s)"
 msgstr "Вставити поточний час у вибрані комірки"
 
-#: ../src/wbc-gtk-actions.c:2782
+#: ../src/wbc-gtk-actions.c:2791
 msgid "Current D_ate and Time"
 msgstr "Поточна д_ата і час"
 
-#: ../src/wbc-gtk-actions.c:2784
+#: ../src/wbc-gtk-actions.c:2793
 msgid "Insert the current date and time into the selected cell(s)"
 msgstr "Вставити поточну дату і час у позначені комірки"
 
-#: ../src/wbc-gtk-actions.c:2790
+#: ../src/wbc-gtk-actions.c:2799
 msgid "_Names..."
 msgstr "_Назви…"
 
-#: ../src/wbc-gtk-actions.c:2792
+#: ../src/wbc-gtk-actions.c:2801
 msgid "Edit defined names for expressions"
 msgstr "Редагувати визначені назви для виразу"
 
-#: ../src/wbc-gtk-actions.c:2798
+#: ../src/wbc-gtk-actions.c:2807
 msgid "_Autoformat..."
 msgstr "Автоформатування…"
 
-#: ../src/wbc-gtk-actions.c:2799
+#: ../src/wbc-gtk-actions.c:2808
 msgid "Format a region of cells according to a pre-defined template"
 msgstr "Сформатувати ділянку комірок відповідно до визначеного шаблону"
 
-#: ../src/wbc-gtk-actions.c:2805
+#: ../src/wbc-gtk-actions.c:2814
 msgid "Toggle sheet direction, left-to-right vs right-to-left"
 msgstr "Перемкнути напрям аркуша; зліва праворуч або справа ліворуч"
 
-#: ../src/wbc-gtk-actions.c:2811
+#: ../src/wbc-gtk-actions.c:2820
 msgid "_Format..."
 msgstr "_Формат…"
 
-#: ../src/wbc-gtk-actions.c:2813
+#: ../src/wbc-gtk-actions.c:2822
 msgid "Modify the formatting of the selected cells"
 msgstr "Змінити форматування вибраних комірок"
 
-#: ../src/wbc-gtk-actions.c:2817
+#: ../src/wbc-gtk-actions.c:2826
 msgid "_Conditional Formatting..."
 msgstr "_Умовне форматування…"
 
-#: ../src/wbc-gtk-actions.c:2818
+#: ../src/wbc-gtk-actions.c:2827
 msgid "Modify the conditional formatting of the selected cells"
 msgstr "Змінити умовне форматування позначених комірок"
 
-#: ../src/wbc-gtk-actions.c:2824
+#: ../src/wbc-gtk-actions.c:2833
 msgid "Ensure rows are just tall enough to display content of selection"
 msgstr "Забезпечити достатню висоту рядків для показу вмісту позначеного"
 
-#: ../src/wbc-gtk-actions.c:2830
+#: ../src/wbc-gtk-actions.c:2839
 msgid "Ensure columns are just wide enough to display content of selection"
 msgstr "Забезпечити достатню ширину стовпчиків для показу вмісту позначеного"
 
-#: ../src/wbc-gtk-actions.c:2839
+#: ../src/wbc-gtk-actions.c:2848
 msgid "Change width of the selected columns"
 msgstr "Змінити ширину вибраних стовпчиків"
 
-#: ../src/wbc-gtk-actions.c:2845
+#: ../src/wbc-gtk-actions.c:2854
 msgid "Ensure columns are just wide enough to display their content"
 msgstr "Забезпечити достатню ширину стовпчиків для показу їхнього вмісту"
 
-#: ../src/wbc-gtk-actions.c:2852
+#: ../src/wbc-gtk-actions.c:2861
 msgid "Hide the selected columns"
 msgstr "Приховати вибрані стовпчики"
 
-#: ../src/wbc-gtk-actions.c:2859
+#: ../src/wbc-gtk-actions.c:2868
 msgid "Make any hidden columns in the selection visible"
 msgstr "Зробити приховані стовпчики у вибраному видимими"
 
-#: ../src/wbc-gtk-actions.c:2864
+#: ../src/wbc-gtk-actions.c:2873
 msgid "_Standard Width"
 msgstr "Стандартна ширина"
 
-#: ../src/wbc-gtk-actions.c:2865
+#: ../src/wbc-gtk-actions.c:2874
 msgid "Change the default column width"
 msgstr "Змінити типову ширину стовпчика"
 
-#: ../src/wbc-gtk-actions.c:2872
+#: ../src/wbc-gtk-actions.c:2881
 msgid "H_eight..."
 msgstr "_Висота…"
 
-#: ../src/wbc-gtk-actions.c:2873
+#: ../src/wbc-gtk-actions.c:2882
 msgid "Change height of the selected rows"
 msgstr "Змінити висоту вибраних рядків"
 
-#: ../src/wbc-gtk-actions.c:2879
+#: ../src/wbc-gtk-actions.c:2888
 msgid "Ensure rows are just tall enough to display their content"
 msgstr "Забезпечити достатню висоту рядків для показу їхнього вмісту"
 
-#: ../src/wbc-gtk-actions.c:2886
+#: ../src/wbc-gtk-actions.c:2895
 msgid "Hide the selected rows"
 msgstr "Приховати вибрані рядки"
 
-#: ../src/wbc-gtk-actions.c:2893
+#: ../src/wbc-gtk-actions.c:2902
 msgid "Make any hidden rows in the selection visible"
 msgstr "Зробити всі приховані рядки у вибраному видимими"
 
-#: ../src/wbc-gtk-actions.c:2898
+#: ../src/wbc-gtk-actions.c:2907
 msgid "_Standard Height"
 msgstr "Стандартна висота"
 
-#: ../src/wbc-gtk-actions.c:2899
+#: ../src/wbc-gtk-actions.c:2908
 msgid "Change the default row height"
 msgstr "Змінити типову висоту рядка"
 
-#: ../src/wbc-gtk-actions.c:2905
+#: ../src/wbc-gtk-actions.c:2914
 msgid "_Plug-ins..."
 msgstr "Доповнення…"
 
-#: ../src/wbc-gtk-actions.c:2906
+#: ../src/wbc-gtk-actions.c:2915
 msgid "Manage available plugin modules"
 msgstr "Керування доступними доповненнями."
 
-#: ../src/wbc-gtk-actions.c:2910
+#: ../src/wbc-gtk-actions.c:2919
 msgid "Auto _Correct..."
 msgstr "Автокоригування…"
 
-#: ../src/wbc-gtk-actions.c:2911
+#: ../src/wbc-gtk-actions.c:2920
 msgid "Automatically perform simple spell checking"
 msgstr "Автоматично виконувати просту перевірку орфографії"
 
-#: ../src/wbc-gtk-actions.c:2915
+#: ../src/wbc-gtk-actions.c:2924
 msgid "_Auto Save..."
 msgstr "Автозбереження…"
 
-#: ../src/wbc-gtk-actions.c:2916
+#: ../src/wbc-gtk-actions.c:2925
 msgid "Automatically save the current document at regular intervals"
 msgstr "Автоматично регулярно зберігати документ"
 
-#: ../src/wbc-gtk-actions.c:2920
+#: ../src/wbc-gtk-actions.c:2929
 msgid "_Goal Seek..."
 msgstr "Пошук цілі…"
 
-#: ../src/wbc-gtk-actions.c:2921
+#: ../src/wbc-gtk-actions.c:2930
 msgid "Iteratively recalculate to find a target value"
 msgstr "Інтерактивний перерахунок для пошуку цільового значення"
 
-#: ../src/wbc-gtk-actions.c:2925
+#: ../src/wbc-gtk-actions.c:2934
 msgid "_Solver..."
 msgstr "Пошук розв'язання…"
 
-#: ../src/wbc-gtk-actions.c:2926
+#: ../src/wbc-gtk-actions.c:2935
 msgid "Iteratively recalculate with constraints to approach a target value"
 msgstr ""
 "Інтерактивний перерахунок з обмеженнями для отримання цільового значення"
 
-#: ../src/wbc-gtk-actions.c:2930
+#: ../src/wbc-gtk-actions.c:2939
 msgid "Si_mulation..."
 msgstr "Імі_тація…"
 
-#: ../src/wbc-gtk-actions.c:2931
+#: ../src/wbc-gtk-actions.c:2940
 msgid ""
 "Test decision alternatives by using Monte Carlo simulation to find out "
 "probable outputs and risks related to them"
@@ -16949,172 +16950,172 @@ msgstr ""
 "Перевірка альтернатив вибору за допомогою імітації Монте-Карло для "
 "визначення можливих результатів та пов'язаних із ними ризиків"
 
-#: ../src/wbc-gtk-actions.c:2936
+#: ../src/wbc-gtk-actions.c:2945
 msgid "Compare Sheets..."
 msgstr "Порівняти аркуші…"
 
-#: ../src/wbc-gtk-actions.c:2937
+#: ../src/wbc-gtk-actions.c:2946
 msgid "Find differences between two sheets"
 msgstr "Знайти відмінності між двома аркушами"
 
-#: ../src/wbc-gtk-actions.c:2943
+#: ../src/wbc-gtk-actions.c:2952
 msgid "_View..."
 msgstr "П_ерегляд…"
 
-#: ../src/wbc-gtk-actions.c:2944
+#: ../src/wbc-gtk-actions.c:2953
 msgid "View, delete and report different scenarios"
 msgstr "Переглянути, вилучити і створити звіт за різними сценаріями"
 
-#: ../src/wbc-gtk-actions.c:2948
+#: ../src/wbc-gtk-actions.c:2957
 msgid "_Add..."
 msgstr "_Додати…"
 
-#: ../src/wbc-gtk-actions.c:2949
+#: ../src/wbc-gtk-actions.c:2958
 msgid "Add a new scenario"
 msgstr "Додати новий сценарій"
 
-#: ../src/wbc-gtk-actions.c:2956
+#: ../src/wbc-gtk-actions.c:2965
 msgid "_Sampling..."
 msgstr "Ви_бірка…"
 
-#: ../src/wbc-gtk-actions.c:2957
+#: ../src/wbc-gtk-actions.c:2966
 msgid "Periodic and random samples"
 msgstr "Періодичні і випадкові вибірки"
 
-#: ../src/wbc-gtk-actions.c:2964
+#: ../src/wbc-gtk-actions.c:2973
 msgid "_Correlation..."
 msgstr "_Кореляція…"
 
-#: ../src/wbc-gtk-actions.c:2965
+#: ../src/wbc-gtk-actions.c:2974
 msgid "Pearson Correlation"
 msgstr "Кореляція Пірсона"
 
-#: ../src/wbc-gtk-actions.c:2969
+#: ../src/wbc-gtk-actions.c:2978
 msgid "Co_variance..."
 msgstr "Ко_варіація…"
 
-#: ../src/wbc-gtk-actions.c:2974
+#: ../src/wbc-gtk-actions.c:2983
 msgid "_Descriptive Statistics..."
 msgstr "_Описова статистика…"
 
-#: ../src/wbc-gtk-actions.c:2975
+#: ../src/wbc-gtk-actions.c:2984
 msgid "Various summary statistics"
 msgstr "Різна зведена статистика"
 
-#: ../src/wbc-gtk-actions.c:2982
+#: ../src/wbc-gtk-actions.c:2991
 msgid "Fre_quency Tables..."
 msgstr "_Частотні таблиці…"
 
-#: ../src/wbc-gtk-actions.c:2983
+#: ../src/wbc-gtk-actions.c:2992
 msgid "Frequency tables for non-numeric data"
 msgstr "Частотні таблиці для нечислових даних"
 
-#: ../src/wbc-gtk-actions.c:2987
+#: ../src/wbc-gtk-actions.c:2996
 msgid "_Histogram..."
 msgstr "_Гістограма…"
 
-#: ../src/wbc-gtk-actions.c:2988
+#: ../src/wbc-gtk-actions.c:2997
 msgid "Various frequency tables for numeric data"
 msgstr "Різноманітні частотні таблиці для числових даних"
 
-#: ../src/wbc-gtk-actions.c:2992
+#: ../src/wbc-gtk-actions.c:3001
 msgid "Ranks And _Percentiles..."
 msgstr "Ранги і п_роцентилі…"
 
-#: ../src/wbc-gtk-actions.c:2993
+#: ../src/wbc-gtk-actions.c:3002
 msgid "Ranks, placements and percentiles"
 msgstr "Ранги, розташування та процентилі"
 
-#: ../src/wbc-gtk-actions.c:3000
+#: ../src/wbc-gtk-actions.c:3009
 msgid "_Fourier Analysis..."
 msgstr "Аналіз _Фур'є…"
 
-#: ../src/wbc-gtk-actions.c:3006
+#: ../src/wbc-gtk-actions.c:3015
 msgid "Principal Components Analysis..."
 msgstr "Метод головних компонент…"
 
-#: ../src/wbc-gtk-actions.c:3013
+#: ../src/wbc-gtk-actions.c:3022
 msgid "_Exponential Smoothing..."
 msgstr "_Експоненційне згладжування…"
 
-#: ../src/wbc-gtk-actions.c:3014
+#: ../src/wbc-gtk-actions.c:3023
 msgid "Exponential smoothing..."
 msgstr "Експоненційне згладжування…"
 
-#: ../src/wbc-gtk-actions.c:3018
+#: ../src/wbc-gtk-actions.c:3027
 msgid "_Moving Average..."
 msgstr "_Рухоме середнє…"
 
-#: ../src/wbc-gtk-actions.c:3019
+#: ../src/wbc-gtk-actions.c:3028
 msgid "Moving average..."
 msgstr "Рухоме середнє…"
 
-#: ../src/wbc-gtk-actions.c:3023
+#: ../src/wbc-gtk-actions.c:3032
 msgid "_Regression..."
 msgstr "_Регресія…"
 
-#: ../src/wbc-gtk-actions.c:3024
+#: ../src/wbc-gtk-actions.c:3033
 msgid "Regression Analysis"
 msgstr "Регресивний аналіз"
 
-#: ../src/wbc-gtk-actions.c:3028
+#: ../src/wbc-gtk-actions.c:3037
 msgid "_Kaplan-Meier Estimates..."
 msgstr "Оцінки _Каплана-Меєра…"
 
-#: ../src/wbc-gtk-actions.c:3029
+#: ../src/wbc-gtk-actions.c:3038
 msgid "Creation of Kaplan-Meier Survival Curves"
 msgstr "Створення кривих виживання Каплана-Меєра"
 
-#: ../src/wbc-gtk-actions.c:3036
+#: ../src/wbc-gtk-actions.c:3045
 msgid "_Normality Tests..."
 msgstr "П_еревірки нормальності…"
 
-#: ../src/wbc-gtk-actions.c:3037
+#: ../src/wbc-gtk-actions.c:3046
 msgid "Testing a sample for normality"
 msgstr "Перевірка вибірки на нормальність"
 
-#: ../src/wbc-gtk-actions.c:3041
+#: ../src/wbc-gtk-actions.c:3050
 msgid "Claims About a _Mean..."
 msgstr "Гіпотези щодо _математичного сподівання..."
 
-#: ../src/wbc-gtk-actions.c:3042
+#: ../src/wbc-gtk-actions.c:3051
 msgid "Testing the value of a mean"
 msgstr "Перевірка значення математичного сподівання"
 
-#: ../src/wbc-gtk-actions.c:3049 ../src/wbc-gtk-actions.c:3096
+#: ../src/wbc-gtk-actions.c:3058 ../src/wbc-gtk-actions.c:3105
 msgid "_Sign Test..."
 msgstr "Критерій з_наків…"
 
-#: ../src/wbc-gtk-actions.c:3050 ../src/wbc-gtk-actions.c:3055
+#: ../src/wbc-gtk-actions.c:3059 ../src/wbc-gtk-actions.c:3064
 msgid "Testing the value of a median"
 msgstr "Перевірка значення медіани"
 
-#: ../src/wbc-gtk-actions.c:3054 ../src/wbc-gtk-actions.c:3101
+#: ../src/wbc-gtk-actions.c:3063 ../src/wbc-gtk-actions.c:3110
 msgid "_Wilcoxon Signed Rank Test..."
 msgstr "Знако-рангова перевірка _Вілкоксона…"
 
-#: ../src/wbc-gtk-actions.c:3062
+#: ../src/wbc-gtk-actions.c:3071
 msgid "Claims About Two _Variances"
 msgstr "Гіпотеза щодо двох _дисперсій"
 
-#: ../src/wbc-gtk-actions.c:3063
+#: ../src/wbc-gtk-actions.c:3072
 msgid "Comparing two population variances"
 msgstr "Порівняння дисперсій двох сукупностей"
 
-#: ../src/wbc-gtk-actions.c:3070
+#: ../src/wbc-gtk-actions.c:3079
 msgid "_Paired Samples..."
 msgstr "_Парні вибірки…"
 
-#: ../src/wbc-gtk-actions.c:3071
+#: ../src/wbc-gtk-actions.c:3080
 msgid "Comparing two population means for two paired samples"
 msgstr ""
 "Порівняння математичних сподівань двох сукупностей для двох парних вибірок"
 
-#: ../src/wbc-gtk-actions.c:3076
+#: ../src/wbc-gtk-actions.c:3085
 msgid "Unpaired Samples, _Equal Variances..."
 msgstr "Непарні вибірки, _рівні дисперсії…"
 
-#: ../src/wbc-gtk-actions.c:3077
+#: ../src/wbc-gtk-actions.c:3086
 msgid ""
 "Comparing two population means for two unpaired samples from populations "
 "with equal variances"
@@ -17122,11 +17123,11 @@ msgstr ""
 "Порівняння математичних сподівань двох сукупностей для двох непарних вибірок "
 "з сукупностей із рівними дисперсіями"
 
-#: ../src/wbc-gtk-actions.c:3082
+#: ../src/wbc-gtk-actions.c:3091
 msgid "Unpaired Samples, _Unequal Variances..."
 msgstr "Непов'язані вибірки, _нерівні дисперсії…"
 
-#: ../src/wbc-gtk-actions.c:3083
+#: ../src/wbc-gtk-actions.c:3092
 msgid ""
 "Comparing two population means for two unpaired samples from populations "
 "with unequal variances"
@@ -17134,327 +17135,327 @@ msgstr ""
 "Порівняння математичних сподівань двох сукупностей для двох непарних вибірок "
 "з сукупностей із нерівними дисперсіями"
 
-#: ../src/wbc-gtk-actions.c:3088
+#: ../src/wbc-gtk-actions.c:3097
 msgid "Unpaired Samples, _Known Variances..."
 msgstr "Непарні вибірки, _відомі дисперсії…"
 
-#: ../src/wbc-gtk-actions.c:3089
+#: ../src/wbc-gtk-actions.c:3098
 msgid "Comparing two population means from populations with known variances"
 msgstr ""
 "Порівняння математичних сподівань двох сукупностей з сукупностей із відомими "
 "дисперсіями"
 
-#: ../src/wbc-gtk-actions.c:3097 ../src/wbc-gtk-actions.c:3102
+#: ../src/wbc-gtk-actions.c:3106 ../src/wbc-gtk-actions.c:3111
 msgid "Comparing the values of two medians of paired observations"
 msgstr "Порівняння значень двох медіан пов'язаних спостережень"
 
-#: ../src/wbc-gtk-actions.c:3106
+#: ../src/wbc-gtk-actions.c:3115
 msgid "Wilcoxon-_Mann-Whitney Test..."
 msgstr "Перевірка Вілкоксона-_Манна-Вітні…"
 
-#: ../src/wbc-gtk-actions.c:3107
+#: ../src/wbc-gtk-actions.c:3116
 msgid "Comparing the values of two medians of unpaired observations"
 msgstr "Порівняння значень двох медіан непов'язаних спостережень"
 
-#: ../src/wbc-gtk-actions.c:3116
+#: ../src/wbc-gtk-actions.c:3125
 msgid "_One Factor..."
 msgstr "_Однофакторний…"
 
-#: ../src/wbc-gtk-actions.c:3117
+#: ../src/wbc-gtk-actions.c:3126
 msgid "One Factor Analysis of Variance..."
 msgstr "Однофакторний дисперсійний аналіз…"
 
-#: ../src/wbc-gtk-actions.c:3121
+#: ../src/wbc-gtk-actions.c:3130
 msgid "_Two Factor..."
 msgstr "_Двофакторний…"
 
-#: ../src/wbc-gtk-actions.c:3122
+#: ../src/wbc-gtk-actions.c:3131
 msgid "Two Factor Analysis of Variance..."
 msgstr "Двофакторний дисперсійний аналіз…"
 
-#: ../src/wbc-gtk-actions.c:3129
+#: ../src/wbc-gtk-actions.c:3138
 msgid "Test of _Homogeneity..."
 msgstr "Перевірка _однорідності…"
 
-#: ../src/wbc-gtk-actions.c:3130
+#: ../src/wbc-gtk-actions.c:3139
 msgid "Chi Squared Test of Homogeneity..."
 msgstr "χ²-перевірка однорідності…"
 
-#: ../src/wbc-gtk-actions.c:3134
+#: ../src/wbc-gtk-actions.c:3143
 msgid "Test of _Independence..."
 msgstr "Перевірка _незалежності…"
 
-#: ../src/wbc-gtk-actions.c:3135
+#: ../src/wbc-gtk-actions.c:3144
 msgid "Chi Squared Test of Independence..."
 msgstr "χ²-перевірка незалежності…"
 
-#: ../src/wbc-gtk-actions.c:3142
+#: ../src/wbc-gtk-actions.c:3151
 msgid "_Sort..."
 msgstr "_Упорядкувати…"
 
-#: ../src/wbc-gtk-actions.c:3143
+#: ../src/wbc-gtk-actions.c:3152
 msgid "Sort the selected region"
 msgstr "Упорядкування позначеної області"
 
-#: ../src/wbc-gtk-actions.c:3147
+#: ../src/wbc-gtk-actions.c:3156
 msgid "Sh_uffle..."
 msgstr "Перемі_шати…"
 
-#: ../src/wbc-gtk-actions.c:3148
+#: ../src/wbc-gtk-actions.c:3157
 msgid "Shuffle cells, rows or columns"
 msgstr "Перемішати комірки, рядки або стовпчики"
 
-#: ../src/wbc-gtk-actions.c:3152
+#: ../src/wbc-gtk-actions.c:3161
 msgid "_Validate..."
 msgstr "_Перевірити…"
 
-#: ../src/wbc-gtk-actions.c:3153
+#: ../src/wbc-gtk-actions.c:3162
 msgid "Validate input with preset criteria"
 msgstr "Перевірити вхідні дані за допомогою попередньо визначених критеріїв"
 
-#: ../src/wbc-gtk-actions.c:3157
+#: ../src/wbc-gtk-actions.c:3166
 msgid "T_ext to Columns..."
 msgstr "Т_екст у стовпчики…"
 
-#: ../src/wbc-gtk-actions.c:3158
+#: ../src/wbc-gtk-actions.c:3167
 msgid "Parse the text in the selection into data"
 msgstr "Перетворити позначений текст на дані"
 
-#: ../src/wbc-gtk-actions.c:3162
+#: ../src/wbc-gtk-actions.c:3171
 msgid "_Consolidate..."
 msgstr "_Консолідувати…"
 
-#: ../src/wbc-gtk-actions.c:3163
+#: ../src/wbc-gtk-actions.c:3172
 msgid "Consolidate regions using a function"
 msgstr "Консолідувати області за допомогою функції"
 
-#: ../src/wbc-gtk-actions.c:3167
+#: ../src/wbc-gtk-actions.c:3176
 msgid "_Table..."
 msgstr "_Таблиця…"
 
-#: ../src/wbc-gtk-actions.c:3168
+#: ../src/wbc-gtk-actions.c:3177
 msgid "Create a Data Table to evaluate a function with multiple inputs"
 msgstr ""
 "Створити таблицю даних для обчислення функції із декількома наборами вхідних "
 "даних"
 
-#: ../src/wbc-gtk-actions.c:3172
+#: ../src/wbc-gtk-actions.c:3181
 msgid "E_xport into Other Format..."
 msgstr "Е_кспортувати до іншого формату…"
 
-#: ../src/wbc-gtk-actions.c:3173
+#: ../src/wbc-gtk-actions.c:3182
 msgid "Export the current workbook or sheet"
 msgstr "Експортувати поточну робочу книгу або аркуш"
 
-#: ../src/wbc-gtk-actions.c:3177
+#: ../src/wbc-gtk-actions.c:3186
 msgid "Export as _Text File..."
 msgstr "Експортувати як _текстовий файл…"
 
-#: ../src/wbc-gtk-actions.c:3178
+#: ../src/wbc-gtk-actions.c:3187
 msgid "Export the current sheet as a text file"
 msgstr "Експортувати поточний аркуш як текстовий файл"
 
-#: ../src/wbc-gtk-actions.c:3182
+#: ../src/wbc-gtk-actions.c:3191
 msgid "Export as _CSV File..."
 msgstr "Експорт_увати як файл CSV…"
 
-#: ../src/wbc-gtk-actions.c:3183
+#: ../src/wbc-gtk-actions.c:3192
 msgid "Export the current sheet as a csv file"
 msgstr "Експортувати поточний аркуш як файл csv"
 
-#: ../src/wbc-gtk-actions.c:3187 ../src/wbc-gtk.c:1805
+#: ../src/wbc-gtk-actions.c:3196 ../src/wbc-gtk.c:1805
 msgid "Repeat Export"
 msgstr "Повторити експортування"
 
-#: ../src/wbc-gtk-actions.c:3189 ../src/wbc-gtk.c:1801 ../src/wbc-gtk.c:1805
+#: ../src/wbc-gtk-actions.c:3198 ../src/wbc-gtk.c:1801 ../src/wbc-gtk.c:1805
 msgid "Repeat the last data export"
 msgstr "Повторити останнє експортування даних"
 
-#: ../src/wbc-gtk-actions.c:3195
+#: ../src/wbc-gtk-actions.c:3204
 msgid "Auto_fill"
 msgstr "Авто_заповнення"
 
-#: ../src/wbc-gtk-actions.c:3196
+#: ../src/wbc-gtk-actions.c:3205
 msgid "Automatically fill the current selection"
 msgstr "Автоматично заповнювати поточний вибір"
 
-#: ../src/wbc-gtk-actions.c:3200
+#: ../src/wbc-gtk-actions.c:3209
 msgid "_Merge..."
 msgstr "_Об'єднати…"
 
-#: ../src/wbc-gtk-actions.c:3201
+#: ../src/wbc-gtk-actions.c:3210
 msgid ""
 "Merges columnar data into a sheet creating duplicate sheets for each row"
 msgstr ""
 "Об'єднує стовпчикові дані до аркуша зі створенням дублікатів аркуші для "
 "кожного рядка"
 
-#: ../src/wbc-gtk-actions.c:3205
+#: ../src/wbc-gtk-actions.c:3214
 msgid "_Tabulate Dependency..."
 msgstr "_Табулювати залежність…"
 
-#: ../src/wbc-gtk-actions.c:3206
+#: ../src/wbc-gtk-actions.c:3215
 msgid "Make a table of a cell's value as a function of other cells"
 msgstr ""
 "Створити таблицю у якій значення комірок буде встановлено на основі функції "
 "від значень у інших комірках"
 
-#: ../src/wbc-gtk-actions.c:3210
+#: ../src/wbc-gtk-actions.c:3219
 msgid "_Series..."
 msgstr "_Послідовності…"
 
-#: ../src/wbc-gtk-actions.c:3211
+#: ../src/wbc-gtk-actions.c:3220
 msgid "Fill according to a linear or exponential series"
 msgstr "Заповнити відповідно до лінійних або експоненційних послідовностей"
 
-#: ../src/wbc-gtk-actions.c:3215
+#: ../src/wbc-gtk-actions.c:3224
 msgid "_Uncorrelated..."
 msgstr "_Некорельовані…"
 
-#: ../src/wbc-gtk-actions.c:3216
+#: ../src/wbc-gtk-actions.c:3225
 msgid "Generate random numbers of a selection of distributions"
 msgstr "Створити набір випадкових чисел із вибраним розподілом"
 
-#: ../src/wbc-gtk-actions.c:3220
+#: ../src/wbc-gtk-actions.c:3229
 msgid "_Correlated..."
 msgstr "_Корельовані…"
 
-#: ../src/wbc-gtk-actions.c:3221
+#: ../src/wbc-gtk-actions.c:3230
 msgid "Generate variates for correlated normal distributed random variables"
 msgstr ""
 "Створити випадкові значення для корельованих нормально розподілених "
 "випадкових змінних"
 
-#: ../src/wbc-gtk-actions.c:3225
+#: ../src/wbc-gtk-actions.c:3234
 msgid "Fill Downwards"
 msgstr "Заповнити вниз"
 
-#: ../src/wbc-gtk-actions.c:3227
+#: ../src/wbc-gtk-actions.c:3236
 msgid "Copy the content from the top row to the cells below"
 msgstr "Копіювати вміст з верхнього рядка до комірок під ним"
 
-#: ../src/wbc-gtk-actions.c:3231
+#: ../src/wbc-gtk-actions.c:3240
 msgid "Fill to Right"
 msgstr "Заповнити праворуч"
 
-#: ../src/wbc-gtk-actions.c:3233
+#: ../src/wbc-gtk-actions.c:3242
 msgid "Copy the content from the left column to the cells on the right"
 msgstr "Копіювати вміст з лівого стовпчика до комірок праворуч від нього"
 
-#: ../src/wbc-gtk-actions.c:3241
+#: ../src/wbc-gtk-actions.c:3250
 msgid "_Hide Detail"
 msgstr "При_ховати подробиці"
 
-#: ../src/wbc-gtk-actions.c:3242
+#: ../src/wbc-gtk-actions.c:3251
 msgid "Collapse an outline group"
 msgstr "Згорнути групу схеми"
 
-#: ../src/wbc-gtk-actions.c:3247
+#: ../src/wbc-gtk-actions.c:3256
 msgid "_Show Detail"
 msgstr "По_казати подробиці"
 
-#: ../src/wbc-gtk-actions.c:3248
+#: ../src/wbc-gtk-actions.c:3257
 msgid "Uncollapse an outline group"
 msgstr "Розгорнути групу схеми"
 
-#: ../src/wbc-gtk-actions.c:3253
+#: ../src/wbc-gtk-actions.c:3262
 msgid "_Group..."
 msgstr "З_групувати…"
 
-#: ../src/wbc-gtk-actions.c:3255
+#: ../src/wbc-gtk-actions.c:3264
 msgid "Add an outline group"
 msgstr "Додати групу схеми"
 
-#: ../src/wbc-gtk-actions.c:3260
+#: ../src/wbc-gtk-actions.c:3269
 msgid "_Ungroup..."
 msgstr "Розгрупувати…"
 
-#: ../src/wbc-gtk-actions.c:3262
+#: ../src/wbc-gtk-actions.c:3271
 msgid "Remove an outline group"
 msgstr "Вилучити групу схеми"
 
-#: ../src/wbc-gtk-actions.c:3269 ../src/wbc-gtk.c:1726
+#: ../src/wbc-gtk-actions.c:3278 ../src/wbc-gtk.c:1726
 msgid "Add _Auto Filter"
 msgstr "Додати до _автофільтрування"
 
-#: ../src/wbc-gtk-actions.c:3270
+#: ../src/wbc-gtk-actions.c:3279
 msgid "Add or remove a filter"
 msgstr "Додати або вилучити фільтр"
 
-#: ../src/wbc-gtk-actions.c:3274
+#: ../src/wbc-gtk-actions.c:3283
 msgid "_Clear Advanced Filter"
 msgstr "_Очистити розширений фільтр"
 
-#: ../src/wbc-gtk-actions.c:3275
+#: ../src/wbc-gtk-actions.c:3284
 msgid "Show all rows hidden by an advanced filter"
 msgstr "Показати усі рядки, які було приховано розширеним фільтруванням"
 
-#: ../src/wbc-gtk-actions.c:3279
+#: ../src/wbc-gtk-actions.c:3288
 msgid "Advanced _Filter..."
 msgstr "Розширений фільтр…"
 
-#: ../src/wbc-gtk-actions.c:3280
+#: ../src/wbc-gtk-actions.c:3289
 msgid "Filter data with given criteria"
 msgstr "Фільтр даних за вказаними критеріями"
 
-#: ../src/wbc-gtk-actions.c:3285
+#: ../src/wbc-gtk-actions.c:3294
 msgid "Import _Text File..."
 msgstr "Імпортувати _текстовий файл…"
 
-#: ../src/wbc-gtk-actions.c:3286
+#: ../src/wbc-gtk-actions.c:3295
 msgid "Import data from a text file"
 msgstr "Імпортувати дані з текстового файла"
 
-#: ../src/wbc-gtk-actions.c:3290
+#: ../src/wbc-gtk-actions.c:3299
 msgid "Import _Other File..."
 msgstr "Імпортувати _інший файл…"
 
-#: ../src/wbc-gtk-actions.c:3291
+#: ../src/wbc-gtk-actions.c:3300
 msgid "Import data from a file"
 msgstr "Імпортувати дані з файла"
 
-#: ../src/wbc-gtk-actions.c:3298
+#: ../src/wbc-gtk-actions.c:3307
 msgid "Add _Data Slicer"
 msgstr "Додати _розділювач даних"
 
-#: ../src/wbc-gtk-actions.c:3299
+#: ../src/wbc-gtk-actions.c:3308
 msgid "Create a data slicer"
 msgstr "Створити розділювач даних"
 
-#: ../src/wbc-gtk-actions.c:3303
+#: ../src/wbc-gtk-actions.c:3312
 msgid "_Refresh"
 msgstr "_Оновити"
 
-#: ../src/wbc-gtk-actions.c:3304
+#: ../src/wbc-gtk-actions.c:3313
 msgid "Regenerate a data slicer from the source data"
 msgstr "Повторно створити розділювач даних з даних джерела"
 
-#: ../src/wbc-gtk-actions.c:3308
+#: ../src/wbc-gtk-actions.c:3317
 msgid "_Edit Data Slicer..."
 msgstr "_Редагувати розділювач даних…"
 
-#: ../src/wbc-gtk-actions.c:3309
+#: ../src/wbc-gtk-actions.c:3318
 msgid "Adjust a data slicer"
 msgstr "Скоригувати розділювач даних"
 
-#: ../src/wbc-gtk-actions.c:3316 ../src/wbc-gtk.c:4323
+#: ../src/wbc-gtk-actions.c:3325 ../src/wbc-gtk.c:4323
 #: ../src/workbook-view.c:930
 msgid "Sum"
 msgstr "Сума"
 
-#: ../src/wbc-gtk-actions.c:3318
+#: ../src/wbc-gtk-actions.c:3327
 msgid "Sum into the current cell"
 msgstr "Сума в поточній комірці."
 
-#: ../src/wbc-gtk-actions.c:3323
+#: ../src/wbc-gtk-actions.c:3332
 msgid "_Function..."
 msgstr "_Функція…"
 
-#: ../src/wbc-gtk-actions.c:3324
+#: ../src/wbc-gtk-actions.c:3333
 msgid "Edit a function in the current cell"
 msgstr "Редагувати функцію у поточній комірці"
 
-#: ../src/wbc-gtk-actions.c:3331
+#: ../src/wbc-gtk-actions.c:3340
 msgid ""
 "Sort the selected region in ascending order based on the first column "
 "selected"
@@ -17462,11 +17463,11 @@ msgstr ""
 "Відсортувати вибраний діапазон у зростаючому порядку ґрунтуючись на першому "
 "вибраному стовпчику."
 
-#: ../src/wbc-gtk-actions.c:3336
+#: ../src/wbc-gtk-actions.c:3345
 msgid "Sort Descending"
 msgstr "Спадаюче сортування"
 
-#: ../src/wbc-gtk-actions.c:3337
+#: ../src/wbc-gtk-actions.c:3346
 msgid ""
 "Sort the selected region in descending order based on the first column "
 "selected"
@@ -17474,535 +17475,535 @@ msgstr ""
 "Відсортувати вибраний діапазон у спадаючому порядку ґрунтуючись на першому "
 "вибраному стовпчику."
 
-#: ../src/wbc-gtk-actions.c:3345
+#: ../src/wbc-gtk-actions.c:3354
 msgid "Create a frame"
 msgstr "Створити кадр"
 
-#: ../src/wbc-gtk-actions.c:3350
+#: ../src/wbc-gtk-actions.c:3359
 msgid "Checkbox"
 msgstr "Графа для відмітки"
 
-#: ../src/wbc-gtk-actions.c:3351
+#: ../src/wbc-gtk-actions.c:3360
 msgid "Create a checkbox"
 msgstr "Створити графу для відмітки"
 
-#: ../src/wbc-gtk-actions.c:3356
+#: ../src/wbc-gtk-actions.c:3365
 msgid "Scrollbar"
 msgstr "Панель прокрутки"
 
-#: ../src/wbc-gtk-actions.c:3357
+#: ../src/wbc-gtk-actions.c:3366
 msgid "Create a scrollbar"
 msgstr "Створити панель прокрутки"
 
-#: ../src/wbc-gtk-actions.c:3362
+#: ../src/wbc-gtk-actions.c:3371
 msgid "Slider"
 msgstr "Повзунок"
 
-#: ../src/wbc-gtk-actions.c:3363
+#: ../src/wbc-gtk-actions.c:3372
 msgid "Create a slider"
 msgstr "Створити повзунок"
 
-#: ../src/wbc-gtk-actions.c:3368
+#: ../src/wbc-gtk-actions.c:3377
 msgid "SpinButton"
 msgstr "Кнопка-лічильник"
 
-#: ../src/wbc-gtk-actions.c:3369
+#: ../src/wbc-gtk-actions.c:3378
 msgid "Create a spin button"
 msgstr "Створити лічильник"
 
-#: ../src/wbc-gtk-actions.c:3374
+#: ../src/wbc-gtk-actions.c:3383
 #: ../templates/autoformat/autoformat.3D.list.xml.in.h:1
 msgid "List"
 msgstr "Список"
 
-#: ../src/wbc-gtk-actions.c:3375
+#: ../src/wbc-gtk-actions.c:3384
 msgid "Create a list"
 msgstr "Створити список"
 
-#: ../src/wbc-gtk-actions.c:3380
+#: ../src/wbc-gtk-actions.c:3389
 msgid "Combo Box"
 msgstr "Комбінований список"
 
-#: ../src/wbc-gtk-actions.c:3381
+#: ../src/wbc-gtk-actions.c:3390
 msgid "Create a combo box"
 msgstr "Створити комбінований список"
 
-#: ../src/wbc-gtk-actions.c:3387
+#: ../src/wbc-gtk-actions.c:3396
 msgid "Create a line object"
 msgstr "Створити лінію"
 
-#: ../src/wbc-gtk-actions.c:3392
+#: ../src/wbc-gtk-actions.c:3401
 msgid "Arrow"
 msgstr "Стрілка"
 
-#: ../src/wbc-gtk-actions.c:3393
+#: ../src/wbc-gtk-actions.c:3402
 msgid "Create an arrow object"
 msgstr "Створити стрілку"
 
-#: ../src/wbc-gtk-actions.c:3398
+#: ../src/wbc-gtk-actions.c:3407
 msgid "Rectangle"
 msgstr "Прямокутник"
 
-#: ../src/wbc-gtk-actions.c:3399
+#: ../src/wbc-gtk-actions.c:3408
 msgid "Create a rectangle object"
 msgstr "Створити прямокутник"
 
-#: ../src/wbc-gtk-actions.c:3404
+#: ../src/wbc-gtk-actions.c:3413
 msgid "Ellipse"
 msgstr "Еліпс"
 
-#: ../src/wbc-gtk-actions.c:3405
+#: ../src/wbc-gtk-actions.c:3414
 msgid "Create an ellipse object"
 msgstr "Створити еліпс"
 
-#: ../src/wbc-gtk-actions.c:3411
+#: ../src/wbc-gtk-actions.c:3420
 msgid "Create a button"
 msgstr "Створити кнопку"
 
-#: ../src/wbc-gtk-actions.c:3417
+#: ../src/wbc-gtk-actions.c:3426
 msgid "Create a radio button"
 msgstr "Створити перемикач"
 
-#: ../src/wbc-gtk-actions.c:3425
+#: ../src/wbc-gtk-actions.c:3434
 msgid "Merge a range of cells"
 msgstr "Об'єднати діапазон комірок"
 
-#: ../src/wbc-gtk-actions.c:3430
+#: ../src/wbc-gtk-actions.c:3439
 msgid "Unmerge"
 msgstr "Роз'єднати"
 
-#: ../src/wbc-gtk-actions.c:3431
+#: ../src/wbc-gtk-actions.c:3440
 msgid "Split merged ranges of cells"
 msgstr "Розбити об'єднані діапазони комірок"
 
-#: ../src/wbc-gtk-actions.c:3438
+#: ../src/wbc-gtk-actions.c:3447
 msgid "Format the selection as General"
 msgstr "Форматувати позначене як загальні дані"
 
-#: ../src/wbc-gtk-actions.c:3444
+#: ../src/wbc-gtk-actions.c:3453
 msgid "Format the selection as numbers"
 msgstr "Форматувати позначене як числа"
 
-#: ../src/wbc-gtk-actions.c:3448
+#: ../src/wbc-gtk-actions.c:3457
 msgid "Currency"
 msgstr "Валюта"
 
-#: ../src/wbc-gtk-actions.c:3450
+#: ../src/wbc-gtk-actions.c:3459
 msgid "Format the selection as currency"
 msgstr "Форматувати позначене як валюту"
 
-#: ../src/wbc-gtk-actions.c:3455
+#: ../src/wbc-gtk-actions.c:3464
 msgid "Accounting"
 msgstr "Бухгалтерський облік"
 
-#: ../src/wbc-gtk-actions.c:3456
+#: ../src/wbc-gtk-actions.c:3465
 msgid "Format the selection as accounting"
 msgstr "Форматувати позначене як фінансові дані"
 
-#: ../src/wbc-gtk-actions.c:3463
+#: ../src/wbc-gtk-actions.c:3472
 msgid "Format the selection as percentage"
 msgstr "Форматувати позначене як значення відсотків"
 
-#: ../src/wbc-gtk-actions.c:3467
+#: ../src/wbc-gtk-actions.c:3476
 msgid "Scientific"
 msgstr "Науковий"
 
-#: ../src/wbc-gtk-actions.c:3469
+#: ../src/wbc-gtk-actions.c:3478
 msgid "Format the selection as scientific"
 msgstr "Форматувати позначене як наукові дані"
 
-#: ../src/wbc-gtk-actions.c:3475
+#: ../src/wbc-gtk-actions.c:3484
 msgid "Format the selection as date"
 msgstr "Форматувати позначене як дату"
 
-#: ../src/wbc-gtk-actions.c:3481
+#: ../src/wbc-gtk-actions.c:3490
 msgid "Format the selection as time"
 msgstr "Форматувати позначене як час"
 
-#: ../src/wbc-gtk-actions.c:3485
+#: ../src/wbc-gtk-actions.c:3494
 msgid "AddBorders"
 msgstr "Додати рамки"
 
-#: ../src/wbc-gtk-actions.c:3487
+#: ../src/wbc-gtk-actions.c:3496
 msgid "Add a border around the selection"
 msgstr "Додати рамку навколо позначеного фрагмента"
 
-#: ../src/wbc-gtk-actions.c:3491
+#: ../src/wbc-gtk-actions.c:3500
 msgid "ClearBorders"
 msgstr "Вилучити рамку"
 
-#: ../src/wbc-gtk-actions.c:3493
+#: ../src/wbc-gtk-actions.c:3502
 msgid "Clear the border around the selection"
 msgstr "Вилучити рамку навколо позначеного фрагмента"
 
-#: ../src/wbc-gtk-actions.c:3499
+#: ../src/wbc-gtk-actions.c:3508
 msgid "Thousands Separator"
 msgstr "Розділовий знак тисячних розрядів"
 
-#: ../src/wbc-gtk-actions.c:3500
+#: ../src/wbc-gtk-actions.c:3509
 msgid "Set the format of the selected cells to include a thousands separator"
 msgstr ""
 "Встановити формат позначених комірок так, щоб до нього було включено "
 "роздільник тисяч"
 
-#: ../src/wbc-gtk-actions.c:3505
+#: ../src/wbc-gtk-actions.c:3514
 msgid "Increase Precision"
 msgstr "Збільшити точність"
 
-#: ../src/wbc-gtk-actions.c:3506
+#: ../src/wbc-gtk-actions.c:3515
 msgid "Increase the number of decimals displayed"
 msgstr "Збільшити кількість десяткових знаків, які буде показано"
 
-#: ../src/wbc-gtk-actions.c:3511
+#: ../src/wbc-gtk-actions.c:3520
 msgid "Decrease Precision"
 msgstr "Зменшити точність"
 
-#: ../src/wbc-gtk-actions.c:3512
+#: ../src/wbc-gtk-actions.c:3521
 msgid "Decrease the number of decimals displayed"
 msgstr "Зменшити кількість десяткових знаків, які буде показано"
 
-#: ../src/wbc-gtk-actions.c:3519
+#: ../src/wbc-gtk-actions.c:3528
 msgid "Decrease Indentation"
 msgstr "Зменшити відступ"
 
-#: ../src/wbc-gtk-actions.c:3522
+#: ../src/wbc-gtk-actions.c:3531
 msgid "Decrease the indent, and align the contents to the left"
 msgstr "Зменшити відступ і вирівняти вміст ліворуч"
 
-#: ../src/wbc-gtk-actions.c:3526
+#: ../src/wbc-gtk-actions.c:3535
 msgid "Increase Indentation"
 msgstr "Збільшити відступ"
 
-#: ../src/wbc-gtk-actions.c:3529
+#: ../src/wbc-gtk-actions.c:3538
 msgid "Increase the indent, and align the contents to the left"
 msgstr "Збільшити відступ і вирівняти вміст ліворуч"
 
-#: ../src/wbc-gtk-actions.c:3537
+#: ../src/wbc-gtk-actions.c:3546
 msgid "Display _Outlines"
 msgstr "Показати с_хеми"
 
-#: ../src/wbc-gtk-actions.c:3539
+#: ../src/wbc-gtk-actions.c:3548
 msgid "Toggle whether or not to display outline groups"
 msgstr "Увімкнути або вимкнути показ груп схем"
 
-#: ../src/wbc-gtk-actions.c:3544
+#: ../src/wbc-gtk-actions.c:3553
 msgid "Outlines _Below"
 msgstr "Схема в_низу"
 
-#: ../src/wbc-gtk-actions.c:3545
+#: ../src/wbc-gtk-actions.c:3554
 msgid "Toggle whether to display row outlines on top or bottom"
 msgstr "Увімкнути або вимкнути показ схем рядків згори або знизу"
 
-#: ../src/wbc-gtk-actions.c:3550
+#: ../src/wbc-gtk-actions.c:3559
 msgid "Outlines _Right"
 msgstr "Схеми _праворуч"
 
-#: ../src/wbc-gtk-actions.c:3551
+#: ../src/wbc-gtk-actions.c:3560
 msgid "Toggle whether to display column outlines on the left or right"
 msgstr "Увімкнути або вимкнути показ схем стовпчиків ліворуч або праворуч"
 
-#: ../src/wbc-gtk-actions.c:3557
+#: ../src/wbc-gtk-actions.c:3566
 msgid "Display _Formulæ"
 msgstr "Показати формули"
 
-#: ../src/wbc-gtk-actions.c:3559
+#: ../src/wbc-gtk-actions.c:3568
 msgid "Display the value of a formula or the formula itself"
 msgstr "Показувати значення формули, чи саму формулу"
 
-#: ../src/wbc-gtk-actions.c:3564
+#: ../src/wbc-gtk-actions.c:3573
 msgid "_Hide Zeros"
 msgstr "При_ховати нулі"
 
-#: ../src/wbc-gtk-actions.c:3565
+#: ../src/wbc-gtk-actions.c:3574
 msgid "Toggle whether or not to display zeros as blanks"
 msgstr "Перемикання між відображенням нулів і пропусків"
 
-#: ../src/wbc-gtk-actions.c:3570
+#: ../src/wbc-gtk-actions.c:3579
 msgid "Hide _Gridlines"
 msgstr "Прибрати лінії сітки"
 
-#: ../src/wbc-gtk-actions.c:3571
+#: ../src/wbc-gtk-actions.c:3580
 msgid "Toggle whether or not to display gridlines"
 msgstr "Перемикання відображення сітки"
 
-#: ../src/wbc-gtk-actions.c:3576
+#: ../src/wbc-gtk-actions.c:3585
 msgid "Hide _Column Headers"
 msgstr "Приховати заголовки стовпчиків"
 
-#: ../src/wbc-gtk-actions.c:3577
+#: ../src/wbc-gtk-actions.c:3586
 msgid "Toggle whether or not to display column headers"
 msgstr "Показати/прибрати заголовки стовпчиків"
 
-#: ../src/wbc-gtk-actions.c:3582
+#: ../src/wbc-gtk-actions.c:3591
 msgid "Hide _Row Headers"
 msgstr "Приховати заголовки рядка"
 
-#: ../src/wbc-gtk-actions.c:3583
+#: ../src/wbc-gtk-actions.c:3592
 msgid "Toggle whether or not to display row headers"
 msgstr "Перемикання відображення заголовків рядків"
 
-#: ../src/wbc-gtk-actions.c:3590
+#: ../src/wbc-gtk-actions.c:3599
 msgid "Use R1C1 N_otation "
 msgstr "Поз_начення Р1С1"
 
-#: ../src/wbc-gtk-actions.c:3591
+#: ../src/wbc-gtk-actions.c:3600
 msgid "Display addresses as R1C1 or A1"
 msgstr "Показувати адреси як Р1С1 або A1"
 
-#: ../src/wbc-gtk-actions.c:3598
+#: ../src/wbc-gtk-actions.c:3607
 msgid "_Left Align"
 msgstr "Вирівняти _ліворуч"
 
-#: ../src/wbc-gtk-actions.c:3599 ../src/wbc-gtk-actions.c:3737
+#: ../src/wbc-gtk-actions.c:3608 ../src/wbc-gtk-actions.c:3746
 msgid "Align left"
 msgstr "Вирівняти ліворуч"
 
-#: ../src/wbc-gtk-actions.c:3606
+#: ../src/wbc-gtk-actions.c:3615
 msgid "_Center"
 msgstr "За _центром"
 
-#: ../src/wbc-gtk-actions.c:3607 ../src/wbc-gtk-actions.c:3738
+#: ../src/wbc-gtk-actions.c:3616 ../src/wbc-gtk-actions.c:3747
 msgid "Center horizontally"
 msgstr "За центром горизонтально"
 
-#: ../src/wbc-gtk-actions.c:3614
+#: ../src/wbc-gtk-actions.c:3623
 msgid "_Right Align"
 msgstr "Вирівняти _праворуч"
 
-#: ../src/wbc-gtk-actions.c:3615 ../src/wbc-gtk-actions.c:3739
+#: ../src/wbc-gtk-actions.c:3624 ../src/wbc-gtk-actions.c:3748
 msgid "Align right"
 msgstr "Вирівняти праворуч"
 
-#: ../src/wbc-gtk-actions.c:3622
+#: ../src/wbc-gtk-actions.c:3631
 msgid "_Center Across Selection"
 msgstr "_Центрувати уздовж позначеного"
 
-#: ../src/wbc-gtk-actions.c:3623 ../src/wbc-gtk-actions.c:3743
+#: ../src/wbc-gtk-actions.c:3632 ../src/wbc-gtk-actions.c:3752
 msgid "Center horizontally across the selection"
 msgstr "Центрувати горизонтально уздовж позначеного"
 
-#: ../src/wbc-gtk-actions.c:3629
+#: ../src/wbc-gtk-actions.c:3638
 msgid "_Merge and Center"
 msgstr "_Об'єднати і центрувати"
 
-#: ../src/wbc-gtk-actions.c:3630
+#: ../src/wbc-gtk-actions.c:3639
 msgid "Merge the selection into 1 cell, and center horizontally."
 msgstr "Об'єднати позначене у одну комірку і центрувати горизонтально."
 
-#: ../src/wbc-gtk-actions.c:3640
+#: ../src/wbc-gtk-actions.c:3649
 msgid "Align _Top"
 msgstr "Вирівняти в_гору"
 
-#: ../src/wbc-gtk-actions.c:3641
+#: ../src/wbc-gtk-actions.c:3650
 msgid "Align Top"
 msgstr "Вирівняти за верхнім краєм"
 
-#: ../src/wbc-gtk-actions.c:3648
+#: ../src/wbc-gtk-actions.c:3657
 msgid "_Vertically Center"
 msgstr "_Вертикально центрувати"
 
-#: ../src/wbc-gtk-actions.c:3649
+#: ../src/wbc-gtk-actions.c:3658
 msgid "Vertically Center"
 msgstr "Вертикально за центром"
 
-#: ../src/wbc-gtk-actions.c:3656
+#: ../src/wbc-gtk-actions.c:3665
 msgid "Align _Bottom"
 msgstr "Вирівняти в_низ"
 
-#: ../src/wbc-gtk-actions.c:3657
+#: ../src/wbc-gtk-actions.c:3666
 msgid "Align Bottom"
 msgstr "Вирівняти за нижнім краєм"
 
-#: ../src/wbc-gtk-actions.c:3667
+#: ../src/wbc-gtk-actions.c:3676
 msgid "_Bold"
 msgstr "_Напівжирний"
 
-#: ../src/wbc-gtk-actions.c:3675
+#: ../src/wbc-gtk-actions.c:3684
 msgid "_Italic"
 msgstr "_Курсив"
 
 #. from icon theme
-#: ../src/wbc-gtk-actions.c:3691
+#: ../src/wbc-gtk-actions.c:3700
 msgid "_Double Underline"
 msgstr "П_одвійне підкреслення"
 
-#: ../src/wbc-gtk-actions.c:3693
+#: ../src/wbc-gtk-actions.c:3702
 msgid "Double Underline"
 msgstr "Подвійне підкреслення"
 
-#: ../src/wbc-gtk-actions.c:3698
+#: ../src/wbc-gtk-actions.c:3707
 msgid "_Single Low Underline"
 msgstr "_Одинарне підкреслення"
 
-#: ../src/wbc-gtk-actions.c:3700
+#: ../src/wbc-gtk-actions.c:3709
 msgid "Single Low Underline"
 msgstr "Одинарне підкреслення"
 
-#: ../src/wbc-gtk-actions.c:3705
+#: ../src/wbc-gtk-actions.c:3714
 msgid "Double _Low Underline"
 msgstr "Под_війне підкреслення"
 
-#: ../src/wbc-gtk-actions.c:3706
+#: ../src/wbc-gtk-actions.c:3715
 msgid "Double Low Underline"
 msgstr "Подвійне підкреслення"
 
-#: ../src/wbc-gtk-actions.c:3712
+#: ../src/wbc-gtk-actions.c:3721
 msgid "_Strikethrough"
 msgstr "_Закреслений"
 
-#: ../src/wbc-gtk-actions.c:3720
+#: ../src/wbc-gtk-actions.c:3729
 msgid "Su_perscript"
 msgstr "_Верхній індекс"
 
-#: ../src/wbc-gtk-actions.c:3722
+#: ../src/wbc-gtk-actions.c:3731
 msgid "Superscript"
 msgstr "Верхній індекс"
 
-#: ../src/wbc-gtk-actions.c:3728
+#: ../src/wbc-gtk-actions.c:3737
 msgid "Subscrip_t"
 msgstr "Ни_жній індекс"
 
-#: ../src/wbc-gtk-actions.c:3730
+#: ../src/wbc-gtk-actions.c:3739
 msgid "Subscript"
 msgstr "Нижній індекс"
 
-#: ../src/wbc-gtk-actions.c:3740
+#: ../src/wbc-gtk-actions.c:3749
 msgid "Fill horizontally"
 msgstr "Заповнити горизонтально"
 
-#: ../src/wbc-gtk-actions.c:3741
+#: ../src/wbc-gtk-actions.c:3750
 msgid "Justify horizontally"
 msgstr "Розподілити горизонтально"
 
-#: ../src/wbc-gtk-actions.c:3745
+#: ../src/wbc-gtk-actions.c:3754
 msgid "Align numbers right, and text left"
 msgstr "Вирівняти числа праворуч, а текст ліворуч"
 
-#: ../src/wbc-gtk-actions.c:3750
+#: ../src/wbc-gtk-actions.c:3759
 msgid "Align top"
 msgstr "Притиснути догори"
 
-#: ../src/wbc-gtk-actions.c:3751
+#: ../src/wbc-gtk-actions.c:3760
 msgid "Center vertically"
 msgstr "По центру вертикально"
 
-#: ../src/wbc-gtk-actions.c:3752
+#: ../src/wbc-gtk-actions.c:3761
 msgid "Align bottom"
 msgstr "Притиснути донизу"
 
 #. Reuse "center" icon as I don't know what this one is
-#: ../src/wbc-gtk-actions.c:3755
+#: ../src/wbc-gtk-actions.c:3764
 msgid "Align distributed"
 msgstr "Вирівняти і розподілити"
 
-#: ../src/wbc-gtk-actions.c:3778 ../src/wbc-gtk-actions.c:3779
+#: ../src/wbc-gtk-actions.c:3787 ../src/wbc-gtk-actions.c:3788
 msgid "Horizontal Alignment"
 msgstr "Горизонтальне вирівнювання"
 
-#: ../src/wbc-gtk-actions.c:3790 ../src/wbc-gtk-actions.c:3791
+#: ../src/wbc-gtk-actions.c:3799 ../src/wbc-gtk-actions.c:3800
 msgid "Vertical Alignment"
 msgstr "Вертикальне вирівнювання"
 
-#: ../src/wbc-gtk-actions.c:3829
+#: ../src/wbc-gtk-actions.c:3838
 msgid "Set Foreground Color"
 msgstr "Встановити колір переднього плану"
 
-#: ../src/wbc-gtk-actions.c:3843 ../src/wbc-gtk-actions.c:3844
+#: ../src/wbc-gtk-actions.c:3852 ../src/wbc-gtk-actions.c:3853
 msgid "Foreground"
 msgstr "Передній план"
 
 #. Set background to NONE
-#: ../src/wbc-gtk-actions.c:3879
+#: ../src/wbc-gtk-actions.c:3888
 msgid "Set Background Color"
 msgstr "Встановити колір тла"
 
-#: ../src/wbc-gtk-actions.c:3902
+#: ../src/wbc-gtk-actions.c:3911
 msgid "Clear Borders"
 msgstr "Очистити поля"
 
-#: ../src/wbc-gtk-actions.c:3905
+#: ../src/wbc-gtk-actions.c:3914
 msgid "All Borders"
 msgstr "Всі поля"
 
-#: ../src/wbc-gtk-actions.c:3906
+#: ../src/wbc-gtk-actions.c:3915
 msgid "Outside Borders"
 msgstr "Зовнішні поля"
 
-#: ../src/wbc-gtk-actions.c:3907
+#: ../src/wbc-gtk-actions.c:3916
 msgid "Thick Outside Borders"
 msgstr "Товсті зовнішні поля"
 
-#: ../src/wbc-gtk-actions.c:3910
+#: ../src/wbc-gtk-actions.c:3919
 msgid "Double Bottom"
 msgstr "Подвійне знизу"
 
-#: ../src/wbc-gtk-actions.c:3911
+#: ../src/wbc-gtk-actions.c:3920
 msgid "Thick Bottom"
 msgstr "Товсте знизу"
 
-#: ../src/wbc-gtk-actions.c:3913
+#: ../src/wbc-gtk-actions.c:3922
 msgid "Top and Bottom"
 msgstr "Вгорі та знизу"
 
-#: ../src/wbc-gtk-actions.c:3914
+#: ../src/wbc-gtk-actions.c:3923
 msgid "Top and Double Bottom"
 msgstr "Вгорі та подвійне знизу"
 
-#: ../src/wbc-gtk-actions.c:3915
+#: ../src/wbc-gtk-actions.c:3924
 msgid "Top and Thick Bottom"
 msgstr "Вгорі та товсте знизу"
 
-#: ../src/wbc-gtk-actions.c:4000
+#: ../src/wbc-gtk-actions.c:4009
 msgid "Set Borders"
 msgstr "Встановити поля"
 
-#: ../src/wbc-gtk-actions.c:4008 ../src/wbc-gtk-actions.c:4009
+#: ../src/wbc-gtk-actions.c:4017 ../src/wbc-gtk-actions.c:4018
 msgid "Borders"
 msgstr "Поля"
 
-#: ../src/wbc-gtk-actions.c:4108
+#: ../src/wbc-gtk-actions.c:4117
 msgid "Redo the undone action"
 msgstr "Повторити відмінену операцію"
 
-#: ../src/wbc-gtk-actions.c:4110
+#: ../src/wbc-gtk-actions.c:4119
 msgid "Redo"
 msgstr "Повторити"
 
-#: ../src/wbc-gtk-actions.c:4114
+#: ../src/wbc-gtk-actions.c:4123
 msgid "Undo the last action"
 msgstr "Відмінити останню операцію"
 
-#: ../src/wbc-gtk-actions.c:4171 ../src/wbc-gtk-actions.c:4192
+#: ../src/wbc-gtk-actions.c:4180 ../src/wbc-gtk-actions.c:4201
 msgid "_Zoom"
 msgstr "_Масштаб"
 
-#: ../src/wbc-gtk-actions.c:4377
+#: ../src/wbc-gtk-actions.c:4386
 #, c-format
 msgid "Setting Font %s"
 msgstr "Встановлюємо шрифт %s"
 
-#: ../src/wbc-gtk-actions.c:4437
+#: ../src/wbc-gtk-actions.c:4446
 msgid "Change font"
 msgstr "Змінити шрифт"
 
-#: ../src/wbc-gtk-edit.c:919
+#: ../src/wbc-gtk-edit.c:928
 #, c-format
 msgid "%s!%s is locked"
 msgstr "%s!%s заблоковано"
 
-#: ../src/wbc-gtk-edit.c:923
+#: ../src/wbc-gtk-edit.c:932
 msgid "Unprotect the workbook to enable editing."
 msgstr "Зняти захист із робочої книги, щоб уможливити редагування."
 
-#: ../src/wbc-gtk-edit.c:924
+#: ../src/wbc-gtk-edit.c:933
 msgid "Unprotect the sheet to enable editing."
 msgstr "Зняти захист із аркуша, щоб уможливити редагування."
 
-#: ../src/wbc-gtk-edit.c:943
+#: ../src/wbc-gtk-edit.c:952
 msgid "You are about to edit a cell with \"text\" format."
 msgstr "Ви маєте намір редагувати комірку, яку форматовано як «текст»."
 
-#: ../src/wbc-gtk-edit.c:944
+#: ../src/wbc-gtk-edit.c:953
 msgid ""
 "The cell does not currently contain text, though, so if you go on editing "
 "then the contents will be turned into text."
@@ -18010,11 +18011,11 @@ msgstr ""
 "Втім, зараз у комірці немає тексту. Тому, якщо ви виконаєте редагування "
 "вмісту, його буде перетворено на текст."
 
-#: ../src/wbc-gtk-edit.c:949
+#: ../src/wbc-gtk-edit.c:958
 msgid "Remove format"
 msgstr "Вилучити форматування"
 
-#: ../src/wbc-gtk-edit.c:954
+#: ../src/wbc-gtk-edit.c:963
 msgid "Show this dialog next time."
 msgstr "Показувати це вікно наступного разу."
 
@@ -18486,25 +18487,25 @@ msgstr "Збільшити відступ"
 msgid "Decrease Indent"
 msgstr "Зменшити відступ"
 
-#: ../src/workbook-cmd-format.c:204 ../src/workbook-cmd-format.c:208
-#: ../src/workbook-cmd-format.c:218 ../src/workbook-cmd-format.c:225
-#: ../src/workbook-cmd-format.c:233
+#: ../src/workbook-cmd-format.c:213 ../src/workbook-cmd-format.c:217
+#: ../src/workbook-cmd-format.c:227 ../src/workbook-cmd-format.c:234
+#: ../src/workbook-cmd-format.c:242
 msgid "Wrap SORT"
 msgstr "Огорнути SORT"
 
-#: ../src/workbook-cmd-format.c:209
+#: ../src/workbook-cmd-format.c:218
 msgid "A single selection is required."
 msgstr "Слід позначити одну область."
 
-#: ../src/workbook-cmd-format.c:219
+#: ../src/workbook-cmd-format.c:228
 msgid "An n⨯1 or 1⨯n selection is required."
 msgstr "Слід позначити блок n⨯1 або 1⨯n."
 
-#: ../src/workbook-cmd-format.c:226
+#: ../src/workbook-cmd-format.c:235
 msgid "There is no point in sorting a single cell."
 msgstr "Упорядковувати одну комірку немає сенсу."
 
-#: ../src/workbook-cmd-format.c:234
+#: ../src/workbook-cmd-format.c:243
 msgid "The range to be sorted may not contain any merged cells."
 msgstr "У діапазоні упорядковування не може бути об'єднаних комірок."
 
@@ -18516,7 +18517,7 @@ msgstr "Визначити назву"
 msgid "Cannot jump to an invisible sheet"
 msgstr "Неможливо перейти до невидимого аркуша"
 
-#: ../src/workbook-control.c:395
+#: ../src/workbook-control.c:397
 msgid "Address"
 msgstr "Адреса"
 
@@ -18559,16 +18560,16 @@ msgstr ""
 "Цю робочу книгу відкрито лише для читання. Скористайтеся пунктом «Зберегти "
 "як» для збереження даних до файла з новою назвою."
 
-#: ../src/workbook-view.c:1501
+#: ../src/workbook-view.c:1502
 #, c-format
 msgid "Unsupported file format for file \"%s\""
 msgstr "Непідтримуваний формат файлів для файла «%s»"
 
-#: ../src/workbook-view.c:1505
+#: ../src/workbook-view.c:1506
 msgid "Unsupported file format"
 msgstr "Непідтримуваний формат файлів"
 
-#: ../src/workbook-view.c:1559
+#: ../src/workbook-view.c:1560
 #, c-format
 msgid "An unexplained error happened while opening %s"
 msgstr "При спробі відкрити %s сталася непридатна до пояснення помилка"
@@ -18651,42 +18652,47 @@ msgstr "Декілька специфікацій версії. Припуска
 msgid "workbook view attribute is incomplete"
 msgstr "атрибут перегляду робочої книги є неповним"
 
-#: ../src/xml-sax-read.c:903
+#: ../src/xml-sax-read.c:907
 msgid "File has inconsistent SheetNameIndex element."
 msgstr "Файл містить несумісний елемент SheetNameIndex."
 
-#: ../src/xml-sax-read.c:2650
+#: ../src/xml-sax-read.c:2673
 #, c-format
 msgid "Unknown filter operator \"%s\""
 msgstr "Невідомий оператор фільтра «%s»"
 
-#: ../src/xml-sax-read.c:2692
+#: ../src/xml-sax-read.c:2715
 msgid "Missing filter type"
 msgstr "Не вказано тип фільтра"
 
-#: ../src/xml-sax-read.c:2705
+#: ../src/xml-sax-read.c:2728
 msgid "Malformed sheet filter condition"
 msgstr "Умова фільтра аркушів із помилковим форматуванням"
 
-#: ../src/xml-sax-read.c:2719
+#: ../src/xml-sax-read.c:2742
 #, c-format
 msgid "Unknown filter type \"%s\""
 msgstr "Невідомий тип фільтра «%s»"
 
-#: ../src/xml-sax-read.c:2740
+#: ../src/xml-sax-read.c:2763
 msgid "Invalid filter, missing Area"
 msgstr "Некоректний фільтр — не вказано області"
 
-#: ../src/xml-sax-read.c:2807
+#: ../src/xml-sax-read.c:2830
 #, c-format
 msgid "Unsupported object type '%s'"
 msgstr "Непідтримуваний тип об'єктів «%s»"
 
-#: ../src/xml-sax-read.c:4220 ../src/xml-sax-write.c:1781
+#: ../src/xml-sax-read.c:4243 ../src/xml-sax-write.c:1828
 msgid "Gnumeric XML (*.gnumeric)"
 msgstr "XML Gnumeric (*.gnumeric)"
 
-#: ../src/xml-sax-write.c:1793
+#: ../src/xml-sax-write.c:1588
+#| msgid "Failed to create file for solution"
+msgid "Failed to initialize compression"
+msgstr "Не вдалося ініціалізувати стискання"
+
+#: ../src/xml-sax-write.c:1840
 msgid "Gnumeric XML uncompressed (*.xml)"
 msgstr "нестиснений XML Gnumeric (*.xml)"
 
