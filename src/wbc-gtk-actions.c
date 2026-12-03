@@ -1584,6 +1584,7 @@ toggle_font_attr (WBCGtk *wbcg, GtkToggleAction *act,
 		  GnmStyleElement t, unsigned true_val, unsigned false_val)
 {
 	WorkbookControl *wbc = GNM_WBC (wbcg);
+	WorkbookView *wbv = wb_control_view (wbc);
 	GnmStyle *new_style;
 	unsigned val;
 
@@ -1594,9 +1595,12 @@ toggle_font_attr (WBCGtk *wbcg, GtkToggleAction *act,
 	if (wbcg->updating_ui)
 		return;
 
-	val = gtk_toggle_action_get_active (act) ? true_val : false_val;
 	if (wbcg_is_editing (wbcg)) {
 		PangoAttribute *attr = NULL;
+
+		/* While editing the toolbar mirrors the entry selection,
+		 * and that is fed to the toggles without delay.  */
+		val = gtk_toggle_action_get_active (act) ? true_val : false_val;
 		switch (t) {
 		default:
 		case MSTYLE_FONT_BOLD:
@@ -1632,6 +1636,21 @@ toggle_font_attr (WBCGtk *wbcg, GtkToggleAction *act,
 		wbcg_edit_add_markup (wbcg, attr);
 		return;
 	}
+
+	/*
+	 * Base the decision on the current cell's style.  The toolbar
+	 * state is updated on a delay and may still reflect the previous
+	 * cell, so it is wrong to use here.
+	 */
+	switch (t) {
+	default:
+	case MSTYLE_FONT_BOLD:		val = gnm_style_get_font_bold (wbv->current_style); break;
+	case MSTYLE_FONT_ITALIC:	val = gnm_style_get_font_italic (wbv->current_style); break;
+	case MSTYLE_FONT_UNDERLINE:	val = gnm_style_get_font_uline (wbv->current_style); break;
+	case MSTYLE_FONT_STRIKETHROUGH:	val = gnm_style_get_font_strike (wbv->current_style); break;
+	case MSTYLE_FONT_SCRIPT:	val = gnm_style_get_font_script (wbv->current_style); break;
+	}
+	val = (val == true_val) ? false_val : true_val;
 
 	new_style = gnm_style_new ();
 	switch (t) {

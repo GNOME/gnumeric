@@ -567,6 +567,8 @@ item_cursor_distance (GocItem *item, double x, double y,
 		      GocItem **actual_item)
 {
 	GnmItemCursor const *ic = GNM_ITEM_CURSOR (item);
+	double scale = item->canvas->pixels_per_unit;
+	double x0, y0, x1, y1;
 
 	/* Cursor should not always receive events
 	 * 1) when invisible
@@ -580,17 +582,22 @@ item_cursor_distance (GocItem *item, double x, double y,
 
 	*actual_item = NULL;
 
-	if (x < item->x0-3)
-		return DBL_MAX;
-	if (x > item->x1+3)
-		return DBL_MAX;
-	if (y < item->y0-3)
-		return DBL_MAX;
-	if (y > item->y1+3)
+	/*
+	 * The item bounds have room for the autofill handle; react to the
+	 * selection border itself.  Otherwise a click at the middle of a
+	 * neighbouring cell would hit us instead of the grid.
+	 */
+	x0 = ic->outline.x1 / scale;
+	y0 = ic->outline.y1 / scale;
+	x1 = ic->outline.x2 / scale;
+	y1 = ic->outline.y2 / scale;
+
+	if (x < x0-3 || x > x1+3 ||
+	    y < y0-3 || y > y1+3)
 		return DBL_MAX;
 
-	if ((x < (item->x0 + 4)) || (x > (item->x1 - 8)) ||
-	    (y < (item->y0 + 4)) || (y > (item->y1 - 8))) {
+	if ((x < (x0 + 4)) || (x > (x1 - 8)) ||
+	    (y < (y0 + 4)) || (y > (y1 - 8))) {
 		*actual_item = item;
 		return 0.0;
 	}

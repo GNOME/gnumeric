@@ -1,3 +1,67 @@
+2026-12-03  Morten Welinder <terra@gnome.org>
+
+	* test/t4000-gui-scripts.pl: New --valgrind option; run the test
+	programs under valgrind via test_valgrind.
+	* test/GnumericTest.pm (test_valgrind): Use absolute paths for
+	libtool and the suppression files, so that tests that change
+	directory work.
+	* src/gui-debug.c (gt_cmd_expect): Force a redraw and wait for it
+	before comparing, so the result is not a matter of redraw timing.
+	* src/gui-debug.c (gt_tab_target, gt_cmd_click): Wait for a tab to
+	appear and for the switched-to sheet to be drawn.
+	* test/gui/colrow-ops.script: Drop the sleeps around sheet tabs.
+	* src/gui-debug.c (gt_cmd_expect_overflow): New ExpectOverflow
+	command; check that a cell shows hash marks.
+	* test/gui/format-toolbar.script: Check the accounting cells for
+	hash marks.
+	* test/gui/typing.script: Check that a long string spills into the
+	empty cells to the right instead of showing hash marks.
+	* test/t4000-gui-scripts.pl: Check that ExpectOverflow fails for a
+	cell that fits.
+	* test/gui/basic-editing.script, test/gui/format-toolbar.script:
+	Use values whose rounding does not depend on long-double
+	arithmetic, and check accounting formats with ExpectEntry since
+	their rendering does not fit the default column width.
+	* test/test-rendered-value.c: Test large percentages, rounding, and
+	the thousands separator.
+	* src/gui-debug.c (gt_cmd_menu_select): New MenuSelect command;
+	it walks a "->"-separated path of menu items, each matched by an
+	unambiguous substring of its text (an exact match takes
+	precedence), and activates the final one.
+	* test/gui/basic-editing.script, test/gui/basic-editing.ref.gnumeric:
+	New test of basic editing: entry, copy/paste, cut/paste, clearing,
+	and undo/redo.
+	* test/gui/colrow-ops.script: Check the cell, column header, and
+	row header context menus and the menu bar, and that cell styles
+	move with inserted and deleted lines.
+	* src/gui-debug.c (gt_cmd_action): Accept an optional value for the
+	combo actions, so BorderSelector and the color selectors can be
+	driven.
+	* src/wbc-gtk-actions.c (toggle_font_attr): Base the toggle on the
+	current cell's style instead of the toolbar state, which is
+	updated on a delay.
+	* test/gui/format-toolbar.script, test/gui/format-toolbar.ref.gnumeric:
+	New test of the format toolbar buttons, including the border and
+	color selectors.
+	* test/gui/colrow-ops.script, test/gui/colrow-ops.ref.gnumeric:
+	New test of inserting and deleting rows and columns and the
+	expression adjustments that follow; check the cell and column
+	header context menus and the menu bar.
+	* test/Makefile.am (GUI_TEST_FILES): Add them.
+	* src/gui-debug.c (cb_step): Accept Type as a synonym for Press.
+	* test/gui/typing.script: Use Type.
+	* src/gui-debug.c (gt_cmd_action): New Action command for named
+	actions.  (gt_resolve): Stop treating a bare name as an action.
+	* test/gui/click-targets.script, test/gui/copy-paste-bold.script:
+	Use Action for the named actions.
+	* test/t4000-gui-scripts.pl: Check the new failure modes.
+	* src/gui-debug.c (gt_time): Take synthetic event timestamps from
+	the X server; the server ignores timestamps in its future.
+	* src/item-cursor.c (item_cursor_distance): Hit-test the selection
+	border instead of the outer bounds that have room for the
+	autofill handle, so clicking the middle of a neighbouring cell
+	reaches the grid.
+
 2026-12-02  Morten Welinder <terra@gnome.org>
 
 	* plugins/excel/xlsx-utils.c (xlsx_conventions_new): Make '^'

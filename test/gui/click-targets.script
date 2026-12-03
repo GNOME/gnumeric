@@ -27,7 +27,7 @@ Expect A1 ""
 Expect A2 ""
 
 # Sheet tabs, by name and by number.
-Click InsertSheetAtEnd
+Action InsertSheetAtEnd
 ExpectSheet Sheet1
 Click tab Sheet2
 ExpectSheet Sheet2

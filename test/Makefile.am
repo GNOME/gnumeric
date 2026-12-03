@@ -336,10 +336,16 @@ endif
 endif
 
 GUI_TEST_FILES =						\
+	gui/basic-editing.script			\
+	gui/basic-editing.ref.gnumeric			\
 	gui/copy-paste-bold.script			\
 	gui/copy-paste-bold.ref.gnumeric		\
 	gui/click-targets.script			\
 	gui/click-targets.ref.gnumeric			\
+	gui/colrow-ops.script				\
+	gui/colrow-ops.ref.gnumeric			\
+	gui/format-toolbar.script			\
+	gui/format-toolbar.ref.gnumeric			\
 	gui/mouse-buttons.script			\
 	gui/mouse-buttons.ref.gnumeric			\
 	gui/typing.script				\

@@ -1,0 +1,354 @@
+# Insert and delete rows and columns, and check how expressions that
+# point into the affected area are adjusted.
+#
+# Each kind of operation gets its own sheet, so the scenarios cannot
+# disturb each other.  Tabs are not laid out immediately, hence the
+# short sleeps before and after switching.
+
+# --- Sheet 1: delete rows ---
+# Values in B2:B6, references into the range, into just row 4, and to a
+# single cell in row 4.
+Click B2
+Type 10 [Return]
+Type 11 [Return]
+Type 12 [Return]
+Type 13 [Return]
+Type 14 [Return]
+
+# Styles move with their cells; row 4's style goes away with it.
+Click B2
+Action FontBold
+Click B3
+Action FontItalic
+Click B4
+Action FontUnderline
+Click B5
+Action FontSuperscript
+Click B6
+Action FontSubscript
+
+Click D1
+Type =SUM(B2:B6) [Return]
+Type =SUM(B4:E4) [Return]
+Type =B4+1 [Return]
+
+Select A4
+Action EditDeleteRows
+
+# Deleting inside the range shrinks it; deleting all of it is #REF!.
+Expect D1 48
+ExpectEntry D1 =sum(B2:B5)
+Expect D2 #REF!
+ExpectEntry D2 =sum(#REF!)
+Expect D3 #REF!
+ExpectEntry D3 =#REF!+1
+
+# Deleting several rows.
+Click B20
+Type 1 [Return]
+Type 2 [Return]
+Type 3 [Return]
+Type 4 [Return]
+Type 5 [Return]
+Click D18
+Type =SUM(B20:B24) [Return]
+
+Select A22:A23
+Action EditDeleteRows
+
+Expect D18 8
+ExpectEntry D18 =sum(B20:B22)
+
+# A reference below the deleted row moves up; absolute moves the same.
+Click A100
+Type 5 [Return]
+Click A1
+Type =A100+$A$100 [Return]
+
+Select A50
+Action EditDeleteRows
+
+Expect A1 10
+ExpectEntry A1 =A99+$A$99
+
+# --- Sheet 2: insert rows ---
+Action InsertSheetAtEnd
+Click tab 2
+ExpectSheet Sheet2
+
+Click B2
+Type 20 [Return]
+Type 21 [Return]
+Type 22 [Return]
+Type 23 [Return]
+Type 24 [Return]
+
+# Styles move with their cells; the inserted row gets none.
+Click B2
+Action FontBold
+Click B3
+Action FontItalic
+Click B4
+Action FontUnderline
+Click B5
+Action FontSuperscript
+Click B6
+Action FontSubscript
+
+Click D1
+Type =SUM(B2:B6) [Return]
+Type =SUM(B4:E4) [Return]
+Type =B4+1 [Return]
+
+Select A4
+Action InsertRows
+
+# A range containing the insertion expands; a range at its edge moves.
+Expect D1 110
+ExpectEntry D1 =sum(B2:B7)
+Expect D2 22
+ExpectEntry D2 =sum(B5:E5)
+Expect D3 23
+ExpectEntry D3 =B5+1
+
+# Inserting several rows.
+Click B20
+Type 1 [Return]
+Type 2 [Return]
+Type 3 [Return]
+Type 4 [Return]
+Type 5 [Return]
+Click D18
+Type =SUM(B20:B24) [Return]
+
+Select A22:A23
+Action InsertRows
+
+Expect D18 15
+ExpectEntry D18 =sum(B20:B26)
+
+# A reference below the inserted row moves down; absolute too.
+Click A100
+Type 5 [Return]
+Click A1
+Type =A100+$A$100 [Return]
+
+Select A50
+Action InsertRows
+
+Expect A1 10
+ExpectEntry A1 =A101+$A$101
+
+# --- Sheet 3: delete columns ---
+Action InsertSheetAtEnd
+Click tab 3
+ExpectSheet Sheet3
+
+Click B5
+Type 1 [Return]
+Click C5
+Type 2 [Return]
+Click D5
+Type 3 [Return]
+Click E5
+Type 4 [Return]
+Click F5
+Type 5 [Return]
+
+# Styles move with their cells; the deleted column's style goes away.
+Click B5
+Action FontBold
+Click C5
+Action FontItalic
+Click D5
+Action FontUnderline
+Click E5
+Action FontSuperscript
+Click F5
+Action FontSubscript
+
+Click B1
+Type =SUM(B5:F5) [Return]
+Type =SUM(C5:C9) [Return]
+Type =C5+1 [Return]
+
+# The column delete goes through the column header's context menu.
+Click[right] column C
+MenuSelect "Delete"
+
+Expect B1 13
+ExpectEntry B1 =sum(B5:E5)
+Expect B2 #REF!
+ExpectEntry B2 =sum(#REF!)
+Expect B3 #REF!
+ExpectEntry B3 =#REF!+1
+
+# Deleting several columns.
+Click J5
+Type 1 [Return]
+Click K5
+Type 2 [Return]
+Click L5
+Type 3 [Return]
+Click M5
+Type 4 [Return]
+Click N5
+Type 5 [Return]
+Click J1
+Type =SUM(J5:N5) [Return]
+
+Select L5:M5
+Action EditDeleteColumns
+
+Expect J1 8
+ExpectEntry J1 =sum(J5:L5)
+
+# A reference right of the deleted column moves left; absolute too.
+Click AA1
+Type 5 [Return]
+Click A1
+Type =AA1+$AA$1 [Return]
+
+Select R1
+Action EditDeleteColumns
+
+Expect A1 10
+ExpectEntry A1 =Z1+$Z$1
+
+# Auto-fit a column through the cell context menu.  B8 is currency
+# formatted; once A8 is large enough it shows hash marks, so autofitting
+# must make it fit, and undo must restore the overflow.
+Click B8
+Type =A8 [Return]
+Click B8
+Action FormatAsCurrency
+Click A8
+Type 123456789 [Return]
+ExpectOverflow B8
+Click[right] B8
+MenuSelect "Column" -> "Auto Fit Width"
+Expect B8 "$123,456,789.00"
+Action Undo
+ExpectOverflow B8
+
+# --- Sheet 4: insert columns ---
+Action InsertSheetAtEnd
+Click tab 4
+ExpectSheet Sheet4
+
+Click B5
+Type 1 [Return]
+Click C5
+Type 2 [Return]
+Click D5
+Type 3 [Return]
+Click E5
+Type 4 [Return]
+Click F5
+Type 5 [Return]
+
+# Styles move with their cells; the inserted column gets none.
+Click B5
+Action FontBold
+Click C5
+Action FontItalic
+Click D5
+Action FontUnderline
+Click E5
+Action FontSuperscript
+Click F5
+Action FontSubscript
+
+Click B1
+Type =SUM(B5:F5) [Return]
+Type =C5+1 [Return]
+
+# The column insert goes through the menu bar's Insert menu.
+Select C5
+MenuSelect "Insert" -> "Columns"
+
+Expect B1 15
+ExpectEntry B1 =sum(B5:G5)
+Expect B2 3
+ExpectEntry B2 =D5+1
+
+# Inserting several columns.
+Click J5
+Type 1 [Return]
+Click K5
+Type 2 [Return]
+Click L5
+Type 3 [Return]
+Click M5
+Type 4 [Return]
+Click N5
+Type 5 [Return]
+Click J1
+Type =SUM(J5:N5) [Return]
+
+Select L5:M5
+Action InsertColumns
+
+Expect J1 15
+ExpectEntry J1 =sum(J5:P5)
+
+# A reference right of the inserted column moves right; absolute too.
+Click AA1
+Type 5 [Return]
+Click A1
+Type =AA1+$AA$1 [Return]
+
+Select R1
+Action InsertColumns
+
+Expect A1 10
+ExpectEntry A1 =AB1+$AB$1
+
+# --- Sheet 5: hide and unhide ---
+Action InsertSheetAtEnd
+Click tab 5
+ExpectSheet Sheet5
+
+# Hide column C through the column header's context menu.
+Click C2
+Type "keep" [Return]
+Click[right] column C
+MenuSelect "Column" -> "Hide"
+
+# Hide column E and unhide it again.
+Click[right] column E
+MenuSelect "Column" -> "Hide"
+Click column D
+Click[shift] column F
+Click[right] column D
+MenuSelect "Column" -> "Unhide"
+Expect C2 keep
+
+# Hide row 3 through the row header's context menu.
+Click E3
+Type "row3" [Return]
+Click[right] row 3
+MenuSelect "Row" -> "Hide"
+
+# Hide row 5 and unhide it again.
+Click[right] row 5
+MenuSelect "Row" -> "Hide"
+Click row 4
+Click[shift] row 6
+Click[right] row 4
+MenuSelect "Row" -> "Unhide"
+Expect E3 row3
+
+Save out.gnumeric
+
+# --- Not covered ---
+# TODO: InsertCells/EditDeleteCells ("Insert/Delete Cells...") open a
+# dialog to pick the shift direction; the script language cannot drive
+# dialogs.
+# TODO: undo/redo of these operations.
+# TODO: multiple, non-contiguous selections.  gnumeric currently uses
+# only the first selected range (see the TODO in cb_insert_rows), so
+# the Excel behaviour of applying to each region is not tested.
+# TODO: more than a handful of sheets; the tab strip does not show them
+# all and a freshly inserted tab needs a moment before it can be
+# clicked.

@@ -1,0 +1,183 @@
+# Basic editing: entering values, copy/paste, cut/paste, clearing, and
+# undo/redo.  A rendered negative number uses U+2212 MINUS SIGN, so the
+# expectations below do too.
+
+# --- Entry ---
+Click A1
+Type "hello world" [Return]
+Expect A1 "hello world"
+ExpectEntry A1 "hello world"
+Type 42 [Return]
+Expect A2 42
+ExpectEntry A2 42
+Type -12.5 [Return]
+Expect A3 −12.5
+ExpectEntry A3 -12.5
+Type TRUE [Return]
+Expect A4 TRUE
+ExpectEntry A4 TRUE
+Type FALSE [Return]
+Expect A5 FALSE
+Type =1/3 [Return]
+ExpectEntry A6 =1/3
+Type =A2*2 [Return]
+Expect A7 84
+ExpectEntry A7 =A2*2
+Type 1e3 [Return]
+Expect A8 1000
+
+# --- Copy/paste, through the menu actions ---
+Click B1
+Type 5 [Return]
+Click B2
+Type =B1+1 [Return]
+Click B1
+Action EditCopy
+Click B3
+Click[shift] B5
+Action EditPaste
+Expect B3 5
+Expect B5 5
+
+# Through the keyboard; relative references shift.
+Click B2
+Press [<Control>c]
+Click B6
+Click[shift] B7
+Press [<Control>v]
+Expect B6 6
+Expect B7 7
+ExpectEntry B6 =B5+1
+ExpectEntry B7 =B6+1
+
+# --- Copy/paste carries styles and formats ---
+Click C1
+Type 12.5 [Return]
+Click C1
+Action FontBold
+Action ColorBack yellow
+Action FormatAsPercentage
+Expect C1 1250%
+Press [<Control>c]
+Click C3
+Press [<Control>v]
+Expect C3 1250%
+
+# --- Cut/paste is a move; references follow ---
+Click D1
+Type =A2+100 [Return]
+Click D1
+Action FontBold
+Click E1
+Type =D1+1 [Return]
+Expect D1 142
+Expect E1 143
+Click D1
+Press [<Control>x]
+Click D4
+Press [<Control>v]
+Expect D1 ""
+ExpectEntry D1 ""
+Expect D4 142
+ExpectEntry D4 =A2+100
+Expect E1 143
+ExpectEntry E1 =D4+1
+
+# Moving a range works the same.
+Click D5
+Type "move me" [Return]
+Select D4:D5
+Press [<Control>x]
+Click D7
+Press [<Control>v]
+Expect D4 ""
+Expect D5 ""
+Expect D7 142
+Expect D8 "move me"
+ExpectEntry E1 =D7+1
+
+# --- Clearing ---
+Click F1
+Type 0.5 [Return]
+Click F1
+Action FontBold
+Action FormatAsPercentage
+Expect F1 50%
+Action EditClearContent
+Expect F1 ""
+ExpectEntry F1 ""
+Type 0.25 [Return]
+Expect F1 25%
+Click F1
+Action EditClearFormats
+Expect F1 0.25
+ExpectEntry F1 0.25
+Action EditClearAll
+Expect F1 ""
+Type 0.75 [Return]
+Expect F1 0.75
+
+Click H1
+Type 99 [Return]
+Click H1
+Press [Delete]
+Expect H1 ""
+
+# --- Undo/redo ---
+Click G1
+Type 5 [Return]
+Press [<Control>z]
+Expect G1 ""
+Press [<Control>y]
+Expect G1 5
+
+# Click elsewhere first so this is not read as a double click.
+Click G2
+Click G1
+Action FormatAsPercentage
+Expect G1 500%
+Press [<Control>z]
+Expect G1 5
+Press [<Control>y]
+Expect G1 500%
+
+Press [<Control>c]
+Click G3
+Press [<Control>v]
+Expect G3 500%
+Press [<Control>z]
+Expect G3 ""
+Press [<Control>y]
+Expect G3 500%
+
+Click G1
+Press [<Control>x]
+Click G5
+Press [<Control>v]
+Expect G1 ""
+Expect G5 500%
+Press [<Control>z]
+Expect G1 500%
+Expect G5 ""
+Press [<Control>y]
+Expect G1 ""
+Expect G5 500%
+
+Click G6
+Click G5
+Action EditClearContent
+Expect G5 ""
+Press [<Control>z]
+Expect G5 500%
+Press [<Control>y]
+Expect G5 ""
+
+# Undo of a style change; the saved file pins the bold.
+Type 7 [Return]
+Click G5
+Action FontBold
+Press [<Control>z]
+Press [<Control>y]
+Expect G5 700%
+
+Save out.gnumeric

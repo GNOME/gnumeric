@@ -825,13 +825,13 @@ sub test_valgrind {
     $cmd = "--gen-suppressions=all $cmd";
 
     {
-	my $suppfile = "$topsrc/test/common.supp";
+	my $suppfile = &make_absolute ("$topsrc/test/common.supp");
 	&report_skip ("file $suppfile does not exist") unless -r $suppfile;
 	$cmd = "--suppressions=$suppfile $cmd" if -r $suppfile;
     }
 
     {
-	my $suppfile = $0;
+	my $suppfile = &make_absolute ($0);
 	$suppfile =~ s/\.pl$/.supp/;
 	$cmd = "--suppressions=$suppfile $cmd" if -r $suppfile;
     }
@@ -850,7 +850,8 @@ sub test_valgrind {
 	$cmd = "--log-file=$outfile $cmd";
     }
     $cmd = "valgrind $cmd";
-    $cmd = "../libtool --mode=execute $cmd" if $uselibtool;
+    $cmd = &make_absolute ("$top_builddir/libtool")
+	. " --mode=execute $cmd" if $uselibtool;
 
     print STDERR "# $cmd\n" if $verbose;
     my $code = system ($cmd);

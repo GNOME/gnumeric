@@ -12,5 +12,5 @@ Press [<Control>c]
 Select A3:A10
 Press [<Control>v]
 Expect A10 21
-Click FontBold             # a named toolbar item
+Action FontBold             # a named toolbar item
 Save out.gnumeric

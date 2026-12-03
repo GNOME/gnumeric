@@ -1,0 +1,187 @@
+# Exercise the format toolbar buttons: font styles, alignment, merge,
+# indentation, and the number-format buttons.
+
+# --- Font styles ---
+Click A1
+Type bold [Return]
+Click A1
+Action FontBold
+Click A2
+Type italic [Return]
+Click A2
+Action FontItalic
+Click A3
+Type underline [Return]
+Click A3
+Action FontUnderline
+Click A4
+Type super [Return]
+Click A4
+Action FontSuperscript
+Click A5
+Type sub [Return]
+Click A5
+Action FontSubscript
+
+# Bold is a toggle; the second click turns it off again.
+Click A6
+Type toggled [Return]
+Click A6
+Action FontBold
+Action FontBold
+Expect A6 toggled
+
+# The toggle looks at the cell, so reusing it here works directly.
+Click A7
+Type again [Return]
+Click A7
+Action FontBold
+Expect A7 again
+
+# --- Horizontal alignment ---
+Click B1
+Type left [Return]
+Click B1
+Action AlignLeft
+Click B2
+Type center [Return]
+Click B2
+Action AlignCenter
+Click B3
+Type right [Return]
+Click B3
+Action AlignRight
+Click B4
+Type across [Return]
+Select B4:C4
+Action CenterAcrossSelection
+Expect B4 across
+
+# Clicking the same alignment twice reverts to general.
+Click B5
+Type toggled [Return]
+Click B5
+Action AlignLeft
+Action AlignLeft
+Expect B5 toggled
+Click B6
+Type again [Return]
+Click B6
+Action AlignLeft
+
+# --- Merge and unmerge ---
+Click C1
+Type merged [Return]
+Select C1:D2
+Action FormatMergeCells
+Action FormatUnmergeCells
+Expect C1 merged
+Click C6
+Type keep [Return]
+Select C6:D7
+Action FormatMergeCells
+Expect C6 keep
+
+# --- Indentation ---
+Click D9
+Type indent [Return]
+Click D9
+Action FormatIncreaseIndent
+Action FormatIncreaseIndent
+Action FormatDecreaseIndent
+Expect D9 indent
+
+# --- Number formats ---
+# Pick values whose rounding does not depend on go_dtoa's long-double
+# arithmetic; valgrind's long double is really a double.
+Click E1
+Type 12.0625 [Return]
+Click E1
+Action FormatAsPercentage
+Expect E1 1206%
+
+Click E2
+Type 12345.29 [Return]
+Click E2
+Action FormatWithThousands
+Expect E2 12,345
+
+# The accounting text is too wide for the default column, so the screen
+# shows hash marks; the entered text is the formatted value.  The value is
+# long enough that the result cannot depend on font metrics.
+Click E3
+Type 1234567.5 [Return]
+Click E3
+Action FormatAsAccounting
+ExpectOverflow E3
+ExpectEntry E3 " $1,234,567.50 "
+
+Click E4
+Type 1.5 [Return]
+Click E4
+Action FormatIncreasePrecision
+Action FormatDecreasePrecision
+Expect E4 1.5
+
+Click E5
+Type 0.25 [Return]
+Click E5
+Action FormatAsPercentage
+Action FormatIncreasePrecision
+Action FormatIncreasePrecision
+Action FormatDecreasePrecision
+Expect E5 25.0%
+
+Click E6
+Type -1234.5 [Return]
+Click E6
+Action FormatAsAccounting
+ExpectOverflow E6
+ExpectEntry E6 " $(1,234.50)"
+
+Click E7
+Type 123.5 [Return]
+Click E7
+Action FormatIncreasePrecision
+Action FormatIncreasePrecision
+Action FormatWithThousands
+Expect E7 123.500
+
+# --- Borders and colors ---
+# BorderSelector takes an element id: 11 left, 12 clear, 13 right,
+# 21 all, 22 outside, 23 thick outside, 31 bottom, and so on.
+Click F1
+Type bordered [Return]
+Click F1
+Action BorderSelector 21
+Click F2
+Type cleared [Return]
+Click F2
+Action BorderSelector 21
+Action BorderSelector 12
+Click F3
+Type outside [Return]
+Select F3:G4
+Action BorderSelector 22
+
+# Colors: ColorFore and ColorBack take a color name or #rrggbb.
+Click G1
+Type foreground [Return]
+Click G1
+Action ColorFore red
+Click G2
+Type background [Return]
+Click G2
+Action ColorBack yellow
+Click H1
+Type changed [Return]
+Click H1
+Action ColorFore blue
+Action ColorBack green
+Click H2
+Type cleared [Return]
+Click H2
+Action ColorBack yellow
+Action ColorBack 0:0:0:0          # "Clear Background"
+
+Save out.gnumeric

@@ -246,6 +246,33 @@ test_format (void)
 	assert_rv_text (rv, "25%");
 	gnm_rendered_value_destroy (rv);
 
+	// Bigger percentages.
+	cell = fixture_cell (f, 6, 0, value_new_float (1234.5));
+	style = gnm_style_new ();
+	gnm_style_set_format_text (style, "0%");
+	sheet_style_apply_pos (f->sheet, 6, 0, style);
+	rv = render (f, cell);
+	assert_rv_text (rv, "123450%");
+	gnm_rendered_value_destroy (rv);
+
+	// Rounding.  The values must not depend on go_dtoa's long-double
+	// arithmetic; valgrind's long double is really a double.
+	cell = fixture_cell (f, 7, 0, value_new_float (12.0625));
+	style = gnm_style_new ();
+	gnm_style_set_format_text (style, "0%");
+	sheet_style_apply_pos (f->sheet, 7, 0, style);
+	rv = render (f, cell);
+	assert_rv_text (rv, "1206%");
+	gnm_rendered_value_destroy (rv);
+
+	cell = fixture_cell (f, 8, 0, value_new_float (1234567.29));
+	style = gnm_style_new ();
+	gnm_style_set_format_text (style, "#,##0");
+	sheet_style_apply_pos (f->sheet, 8, 0, style);
+	rv = render (f, cell);
+	assert_rv_text (rv, "1,234,567");
+	gnm_rendered_value_destroy (rv);
+
 	// Hidden zeros are not rendered at all.
 	g_object_set (f->sheet, "display-zeros", FALSE, NULL);
 	cell = fixture_cell (f, 1, 0, value_new_float (0));

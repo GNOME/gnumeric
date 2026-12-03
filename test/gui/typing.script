@@ -1,7 +1,7 @@
 # Typing text: spaces, brackets and quotes need quoting, see Press in
 # src/gui-debug.c.
 Click A1
-Press "hello, world" [Return]     # a space inside a string
+Type "hello, world" [Return]      # a space inside a string
 Expect A1 "hello, world"
 
 Click A2
@@ -27,5 +27,11 @@ Expect A6 "abc def"
 Click A7
 Press 1 2 3 [Return]              # unquoted white space is never typed
 Expect A7 123
+
+# A string that is too long for the column spills into the empty cells to
+# the right instead of turning into hash marks.
+Click A8
+Type "a long string that spills into the cells to the right" [Return]
+Expect A8 "a long string that spills into the cells to the right"
 
 Save out.gnumeric
