@@ -215,3 +215,35 @@
    fun:g_realloc
    fun:gtk_css_keyframes_add_keyframe
 }
+
+{
+    librsvg_hashmap1
+    Memcheck:Leak
+    fun:malloc
+    fun:*
+    fun:_ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17hbfecc6481c056584E
+}
+
+{
+    librsvg_hashmap2
+    Memcheck:Leak
+    fun:malloc
+    fun:*
+    fun:_ZN121_$LT$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$u20$as$u20$core..iter..traits..collect..Extend$LT$$LP$K$C$V$RP$$GT$$GT$6extend17h91dd7ce8fd3bdd86E
+}
+
+{
+    librsvg_hashmap3
+    Memcheck:Leak
+    fun:malloc
+    fun:*
+    fun:_ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17h32ac7d85f626a1d2E
+}
+
+{
+   glib_init_ctor
+   Memcheck:Leak
+   fun:malloc
+   ...
+   fun:glib_init_ctor
+}
