@@ -1,0 +1,259 @@
+# The Format Cells dialog: the Number page (decimals, the thousands
+# separator, a format code on the Custom page, the currency, accounting,
+# date, time, percentage, fraction, scientific, text, and general
+# categories, and the negative number list), the Alignment, Font,
+# Border, Background, and Protection pages, and Cancel.
+
+# --- Number: decimals and the thousands separator ---
+Click A1
+Type 12345.6 [Return]
+Click A1
+Action FormatCells
+Click page Number
+Click treecell format_menu 2 ""
+Click Widget format_number_decimals
+Press [<Control>a]
+Type 2
+Click Widget format_separator
+Click Widget okbutton
+ExpectEntry A1 "12,345.60"
+
+# --- Number: a format code typed on the Custom page ---
+Click A2
+Type 12345.6 [Return]
+Click A2
+Action FormatCells
+Click page Number
+Click treecell format_menu 11 ""
+Click Widget format_entry
+Press [<Control>a]
+Type 0.00E+00
+Click Widget okbutton
+ExpectEntry A2 "1.23E+04"
+
+# --- Alignment ---
+Click A3
+Type text [Return]
+Click A3
+Action FormatCells
+Click page Alignment
+Click Widget halign_right
+Click Widget valign_top
+Click Widget align_wrap
+Click Widget okbutton
+
+# --- Font ---
+Click A4
+Type text [Return]
+Click A4
+Action FormatCells
+Click page Font
+Click Widget strikethrough-button
+Click Widget okbutton
+
+# --- Border ---
+Click A5
+Type text [Return]
+Click A5
+Action FormatCells
+Click page Border
+Click Widget line_pattern_thick
+Click Widget gnumeric-format-border-outline
+Click Widget okbutton
+
+# --- Background ---
+Click A6
+Type text [Return]
+Click A6
+Action FormatCells
+Click page Background
+Click Widget gnumeric-pattern-75grey
+Click Widget okbutton
+
+# --- Protection ---
+Click A7
+Type text [Return]
+Click A7
+Action FormatCells
+Click page Protection
+Click Widget protection_locked
+Click Widget protection_hidden
+Click Widget okbutton
+
+# --- Cancel discards the changes ---
+Click A8
+Type 42 [Return]
+Click A8
+Action FormatCells
+Click page Number
+Click treecell format_menu 2 ""
+Click Widget format_number_decimals
+Press [<Control>a]
+Type 3
+Click Widget cancelbutton
+ExpectEntry A8 42
+
+# --- The other number categories ---
+# Currency.
+Click B1
+Type 12345.6 [Return]
+Click B1
+Action FormatCells
+Click page Number
+Click treecell format_menu 3 ""
+Click Widget format_number_decimals
+Press [<Control>a]
+Type 2
+Click Widget okbutton
+ExpectEntry B1 "12345.60"
+
+# Accounting.
+Click B2
+Type 12345.6 [Return]
+Click B2
+Action FormatCells
+Click page Number
+Click treecell format_menu 4 ""
+Click Widget format_number_decimals
+Press [<Control>a]
+Type 2
+Click Widget okbutton
+
+# Date.
+Click B3
+Type 30000 [Return]
+Click B3
+Action FormatCells
+Click page Number
+Click treecell format_menu 5 ""
+Click Widget okbutton
+ExpectEntry B3 "Thursday, February 18, 1982"
+
+# Time.
+Click B4
+Type 0.75 [Return]
+Click B4
+Action FormatCells
+Click page Number
+Click treecell format_menu 6 ""
+Click Widget okbutton
+ExpectEntry B4 "18:00:00"
+
+# Percentage.
+Click B5
+Type 0.25 [Return]
+Click B5
+Action FormatCells
+Click page Number
+Click treecell format_menu 7 ""
+Click Widget format_number_decimals
+Press [<Control>a]
+Type 1
+Click Widget okbutton
+ExpectEntry B5 "25.0%"
+
+# Fraction.
+Click B6
+Type 1.25 [Return]
+Click B6
+Action FormatCells
+Click page Number
+Click treecell format_menu 8 ""
+Click Widget okbutton
+ExpectEntry B6 "1 1/4"
+
+# Scientific, with three exponent digits.
+Click B7
+Type 12345.6 [Return]
+Click B7
+Action FormatCells
+Click page Number
+Click treecell format_menu 9 ""
+Click Widget format_exp_digits
+Press [<Control>a]
+Type 3
+Click Widget okbutton
+ExpectEntry B7 "1E004"
+
+# Text.
+Click B8
+Type 12345.6 [Return]
+Click B8
+Action FormatCells
+Click page Number
+Click treecell format_menu 10 ""
+Click Widget okbutton
+ExpectEntry B8 "12345.6"
+
+# General resets a format.
+Click B9
+Type 0.5 [Return]
+Click B9
+Action FormatAsPercentage
+ExpectEntry B9 "50%"
+Click B20
+Click B9
+Action FormatCells
+Click page Number
+Click treecell format_menu 1 ""
+Click Widget okbutton
+ExpectEntry B9 "0.5"
+
+# --- The negative number list on the Number page ---
+# Black, with the standard minus sign.
+Click C1
+Type -12.5 [Return]
+Click C1
+Action FormatCells
+Click page Number
+Click treecell format_menu 2 ""
+Click Widget format_number_decimals
+Press [<Control>a]
+Type 2
+Click treecell format_negatives 1 "Negative Number Format"
+Click Widget okbutton
+ExpectEntry C1 "-12.50"
+
+# Red.
+Click C2
+Type -12.5 [Return]
+Click C2
+Action FormatCells
+Click page Number
+Click treecell format_menu 2 ""
+Click Widget format_number_decimals
+Press [<Control>a]
+Type 2
+Click treecell format_negatives 2 "Negative Number Format"
+Click Widget okbutton
+ExpectEntry C2 "12.50"
+
+# Black, in parentheses.
+Click C3
+Type -12.5 [Return]
+Click C3
+Action FormatCells
+Click page Number
+Click treecell format_menu 2 ""
+Click Widget format_number_decimals
+Press [<Control>a]
+Type 2
+Click treecell format_negatives 3 "Negative Number Format"
+Click Widget okbutton
+ExpectEntry C3 "(12.50)"
+
+# Red, in parentheses.
+Click C4
+Type -12.5 [Return]
+Click C4
+Action FormatCells
+Click page Number
+Click treecell format_menu 2 ""
+Click Widget format_number_decimals
+Press [<Control>a]
+Type 2
+Click treecell format_negatives 4 "Negative Number Format"
+Click Widget okbutton
+ExpectEntry C4 "(12.50)"
+
+Save out.gnumeric

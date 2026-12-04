@@ -121,6 +121,10 @@ dialog_cell_comment (WBCGtk *wbcg, Sheet *sheet, GnmCellPos const *pos)
 	box = go_gtk_builder_get_widget (state->gui, "dialog-vbox");
 	g_return_if_fail (box != NULL);
 	state->gtv = gnm_text_view_new ();
+	gtk_widget_set_name (GTK_WIDGET (state->gtv), "comment-text");
+	/* Let the text view take focus when the dialog opens, and let
+	 * tests click their way to it.  */
+	gtk_widget_set_can_focus (GTK_WIDGET (state->gtv), TRUE);
 	gtk_widget_show_all (GTK_WIDGET (state->gtv));
 	gtk_box_pack_start (GTK_BOX (box), GTK_WIDGET (state->gtv),
 			    TRUE, TRUE, 0);

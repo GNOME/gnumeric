@@ -400,6 +400,69 @@ Select G6:G8
 Action RowUnhide
 Expect G7 "named row"
 
+# --- Sheet 6: resizing columns and rows with the dividers ---
+Action InsertSheetAtEnd
+Click tab 6
+ExpectSheet Sheet6
+
+# A wide number in a fixed format does not fit the default width.
+Click B1
+Type 123456789012 [Return]
+Click B1
+Action FormatAsNumber
+Click C1
+Type 123456789012 [Return]
+Click C1
+Action FormatAsNumber
+ExpectOverflow B1
+ExpectOverflow C1
+
+# Dragging the divider after B makes it fit; undo puts the width back.
+Click[down] column-divider B
+Move column E
+Click[up] column E
+Expect B1 123456789012
+ExpectOverflow !B1
+Action Undo
+ExpectOverflow B1
+
+# Double-clicking the divider fits the column to its content.
+Click[double] column-divider B
+Expect B1 123456789012
+ExpectOverflow !B1
+Action Undo
+ExpectOverflow B1
+
+# With both columns fully selected, one drag resizes both.
+Click column B
+Click[shift] column C
+Click[down] column-divider B
+Move column F
+Click[up] column F
+Expect B1 123456789012
+Expect C1 123456789012
+ExpectOverflow !B1
+ExpectOverflow !C1
+Action Undo
+ExpectOverflow B1
+ExpectOverflow C1
+
+# Rows resize the same way.  The sizes are metric dependent, so both are
+# undone; the marker shows that each one made an undo step.
+Click A2
+Type row2 [Return]
+Click A9
+Type marker [Return]
+Click[down] row-divider 2
+Move row 5
+Click[up] row 5
+Click[double] row-divider 2
+Action Undo
+Action Undo
+Expect A9 marker
+Action Undo
+Expect A9 ""
+
 Save out.gnumeric
 
 # --- Not covered ---

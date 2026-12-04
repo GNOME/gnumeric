@@ -1,0 +1,41 @@
+# Zooming in several forms, one per sheet: the zoom actions, the View
+# menu item, the horizontal toolbar's entry, a value through the combo
+# action, and the vertical toolbar's button.  The zoom factor is saved
+# per sheet, so each sheet pins the result of one form.
+
+# --- Sheet 1: the zoom actions ---
+Action ViewZoomIn
+Action ViewZoomIn
+Action ViewZoomOut
+
+# --- Sheet 2: the menu item opens the zoom dialog ---
+Action InsertSheetAtEnd
+Click tab 2
+MenuSelect View -> "Zoom..."
+Click Widget radio_200
+Click Widget ok_button
+
+# --- Sheet 3: the edit box of the horizontal toolbar's zoom combo
+# accepts a plain number ---
+Action InsertSheetAtEnd
+Click tab 3
+Click Widget Zoom -> GtkEntry
+Press [<Control>a]
+Type 125
+Press [Return]
+
+# --- Sheet 4: a value through the combo action ---
+Action InsertSheetAtEnd
+Click tab 4
+Action Zoom 50%
+
+# --- Sheet 5: the vertical toolbar's zoom button opens the zoom dialog --
+Action InsertSheetAtEnd
+Click tab 5
+Click[right] widget StandardToolbar
+MenuSelect "Display toolbar to the left of sheets"
+Action VZoom
+Click Widget radio_75
+Click Widget ok_button
+
+Save out.gnumeric

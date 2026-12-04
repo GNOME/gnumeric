@@ -2952,6 +2952,9 @@ wbc_gtk_create_edit_area (WBCGtk *wbcg)
 	wbcg_init_editline (wbcg);
 	entry = wbcg_get_entry (wbcg);
 
+	/* Name the entry so that tests can click their way to it.  */
+	gtk_widget_set_name (GTK_WIDGET (entry), "edit-line-entry");
+
 	/* Set a reasonable width for the selection box. */
 	len = gnm_widget_measure_string
 		(GTK_WIDGET (wbcg_toplevel (wbcg)),

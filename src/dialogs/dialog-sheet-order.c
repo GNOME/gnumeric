@@ -700,6 +700,7 @@ create_sheet_list (SheetManager *state)
 					   GDK_TYPE_PIXBUF);
 	state->sheet_list = GTK_TREE_VIEW (gtk_tree_view_new_with_model
 					   (GTK_TREE_MODEL (state->model)));
+	gtk_widget_set_name (GTK_WIDGET (state->sheet_list), "sheet-list");
 	selection = gtk_tree_view_get_selection (state->sheet_list);
 	gtk_tree_selection_set_mode (selection, GTK_SELECTION_MULTIPLE);
 
@@ -1514,6 +1515,7 @@ dialog_sheet_order (WBCGtk *wbcg)
 	g_object_unref (cg);
 	go_combo_color_set_instant_apply (
 		GO_COMBO_COLOR (state->ccombo_back), TRUE);
+	gtk_widget_set_name (state->ccombo_back, "sheet-tab-background");
 	gtk_grid_attach (grid, state->ccombo_back, 1, 4, 1, 1);
 	gtk_widget_set_sensitive (state->ccombo_back, FALSE);
 
@@ -1525,6 +1527,7 @@ dialog_sheet_order (WBCGtk *wbcg)
 	g_object_unref (cg);
 	go_combo_color_set_instant_apply (
 		GO_COMBO_COLOR (state->ccombo_fore), TRUE);
+	gtk_widget_set_name (state->ccombo_fore, "sheet-tab-foreground");
 	gtk_grid_attach (grid, state->ccombo_fore, 2, 4, 1, 1);
 	gtk_widget_set_sensitive (state->ccombo_fore, FALSE);
 

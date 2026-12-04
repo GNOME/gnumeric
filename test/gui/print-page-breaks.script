@@ -1,0 +1,83 @@
+# Print areas and manual page breaks, from the File->Print Area menu.
+# Nothing here prints.
+#
+# The print area is the sheet-scoped name Print_Area; Show Print Area
+# selects it.  A page break is set at the current cell: a column break
+# splits the page to the left of the cell and a row break above it.
+# Both end up in the sheet's print information.
+
+# --- Some content ---
+Click A1
+Type "text" [Return]
+Click B2
+Type 1 [Return]
+Click C3
+Type 2 [Return]
+
+# --- Without an area or breaks the actions are insensitive ---
+ExpectFail Start is not sensitive
+Action FilePrintAreaShow
+ExpectFail Verify
+Click A2
+Action FilePrintAreaToggleColPageBreak
+ExpectFail Verify
+Action FilePrintAreaClearAllPageBreak
+ExpectFail Verify
+ExpectFail Stop
+
+# --- Print area: set, clear, undo the clear, replace ---
+Select B2:D6
+Action FilePrintAreaSet
+Action FilePrintAreaShow
+ExpectSelection $B$2:$D$6
+
+Action FilePrintAreaClear
+Press [<Control>z]
+Action FilePrintAreaShow
+ExpectSelection $B$2:$D$6
+
+# Setting it again replaces the previous area.
+Select A1:B3
+Action FilePrintAreaSet
+Action FilePrintAreaShow
+ExpectSelection $A$1:$B$3
+
+# --- Page breaks ---
+# A column break to the left of C, toggled off again.
+Click C1
+Action FilePrintAreaToggleColPageBreak
+Action FilePrintAreaToggleColPageBreak
+# A break that is undone and redone.
+Click F9
+Action FilePrintAreaToggleColPageBreak
+Press [<Control>z]
+Press [<Control>y]
+# A row break above row 4.
+Click A4
+Action FilePrintAreaToggleRowPageBreak
+# Clear all breaks, then set the final pair.
+Action FilePrintAreaClearAllPageBreak
+Click C1
+Action FilePrintAreaToggleColPageBreak
+Click A4
+Action FilePrintAreaToggleRowPageBreak
+
+# --- A second sheet has its own area and break ---
+# InsertSheet adds a sheet before the current one and keeps the
+# current sheet current.
+Action InsertSheet
+Click tab 1
+ExpectSheet Sheet2
+Click E5
+Select B1:C3
+Action FilePrintAreaSet
+Click D2
+Action FilePrintAreaToggleColPageBreak
+Action FilePrintAreaShow
+ExpectSelection $B$1:$C$3
+Click tab 2
+ExpectSheet Sheet1
+Action FilePrintAreaShow
+ExpectSelection $A$1:$B$3
+
+Save out.gnumeric

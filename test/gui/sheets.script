@@ -1,0 +1,140 @@
+# Sheet management: insert, append, duplicate, remove, rename, resize,
+# reorder, and tab colours, from actions and from the sheet tab context
+# menu.
+
+# --- Rename via the action ---
+Action SheetChangeName
+Click widget new_name
+Press [<Control>a]
+Type First
+Click widget ok_button
+ExpectSheet First
+
+# --- A tab name that does not exist ---
+ExpectFail Start No tab Nope
+Click tab Nope
+ExpectFail Verify
+ExpectFail Stop
+
+# --- Insert before the current sheet ---
+Action InsertSheet
+Click tab 1
+ExpectSheet Sheet1
+Click tab 2
+ExpectSheet First
+
+# --- Append from the tab context menu ---
+Click[right] tab First
+MenuSelect Append
+Click tab 3
+ExpectSheet Sheet2
+
+# --- Duplicate via the action ---
+Click tab 2
+Action EditDuplicateSheet
+Click tab 3
+ExpectSheet First(2)
+
+# --- Remove from the tab context menu ---
+Click[right] tab Sheet2
+MenuSelect Remove
+Click tab 3
+ExpectSheet First(2)
+
+# --- Rename from the tab context menu ---
+Click[right] tab Sheet1
+MenuSelect Rename
+Click widget new_name
+Press [<Control>a]
+Type Data
+Click widget ok_button
+Click tab 1
+ExpectSheet Data
+
+# --- Resize a sheet; something beyond the new limit must go away ---
+Click tab 3
+Click EZ1
+Type 99 [Return]
+Expect EZ1 99
+Click[right] tab First(2)
+MenuSelect Resize
+Click widget columns_scale
+Press [Home]
+Click widget rows_scale
+Press [Home]
+Click widget ok_button
+Click select-all
+ExpectSelection $1:$128
+
+# --- Tab colours, from the Manage Sheets dialog ---
+Click tab 1
+Action SheetReorder
+Click widget advanced-check
+Click widget sheet-tab-background -> arrow
+Click widget yellow
+Click widget sheet-tab-foreground -> arrow
+Click widget white
+Click widget cancel_button
+
+# --- Reorder, from the Manage Sheets dialog ---
+Click tab 1
+Action SheetReorder
+Click widget down_button
+Click widget cancel_button
+Click tab 1
+ExpectSheet First
+Click tab 2
+ExpectSheet Data
+Click tab 3
+ExpectSheet First(2)
+
+# --- Hide and lock sheets from the Manage Sheets dialog ---
+Click tab 3
+Action SheetReorder
+Click treecell sheet-list 3 Viz
+Click treecell sheet-list 2 Lock
+Click widget cancel_button
+Click tab 1
+ExpectSheet First
+Click tab 2
+ExpectSheet Data
+
+# --- Switch sheets from the tab context menu's Select submenu ---
+Click[right] tab First
+MenuSelect "Select" -> "Data"
+ExpectSheet Data
+
+# --- Format -> Sheet options ---
+Click tab 1
+Click A1
+Type =1+1 [Return]
+Click A2
+Type 0 [Return]
+Expect A1 2
+Expect A2 0
+
+MenuSelect Format -> Sheet -> "Display Formul"
+Expect A1 "=1+1"
+ExpectEntry A1 "=1+1"
+Expect A2 0
+
+MenuSelect Format -> Sheet -> "Hide Zeros"
+Expect A2 ""
+
+# --- RTL mode: cell and header clicks must land where asked ---
+MenuSelect Format -> Sheet -> "Direction"
+Click B1
+ExpectSelection $B$1
+Type rtl [Return]
+Expect B1 rtl
+Click column B
+ExpectSelection $B:$B
+Click row 2
+ExpectSelection $2:$2
+
+MenuSelect Format -> Sheet -> "Hide Gridlines"
+MenuSelect Format -> Sheet -> "Hide Column Headers"
+MenuSelect Format -> Sheet -> "Hide Row Headers"
+MenuSelect Format -> Sheet -> "Use R1C1"
+
+Save out.gnumeric

@@ -5472,7 +5472,8 @@ cmd_set_comment_apply (Sheet *sheet, GnmCellPos *pos,
 	sheet_mark_dirty (sheet);
 
 	WORKBOOK_FOREACH_CONTROL (wb, view, ctl,
-			wb_control_menu_state_update (ctl, MS_COMMENT_LINKS););
+			wb_control_menu_state_update
+			(ctl, MS_COMMENT_LINKS | MS_COMMENT_LINKS_RANGE););
 
 	return FALSE;
 }

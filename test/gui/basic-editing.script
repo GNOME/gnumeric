@@ -26,6 +26,93 @@ ExpectEntry A7 =A2*2
 Type 1e3 [Return]
 Expect A8 1000
 
+# --- Editing in the edit box ---
+# Clicking in the box starts editing the current cell.
+Click A10
+Click Widget edit-line-entry
+Type "in the box" [Return]
+Expect A10 "in the box"
+
+# Editing existing content; Control+A replaces it.
+Click A11
+Type old [Return]
+Click A11
+Click Widget edit-line-entry
+Press [<Control>a]
+Type "new text"
+Press [Return]
+Expect A11 "new text"
+
+# Escape leaves the cell alone.
+Click A12
+Type original [Return]
+Click A12
+Click Widget edit-line-entry
+Press [<Control>a]
+Type junk
+Press [Escape]
+Expect A12 original
+
+# A formula through the box.
+Click A13
+Click Widget edit-line-entry
+Type =A10 [Return]
+Expect A13 "in the box"
+ExpectEntry A13 =A10
+
+# --- Double-clicking a cell starts editing it ---
+Click[double] A14
+Type "double edit" [Return]
+Expect A14 "double edit"
+
+Click A15
+Type abc [Return]
+Click[double] A15
+Press [<Control>a]
+Type xyz
+Press [Return]
+Expect A15 xyz
+
+# --- Font name, face, and size, on the Font page of the Format Cells
+# dialog ---
+Click A16
+Type "serif text" [Return]
+Click A16
+Action FormatCells
+Click page Font
+Click Widget font-family-picker
+MenuSelect Serif
+Click Widget font-face-picker
+MenuSelect Italic
+Click Widget size-picker -> GtkEntry
+Press [<Control>a]
+Type 14
+Click Widget okbutton
+
+Click A17
+Type "mono text" [Return]
+Click A17
+Action FormatCells
+Click page Font
+Click Widget font-family-picker
+MenuSelect Monospace
+Click Widget size-picker -> GtkEntry
+Press [<Control>a]
+Type 12
+Click Widget okbutton
+
+Click A18
+Type "sans text" [Return]
+Click A18
+Action FormatCells
+Click page Font
+Click Widget font-family-picker
+MenuSelect Sans
+Click Widget size-picker -> GtkEntry
+Press [<Control>a]
+Type 16
+Click Widget okbutton
+
 # --- Copy/paste, through the menu actions ---
 Click B1
 Type 5 [Return]
@@ -115,6 +202,48 @@ Expect D7 142
 Expect D8 "move me"
 ExpectEntry E1 =D7+1
 
+# --- Dragging the frame of the selection moves it, like cut/paste ---
+Click M1
+Type "drag me" [Return]
+Click N1
+Type 42 [Return]
+Select M1:N1
+Click[down] selection-border
+Move M1
+Move M3
+Click[up] M3
+Expect M1 ""
+Expect N1 ""
+Expect M3 "drag me"
+Expect N3 42
+
+# Formulae in the moved cells are relocated.
+Click M6
+Type 7 [Return]
+Click N6
+Type =M6+1 [Return]
+Select M6:N6
+Click[down] selection-border
+Move M6
+Move M9
+Click[up] M9
+Expect M6 ""
+Expect N6 ""
+Expect M9 7
+Expect N9 8
+ExpectEntry N9 =M9+1
+
+# Control makes the drag a copy instead of a move.
+Click M12
+Type copy [Return]
+Select M12
+Click[ctrl,down] selection-border
+Move M12
+Move M15
+Click[up] M15
+Expect M12 copy
+Expect M15 copy
+
 # --- Clearing ---
 Click F1
 Type 0.5 [Return]
@@ -141,6 +270,87 @@ Type 99 [Return]
 Click H1
 Press [Delete]
 Expect H1 ""
+
+# --- The other clear variants ---
+# Clearing comments keeps the value and the format.
+Click F1
+Type 0.25 [Return]
+Click F1
+Action FontBold
+Action FormatAsPercentage
+Action InsertComment
+Click Widget new-author-entry
+Press [<Control>a]
+Type Tester
+Click Widget comment-text
+Type "clear me"
+Click Widget ok_button
+ExpectComment F1 "clear me"
+Expect F1 25%
+Action EditClearComments
+ExpectComment !F1
+Expect F1 25%
+Press [<Control>z]
+ExpectComment F1 "clear me"
+Action Redo
+ExpectComment F1 ""
+
+# With a filter present, the filtered variants clear the visible rows of
+# the selection.  The script cannot hide rows through the filter, so no
+# row is filtered out here.
+Click D7
+Type hdr [Return]
+Click E7
+Type 1 [Return]
+Click D8
+Type 2 [Return]
+Click E8
+Type 3 [Return]
+Select D7:E8
+Action DataAutoFilter
+
+Click C9
+Click E7
+Type 0.5 [Return]
+Click E7
+Action FontBold
+Action FormatAsPercentage
+Expect E7 50%
+Action EditClearContentFiltered
+Expect E7 ""
+ExpectEntry E7 ""
+Press [<Control>z]
+Expect E7 50%
+
+Action EditClearFormatsFiltered
+Expect E7 0.5
+Press [<Control>z]
+Expect E7 50%
+
+Action EditClearAllFiltered
+Expect E7 ""
+Press [<Control>z]
+Expect E7 50%
+
+Action InsertComment
+Click Widget new-author-entry
+Press [<Control>a]
+Type Tester
+Click Widget comment-text
+Type "filtered note"
+Click Widget ok_button
+ExpectComment E7 "filtered note"
+Action EditClearCommentsFiltered
+ExpectComment !E7
+Expect E7 50%
+Press [<Control>z]
+ExpectComment E7 "filtered note"
+Action Redo
+ExpectComment E7 ""
+
+Click C9
+Click E7
+Action DataAutoFilter
 
 # --- More font styles ---
 Click H2
@@ -184,7 +394,10 @@ Click F3
 Type 12345.6 [Return]
 Click F3
 Action FormatAsScientific
-Expect F3 1.23E+04
+# Whether the scientific text fits the default column depends on the
+# font metrics, so only check the formatted text; the saved file pins
+# the format.
+ExpectEntry F3 "1.23E+04"
 
 # The exact date/time rendering is locale dependent, so only exercise
 # the formats here; the saved file pins them.

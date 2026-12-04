@@ -1,0 +1,167 @@
+# Autofill: select one or more cells, then drag the little square at the
+# bottom-right corner of the selection.  The first move after the button
+# press must stay on the handle, or the drag is read as moving the
+# selection instead.  The tooltip shown during the drag cannot be checked
+# from a script, so the first drag at least walks through the cells that
+# make it change.
+
+# --- An arithmetic series ---
+Click A1
+Type 1 [Return]
+Type 3 [Return]
+Select A1:A2
+Click[down] fill-handle
+Move fill-handle
+Move A3
+Move A5
+Move A2
+Move A5
+Click[up] A5
+Expect A3 5
+Expect A4 7
+Expect A5 9
+
+# --- Text is repeated ---
+Click B1
+Type x [Return]
+Select B1
+Click[down] fill-handle
+Move fill-handle
+Move B3
+Click[up] B3
+Expect B2 x
+Expect B3 x
+
+# --- A single number is repeated ---
+Click C1
+Type 5 [Return]
+Select C1
+Click[down] fill-handle
+Move fill-handle
+Move C3
+Click[up] C3
+Expect C2 5
+Expect C3 5
+
+# --- With Control down it is incremented instead ---
+Click D1
+Type 5 [Return]
+Select D1
+Click[ctrl,down] fill-handle
+Move fill-handle
+Move D3
+Click[up] D3
+Expect D2 6
+Expect D3 7
+
+# --- Months, weekdays, and quarters ---
+Click E1
+Type Jan [Return]
+Type Feb [Return]
+Select E1:E2
+Click[down] fill-handle
+Move fill-handle
+Move E4
+Click[up] E4
+Expect E3 Mar
+Expect E4 Apr
+
+Click F1
+Type Mon [Return]
+Type Tue [Return]
+Select F1:F2
+Click[down] fill-handle
+Move fill-handle
+Move F4
+Click[up] F4
+Expect F3 Wed
+Expect F4 Thu
+
+Click G1
+Type Q1 [Return]
+Type Q2 [Return]
+Select G1:G2
+Click[down] fill-handle
+Move fill-handle
+Move G4
+Click[up] G4
+Expect G3 Q3
+Expect G4 Q4
+
+# --- Strings with numbers in them ---
+Click H1
+Type "Item 1" [Return]
+Type "Item 3" [Return]
+Select H1:H2
+Click[down] fill-handle
+Move fill-handle
+Move H4
+Click[up] H4
+Expect H3 "Item 5"
+Expect H4 "Item 7"
+
+# Leading zeros are kept here.
+Click I1
+Type A01 [Return]
+Type A02 [Return]
+Select I1:I2
+Click[down] fill-handle
+Move fill-handle
+Move I4
+Click[up] I4
+Expect I3 A03
+Expect I4 A04
+
+# --- Formulae are copied and relocated ---
+Click J1
+Type 1 [Return]
+Type =J1+1 [Return]
+Select J1:J2
+Click[down] fill-handle
+Move fill-handle
+Move J4
+Click[up] J4
+Expect J3 1
+ExpectEntry J4 =J3+1
+
+# --- Filling upwards runs the series backwards ---
+Click K2
+Type 5 [Return]
+Type 3 [Return]
+Select K2:K3
+Click[down] fill-handle
+Move fill-handle
+Move K1
+Click[up] K1
+Expect K1 7
+
+# --- Filling to the right ---
+Click L1
+Type 1 [Return]
+Click M1
+Type 3 [Return]
+Select L1:M1
+Click[down] fill-handle
+Move fill-handle
+Move O1
+Click[up] O1
+Expect N1 5
+Expect O1 7
+
+# --- Double-clicking the handle fills the current column down to the
+# extent of the column to its left ---
+Click P10
+Type 1 [Return]
+Type 2 [Return]
+Type 3 [Return]
+Type 4 [Return]
+Click Q10
+Type 10 [Return]
+Type 20 [Return]
+Select Q10:Q11
+Click[double] fill-handle
+Expect Q12 30
+Expect Q13 40
+Expect Q14 ""
+
+Save out.gnumeric

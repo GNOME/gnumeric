@@ -1,3 +1,195 @@
+2026-12-04  Morten Welinder <terra@gnome.org>
+
+	* test/gui/basic-editing.script: The scientific text does not fit
+	the default column on all metrics; check the entered text only.
+	* src/gui-debug.c (gt_named_widget, gt_collect_named_widget): Look
+	for widget targets in the open dialog or the main window, and match
+	the widget name as well as the GtkBuilder id so that UIManager
+	toolbars can be named.
+	* test/gui/toolbars.script: New test of the toolbar context menu
+	moving the standard toolbar between the zones, and of the
+	View->Toolbars entries toggling the toolbars.
+	* test/gui/objects.script: New test creating and deleting one of
+	each object type.
+	* test/gui/sorting.script: New test of the in-place sort toolbar
+	buttons and of the actions wrapping a selection in ARRAY(SORT()).
+	* src/gui-debug.c (gt_named_widget, gt_collect_named_widget): Look
+	for widget targets in any open dialog, match tooltips as well, and
+	support "->" paths into a widget.
+	* src/gui-debug.c (gt_key, gt_cmd_click): Send key events to the
+	clicked widget's window, with the widget focused.  (gt_tab_target):
+	Point at the tab label so that its context menu works.
+	* src/gui-debug.c (gt_treecell_target): New treecell target for a
+	cell in a named tree view.
+	* src/gui-debug.c (gt_axis_divider, gt_find_divider_in_panes,
+	gt_divider_target): New column-divider and row-divider targets.
+	* src/gui-debug.c: Clarify that "tab 2" selects the second sheet
+	rather than the second visible tab.
+	* test/gui/colrow-ops.script: Test resizing columns and rows by
+	dragging and by double-clicking the dividers; the sizes are undone
+	afterwards.
+	* src/gui-debug.c (gt_canvas_to_window): Mirror the x coordinate on
+	an RTL canvas, so cell and header targets land on the right item.
+	* src/dialogs/dialog-sheet-order.c: Name the two tab colour combos
+	and the sheet list.
+	* test/gui/sheets.script: New test of sheet management: insert,
+	append, duplicate, remove, rename, resize, reorder, tab colours,
+	hiding and locking a sheet, the Format->Sheet options, and cell and
+	header clicks in RTL mode.
+	* test/t4000-gui-scripts.pl: Check the unknown tree column error.
+	* test/Makefile.am (GUI_TEST_FILES): Add it.
+	* test/t4000-gui-scripts.pl: Update the widget sanity checks for the
+	dialog-or-main-window lookup; check that a hidden toolbar cannot be
+	clicked.
+	* src/gui-debug.c (gt_cmd_expect_comment): New ExpectComment
+	command; check the text of a cell's comment.
+	* src/dialogs/dialog-cell-comment.c: Name the comment text view so
+	tests can focus it, and let it take focus when the dialog opens.
+	* src/commands.c (cmd_set_comment_apply): Update the range-based
+	comment and link sensitivity too, so that Edit->Clear->Comments is
+	sensitive as soon as a comment has been added.
+	* test/gui/comments.script: New test inserting, editing, copying,
+	and clearing comments.
+	* test/gui/paste-special.script: New test of the Paste Special
+	dialog: the paste types, the cell and region operations, and the
+	options.
+	* test/gui/basic-editing.script: Test the remaining clear variants,
+	including the filtered ones and clearing comments.
+	* test/t4000-gui-scripts.pl: Check that ExpectComment fails on a
+	cell without a comment.
+	* test/Makefile.am (GUI_TEST_FILES): Add the two new scripts.
+	* src/gui-debug.c (gt_find_comment_in_panes, gt_comment_target): New
+	comment target for the comment indicator in the corner of a cell.
+	* test/gui/comments.script: Hover over, click, and double-click the
+	indicator; only the double-click edit can be checked.
+	* test/t4000-gui-scripts.pl: Check the no-comment error.
+	* src/gui-debug.c (gt_select_all_target): Rename the corner target
+	to select-all.
+	* test/gui/click-targets.script, test/gui/sheets.script: Use the
+	new name.
+	* src/gui-debug.c (gt_fill_handle_target): New fill-handle target
+	for the autofill drag handle at the corner of the selection.
+	* test/gui/autofill.script: New test dragging the handle: an
+	arithmetic series, repeats, Control to increment, months, weekdays,
+	quarters, numbered strings, formulae, filling up and right, and
+	double-clicking the handle.
+	* test/Makefile.am (GUI_TEST_FILES): Add it.
+	* src/gui-debug.c (gt_selection_border_target): New selection-border
+	target for dragging the frame of the selection.
+	* test/gui/basic-editing.script: Test dragging the frame to move a
+	range, to move formulae, and with Control to copy.
+	* src/gui-debug.c (gt_find_notebook_page, gt_page_target): New page
+	target for a notebook tab, e.g. page Alignment.
+	* src/gui-debug.c (gt_treecell_target): Use the row's background
+	area, wait for a newly shown tree view to be allocated, and scroll
+	a row that is out of view into it.
+	* test/gui/format-cells.script: New test of the Format Cells dialog:
+	the Number page (decimals, separator, a typed format code, the
+	currency, accounting, date, time, percentage, fraction, scientific,
+	text, and general categories, and the negative number list), the
+	Alignment, Font, Border, Background, and Protection pages, and
+	Cancel.
+	* test/Makefile.am (GUI_TEST_FILES): Add it.
+	* src/gui-debug.c (gt_cmd_expect_overflow): "ExpectOverflow !A1"
+	checks that a cell does not show hash marks.
+	* test/gui/colrow-ops.script: Check that the widened columns do not
+	overflow.
+	* test/t4000-gui-scripts.pl: Check the "!A1" failure.
+	* src/gui-debug.c (gt_cmd_expect_comment): "ExpectComment !A1"
+	checks that a cell has no comment.
+	* test/gui/comments.script, test/gui/basic-editing.script,
+	test/gui/paste-special.script: Use the "!A1" form.
+	* test/t4000-gui-scripts.pl: Check the comment "!A1" failure.
+	* src/wbc-gtk.c (wbc_gtk_create_edit_area): Name the edit line
+	entry so that tests can click it.
+	* test/gui/basic-editing.script: Test editing in the edit box, and
+	editing a cell by double-clicking it.
+	* test/gui/basic-editing.script: Test the font family, face, and
+	size on the Font page of the Format Cells dialog, using Sans, Serif,
+	and Monospace.  Needs goffice to name the font selector's family
+	and face pickers.
+	* test/gui/goto.script: New test of the goto box: jumping to cells,
+	ranges, and R1C1 references, defining names for the selection,
+	jumping to names, and using them in formulae.
+	* test/Makefile.am (GUI_TEST_FILES): Add it.
+	* src/gui-debug.c (gt_widget_name_matches): Prefer a widget's id or
+	name over a tooltip match, so that "Zoom" does not also match the
+	VZoom button.
+	* src/gui-debug.c (gt_do_action): Take a value for combo-text
+	actions, like "Action Zoom 50%".  Wait for a toolbar that has just
+	changed zones to be laid out before deciding whether to click a
+	button or activate the action.
+	* src/gui-debug.c (gt_widget_target): Give a widget that has just
+	become visible a chance to be mapped.
+	* test/gui/zoom.script: New test of zooming: the actions, the View
+	menu, the horizontal toolbar's entry (taking a plain number like
+	"125"), a value through the combo action, and the vertical toolbar
+	button; each of five sheets ends with a different zoom.
+	* test/Makefile.am (GUI_TEST_FILES): Add it.
+	* src/gui-debug.c (gt_cmd_pages): New Pages command that shows every
+	tab of the open dialog's notebook.
+	* src/gui-debug.c (gt_cmd_expect_no_dialog): New ExpectNoDialog
+	check.
+	* src/gui-debug.c (gt_key): Look up the key target again for the
+	release event, so that a key which destroys its widget does not
+	crash.
+	* test/gui/dialog-tool-stub.script: New smoke test that brings up
+	each Tools and Statistics dialog, shows every tab, and cancels it;
+	one of them is cancelled with Escape instead.
+	* test/Makefile.am (GUI_TEST_FILES): Add it.
+	* test/gui/hlink.script: New test of hyperlinks: internal, email,
+	external, and web links, custom tips, following an internal link,
+	editing and removing a link through the dialog, and clearing links
+	with the hyperlink and format clears.
+	* test/Makefile.am (GUI_TEST_FILES): Add it.
+	* test/t4000-gui-scripts.pl: Check that EditHyperlink is not
+	sensitive without a link.
+	* src/gui-debug.c (gt_cmd_action, gt_schedule_action): Add
+	"ActionAsync", which runs an action from an idle so that the
+	commands after it still run when the action opens a dialog with a
+	main loop of its own.
+	* src/gui-debug.c (gt_open_window, gt_cmd_cancel_dialog): Add
+	"CancelDialog", which closes the open window with a delete event.
+	* src/gui-debug.c (gt_cmd_save): Record the saved file in the
+	recent-file history, as a save from the user interface would, so
+	that the File->Full History dialog can be reached.
+	* test/gui/dialog-file-stub.script: New smoke test that brings up
+	each File dialog, shows every tab of its notebook, and cancels it.
+	* test/Makefile.am (GUI_TEST_FILES): Add it.
+	* test/gui/print-page-breaks.script: New test of the print area
+	and of manual column and row page breaks: setting, showing,
+	clearing, undoing the clear and replacing the area; setting,
+	toggling off, undoing, redoing and clearing breaks; and a second
+	sheet with its own area and break.
+	* test/Makefile.am (GUI_TEST_FILES): Add it.
+	* src/gui-debug.c (gt_fail, gt_fail_fatal, gt_cmd_expect_fail,
+	gt_do_action, gt_do_click, gt_resolve, gt_parse_options,
+	gt_*_target): Add "ExpectFail Start [TEXT]", "ExpectFail Verify"
+	and "ExpectFail Stop": a region in which a failing command is
+	reported and the script goes on with the next line.  The failure
+	paths return instead of jumping; gt_fail returns FALSE so a failing
+	test reads "return gt_fail (...)".  Verify gives up when no
+	matching failure happened, and so does ending a script inside a
+	region.
+	* test/gui/comments.script, test/gui/hlink.script,
+	test/gui/dialog-file-stub.script, test/gui/print-page-breaks.script,
+	test/gui/toolbars.script, test/gui/sheets.script: Use it for the
+	failures those scripts expect.
+	* src/gui-debug.c (gt_treecell_target): Count rows among the
+	visible rows, descending only into expanded children, so that a row
+	inside a group can be addressed.
+	* test/gui/edit-names.script: New test of the Define Names dialog
+	from Ctrl-F3: add a workbook and a sheet name, edit their names and
+	contents, switch scope, search, and delete a name.
+	* test/Makefile.am (GUI_TEST_FILES): Add it.
+	* test/gui/copy-paste-bold.script: Remove; basic-editing.script
+	covers the same keyboard copy/paste with relative references, style
+	carrying, and the format actions.
+	* test/Makefile.am (GUI_TEST_FILES): Remove it.
+	* test/t4000-gui-scripts.pl: Drop the moved failure checks; check
+	instead that Verify without a failure, Verify without a Start, and
+	an unstopped region all fail.
+
 2026-12-03  Morten Welinder <terra@gnome.org>
 
 	* test/t4000-gui-scripts.pl: New --valgrind option; run the test

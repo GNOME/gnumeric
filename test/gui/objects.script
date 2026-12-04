@@ -1,0 +1,86 @@
+# The Object toolbar: create one of each object by dragging a box on the
+# sheet, then delete it again.  The workbook ends up unchanged; the point
+# is exercising the GUI creation path for every object type.
+
+# Frames and widgets.
+Action CreateFrame
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+Action CreateCheckbox
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+Action CreateScrollbar
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+Action CreateSlider
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+Action CreateSpinButton
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+Action CreateList
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+Action CreateCombo
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+# Lines and shapes.
+Action CreateLine
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+Action CreateArrow
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+Action CreateRectangle
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+Action CreateEllipse
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+# Buttons.
+Action CreateButton
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+Action CreateRadioButton
+Click[down] B2
+Move D5
+Click[up] D5
+Press [Delete]
+
+Save out.gnumeric

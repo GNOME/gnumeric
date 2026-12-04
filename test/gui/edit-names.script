@@ -1,0 +1,59 @@
+# The Define Names dialog, opened with Ctrl-F3: add a workbook name and
+# a sheet name, type their contents, switch a name's scope, search, and
+# "delete" a name (which leaves it behind as a #NAME? placeholder).
+#
+# A "+" in the middle column of the tree adds a name for the current
+# selection as a new row; the name and content cells are edited with a
+# double click, then Return commits.
+
+# --- Data ---
+Click B2
+Type 1 [Return]
+Type 2 [Return]
+Click C2
+Type 3 [Return]
+Type 4 [Return]
+
+# --- A workbook name for the selection ---
+Select B2:C3
+Press [<Control>F3]
+Click treecell name_list 1 Lock
+Click[double] treecell name_list 2 name
+Type wb_name [Return]
+
+# --- A name that gets deleted again ---
+Click treecell name_list 1 Lock
+Click[double] treecell name_list 2 name
+Type temp [Return]
+Click treecell name_list 2 Lock
+
+# --- A sheet name with a value expression ---
+Click treecell name_list 3 Lock
+Click[double] treecell name_list 4 name
+Type sh_name [Return]
+Click[double] treecell name_list 4 content
+Type 5 [Return]
+
+# --- Move wb_name to the sheet, then back while the tree is filtered ---
+Click treecell name_list 2 Scope
+Click Widget search_entry
+Type wb [Return]
+Click treecell name_list 3 Scope
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Press [Return]
+Click Widget close_button
+
+# --- The names work ---
+Click E1
+Type =sum(wb_name) [Return]
+Expect E1 10
+Click E2
+Type =sh_name [Return]
+Expect E2 5
+Click E3
+Type =temp [Return]
+Expect E3 #NAME?
+
+Save out.gnumeric

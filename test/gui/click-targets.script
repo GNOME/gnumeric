@@ -1,5 +1,5 @@
 # Click targets other than cells: row and column headers, the select-all
-# corner and the sheet tabs.
+# button and the sheet tabs.
 Click A1
 Press 1 [Return]
 Click A2
@@ -20,8 +20,8 @@ Press [Escape]                      # closes the context menu
 Click row 500                       # scrolled into view first
 ExpectSelection $500:$500
 
-# The corner selects everything, so this clears A1 and A2.
-Click corner
+# The select-all button selects everything, so this clears A1 and A2.
+Click select-all
 Press [Delete]
 Expect A1 ""
 Expect A2 ""

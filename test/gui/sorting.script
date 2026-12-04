@@ -1,0 +1,92 @@
+# Sorting: the in-place Sort Ascending / Sort Descending toolbar buttons,
+# and the two actions that wrap the selection in an ARRAY(SORT()) formula.
+# The wrapped areas keep their formulas, so the saved file has both plain
+# values and formulas.
+
+# --- Sort a column in place ---
+Click A1
+Type 3 [Return]
+Type 1 [Return]
+Type 2 [Return]
+Select A1:A3
+Action SortAscending
+Expect A1 1
+Expect A2 2
+Expect A3 3
+Action SortDescending
+Expect A1 3
+Expect A2 2
+Expect A3 1
+
+# --- Sort rows in place, keeping the pairs together ---
+Click C1
+Type 30 [Return]
+Type 10 [Return]
+Type 20 [Return]
+Click D1
+Type thirty [Return]
+Type ten [Return]
+Type twenty [Return]
+Select C1:D3
+Action SortAscending
+Expect C1 10
+Expect D1 ten
+Expect C2 20
+Expect D2 twenty
+Expect C3 30
+Expect D3 thirty
+Action SortDescending
+Expect C1 30
+Expect D1 thirty
+Expect C2 20
+Expect D2 twenty
+Expect C3 10
+Expect D3 ten
+
+# --- Wrap a column with SORT ---
+Click F1
+Type 3 [Return]
+Type 1 [Return]
+Type 2 [Return]
+Select F1:F3
+Action InsertSortIncreasing
+Expect F1 1
+Expect F2 2
+Expect F3 3
+
+Click G1
+Type 1 [Return]
+Type 3 [Return]
+Type 2 [Return]
+Select G1:G3
+Action InsertSortDecreasing
+Expect G1 3
+Expect G2 2
+Expect G3 1
+
+# --- Wrap a row with SORT ---
+Click H1
+Type 3 [Return]
+Click I1
+Type 1 [Return]
+Click J1
+Type 2 [Return]
+Select H1:J1
+Action InsertSortIncreasing
+Expect H1 1
+Expect I1 2
+Expect J1 3
+
+Click H2
+Type 1 [Return]
+Click I2
+Type 3 [Return]
+Click J2
+Type 2 [Return]
+Select H2:J2
+Action InsertSortDecreasing
+Expect H2 3
+Expect I2 2
+Expect J2 1
+
+Save out.gnumeric

@@ -1,0 +1,57 @@
+# Smoke-test the File dialogs: bring up each one, show every tab of its
+# notebook, and cancel it.
+#
+# The file choosers and the print dialog run a main loop of their own,
+# so they are started with ActionAsync and closed with CancelDialog,
+# which sends the dialog a delete event, as its window close button
+# would.
+#
+# FilePrintPreview is not a dialog: gnumeric writes a PDF and asks the
+# desktop to show it.  FileSend hands the document to the mail client in
+# the same way.
+
+# --- CancelDialog needs an open dialog ---
+ExpectFail Start No dialog to cancel
+CancelDialog
+ExpectFail Verify
+ExpectFail Stop
+
+# --- Open ---
+ActionAsync FileOpen
+Pages
+CancelDialog
+
+# --- Save, which falls back to Save As for a file without a name ---
+ActionAsync FileSave
+Pages
+CancelDialog
+
+# --- Save As ---
+ActionAsync FileSaveAs
+Pages
+CancelDialog
+
+# --- Page Setup ---
+Action FilePageSetup
+Pages
+Click Widget cancel
+
+# --- Print ---
+ActionAsync FilePrint
+Pages
+CancelDialog
+
+# --- Properties ---
+Action FileMetaData
+Pages
+Click Widget close_button
+
+# Saving records the file in the File->Full History list.
+Save out.gnumeric
+
+# --- Full History ---
+Action FileHistoryFull
+Pages
+Click Widget cancel_button
+
+Save out.gnumeric

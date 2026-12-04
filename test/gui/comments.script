@@ -1,0 +1,118 @@
+# Cell comments: inserting, editing, copying, and clearing them.  The
+# author is set explicitly so that the saved file does not depend on the
+# name of the user running the test.
+
+Click A1
+Type "a value" [Return]
+Click B1
+Type 0.25 [Return]
+Click B1
+Action FontBold
+Action FormatAsPercentage
+Expect B1 25%
+
+# --- Insert; the value does not change ---
+Action InsertComment
+Click Widget new-author-entry
+Press [<Control>a]
+Type Tester
+Click Widget comment-text
+Type "first note"
+Click Widget ok_button
+ExpectComment B1 "first note"
+ExpectComment !A1
+Expect B1 25%
+
+# --- Edit replaces the text ---
+Action EditComment
+Click Widget new-author-entry
+Press [<Control>a]
+Type Tester
+Click Widget comment-text
+Press [<Control>a]
+Type "second note"
+Click Widget ok_button
+ExpectComment B1 "second note"
+Expect B1 25%
+
+# --- Cancel keeps the comment as it was ---
+Action EditComment
+Click Widget cancel_button
+ExpectComment B1 "second note"
+
+# --- Clearing comments leaves the value and the format ---
+Action EditClearComments
+ExpectComment !B1
+Expect B1 25%
+Press [<Control>z]
+ExpectComment B1 "second note"
+Press [<Control>y]
+ExpectComment B1 ""
+
+# --- Clearing the contents leaves the comment ---
+Action InsertComment
+Click Widget new-author-entry
+Press [<Control>a]
+Type Tester
+Click Widget comment-text
+Type "third note"
+Click Widget ok_button
+ExpectComment B1 "third note"
+Action EditClearContent
+Expect B1 ""
+ExpectComment B1 "third note"
+Press [<Control>z]
+Expect B1 25%
+
+# --- EditClearAll takes the comment too ---
+Action EditClearAll
+Expect B1 ""
+ExpectComment !B1
+Press [<Control>z]
+Expect B1 25%
+ExpectComment B1 "third note"
+
+# --- An ordinary copy/paste carries the comment along ---
+Click C3
+Type target [Return]
+Click B1
+Action EditCopy
+Click C3
+Action EditPaste
+Expect C3 25%
+ExpectComment C3 "third note"
+
+# --- The indicator: hover shows the comment, click shows it at once,
+# and double-click edits it.  The displayed box is a tooltip and cannot
+# be checked from a script.
+Move comment B1
+Click comment B1
+Move D9
+Move comment B1
+Sleep 1100
+Move D9
+
+Click[double] comment B1
+Click Widget new-author-entry
+Press [<Control>a]
+Type Tester
+Click Widget comment-text
+Press [<Control>a]
+Type "edited via indicator"
+Click Widget ok_button
+ExpectComment B1 "edited via indicator"
+
+# --- Expected failures: a cell without a comment, the indicator on it,
+# and expecting no comment on a cell that has one ---
+ExpectFail Start expected comment
+ExpectComment A1 "no such note"
+ExpectFail Verify
+ExpectFail Start has no comment
+Click comment A1
+ExpectFail Verify
+ExpectFail Start has a comment
+ExpectComment !B1
+ExpectFail Verify
+ExpectFail Stop
+
+Save out.gnumeric

@@ -1,0 +1,76 @@
+# The goto box above the select-all button: jumping to a cell, a range,
+# or a named range, and defining a name for the current selection.
+
+# --- Data ---
+Click B2
+Type 1 [Return]
+Type 2 [Return]
+Click C2
+Type 3 [Return]
+Type 4 [Return]
+Click C5
+Type 5 [Return]
+
+# --- Jump to a cell ---
+Click A1
+Click Widget selection_descriptor
+Press [<Control>a]
+Type C5 [Return]
+ExpectSelection $C$5
+
+# --- Jump to a range, and to an R1C1 reference ---
+Click Widget selection_descriptor
+Press [<Control>a]
+Type B2:C3 [Return]
+ExpectSelection $B$2:$C$3
+
+Click Widget selection_descriptor
+Press [<Control>a]
+Type R2C2 [Return]
+ExpectSelection $B$2
+
+# --- Define a name for the current selection ---
+Select B2:C3
+Click Widget selection_descriptor
+Press [<Control>a]
+Type myrange [Return]
+ExpectSelection $B$2:$C$3
+
+# An existing name is jumped to instead of being redefined.
+Click A1
+Click Widget selection_descriptor
+Press [<Control>a]
+Type myrange [Return]
+ExpectSelection $B$2:$C$3
+
+# The name can be used in formulae.
+Click E1
+Type =sum(myrange) [Return]
+Expect E1 10
+ExpectEntry E1 =sum(myrange)
+
+# --- A name for a single cell ---
+Click C5
+Click Widget selection_descriptor
+Press [<Control>a]
+Type point [Return]
+ExpectSelection $C$5
+
+Click A1
+Click Widget selection_descriptor
+Press [<Control>a]
+Type point [Return]
+ExpectSelection $C$5
+
+Click E2
+Type =point [Return]
+Expect E2 5
+ExpectEntry E2 =point
+
+# --- The cell indicator action focuses the box ---
+Click A1
+Action EditGotoCellIndicator
+Type C5 [Return]
+ExpectSelection $C$5
+
+Save out.gnumeric

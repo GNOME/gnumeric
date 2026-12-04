@@ -1,0 +1,29 @@
+# The toolbar context menu: right-click the toolbar itself and use the
+# menu to move it to the other zones and back.  The toolbar layout is not
+# part of the workbook, so out.gnumeric is just the empty sheet the
+# harness needs; the moves show by the context menu being available, and
+# the move items being found and activated, at each new location.
+Click[right] widget StandardToolbar
+MenuSelect "Display toolbar to the left of sheets"
+Click[right] widget StandardToolbar
+MenuSelect "Display toolbar to the right of sheets"
+Click[right] widget StandardToolbar
+MenuSelect "Display toolbar above sheets"
+
+# The View -> Toolbars entries toggle each toolbar.  Hide and show the
+# Format and Object toolbars.  Hiding the Standard toolbar makes it
+# un-clickable, and showing it again makes it clickable.
+MenuSelect View -> Toolbars -> "Format Toolbar"
+MenuSelect View -> Toolbars -> "Format Toolbar"
+MenuSelect View -> Toolbars -> "Object Toolbar"
+MenuSelect View -> Toolbars -> "Object Toolbar"
+ExpectFail Start StandardToolbar
+MenuSelect View -> Toolbars -> "Standard Toolbar"
+Click Widget StandardToolbar
+ExpectFail Verify
+ExpectFail Stop
+MenuSelect View -> Toolbars -> "Standard Toolbar"
+Click[right] widget StandardToolbar
+Press [Escape]
+
+Save out.gnumeric

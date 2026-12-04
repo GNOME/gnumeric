@@ -1,0 +1,197 @@
+# Paste Special: the paste types, the cell and region operations, and
+# the options.  Sizes that depend on the display are not involved.
+
+# --- Data ---
+Click A1
+Type 12.5 [Return]
+Click A1
+Action FontBold
+Action FormatAsPercentage
+Click A2
+Type =A1*2 [Return]
+Type 10 [Return]
+Click B1
+Type 1 [Return]
+Type 1 [Return]
+Type 3 [Return]
+Type 5 [Return]
+Type 4 [Return]
+Click B9
+Type 7 [Return]
+Click C1
+Type 1 [Return]
+Type 3 [Return]
+Click D1
+Type 2 [Return]
+Type 4 [Return]
+Click C4
+Type 1 [Return]
+Click C6
+Type 3 [Return]
+Click B6
+Type 9 [Return]
+Type 9 [Return]
+Type 9 [Return]
+
+# --- Comments ---
+Click C8
+Action InsertComment
+Click Widget new-author-entry
+Press [<Control>a]
+Type Tester
+Click Widget comment-text
+Type "paste me"
+Click Widget ok_button
+ExpectComment C8 "paste me"
+
+# --- Content copies the value but not the formats ---
+Click A1
+Action EditCopy
+Click B1
+Action EditPasteSpecial
+Click Widget paste-type-content
+Click Widget ok_button
+Expect B1 12.5
+Action Undo
+Expect B1 1
+
+# --- As Value pastes the value of an expression ---
+Click A2
+Action EditCopy
+Click B2
+Action EditPasteSpecial
+Click Widget paste-type-as-value
+Click Widget ok_button
+Expect B2 25
+ExpectEntry B2 25
+Action Undo
+ExpectEntry B2 1
+
+# --- Formats copies the formats but not the value ---
+Click A1
+Action EditCopy
+Click B3
+Action EditPasteSpecial
+Click Widget paste-type-formats
+Click Widget ok_button
+Expect B3 300%
+ExpectEntry B3 300%
+Action Undo
+Expect B3 3
+
+# --- Comments copies only the comment ---
+Click C8
+Action EditCopy
+Click B9
+Action EditPasteSpecial
+Click Widget paste-type-comments
+Click Widget ok_button
+Expect B9 7
+ExpectComment B9 "paste me"
+Action Undo
+Expect B9 7
+ExpectComment !B9
+
+# --- Cell operations combine the source with the target ---
+Click A3
+Action EditCopy
+Click B5
+Action EditPasteSpecial
+Click Widget cell-operation-add
+Click Widget ok_button
+Expect B5 14
+Action Undo
+Expect B5 4
+
+Action EditPasteSpecial
+Click Widget cell-operation-subtract
+Click Widget ok_button
+Expect B5 −6
+Action Undo
+
+Action EditPasteSpecial
+Click Widget cell-operation-multiply
+Click Widget ok_button
+Expect B5 40
+Action Undo
+
+Action EditPasteSpecial
+Click Widget cell-operation-divide
+Click Widget ok_button
+Expect B5 0.4
+Action Undo
+Expect B5 4
+
+# --- Region operations ---
+Select C1:D2
+Action EditCopy
+Click E1
+Action EditPasteSpecial
+Click Widget region-operation-transpose
+Click Widget ok_button
+Expect E1 1
+Expect F1 3
+Expect E2 2
+Expect F2 4
+Action Undo
+
+Action EditPasteSpecial
+Click Widget region-operation-flip-h
+Click Widget ok_button
+Expect E1 2
+Expect F1 1
+Expect E2 4
+Expect F2 3
+Action Undo
+
+Action EditPasteSpecial
+Click Widget region-operation-flip-v
+Click Widget ok_button
+Expect E1 3
+Expect F1 4
+Expect E2 1
+Expect F2 2
+Action Undo
+
+# --- Skip Blanks leaves the target where the source is blank ---
+Select C4:C6
+Action EditCopy
+Click B6
+Action EditPasteSpecial
+Click Widget skip-blanks
+Click Widget ok_button
+Expect B6 1
+Expect B7 9
+Expect B8 3
+Action Undo
+Expect B6 9
+Expect B7 9
+Expect B8 9
+
+# --- Do not change formulæ ---
+Click A2
+Action EditCopy
+Click F5
+Action EditPasteSpecial
+Click Widget dont-change-formulae
+Click Widget ok_button
+ExpectEntry F5 =A1*2
+Action Undo
+
+Action EditPasteSpecial
+Click Widget ok_button
+ExpectEntry F5 =F4*2
+Action Undo
+
+# --- Paste Link creates references back to the source ---
+Action EditPasteSpecial
+Click Widget paste-link_button
+ExpectEntry F5 "=$A$2"
+Action Undo
+
+# --- Cancel does nothing ---
+Action EditPasteSpecial
+Click Widget cancel_button
+ExpectEntry F5 ""
+
+Save out.gnumeric

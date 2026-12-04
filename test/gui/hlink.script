@@ -1,0 +1,131 @@
+# Hyperlinks: internal, email, external, and web links; custom tips;
+# following an internal link with a single click; editing and removing a
+# link through the dialog; and the two clear commands that remove links.
+#
+# A single left click on a cell with a link follows it, so the script
+# reaches linked cells with the arrow keys instead of clicking them.
+
+# --- EditHyperlink needs a link ---
+ExpectFail Start EditHyperlink is not sensitive
+Click C9
+Action EditHyperlink
+ExpectFail Verify
+ExpectFail Stop
+
+# --- An internal link with a tip; follow it ---
+Click B2
+Type target [Return]
+Click A1
+Type "goto" [Return]
+Click A1
+Action InsertHyperlink
+Click Widget link-type-menu
+Press [Up] [Up] [Up]
+Click Widget internal-link-grid -> GtkEntry
+Type B2
+Click Widget use-this-tip
+Click Widget tip-entry
+Type "go to B2"
+Click Widget ok_button
+Move A1
+Sleep 600
+Click C1
+Click A1
+ExpectSelection $B$2
+
+# --- An email link ---
+Click A2
+Type mail [Return]
+Click A2
+Action InsertHyperlink
+Click Widget link-type-menu
+Press [Up]
+Click Widget email-address
+Type user@example.com
+Click Widget email-subject
+Type hello
+Click Widget ok_button
+
+# --- An external link ---
+Click A3
+Type file [Return]
+Click A3
+Action InsertHyperlink
+Click Widget link-type-menu
+Press [Up] [Up]
+Click Widget external-link
+Type document.txt
+Click Widget ok_button
+
+# --- Edit the email link ---
+Click B2
+Press [Left]
+Action EditHyperlink
+Click Widget email-address
+Press [<Control>a]
+Type user@example.org
+Click Widget ok_button
+
+# --- Remove a web link through the dialog, with undo and redo ---
+Click A4
+Type temp [Return]
+Click A4
+Action InsertHyperlink
+Click Widget url
+Press [<Control>a]
+Type https://remove.me/
+Click Widget ok_button
+Click B4
+Press [Left]
+Action EditHyperlink
+Click Widget url
+Press [<Control>a]
+Press [BackSpace]
+Click Widget ok_button
+Press [<Control>z]
+Action EditHyperlink
+Click Widget cancel_button
+Press [<Control>y]
+
+# --- EditClearHyperlinks, on a range ---
+Click A5
+Type "clear" [Return]
+Click A5
+Action InsertHyperlink
+Click Widget url
+Press [<Control>a]
+Type https://clear.me/
+Click Widget ok_button
+Click B5
+Type other [Return]
+Click B5
+Press [Left]
+Press [<Shift>Right]
+Action EditClearHyperlinks
+
+# --- EditClearFormats removes a link too ---
+Click A6
+Type "formats" [Return]
+Click A6
+Action InsertHyperlink
+Click Widget url
+Press [<Control>a]
+Type https://formats.me/
+Click Widget ok_button
+Click B6
+Press [Left]
+Action EditClearFormats
+
+# --- A link on a range ---
+Click A7
+Type "range link" [Return]
+Click B7
+Type "range link too" [Return]
+Select A7:B7
+Action InsertHyperlink
+Click Widget url
+Press [<Control>a]
+Type https://range.me/
+Click Widget ok_button
+
+Save out.gnumeric

@@ -1,0 +1,157 @@
+# Smoke-test the Tools and Statistics dialogs: bring up each one, show
+# every tab of its notebook, and cancel it.
+#
+# ToolsSolver is left out because it asks the user to locate a solver
+# program when none is installed, and ToolsFourier because it asks to
+# activate the time-series plugin.  Both prompts are modal, so the script
+# cannot get past them.
+
+# --- Tools ---
+Action ToolsAutoCorrect
+Pages
+Click Widget close_button
+
+Action ToolsAutoSave
+Pages
+Click Widget button2
+
+# Escape, with the focus inside the dialog, cancels it too.
+Action ToolsGoalSeek
+Click Widget at_least-entry
+Press [Escape]
+ExpectNoDialog
+
+Action ToolsScenarios
+Pages
+Click Widget cancelbutton
+
+Action ToolsScenarioAdd
+Pages
+Click Widget cancelbutton
+
+Action ToolsSimulation
+Pages
+Click Widget cancelbutton
+
+Action ToolsCompare
+Pages
+Click Widget cancel_button
+
+Action ToolsPlugins
+Pages
+Click Widget button_close_manager
+
+# --- Statistics ---
+Action ToolsCorrelation
+Pages
+Click Widget cancelbutton
+
+Action ToolsCovariance
+Pages
+Click Widget cancelbutton
+
+Action ToolsDescStatistics
+Pages
+Click Widget cancelbutton
+
+Action ToolsFrequency
+Pages
+Click Widget cancelbutton
+
+Action ToolsHistogram
+Pages
+Click Widget cancelbutton
+
+Action ToolsRanking
+Pages
+Click Widget cancelbutton
+
+Action ToolsSampling
+Pages
+Click Widget cancelbutton
+
+Action ToolsExpSmoothing
+Pages
+Click Widget cancelbutton
+
+Action ToolsAverage
+Pages
+Click Widget cancelbutton
+
+Action ToolsKaplanMeier
+Pages
+Click Widget cancelbutton
+
+Action ToolsPrincipalComponents
+Pages
+Click Widget cancelbutton
+
+Action ToolsRegression
+Pages
+Click Widget cancelbutton
+
+Action ToolsNormalityTests
+Pages
+Click Widget cancelbutton
+
+Action ToolsOneMeanTest
+Pages
+Click Widget cancelbutton
+
+Action ToolsOneMedianSignTest
+Pages
+Click Widget cancelbutton
+
+Action ToolsOneMedianWilcoxonSignedRank
+Pages
+Click Widget cancelbutton
+
+Action ToolTTestPaired
+Pages
+Click Widget cancelbutton
+
+Action ToolTTestEqualVar
+Pages
+Click Widget cancelbutton
+
+Action ToolTTestUnequalVar
+Pages
+Click Widget cancelbutton
+
+Action ToolZTest
+Pages
+Click Widget cancelbutton
+
+Action ToolsTwoMedianSignTest
+Pages
+Click Widget cancelbutton
+
+Action ToolsTwoMedianWilcoxonSignedRank
+Pages
+Click Widget cancelbutton
+
+Action ToolsTwoMedianWilcoxonMannWhitney
+Pages
+Click Widget cancelbutton
+
+Action ToolsFTest
+Pages
+Click Widget cancelbutton
+
+Action ToolsANOVAoneFactor
+Pages
+Click Widget cancelbutton
+
+Action ToolsANOVAtwoFactor
+Pages
+Click Widget cancelbutton
+
+Action ToolsHomogeneity
+Pages
+Click Widget cancelbutton
+
+Action ToolsIndependence
+Pages
+Click Widget cancelbutton
+
+Save out.gnumeric
