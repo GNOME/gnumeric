@@ -211,6 +211,9 @@
 	* src/sheet.c (sheet_dup_colrows): Copy the default column size and
 	row height in points rather than pixels, so that duplicating a sheet
 	does not round its default size through the display metrics.
+	* test/gui/goto.script: Focus the goto box with the
+	EditGotoCellIndicator action rather than clicking it and pressing
+	Ctrl+A, which depends on where the keyboard focus ends up.
 	* test/t4000-gui-scripts.pl: Drop the moved failure checks; check
 	instead that Verify without a failure, Verify without a Start, and
 	an unstopped region all fail.

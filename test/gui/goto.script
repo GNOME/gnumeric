@@ -1,5 +1,9 @@
 # The goto box above the select-all button: jumping to a cell, a range,
 # or a named range, and defining a name for the current selection.
+#
+# The box is reached with the action behind Shift+Ctrl+G, which focuses
+# it and selects its contents.  Clicking it and pressing Ctrl+A would
+# depend on where the keyboard focus ends up.
 
 # --- Data ---
 Click B2
@@ -13,33 +17,28 @@ Type 5 [Return]
 
 # --- Jump to a cell ---
 Click A1
-Click Widget selection_descriptor
-Press [<Control>a]
+Action EditGotoCellIndicator
 Type C5 [Return]
 ExpectSelection $C$5
 
 # --- Jump to a range, and to an R1C1 reference ---
-Click Widget selection_descriptor
-Press [<Control>a]
+Action EditGotoCellIndicator
 Type B2:C3 [Return]
 ExpectSelection $B$2:$C$3
 
-Click Widget selection_descriptor
-Press [<Control>a]
+Action EditGotoCellIndicator
 Type R2C2 [Return]
 ExpectSelection $B$2
 
 # --- Define a name for the current selection ---
 Select B2:C3
-Click Widget selection_descriptor
-Press [<Control>a]
+Action EditGotoCellIndicator
 Type myrange [Return]
 ExpectSelection $B$2:$C$3
 
 # An existing name is jumped to instead of being redefined.
 Click A1
-Click Widget selection_descriptor
-Press [<Control>a]
+Action EditGotoCellIndicator
 Type myrange [Return]
 ExpectSelection $B$2:$C$3
 
@@ -51,14 +50,12 @@ ExpectEntry E1 =sum(myrange)
 
 # --- A name for a single cell ---
 Click C5
-Click Widget selection_descriptor
-Press [<Control>a]
+Action EditGotoCellIndicator
 Type point [Return]
 ExpectSelection $C$5
 
 Click A1
-Click Widget selection_descriptor
-Press [<Control>a]
+Action EditGotoCellIndicator
 Type point [Return]
 ExpectSelection $C$5
 
