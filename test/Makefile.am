@@ -358,6 +358,8 @@ GUI_TEST_FILES =						\
 	gui/format-toolbar.ref.gnumeric			\
 	gui/goto.script					\
 	gui/goto.ref.gnumeric				\
+	gui/harness.script				\
+	gui/harness.ref.gnumeric			\
 	gui/hlink.script				\
 	gui/hlink.ref.gnumeric				\
 	gui/mouse-buttons.script			\

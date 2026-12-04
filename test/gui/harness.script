@@ -1,0 +1,89 @@
+# Failure paths of the script language itself, written with ExpectFail so
+# that they do not end the run.  Failures that must end the run, or that
+# happen at parse time, stay in t4000:
+#   - a script that fails has to exit with status 1,
+#   - an unknown key name and an unterminated string are parse errors,
+#   - Verify without a failure and an unstopped region are fatal,
+#   - a button held at the end is only seen when the script is over.
+
+# --- Command argument errors ---
+ExpectFail Start No button is held
+Click[up] A1
+ExpectFail Verify
+ExpectFail Stop
+
+ExpectFail Start Unknown option
+Click[sideways] A1
+ExpectFail Verify
+ExpectFail Stop
+
+ExpectFail Start Cannot make sense of target
+Click no-such-target
+ExpectFail Verify
+ExpectFail Stop
+
+ExpectFail Start No widget named
+Click Widget no-such-widget
+ExpectFail Verify
+ExpectFail Stop
+
+ExpectFail Start No such action
+Action no-such-action
+ExpectFail Verify
+ExpectFail Stop
+
+ExpectFail Start SetState takes on or off
+SetState sideways no-such-widget
+ExpectFail Verify
+ExpectFail Stop
+
+ExpectFail Start Action takes one name
+Action
+ExpectFail Verify
+ExpectFail Stop
+
+ExpectFail Start No menu item matching
+MenuSelect no-such-item
+ExpectFail Verify
+ExpectFail Stop
+
+# --- Widget and tree cell errors in a dialog ---
+Action ColumnSize
+ExpectFail Start No widget named
+Click Widget no-such-widget
+ExpectFail Verify
+ExpectFail Stop
+Click Widget cancel_button
+
+Action SheetReorder
+ExpectFail Start No column
+Click treecell sheet-list 1 No-such-column
+ExpectFail Verify
+ExpectFail Stop
+Click Widget cancel_button
+
+# --- Expect failures ---
+ExpectFail Start helloworld
+Click A1
+Press hello world [Return]
+Expect A1 "hello world"
+ExpectFail Verify
+ExpectFail Stop
+
+ExpectFail Start does not show hash marks
+Click A2
+Press 1 [Return]
+ExpectOverflow A2
+ExpectFail Verify
+ExpectFail Stop
+
+ExpectFail Start shows hash marks
+Click A3
+Press 12345678901234 [Return]
+Click A3
+Action FormatAsNumber
+ExpectOverflow !A3
+ExpectFail Verify
+ExpectFail Stop
+
+Save out.gnumeric

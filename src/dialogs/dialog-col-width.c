@@ -55,8 +55,6 @@ typedef struct {
 
 	gint               orig_value;
 	gboolean           orig_is_default;
-	gboolean           orig_some_default;
-	gboolean           orig_all_equal;
 	gboolean           adjusting;
 } ColWidthState;
 
@@ -76,17 +74,15 @@ static void
 dialog_col_width_button_sensitivity (ColWidthState *state)
 {
 	gint value = gtk_spin_button_get_value_as_int (state->spin);
-	gboolean use_default = gtk_toggle_button_get_active
-		(GTK_TOGGLE_BUTTON (state->default_check));
 	gboolean changed_info;
 
-	if (state->set_default_value) {
+	if (state->set_default_value)
 		changed_info = (state->orig_value != value);
-	} else {
-		changed_info = (((!state->orig_all_equal || (state->orig_value != value)
-				  || state->orig_some_default) && !use_default)
-				|| (use_default && !state->orig_is_default));
-	}
+	else
+		/* Whether anything changed is not tracked well enough here,
+		 * so always let the user apply.  */
+		changed_info = TRUE;
+
 	gtk_widget_set_sensitive (state->ok_button, changed_info);
 	gtk_widget_set_sensitive (state->apply_button, changed_info);
 
@@ -116,8 +112,6 @@ dialog_col_width_load_value (ColWidthState *state)
 	GSList *l;
 	gint value = 0;
 	state->orig_is_default = TRUE;
-	state->orig_some_default = FALSE;
-	state->orig_all_equal = TRUE;
 
 	state->adjusting = TRUE;
 	if (state->set_default_value) {
@@ -131,14 +125,8 @@ dialog_col_width_load_value (ColWidthState *state)
 				ColRowInfo const *ri = sheet_col_get_info (state->sheet, col);
 				if (ri->hard_size)
 					state->orig_is_default = FALSE;
-				else
-					state->orig_some_default = TRUE;
 				if (value == 0)
 					value = ri->size_pixels;
-				else if (value != ri->size_pixels){
-					/* Values differ, so let the user enter the data */
-					state->orig_all_equal = FALSE;
-				}
 			}
 		}
 		gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (state->default_check),

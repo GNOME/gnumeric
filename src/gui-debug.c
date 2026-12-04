@@ -68,6 +68,9 @@
  *
  *   Select A3:A10           Click the first cell, shift-click the last.
  *
+ *   SetState on WIDGET      Set the named toggle button or check menu
+ *   SetState off WIDGET     item on or off, regardless of its state.
+ *
  *   Pages                   Show every tab of the open dialog's notebook
  *                           in turn.
  *   ExpectNoDialog          Check that no dialog is open.
@@ -2162,6 +2165,38 @@ gt_cmd_select (WBCGtk *wbcg, const char **w)
 	}
 }
 
+/* Set a toggle's state; unlike a click this lands on the wanted state
+ * whatever the state was.  */
+static void
+gt_cmd_set_state (WBCGtk *wbcg, const char **w)
+{
+	GtTarget t;
+	gboolean on;
+	guint n = gt_nwords (w);
+
+	if (n < 2)
+		gt_fail ("SetState takes on or off and a widget");
+
+	if (g_ascii_strcasecmp (w[0], "on") == 0)
+		on = TRUE;
+	else if (g_ascii_strcasecmp (w[0], "off") == 0)
+		on = FALSE;
+	else {
+		gt_fail ("SetState takes on or off");
+		return;
+	}
+
+	if (!gt_widget_target (wbcg, w + 1, n - 1, &t))
+		return;
+
+	if (GTK_IS_TOGGLE_BUTTON (t.widget))
+		gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (t.widget), on);
+	else if (GTK_IS_CHECK_MENU_ITEM (t.widget))
+		gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM (t.widget), on);
+	else
+		gt_fail ("Widget \"%s\" is not a toggle", w[1]);
+}
+
 static void
 gt_cmd_press (WBCGtk *wbcg, GPtrArray *toks)
 {
@@ -2809,6 +2844,8 @@ cb_step (G_GNUC_UNUSED gpointer data)
 		gt_cmd_move (wbcg, opts, w);
 	else if (g_ascii_strcasecmp (cmd, "Select") == 0)
 		gt_cmd_select (wbcg, w);
+	else if (g_ascii_strcasecmp (cmd, "SetState") == 0)
+		gt_cmd_set_state (wbcg, w);
 	else if (is_keys)
 		gt_cmd_press (wbcg, toks);
 	else if (g_ascii_strcasecmp (cmd, "Pages") == 0)

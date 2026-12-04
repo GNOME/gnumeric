@@ -186,6 +186,28 @@
 	covers the same keyboard copy/paste with relative references, style
 	carrying, and the format actions.
 	* test/Makefile.am (GUI_TEST_FILES): Remove it.
+	* src/dialogs/dialog-col-width.c
+	(dialog_col_width_button_sensitivity, dialog_col_width_load_value):
+	Always make OK and Apply sensitive when setting the width of a
+	selection; the default tracking was unreliable.
+	* src/dialogs/dialog-row-height.c
+	(dialog_row_height_button_sensitivity, dialog_row_height_load_value):
+	Ditto.
+	* test/gui/colrow-ops.script: Check that OK is sensitive before
+	anything is changed in the column width and row height dialogs.
+	* test/gui/basic-editing.script, test/gui/sheets.script: Put the
+	whole sheet back at the default row height or column width so that
+	the saved files do not depend on the metrics.
+	* src/gui-debug.c (gt_cmd_set_state): Add "SetState on|off WIDGET"
+	to set a toggle button or check menu item to a given state.
+	* test/gui/basic-editing.script, test/gui/sheets.script: Use it to
+	force the "Use Default" toggles.
+	* test/t4000-gui-scripts.pl: Check the bad SetState state error.
+	* test/gui/harness.script: New test of the script language's failure
+	paths, written with ExpectFail so that they do not end the run.
+	* test/Makefile.am (GUI_TEST_FILES): Add it.
+	* test/t4000-gui-scripts.pl: Keep only the checks that must end the
+	run; the rest moved to harness.script.
 	* test/t4000-gui-scripts.pl: Drop the moved failure checks; check
 	instead that Verify without a failure, Verify without a Start, and
 	an unstopped region all fail.

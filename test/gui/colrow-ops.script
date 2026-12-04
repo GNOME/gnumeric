@@ -463,6 +463,13 @@ Expect A9 marker
 Action Undo
 Expect A9 ""
 
+# The size dialogs' OK is sensitive even when nothing is changed.
+Click D5
+Action ColumnSize
+Click Widget ok_button
+Action RowSize
+Click Widget ok_button
+
 Save out.gnumeric
 
 # --- Not covered ---
