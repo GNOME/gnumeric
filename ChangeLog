@@ -208,6 +208,9 @@
 	* test/Makefile.am (GUI_TEST_FILES): Add it.
 	* test/t4000-gui-scripts.pl: Keep only the checks that must end the
 	run; the rest moved to harness.script.
+	* src/sheet.c (sheet_dup_colrows): Copy the default column size and
+	row height in points rather than pixels, so that duplicating a sheet
+	does not round its default size through the display metrics.
 	* test/t4000-gui-scripts.pl: Drop the moved failure checks; check
 	instead that Verify without a failure, Verify without a Start, and
 	an unstopped region all fail.

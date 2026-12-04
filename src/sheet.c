@@ -6606,10 +6606,10 @@ sheet_dup_colrows (Sheet const *src, Sheet *dst)
 	sheet_colrow_foreach (src, FALSE, 0, max_row - 1,
 			      &sheet_clone_colrow_info_item, &closure);
 
-	sheet_col_set_default_size_pixels (dst,
-		sheet_col_get_default_size_pixels (src));
-	sheet_row_set_default_size_pixels (dst,
-		sheet_row_get_default_size_pixels (src));
+	sheet_col_set_default_size_pts (dst,
+		sheet_col_get_default_size_pts (src));
+	sheet_row_set_default_size_pts (dst,
+		sheet_row_get_default_size_pts (src));
 
 	dst->cols.max_outline_level = src->cols.max_outline_level;
 	dst->rows.max_outline_level = src->rows.max_outline_level;
