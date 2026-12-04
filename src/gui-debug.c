@@ -29,10 +29,12 @@
  *   corner            the select-all button where the headers meet
  *   tab "Sheet2"      the tab of a sheet.  "tab 2" is the second tab,
  *                     unless there is a sheet named 2.
+ *   widget NAME       a named widget in the dialog that is open, e.g.
+ *                     widget "ok_button".  NAME is the GtkBuilder id.
  *
- * The pixel position of a target is computed from the sheet geometry.  The
- * script never mentions pixels.  A target that is scrolled out of view is
- * scrolled into view first.
+ * The pixel position of a sheet target is computed from the sheet geometry.
+ * The script never mentions pixels.  A sheet target that is scrolled out of
+ * view is scrolled into view first.
  *
  * COMMANDS
  *
@@ -461,7 +463,7 @@ gt_join (const char **w, guint from, const char *sep)
 /* ------------------------------------------------------------------------- */
 /* Targets */
 
-typedef enum { GT_CELL, GT_HEADER, GT_CORNER, GT_TAB } GtKind;
+typedef enum { GT_CELL, GT_HEADER, GT_CORNER, GT_TAB, GT_WIDGET } GtKind;
 
 typedef struct {
 	GtKind kind;
@@ -680,6 +682,89 @@ gt_corner_target (WBCGtk *wbcg, GtTarget *t)
 	}
 }
 
+/* Collect the widgets in W whose GtkBuilder id is NAME.  */
+static void
+gt_collect_named_widget (GtkWidget *w, const char *name, GPtrArray *matches)
+{
+	GList *children, *l;
+
+	if (GTK_IS_BUILDABLE (w) &&
+	    g_strcmp0 (gtk_buildable_get_name (GTK_BUILDABLE (w)), name) == 0)
+		g_ptr_array_add (matches, w);
+
+	if (!GTK_IS_CONTAINER (w))
+		return;
+	children = gtk_container_get_children (GTK_CONTAINER (w));
+	for (l = children; l != NULL; l = l->next)
+		gt_collect_named_widget (l->data, name, matches);
+	g_list_free (children);
+}
+
+/* The named widget of the dialog attached to the workbook.  */
+static GtkWidget *
+gt_dialog_widget (WBCGtk *wbcg, const char *name)
+{
+	GtkWidget *guru;
+	GPtrArray *matches;
+	GtkWidget *widget;
+
+	guru = wbcg != NULL ? wbcg_get_guru (wbcg) : NULL;
+	if (guru == NULL)
+		gt_fail ("No dialog is open");
+
+	matches = g_ptr_array_new ();
+	gt_collect_named_widget (guru, name, matches);
+	if (matches->len == 0) {
+		g_ptr_array_free (matches, TRUE);
+		gt_fail ("No widget named \"%s\" in the dialog", name);
+	}
+	if (matches->len > 1) {
+		g_ptr_array_free (matches, TRUE);
+		gt_fail ("Widget name \"%s\" is ambiguous", name);
+	}
+	widget = g_ptr_array_index (matches, 0);
+	g_ptr_array_free (matches, TRUE);
+	return widget;
+}
+
+static void
+gt_widget_target (WBCGtk *wbcg, const char *name, GtTarget *t)
+{
+	GtkWidget *widget = gt_dialog_widget (wbcg, name);
+	GtkWidget *window_widget = NULL;
+	GtkAllocation a;
+	GdkWindow *win;
+	int x, y;
+
+	if (!gtk_widget_get_mapped (widget))
+		gt_fail ("Dialog widget \"%s\" is not visible", name);
+	if (!gtk_widget_is_sensitive (widget))
+		gt_fail ("Dialog widget \"%s\" is not sensitive", name);
+
+	gtk_widget_get_allocation (widget, &a);
+	win = gtk_widget_get_window (widget);
+	if (win == NULL)
+		gt_fail ("Dialog widget \"%s\" has no window", name);
+
+	/* The coordinates must be in the coordinate system of the widget
+	 * that owns WIN, which need not be WIDGET itself.  */
+	gdk_window_get_user_data (win, (gpointer *)&window_widget);
+	if (window_widget == NULL)
+		window_widget = gtk_widget_get_toplevel (widget);
+
+	if (!gtk_widget_translate_coordinates (widget, window_widget,
+					       a.width / 2, a.height / 2,
+					       &x, &y))
+		gt_fail ("Cannot locate dialog widget \"%s\"", name);
+
+	t->kind = GT_WIDGET;
+	t->widget = widget;
+	t->window = win;
+	t->via_main = FALSE;
+	t->x = x;
+	t->y = y;
+}
+
 /* Turn the arguments W (from index 0) into a target. */
 static void
 gt_resolve (WBCGtk *wbcg, const char **w, GtTarget *t)
@@ -714,6 +799,8 @@ gt_resolve (WBCGtk *wbcg, const char **w, GtTarget *t)
 		gt_corner_target (wbcg, t);
 	} else if (n == 2 && g_ascii_strcasecmp (w[0], "tab") == 0) {
 		gt_tab_target (wbcg, w[1], t);
+	} else if (n == 2 && g_ascii_strcasecmp (w[0], "widget") == 0) {
+		gt_widget_target (wbcg, w[1], t);
 	} else {
 		char *s = gt_join (w, 0, " ");
 		gt_fail ("Cannot make sense of target \"%s\"", s);
@@ -1625,8 +1712,10 @@ gnm_gui_debug_start (void)
 
 	gt.lines = g_ptr_array_new_with_free_func (g_free);
 	lines = g_strsplit (contents, "\n", -1);
-	for (i = 0; lines[i]; i++)
-		g_ptr_array_add (gt.lines, g_strdup (lines[i]));
+	for (i = 0; lines[i]; i++) {
+		g_ptr_array_add (gt.lines, lines[i]);
+		lines[i] = NULL;
+	}
 	g_strfreev (lines);
 	g_free (contents);
 

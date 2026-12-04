@@ -239,6 +239,23 @@ Expect B8 "$123,456,789.00"
 Action Undo
 ExpectOverflow B8
 
+# The ColumnSize dialog.  Auto-fit first so that the width is not the
+# default; then unchecking "Use Default" makes OK sensitive and applies
+# the fitted width as a hard size.  That is an undo step of its own, so
+# the first undo returns to the auto-fit width and the second removes
+# the auto-fit.
+Click A5
+Click B8
+Action ColumnAutoSize
+Action ColumnSize
+Click Widget "default_check"
+Click Widget "ok_button"
+Expect B8 "$123,456,789.00"
+Action Undo
+Expect B8 "$123,456,789.00"
+Action Undo
+ExpectOverflow B8
+
 # Put a reference in A11 before entering the two-line text in A10.  A10
 # is auto-sized as the text is entered, but A11 is not, giving
 # RowAutoSize something to actually resize.  Undo the auto-fit and then
@@ -387,8 +404,8 @@ Save out.gnumeric
 
 # --- Not covered ---
 # TODO: InsertCells/EditDeleteCells ("Insert/Delete Cells...") open a
-# dialog to pick the shift direction; the script language cannot drive
-# dialogs.
+# dialog to pick the shift direction; the scripts do not exercise that
+# dialog yet.
 # TODO: undo/redo of these operations.
 # TODO: multiple, non-contiguous selections.  gnumeric currently uses
 # only the first selected range (see the TODO in cb_insert_rows), so

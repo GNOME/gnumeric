@@ -86,7 +86,6 @@ dialog_col_width_button_sensitivity (ColWidthState *state)
 		changed_info = (((!state->orig_all_equal || (state->orig_value != value)
 				  || state->orig_some_default) && !use_default)
 				|| (use_default && !state->orig_is_default));
-
 	}
 	gtk_widget_set_sensitive (state->ok_button, changed_info);
 	gtk_widget_set_sensitive (state->apply_button, changed_info);
