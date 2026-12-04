@@ -1202,9 +1202,14 @@ gt_collect_named_widget (GtkWidget *w, const char *name, GPtrArray *matches)
 {
 	GList *children, *l;
 
-	if (gt_widget_name_matches (w, name) ||
-	    g_strcmp0 (gtk_widget_get_tooltip_text (w), name) == 0)
-		g_ptr_array_add (matches, w);
+	{
+		char *tip = gtk_widget_get_tooltip_text (w);
+		gboolean named = gt_widget_name_matches (w, name) ||
+			g_strcmp0 (tip, name) == 0;
+		g_free (tip);
+		if (named)
+			g_ptr_array_add (matches, w);
+	}
 
 	if (!GTK_IS_CONTAINER (w))
 		return;
@@ -1557,7 +1562,9 @@ gt_resolve (WBCGtk *wbcg, const char **w, GtTarget *t)
 		return gt_treecell_target (wbcg, w[1], w[2], w[3], t);
 	} else {
 		char *s = gt_join (w, 0, " ");
-		return gt_fail ("Cannot make sense of target \"%s\"", s);
+		gt_fail ("Cannot make sense of target \"%s\"", s);
+		g_free (s);
+		return FALSE;
 	}
 	return TRUE;
 }
@@ -2007,7 +2014,7 @@ gt_menu_find_item (GtkWidget *shell, const char *needle)
 
 	if (nmatch == 0) {
 		gt_fail ("No menu item matching \"%s\"", needle);
-		return NULL;
+		goto fail;
 	}
 	if (exact != NULL) {
 		/* An exact match beats an ambiguous substring.  */
@@ -2015,12 +2022,13 @@ gt_menu_find_item (GtkWidget *shell, const char *needle)
 	} else if (nmatch > 1) {
 		gt_fail ("Menu item \"%s\" is ambiguous: \"%s\"",
 			 needle, candidates);
-		return NULL;
+		goto fail;
 	}
 	if (!gtk_widget_is_sensitive (GTK_WIDGET (match))) {
 		char *text = gt_menu_item_text (match);
 		gt_fail ("Menu item \"%s\" is not sensitive", text);
-		return NULL;
+		g_free (text);
+		goto fail;
 	}
 
 	{
@@ -2033,6 +2041,11 @@ gt_menu_find_item (GtkWidget *shell, const char *needle)
 	g_free (candidates);
 	g_free (folded);
 	return match;
+
+ fail:
+	g_free (candidates);
+	g_free (folded);
+	return NULL;
 }
 
 static void
@@ -2068,6 +2081,7 @@ gt_cmd_menu_select (WBCGtk *wbcg, const char **w)
 		}
 		if (text->len == 0) {
 			gt_fail ("Empty menu path element");
+			g_string_free (text, TRUE);
 			return;
 		}
 
@@ -2082,6 +2096,7 @@ gt_cmd_menu_select (WBCGtk *wbcg, const char **w)
 			if (gtk_menu_item_get_submenu (item) != NULL) {
 				gt_fail ("Menu item \"%s\" opens a submenu",
 					 text->str);
+				g_string_free (text, TRUE);
 				return;
 			}
 			gtk_menu_item_activate (item);
@@ -2091,12 +2106,14 @@ gt_cmd_menu_select (WBCGtk *wbcg, const char **w)
 		i++;	/* Skip the arrow.  */
 		if (i >= n) {
 			gt_fail ("Menu path ends with ->");
+			g_string_free (text, TRUE);
 			return;
 		}
 
 		submenu = gtk_menu_item_get_submenu (item);
 		if (submenu == NULL) {
 			gt_fail ("Menu item \"%s\" has no submenu", text->str);
+			g_string_free (text, TRUE);
 			return;
 		}
 		shell = submenu;
@@ -2515,6 +2532,8 @@ gt_cmd_expect (WBCGtk *wbcg, const char **w, gboolean entry)
 
 	if (strcmp (actual, expected) != 0) {
 		gt_fail ("%s: expected \"%s\", got \"%s\"", w[0], expected, actual);
+		g_free (actual);
+		g_free (expected);
 		return;
 	}
 
@@ -2569,6 +2588,7 @@ gt_cmd_expect_comment (WBCGtk *wbcg, const char **w)
 	if (strcmp (actual, expected) != 0) {
 		gt_fail ("%s: expected comment \"%s\", got \"%s\"",
 			 name, expected, actual);
+		g_free (expected);
 		return;
 	}
 
@@ -2632,11 +2652,14 @@ gt_cmd_expect_selection (WBCGtk *wbcg, const char **w)
 
 	if (!scg) {
 		gt_fail ("No sheet");
+		g_free (expected);
 		return;
 	}
 	actual = selection_to_string (scg_view (scg), FALSE);
 	if (strcmp (actual, expected) != 0) {
 		gt_fail ("Selection: expected \"%s\", got \"%s\"", expected, actual);
+		g_free (actual);
+		g_free (expected);
 		return;
 	}
 	g_free (actual);
@@ -2651,6 +2674,7 @@ gt_cmd_expect_sheet (WBCGtk *wbcg, const char **w)
 
 	if (strcmp (actual, expected) != 0) {
 		gt_fail ("Sheet: expected \"%s\", got \"%s\"", expected, actual);
+		g_free (expected);
 		return;
 	}
 	g_free (expected);

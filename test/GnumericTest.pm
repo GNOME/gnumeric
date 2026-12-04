@@ -831,6 +831,11 @@ sub test_valgrind {
     }
 
     {
+	my $suppfile = &make_absolute ("$topsrc/test/gui.supp");
+	$cmd = "--suppressions=$suppfile $cmd" if -r $suppfile;
+    }
+
+    {
 	my $suppfile = &make_absolute ($0);
 	$suppfile =~ s/\.pl$/.supp/;
 	$cmd = "--suppressions=$suppfile $cmd" if -r $suppfile;

@@ -214,6 +214,15 @@
 	* test/gui/goto.script: Focus the goto box with the
 	EditGotoCellIndicator action rather than clicking it and pressing
 	Ctrl+A, which depends on where the keyboard focus ends up.
+	* src/gui-debug.c (gt_collect_named_widget, gt_menu_find_item,
+	gt_resolve, gt_cmd_expect, gt_cmd_expect_comment,
+	gt_cmd_expect_selection, gt_cmd_expect_sheet, gt_cmd_menu_select):
+	Free temporaries on the failure paths, now that failures return
+	instead of ending the run.
+	* test/t4000-gui-scripts.pl: Allow 300 seconds per script under
+	valgrind; the print dialog needs the time there.
+	* test/GnumericTest.pm (test_valgrind): Use test/gui.supp as well as
+	test/common.supp, so that the X11 write reports are suppressed.
 	* test/t4000-gui-scripts.pl: Drop the moved failure checks; check
 	instead that Verify without a failure, Verify without a Start, and
 	an unstopped region all fail.

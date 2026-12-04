@@ -45,7 +45,7 @@ foreach my $x ('CONFIG', 'CACHE', 'DATA') {
 $ENV{'GTK_IM_MODULE'} = 'gtk-im-context-simple';
 $ENV{'NO_AT_BRIDGE'} = '1';
 $ENV{'GNM_DEBUG'} = 'gui-test';
-$ENV{'GNM_GUI_TEST_TIMEOUT'} = 60;
+$ENV{'GNM_GUI_TEST_TIMEOUT'} = $valgrind ? 300 : 60;
 
 # -----------------------------------------------------------------------------
 # Valgrind, when requested.  test_valgrind treats a non-zero exit status
