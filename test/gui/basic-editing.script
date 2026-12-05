@@ -73,6 +73,37 @@ Type xyz
 Press [Return]
 Expect A15 xyz
 
+# --- F2 starts editing the current cell; F4 cycles references ---
+# F4 cycles a reference through rel/rel, abs/abs, rel/abs, abs/rel.
+Click A19
+Type =A11 [Return]
+Expect A19 "new text"
+ExpectEntry A19 =A11
+
+Click A19
+Press [F2]
+Press [F4]
+Press [Return]
+ExpectEntry A19 =$A$11
+
+Click A19
+Press [F2]
+Press [F4]
+Press [Return]
+ExpectEntry A19 =A$11
+
+Click A19
+Press [F2]
+Press [F4]
+Press [Return]
+ExpectEntry A19 =$A11
+
+Click A19
+Press [F2]
+Press [F4]
+Press [Return]
+ExpectEntry A19 =A11
+
 # --- Font name, face, and size, on the Font page of the Format Cells
 # dialog ---
 Click A16

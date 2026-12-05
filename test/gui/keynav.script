@@ -1,0 +1,267 @@
+# Keyboard navigation.  Plain arrows move one cell; Ctrl+arrows and an
+# End prefix jump to the edges of runs of non-empty cells; Shift extends
+# the selection.  End followed by Home is the Ctrl+End jump to the extent.
+#
+# Page Up and Page Down are not tested: how far they move is metric
+# dependent, as it follows the size of the visible area.
+#
+# The data gives row 1 one run at A1:C1 and another at E1, row 5 runs at
+# A5 and C5, and column A runs at A1, A3, A5 and A7.  The extent ends at E7.
+
+# --- Data ---
+Click A1
+Type 1 [Return]
+Click B1
+Type 2 [Return]
+Click C1
+Type 3 [Return]
+Click E1
+Type 4 [Return]
+Click A3
+Type 5 [Return]
+Click A5
+Type 6 [Return]
+Click C5
+Type 7 [Return]
+Click A7
+Type 8 [Return]
+Click E7
+Type 9 [Return]
+
+# --- Plain arrows ---
+Click D4
+Press [Right]
+ExpectSelection $E$4
+Press [Down]
+ExpectSelection $E$5
+Press [Left]
+ExpectSelection $D$5
+Press [Up]
+ExpectSelection $D$4
+
+# --- Ctrl+arrows: jump to the edge of a run, then on to the next one ---
+Click A1
+Press [<Control>Right]
+ExpectSelection $C$1
+Press [<Control>Right]
+ExpectSelection $E$1
+Press [<Control>Left]
+ExpectSelection $C$1
+
+Click B5
+Press [<Control>Right]
+ExpectSelection $C$5
+Press [<Control>Left]
+ExpectSelection $A$5
+
+Click A1
+Press [<Control>Down]
+ExpectSelection $A$3
+Press [<Control>Down]
+ExpectSelection $A$5
+Press [<Control>Down]
+ExpectSelection $A$7
+Press [<Control>Up]
+ExpectSelection $A$5
+
+Click C7
+Press [<Control>Up]
+ExpectSelection $C$5
+
+# Ctrl+Home and Ctrl+End go to the corners of the extent.
+Click B5
+Press [<Control>End]
+ExpectSelection $E$7
+Press [<Control>Home]
+ExpectSelection $A$1
+
+# --- An End prefix does the same for one movement ---
+Press [End]
+Press [Right]
+ExpectSelection $C$1
+Press [End]
+Press [Right]
+ExpectSelection $E$1
+Press [Right]
+ExpectSelection $F$1
+
+Click E1
+Press [End]
+Press [Left]
+ExpectSelection $C$1
+
+Click A1
+Press [End]
+Press [Down]
+ExpectSelection $A$3
+Press [End]
+Press [Down]
+ExpectSelection $A$5
+
+Click A7
+Press [End]
+Press [Up]
+ExpectSelection $A$5
+
+# End Home is Ctrl+End.
+Click A1
+Press [End]
+Press [Home]
+ExpectSelection $E$7
+
+# --- Shift+arrows extend the selection from the anchor ---
+Click A1
+Press [<Shift>Right]
+ExpectSelection $A$1:$B$1
+Press [<Shift>Right]
+ExpectSelection $A$1:$C$1
+Press [<Shift>Left]
+ExpectSelection $A$1:$B$1
+Press [<Shift>Left]
+ExpectSelection $A$1
+
+Click B5
+Press [<Shift>Down]
+ExpectSelection $B$5:$B$6
+Press [<Shift>Up]
+ExpectSelection $B$5
+
+Click D4
+Press [<Shift>Up]
+ExpectSelection $D$3:$D$4
+Press [<Shift>Left]
+ExpectSelection $C$3:$D$4
+
+# Ctrl+Shift extends to the edge of a run instead of one cell.
+Click A1
+Press [<Control><Shift>Right]
+ExpectSelection $A$1:$C$1
+Press [<Control><Shift>Right]
+ExpectSelection $A$1:$E$1
+Press [<Control><Shift>Left]
+ExpectSelection $A$1:$C$1
+
+# --- Enter walks down the selected block, then across its columns ---
+Select G3:I5
+ExpectSelection $G$3:$I$5
+Type 1 [Return]
+Type 2 [Return]
+Type 3 [Return]
+Type 4 [Return]
+Type 5 [Return]
+Type 6 [Return]
+Type 7 [Return]
+Type 8 [Return]
+Type 9 [Return]
+Expect G3 1
+Expect G4 2
+Expect G5 3
+Expect H3 4
+Expect H4 5
+Expect H5 6
+Expect I3 7
+Expect I4 8
+Expect I5 9
+ExpectSelection $G$3:$I$5
+
+# Shift+Enter walks the block backwards: up a column, then left.
+Select J3:L5
+ExpectSelection $J$3:$L$5
+Type 1 [<Shift>Return]
+Type 2 [<Shift>Return]
+Type 3 [<Shift>Return]
+Type 4 [<Shift>Return]
+Type 5 [<Shift>Return]
+Type 6 [<Shift>Return]
+Type 7 [<Shift>Return]
+Type 8 [<Shift>Return]
+Type 9 [<Shift>Return]
+Expect J3 1
+Expect L5 2
+Expect L4 3
+Expect L3 4
+Expect K5 5
+Expect K4 6
+Expect K3 7
+Expect J5 8
+Expect J4 9
+ExpectSelection $J$3:$L$5
+
+# Tab walks across the selected block, then down to the next row.
+Select G7:I9
+ExpectSelection $G$7:$I$9
+Type 1 [Tab]
+Type 2 [Tab]
+Type 3 [Tab]
+Type 4 [Tab]
+Type 5 [Tab]
+Type 6 [Tab]
+Type 7 [Tab]
+Type 8 [Tab]
+Type 9 [Tab]
+Expect G7 1
+Expect H7 2
+Expect I7 3
+Expect G8 4
+Expect H8 5
+Expect I8 6
+Expect G9 7
+Expect H9 8
+Expect I9 9
+ExpectSelection $G$7:$I$9
+
+# Shift+Tab walks the block backwards: left across a row, then up.
+Select J7:L9
+ExpectSelection $J$7:$L$9
+Type 1 [<Shift>Tab]
+Type 2 [<Shift>Tab]
+Type 3 [<Shift>Tab]
+Type 4 [<Shift>Tab]
+Type 5 [<Shift>Tab]
+Type 6 [<Shift>Tab]
+Type 7 [<Shift>Tab]
+Type 8 [<Shift>Tab]
+Type 9 [<Shift>Tab]
+Expect J7 1
+Expect L9 2
+Expect K9 3
+Expect J9 4
+Expect L8 5
+Expect K8 6
+Expect J8 7
+Expect L7 8
+Expect K7 9
+ExpectSelection $J$7:$L$9
+
+# --- Keypad arrows go through the same paths as the regular ones ---
+Click A1
+Press [KP_Right]
+ExpectSelection $B$1
+Press [KP_Down]
+ExpectSelection $B$2
+Press [KP_Left]
+ExpectSelection $A$2
+Press [KP_Up]
+ExpectSelection $A$1
+
+# The modifiers work on the keypad too.
+Press [<Control>KP_Right]
+ExpectSelection $C$1
+Press [<Control>KP_Right]
+ExpectSelection $E$1
+Press [<Control>KP_Left]
+ExpectSelection $C$1
+Press [<Shift>KP_Down]
+ExpectSelection $C$1:$C$2
+Press [<Shift>KP_Up]
+ExpectSelection $C$1
+
+# Keypad End and Home carry the same end-mode behavior.
+Press [KP_End]
+Press [KP_Right]
+ExpectSelection $E$1
+Press [KP_End]
+Press [KP_Home]
+ExpectSelection $L$9
+
+Save out.gnumeric
