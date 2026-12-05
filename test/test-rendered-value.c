@@ -643,6 +643,24 @@ test_finish_layout (void)
 	fixture_free (f);
 }
 
+static void
+test_col_fit_extra (void)
+{
+	RvFixture *f = fixture_new ();
+	GnmCell *cell = fixture_cell (f, 0, 0, value_new_string ("hello"));
+	int fit, tight;
+
+	fit = sheet_col_size_fit_pixels (f->sheet, 0, 0, 0, FALSE);
+	tight = gnm_cell_rendered_width (cell) +
+		gnm_cell_rendered_offset (cell) +
+		GNM_COL_MARGIN + GNM_COL_MARGIN + 1;
+
+	// Fitting leaves a little extra room beyond the cell content.
+	g_assert_cmpint (fit, >, tight);
+
+	fixture_free (f);
+}
+
 // -------------------------------------------------------------------------
 // The rendered-value collection
 // -------------------------------------------------------------------------
@@ -734,6 +752,7 @@ register_rendered_value_tests (void)
 	g_test_add_func ("/rendered-value/alignment", test_alignment);
 	g_test_add_func ("/rendered-value/null", test_null);
 	g_test_add_func ("/rendered-value/finish-layout", test_finish_layout);
+	g_test_add_func ("/rendered-value/col-fit-extra", test_col_fit_extra);
 	g_test_add_func ("/rendered-value/collection", test_collection);
 }
 

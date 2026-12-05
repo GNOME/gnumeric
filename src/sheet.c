@@ -2613,9 +2613,28 @@ sheet_get_printarea (Sheet const *sheet,
 
 struct cb_fit {
 	int max;
+	int extra;
 	gboolean ignore_strings;
 	gboolean only_when_needed;
 };
+
+/* Extra room to leave when fitting a column, in pixels.  */
+static int
+fit_extra_pixels (Sheet *sheet, GnmCell const *cell)
+{
+	GnmStyle const *style = gnm_cell_get_effective_style (cell);
+	GnmFont *font = gnm_style_get_font (style, sheet->rendered_values->context);
+	double zoom = sheet->last_zoom_factor_used;
+	int char_width;
+
+	if (zoom <= 0)
+		zoom = 1;
+	char_width = PANGO_PIXELS (font->go.metrics->avg_digit_width * zoom);
+	if (char_width <= 0)
+		char_width = 1;
+
+	return (int)(GNM_COL_AUTOFIT_EXTRA * char_width + 0.5);
+}
 
 /* find the maximum width in a range.  */
 static GnmValue *
@@ -2674,8 +2693,10 @@ cb_max_cell_width (GnmCellIter const *iter, struct cb_fit *data)
 	cell_finish_layout (cell, NULL, iter->ci->size_pixels, TRUE);
 
 	width = gnm_cell_rendered_width (cell) + gnm_cell_rendered_offset (cell);
-	if (width > data->max)
+	if (width > data->max) {
 		data->max = width;
+		data->extra = fit_extra_pixels (cell->base.sheet, cell);
+	}
 
 	return NULL;
 }
@@ -2691,10 +2712,11 @@ cb_max_cell_width (GnmCellIter const *iter, struct cb_fit *data)
  * widening when they would otherwise cause "####" to be displayed.
  *
  * This routine computes the ideal size for the column to make the contents all
- * cells in the column visible.
+ * cells in the column visible.  A little extra room -- see
+ * #GNM_COL_AUTOFIT_EXTRA -- is left so that the result does not look cramped.
  *
- * Returns: Maximum size in pixels INCLUDING margins and grid lines
- *          or 0 if there are no cells.
+ * Returns: Maximum size in pixels INCLUDING margins, grid lines, and extra
+ *          room, or 0 if there are no cells.
  **/
 int
 sheet_col_size_fit_pixels (Sheet *sheet, int col, int srow, int erow,
@@ -2706,6 +2728,7 @@ sheet_col_size_fit_pixels (Sheet *sheet, int col, int srow, int erow,
 		return 0;
 
 	data.max = -1;
+	data.extra = 0;
 	data.ignore_strings = ignore_strings;
 	data.only_when_needed = ignore_strings; // Close enough
 	sheet_foreach_cell_in_region (sheet,
@@ -2720,7 +2743,7 @@ sheet_col_size_fit_pixels (Sheet *sheet, int col, int srow, int erow,
 		return 0;
 
 	/* GnmCell width does not include margins or far grid line*/
-	return data.max + GNM_COL_MARGIN + GNM_COL_MARGIN + 1;
+	return data.max + GNM_COL_MARGIN + GNM_COL_MARGIN + 1 + data.extra;
 }
 
 /* find the maximum height in a range. */
@@ -2793,6 +2816,7 @@ sheet_row_size_fit_pixels (Sheet *sheet, int row, int scol, int ecol,
 		return 0;
 
 	data.max = -1;
+	data.extra = 0;
 	data.ignore_strings = ignore_strings;
 	data.only_when_needed = FALSE;  // Not currently used
 	sheet_foreach_cell_in_region (sheet,

@@ -30,6 +30,9 @@ GType col_row_info_get_type (void);
 #define	GNM_COL_MARGIN	2
 #define	GNM_ROW_MARGIN	0
 
+/* Extra room left when autofitting a column, in character widths. */
+#define	GNM_COL_AUTOFIT_EXTRA	0.5
+
 /* The size, mask, and shift must be kept in sync */
 #define COLROW_SEGMENT_SIZE	0x80
 #define COLROW_SUB_INDEX(i)	((i) & 0x7f)
