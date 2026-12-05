@@ -1,0 +1,49 @@
+# The Format->Conditional Formatting dialog: set a number-format overlay
+# that applies only to values matching a condition, then check that it
+# changes the matching cells and leaves the others alone.
+
+# --- Data ---
+Click A1
+Type 12.345 [Return]
+Click A2
+Type 3.456 [Return]
+Select A1:A2
+
+# --- Add a condition: cell value > 10, shown with two decimals ---
+Action FormatCellsCond
+ExpectDialog yes
+
+# The overlay contains only a number format.
+SetState off check-background
+SetState on check-number
+Click Widget edit-style-button
+Click page Number
+Click treecell format_menu 2 ""
+Click Widget format_number_decimals
+Press [<Control>a]
+Type 2
+Click Widget okbutton
+
+# Pick "Cell value is > x." and give it the value 10.
+SetState "Cell value is > x." condition-combo
+Click Widget condition-expr-x
+Type 10
+# Leave the entry so that the dialog parses it and enables Add.
+Click Widget conditions_treeview
+Click Widget add-button
+Click Widget closebutton
+ExpectDialog no
+
+# 12.345 matches the condition; 3.456 does not.
+Expect A1 12.35
+Expect A2 3.456
+
+# The condition follows the values.  A1 is still the active cell, so type
+# into it directly; clicking it again this soon would be taken as a
+# double-click, which starts editing.
+Type 5.432 [Return]
+Expect A1 5.432
+Type 20.789 [Return]
+Expect A2 20.79
+
+Save out.gnumeric

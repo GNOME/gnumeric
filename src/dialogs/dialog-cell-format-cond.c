@@ -1168,6 +1168,8 @@ c_fmt_dialog_init_editor_page (CFormatState *state)
 	state->editor.combo = go_gtk_builder_get_widget (state->gui, "condition-combo");
 	grid = GTK_GRID (go_gtk_builder_get_widget (state->gui, "condition-grid"));
 	state->editor.expr_x = GTK_WIDGET (gnm_expr_entry_new (state->wbcg, TRUE));
+	gtk_widget_set_name (GTK_WIDGET (gnm_expr_entry_get_entry (GNM_EXPR_ENTRY (state->editor.expr_x))),
+			     "condition-expr-x");
 	gtk_grid_attach (grid, state->editor.expr_x, 1, 2, 2, 1);
 	gtk_widget_set_hexpand (state->editor.expr_x, TRUE);
 	gtk_widget_show (state->editor.expr_x);
@@ -1177,6 +1179,8 @@ c_fmt_dialog_init_editor_page (CFormatState *state)
 				  GNM_EE_MASK);
 
 	state->editor.expr_y = GTK_WIDGET (gnm_expr_entry_new (state->wbcg, TRUE));
+	gtk_widget_set_name (GTK_WIDGET (gnm_expr_entry_get_entry (GNM_EXPR_ENTRY (state->editor.expr_y))),
+			     "condition-expr-y");
 	gtk_grid_attach (grid, state->editor.expr_y, 1, 3, 2, 1);
 	gtk_widget_set_hexpand (state->editor.expr_y, TRUE);
 	gtk_widget_show (state->editor.expr_y);

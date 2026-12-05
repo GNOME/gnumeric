@@ -8,6 +8,7 @@
 
 # --- Tools ---
 Action ToolsAutoCorrect
+ExpectDialog yes
 Pages
 Click Widget close_button
 
@@ -19,7 +20,7 @@ Click Widget button2
 Action ToolsGoalSeek
 Click Widget at_least-entry
 Press [Escape]
-ExpectNoDialog
+ExpectDialog no
 
 Action ToolsScenarios
 Pages

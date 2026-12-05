@@ -32,8 +32,8 @@ Action no-such-action
 ExpectFail Verify
 ExpectFail Stop
 
-ExpectFail Start SetState takes on or off
-SetState sideways no-such-widget
+ExpectFail Start SetState takes a value and a widget
+SetState sideways
 ExpectFail Verify
 ExpectFail Stop
 

@@ -632,13 +632,18 @@ static gboolean
 scenarios_sheet_alive (ScenariosState *state)
 {
 	GPtrArray *sheets = workbook_sheets (state->base.wb);
+	gboolean alive = FALSE;
 	guint i;
 
-	for (i = 0; i < sheets->len; i++)
-		if (g_ptr_array_index (sheets, i) == state->base.sheet)
-			return TRUE;
+	for (i = 0; i < sheets->len; i++) {
+		if (g_ptr_array_index (sheets, i) == state->base.sheet) {
+			alive = TRUE;
+			break;
+		}
+	}
 
-	return FALSE;
+	g_ptr_array_unref (sheets);
+	return alive;
 }
 
 /**

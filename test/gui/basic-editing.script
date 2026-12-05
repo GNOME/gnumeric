@@ -104,6 +104,53 @@ Press [F4]
 Press [Return]
 ExpectEntry A19 =A11
 
+# --- Insert -> Special entries ---
+# These start editing with the current date and/or time, so commit them
+# with Enter and then undo.  The saved file must not depend on the date.
+# Return commits the insertion and moves down one cell, so the next entry
+# can be inserted without clicking (which would start editing the cell).
+Click A21
+MenuSelect "Insert" -> "Special" -> "Current Date"
+Press [Return]
+
+# The inserted date must compare equal to TODAY().
+Click B21
+Type =TODAY()=A21 [Return]
+Expect B21 TRUE
+Press [<Control>z]
+
+Press [<Control>z]
+ExpectEntry A21 ""
+ExpectEntry B21 ""
+
+Click A22
+MenuSelect "Insert" -> "Special" -> "Current Time"
+Press [Return]
+
+# The inserted time must be close to the current time of day.
+Click B22
+Type =ABS(NOW()-FLOOR(NOW())-A22)<0.01 [Return]
+Expect B22 TRUE
+Press [<Control>z]
+
+Press [<Control>z]
+ExpectEntry A22 ""
+ExpectEntry B22 ""
+
+Click A23
+MenuSelect "Insert" -> "Special" -> "Current Date and Time"
+Press [Return]
+
+# The inserted date and time must be close to NOW().
+Click B23
+Type =ABS(NOW()-A23)<0.01 [Return]
+Expect B23 TRUE
+Press [<Control>z]
+
+Press [<Control>z]
+ExpectEntry A23 ""
+ExpectEntry B23 ""
+
 # --- Font name, face, and size, on the Font page of the Format Cells
 # dialog ---
 Click A16

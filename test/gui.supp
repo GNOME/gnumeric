@@ -241,9 +241,29 @@
 }
 
 {
+    librsvg_general
+    Memcheck:Leak
+    ...
+    fun:rsvg_handle_new
+}
+
+{
    glib_init_ctor
    Memcheck:Leak
    fun:malloc
    ...
    fun:glib_init_ctor
+}
+
+{
+   glim_something
+   Memcheck:Cond
+   fun:_ZN4glib10param_spec22ParamSpecStringBuilder5build17hb188e2705050fbc5E
+}
+
+{
+   gtk_css
+   Memcheck:Leak
+   ...
+   fun:gtk_css_node_declaration_add_class
 }

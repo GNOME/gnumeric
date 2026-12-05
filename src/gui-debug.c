@@ -68,12 +68,16 @@
  *
  *   Select A3:A10           Click the first cell, shift-click the last.
  *
- *   SetState on WIDGET      Set the named toggle button or check menu
- *   SetState off WIDGET     item on or off, regardless of its state.
+ *   SetState VALUE WIDGET   Set the named toggle button or check menu
+ *                           item on or off, or choose the combo box item
+ *                           whose label matches VALUE.  VALUE is on or off
+ *                           for a toggle; quote it when it contains spaces
+ *                           for a combo box.
  *
- *   Pages                   Show every tab of the open dialog's notebook
- *                           in turn.
- *   ExpectNoDialog          Check that no dialog is open.
+ *   Pages                   Select every page of the open dialog's
+ *                           notebook in turn, checking that each is shown.
+ *   ExpectDialog yes|no     Check that a dialog is open, or that no dialog
+ *                           is open.
  *   CancelDialog            Cancel the open dialog by sending it a delete
  *                           event, the way its window close button would.
  *
@@ -212,7 +216,7 @@ static GuiTest gt;
 /* ------------------------------------------------------------------------- */
 
 static void gt_schedule (guint delay_ms);
-static void wait_for_redraw (GtkWidget *widget);
+static gboolean wait_for_redraw (GtkWidget *widget);
 
 static gboolean
 gt_fail (const char *fmt, ...) G_GNUC_PRINTF (1, 2);
@@ -2182,36 +2186,163 @@ gt_cmd_select (WBCGtk *wbcg, const char **w)
 	}
 }
 
-/* Set a toggle's state; unlike a click this lands on the wanted state
- * whatever the state was.  */
+/* The model column that a combo box displays as text, or -1.  */
+static gint
+gt_combo_text_column (GtkComboBox *combo)
+{
+	GtkCellArea *area = gtk_cell_layout_get_area (GTK_CELL_LAYOUT (combo));
+	GList *cells, *l;
+	gint column = -1;
+
+	if (area == NULL)
+		return -1;
+	cells = gtk_cell_layout_get_cells (GTK_CELL_LAYOUT (combo));
+	for (l = cells; l != NULL; l = l->next) {
+		if (GTK_IS_CELL_RENDERER_TEXT (l->data)) {
+			gint c = gtk_cell_area_attribute_get_column
+				(area, GTK_CELL_RENDERER (l->data), "text");
+			if (c >= 0) {
+				column = c;
+				break;
+			}
+		}
+	}
+	g_list_free (cells);
+	return column;
+}
+
+/* Choose the combo box item whose display text matches NEEDLE, the same
+ * way MenuSelect matches menu items.  */
+static gboolean
+gt_combo_select (GtkComboBox *combo, const char *needle)
+{
+	GtkTreeModel *model = gtk_combo_box_get_model (combo);
+	GtkTreeIter iter, match, exact;
+	gboolean have_match = FALSE, have_exact = FALSE;
+	char *folded, *candidates = NULL;
+	gint column, nmatch = 0;
+
+	if (model == NULL) {
+		gt_fail ("The combo box has no model");
+		return FALSE;
+	}
+	column = gt_combo_text_column (combo);
+	if (column < 0)
+		column = 0;
+
+	folded = g_utf8_casefold (needle, -1);
+	if (gtk_tree_model_get_iter_first (model, &iter)) {
+		do {
+			GValue value = G_VALUE_INIT;
+			char *text = NULL, *folded_text;
+
+			gtk_tree_model_get_value (model, &iter, column, &value);
+			if (G_VALUE_HOLDS_STRING (&value))
+				text = g_value_dup_string (&value);
+			g_value_unset (&value);
+			if (text == NULL)
+				continue;
+
+			folded_text = g_utf8_casefold (text, -1);
+			if (strstr (folded_text, folded) != NULL) {
+				if (!have_match) {
+					match = iter;
+					have_match = TRUE;
+				}
+				if (!have_exact &&
+				    strcmp (folded_text, folded) == 0) {
+					exact = iter;
+					have_exact = TRUE;
+				}
+				if (candidates == NULL)
+					candidates = g_strdup (text);
+				else {
+					char *tmp = g_strconcat (candidates,
+								 "\", \"",
+								 text, NULL);
+					g_free (candidates);
+					candidates = tmp;
+				}
+				nmatch++;
+			}
+			g_free (folded_text);
+			g_free (text);
+		} while (gtk_tree_model_iter_next (model, &iter));
+	}
+
+	if (nmatch == 0) {
+		gt_fail ("No combo item matching \"%s\"", needle);
+		g_free (candidates);
+		g_free (folded);
+		return FALSE;
+	}
+	if (have_exact)
+		match = exact;
+	else if (nmatch > 1) {
+		gt_fail ("Combo item \"%s\" is ambiguous: \"%s\"",
+			 needle, candidates);
+		g_free (candidates);
+		g_free (folded);
+		return FALSE;
+	}
+	g_free (candidates);
+	g_free (folded);
+
+	gtk_combo_box_set_active_iter (combo, &match);
+	{
+		GValue value = G_VALUE_INIT;
+		char *text = NULL;
+
+		gtk_tree_model_get_value (model, &match, column, &value);
+		if (G_VALUE_HOLDS_STRING (&value))
+			text = g_value_dup_string (&value);
+		g_value_unset (&value);
+		g_printerr ("gui-test:   (combo item \"%s\")\n",
+			    text != NULL ? text : "");
+		g_free (text);
+	}
+	return TRUE;
+}
+
+/* Set a toggle's state, or a combo box's selected item; unlike a click
+ * this lands on the wanted state whatever the state was.  The value comes
+ * first: on or off for a toggle, the item's label for a combo box.  */
 static void
 gt_cmd_set_state (WBCGtk *wbcg, const char **w)
 {
 	GtTarget t;
-	gboolean on;
 	guint n = gt_nwords (w);
+	const char *value;
 
-	if (n < 2)
-		gt_fail ("SetState takes on or off and a widget");
-
-	if (g_ascii_strcasecmp (w[0], "on") == 0)
-		on = TRUE;
-	else if (g_ascii_strcasecmp (w[0], "off") == 0)
-		on = FALSE;
-	else {
-		gt_fail ("SetState takes on or off");
+	if (n < 2) {
+		gt_fail ("SetState takes a value and a widget");
 		return;
 	}
+	value = w[0];
 
 	if (!gt_widget_target (wbcg, w + 1, n - 1, &t))
 		return;
 
-	if (GTK_IS_TOGGLE_BUTTON (t.widget))
-		gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (t.widget), on);
-	else if (GTK_IS_CHECK_MENU_ITEM (t.widget))
-		gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM (t.widget), on);
+	if (GTK_IS_TOGGLE_BUTTON (t.widget) || GTK_IS_CHECK_MENU_ITEM (t.widget)) {
+		gboolean on;
+
+		if (g_ascii_strcasecmp (value, "on") == 0)
+			on = TRUE;
+		else if (g_ascii_strcasecmp (value, "off") == 0)
+			on = FALSE;
+		else {
+			gt_fail ("SetState value for a toggle must be on or off");
+			return;
+		}
+
+		if (GTK_IS_TOGGLE_BUTTON (t.widget))
+			gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (t.widget), on);
+		else
+			gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM (t.widget), on);
+	} else if (GTK_IS_COMBO_BOX (t.widget))
+		(void) gt_combo_select (GTK_COMBO_BOX (t.widget), value);
 	else
-		gt_fail ("Widget \"%s\" is not a toggle", w[1]);
+		gt_fail ("Widget \"%s\" is not a toggle or combo box", w[1]);
 }
 
 static void
@@ -2264,7 +2395,9 @@ gt_open_dialog (WBCGtk *wbcg)
 	return NULL;
 }
 
-/* Show every tab of the current dialog's notebook in turn.  */
+/* Show every tab of the current dialog's notebook in turn.  Each tab that
+ * is visible must become the current page and complete a draw, so that a
+ * smoke test cannot silently do nothing.  */
 static void
 gt_cmd_pages (WBCGtk *wbcg, const char **w)
 {
@@ -2291,33 +2424,67 @@ gt_cmd_pages (WBCGtk *wbcg, const char **w)
 	for (i = 0; i < n; i++) {
 		GtkWidget *page = gtk_notebook_get_nth_page (nb, i);
 		GtkWidget *label = gtk_notebook_get_tab_label (nb, page);
-		GtClickOpts o = { 1, 1, 0, FALSE, FALSE };
-		GtTarget t;
 
-		if (label == NULL || !gtk_widget_get_mapped (label))
-			continue;
-		if (!gt_point_target (label, GT_PAGE, &t) ||
-		    !gt_do_click (&t, &o))
-			return;
+		if (gtk_notebook_get_show_tabs (nb)) {
+			GtClickOpts o = { 1, 1, 0, FALSE, FALSE };
+			GtTarget t;
+
+			if (label == NULL || !gtk_widget_get_mapped (label))
+				continue;
+			if (!gt_point_target (label, GT_PAGE, &t))
+				return;
+			/* The notebook, not the label, handles a tab click.  */
+			t.widget = GTK_WIDGET (nb);
+			if (!gt_do_click (&t, &o))
+				return;
+		} else
+			gtk_notebook_set_current_page (nb, i);
 		gt_flush_events ();
+
+		if (gtk_notebook_get_current_page (nb) != i) {
+			gt_fail ("Page %d was not selected", i + 1);
+			return;
+		}
+		if (!gtk_widget_get_mapped (page) ||
+		    !wait_for_redraw (page)) {
+			gt_fail ("Page %d was not drawn", i + 1);
+			return;
+		}
 	}
 }
 
 static void
-gt_cmd_expect_no_dialog (WBCGtk *wbcg, const char **w)
+gt_cmd_expect_dialog (WBCGtk *wbcg, const char **w)
 {
 	GtkWidget *dialog;
+	gboolean expect_open;
 
-	if (gt_nwords (w) != 0) {
-		gt_fail ("ExpectNoDialog takes no arguments");
+	if (gt_nwords (w) != 1) {
+		gt_fail ("ExpectDialog takes yes or no");
 		return;
 	}
-	dialog = gt_open_dialog (wbcg);
-	if (dialog != NULL) {
-		gt_fail ("A dialog is open: \"%s\"",
-			 gtk_window_get_title (GTK_WINDOW (dialog)) != NULL
-			 ? gtk_window_get_title (GTK_WINDOW (dialog)) : "");
+	if (g_ascii_strcasecmp (w[0], "yes") == 0)
+		expect_open = TRUE;
+	else if (g_ascii_strcasecmp (w[0], "no") == 0)
+		expect_open = FALSE;
+	else {
+		gt_fail ("ExpectDialog takes yes or no");
 		return;
+	}
+
+	dialog = gt_open_dialog (wbcg);
+	if (expect_open) {
+		if (dialog == NULL) {
+			gt_fail ("No dialog is open");
+			return;
+		}
+	} else {
+		if (dialog != NULL) {
+			gt_fail ("A dialog is open: \"%s\"",
+				 gtk_window_get_title (GTK_WINDOW (dialog)) != NULL
+				 ? gtk_window_get_title (GTK_WINDOW (dialog)) : "");
+			return;
+		}
 	}
 }
 
@@ -2469,8 +2636,9 @@ cb_after_paint (GdkFrameClock *clock, gpointer data)
  * second.  The widget's draw handler must have started -- otherwise the
  * frame we see may not have included it -- and the frame must be
  * painted.  Cell rendering replaces text that does not fit with hash
- * marks, so a comparison must not happen before the drawing.  */
-static void
+ * marks, so a comparison must not happen before the drawing.  Returns
+ * TRUE if the draw was seen.  */
+static gboolean
 wait_for_redraw (GtkWidget *widget)
 {
 	GdkFrameClock *clock = gtk_widget_get_frame_clock (widget);
@@ -2480,7 +2648,7 @@ wait_for_redraw (GtkWidget *widget)
 
 	if (!clock) {
 		gt_flush_events ();
-		return;
+		return gtk_widget_get_mapped (widget);
 	}
 
 	draw_id = g_signal_connect (widget, "draw",
@@ -2496,6 +2664,7 @@ wait_for_redraw (GtkWidget *widget)
 	}
 	g_signal_handler_disconnect (widget, draw_id);
 	g_signal_handler_disconnect (clock, paint_id);
+	return w.started && w.painted;
 }
 
 static void
@@ -2723,6 +2892,8 @@ static void
 gt_finish (void)
 {
 	GList *l, *wbs;
+	GWeakRef *refs;
+	guint i, n, survivors = 0;
 
 	if (gt.expect_fail)
 		gt_fail_fatal ("ExpectFail was not stopped");
@@ -2739,6 +2910,11 @@ gt_finish (void)
 	 * changes?" question.  The last one to go makes the main loop exit.
 	 */
 	wbs = g_list_copy (gnm_app_workbook_list ());
+	n = g_list_length (wbs);
+	refs = g_new0 (GWeakRef, n);
+	for (l = wbs, i = 0; l; l = l->next, i++)
+		g_weak_ref_init (&refs[i], l->data);
+
 	for (l = wbs; l; l = l->next)
 		go_doc_set_dirty (GO_DOC (l->data), FALSE);
 	for (l = wbs; l; l = l->next) {
@@ -2749,6 +2925,25 @@ gt_finish (void)
 		});
 	}
 	g_list_free (wbs);
+
+	/*
+	 * Make sure the workbooks are really gone.  A stray reference would
+	 * otherwise keep the workbook (and everything it owns) alive at exit.
+	 */
+	for (i = 0; i < n; i++) {
+		GObject *obj = g_weak_ref_get (&refs[i]);
+		if (obj != NULL) {
+			survivors++;
+			g_object_unref (obj);
+		}
+	}
+	for (i = 0; i < n; i++)
+		g_weak_ref_clear (&refs[i]);
+	g_free (refs);
+
+	if (survivors > 0)
+		gt_fail_fatal ("%u workbook%s survived the end of the script",
+			       survivors, survivors == 1 ? "" : "s");
 }
 
 /*
@@ -2874,8 +3069,8 @@ cb_step (G_GNUC_UNUSED gpointer data)
 		gt_cmd_press (wbcg, toks);
 	else if (g_ascii_strcasecmp (cmd, "Pages") == 0)
 		gt_cmd_pages (wbcg, w);
-	else if (g_ascii_strcasecmp (cmd, "ExpectNoDialog") == 0)
-		gt_cmd_expect_no_dialog (wbcg, w);
+	else if (g_ascii_strcasecmp (cmd, "ExpectDialog") == 0)
+		gt_cmd_expect_dialog (wbcg, w);
 	else if (g_ascii_strcasecmp (cmd, "CancelDialog") == 0)
 		gt_cmd_cancel_dialog (wbcg, w);
 	else if (g_ascii_strcasecmp (cmd, "ExpectFail") == 0)

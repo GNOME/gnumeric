@@ -80,4 +80,11 @@ ExpectSheet Sheet1
 Action FilePrintAreaShow
 ExpectSelection $A$1:$B$3
 
+# --- Page setup dialog ---
+# Show every tab and dismiss without changing any settings.
+Action FilePageSetup
+Pages
+Click Widget cancel
+ExpectDialog no
+
 Save out.gnumeric
