@@ -1,0 +1,21 @@
+# Pressing F11 enters fullscreen mode; edit a few cells; pressing F11
+# again leaves it.  The test display has no window manager, so the window
+# state itself is not observable here; this exercises the key path and
+# editing around it.
+
+Click A1
+Press [F11]
+
+Type 42 [Return]
+Expect A1 42
+Type 3.25 [Return]
+Expect A2 3.25
+Type =A1+A2 [Return]
+Expect A3 45.25
+
+Press [F11]
+Click B1
+Type "back to normal" [Return]
+Expect B1 "back to normal"
+
+Save out.gnumeric

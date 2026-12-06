@@ -52,7 +52,7 @@
  * The script never mentions pixels.  A sheet target that is scrolled out of
  * view is scrolled into view first.
  *
- * COMMANDS
+ * COMMANDS THAT INTERACT WITH THE GUI
  *
  *   Click[options] TARGET   Send mouse events to the target.
  *      left right middle    Which button.  Left is the default.
@@ -74,32 +74,27 @@
  *                           for a toggle; quote it when it contains spaces
  *                           for a combo box.
  *
- *   Pages                   Select every page of the open dialog's
- *                           notebook in turn, checking that each is shown.
- *   ExpectDialog yes|no     Check that a dialog is open, or that no dialog
- *                           is open.
- *   CancelDialog            Cancel the open dialog by sending it a delete
- *                           event, the way its window close button would.
- *
- *   ExpectFail Start [TEXT] The commands that follow may fail: a failure
- *                           prints a message and the script goes on with
- *                           the next line.  TEXT, when given, must be part
- *                           of the failure message to satisfy Verify.
- *   ExpectFail Verify       Check that a failure was caught since the
- *                           Start, or the previous Verify, and give up if
- *                           none was.
- *   ExpectFail Stop         Stop expecting failures.
- *
- *   ActionAsync NAME        Like Action, but run the action from an idle,
- *                           so that the commands after it run even when
- *                           the action blocks in a main loop of its own
- *                           (as the modal file dialogs do).
+ *   Press ARG...            Send key events.  "Type" is a synonym.  Plain
+ *                           text and quoted strings are typed character by
+ *                           character.  [spec] is a single key, written the
+ *                           way GTK writes accelerators, so the names are
+ *                           GDK's:
+ *                           [Return] [Escape] [Page_Up] [space]
+ *                           [<Control>c] [<Control><Shift>Tab].
+ *                           An unknown key name is an error, so use
+ *                           [bracketleft] to type a bracket, or quote it.
+ *                           Use "a b" or [space] to type a space.
  *
  *   Action NAME [VALUE]     Invoke a named action.  The toolbar button is
  *                           clicked if there is one, else the action is
  *                           activated.  The combo actions take a value:
  *                           BorderSelector an element id, ColorBack and
  *                           ColorFore a color.
+ *
+ *   ActionAsync NAME        Like Action, but run the action from an idle,
+ *                           so that the commands after it run even when
+ *                           the action blocks in a main loop of its own
+ *                           (as the modal file dialogs do).
  *
  *   MenuSelect PATH         Activate the leaf item given by PATH in the
  *                           currently open menu, or in the menu bar when
@@ -112,16 +107,13 @@
  *                           Submenus are walked without being opened and
  *                           an open menu is closed afterwards.
  *
- *   Press ARG...            Send key events.  "Type" is a synonym.  Plain
- *                           text and quoted strings are typed character by
- *                           character.  [spec] is a single key, written the
- *                           way GTK writes accelerators, so the names are
- *                           GDK's:
- *                           [Return] [Escape] [Page_Up] [space]
- *                           [<Control>c] [<Control><Shift>Tab].
- *                           An unknown key name is an error, so use
- *                           [bracketleft] to type a bracket, or quote it.
- *                           Use "a b" or [space] to type a space.
+ *   CancelDialog            Cancel the open dialog by sending it a delete
+ *                           event, the way its window close button would.
+ *
+ *   Pages                   Select every page of the open dialog's
+ *                           notebook in turn, checking that each is shown.
+ *
+ * COMMANDS THAT VERIFY CURRENT STATE
  *
  *   Expect A2 13            Check the rendered text of a cell.  The cell is
  *                           redrawn first, so this sees what is on screen.
@@ -133,7 +125,19 @@
  *   ExpectOverflow !A2      Check that it does not.
  *   ExpectSelection A1:B3   Check the selection, as the name box shows it.
  *   ExpectSheet Sheet2      Check the name of the current sheet.
- *      The text to compare with is the arguments glued together.
+ *   ExpectDialog yes|no     Check that a dialog is open, or that no dialog
+ *                           is open.
+ *
+ * OTHER COMMANDS
+ *
+ *   ExpectFail Start [TEXT] The commands that follow may fail: a failure
+ *                           prints a message and the script goes on with
+ *                           the next line.  TEXT, when given, must be part
+ *                           of the failure message to satisfy Verify.
+ *   ExpectFail Verify       Check that a failure was caught since the
+ *                           Start, or the previous Verify, and give up if
+ *                           none was.
+ *   ExpectFail Stop         Stop expecting failures.
  *
  *   Save out.gnumeric [saver-id]
  *                           Save without going through a dialog.  The saver
