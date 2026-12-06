@@ -1214,20 +1214,12 @@ cb_sheet_order_destroy (SheetManager *state)
 	g_object_set_data (G_OBJECT (wb), SHEET_ORDER_KEY, NULL);
 	state->gui = NULL;
 
-	g_object_unref (state->image_padlock);
-	state->image_padlock = NULL;
-
-	g_object_unref (state->image_padlock_no);
-	state->image_padlock_no = NULL;
-
-	g_object_unref (state->image_visible);
-	state->image_visible = NULL;
-
-	g_object_unref (state->image_rtl);
-	state->image_rtl = NULL;
-
-	g_object_unref (state->image_ltr);
-	state->image_ltr = NULL;
+	/* The icons can be NULL when the icon theme lacks them.  */
+	g_clear_object (&state->image_padlock);
+	g_clear_object (&state->image_padlock_no);
+	g_clear_object (&state->image_visible);
+	g_clear_object (&state->image_rtl);
+	g_clear_object (&state->image_ltr);
 
 	g_free (state);
 }
@@ -1511,7 +1503,7 @@ dialog_sheet_order (WBCGtk *wbcg)
 		wb_control_view (GNM_WBC (wbcg)));
 	icon = go_gtk_widget_render_icon_pixbuf (widget, "gnumeric-bucket", GTK_ICON_SIZE_LARGE_TOOLBAR);
 	state->ccombo_back = go_combo_color_new (icon, _("Default"), 0, cg);
-	g_object_unref (icon);
+	g_clear_object (&icon);
 	g_object_unref (cg);
 	go_combo_color_set_instant_apply (
 		GO_COMBO_COLOR (state->ccombo_back), TRUE);
@@ -1523,7 +1515,7 @@ dialog_sheet_order (WBCGtk *wbcg)
 		wb_control_view (GNM_WBC (wbcg)));
 	icon = go_gtk_widget_render_icon_pixbuf (widget, "font", GTK_ICON_SIZE_LARGE_TOOLBAR);
 	state->ccombo_fore = go_combo_color_new (icon, _("Default"), 0, cg);
-	g_object_unref (icon);
+	g_clear_object (&icon);
 	g_object_unref (cg);
 	go_combo_color_set_instant_apply (
 		GO_COMBO_COLOR (state->ccombo_fore), TRUE);
