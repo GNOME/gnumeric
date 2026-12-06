@@ -28,8 +28,11 @@ Click Widget okbutton
 SetState "Cell value is > x." condition-combo
 Click Widget condition-expr-x
 Type 10
-# Leave the entry so that the dialog parses it and enables Add.
-Click Widget conditions_treeview
+# Leave the entry so that the dialog parses it and enables Add.  Click
+# Alignment twice to move the focus without changing the overlay; the
+# dialog itself should update Add as the expression changes.
+Click Widget check-align
+Click Widget check-align
 Click Widget add-button
 Click Widget closebutton
 ExpectDialog no
