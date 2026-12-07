@@ -2613,62 +2613,37 @@ gt_cmd_expect_fail (G_GNUC_UNUSED WBCGtk *wbcg, const char **w)
 	}
 }
 
-typedef struct {
-	gboolean started;
-	gboolean painted;
-} GtDrawWait;
-
 /* Runs before the widget's class draw handler.  */
 static gboolean
 cb_draw_started (GtkWidget *widget, cairo_t *cr, gpointer data)
 {
-	GtDrawWait *w = data;
+	gboolean *drawn = data;
 
-	w->started = TRUE;
-	w->painted = FALSE;
+	*drawn = TRUE;
 	return FALSE;
 }
 
-static void
-cb_after_paint (GdkFrameClock *clock, gpointer data)
-{
-	GtDrawWait *w = data;
-	w->painted = TRUE;
-}
-
-/* Queue a redraw of WIDGET and wait for it to be drawn, at most a
- * second.  The widget's draw handler must have started -- otherwise the
- * frame we see may not have included it -- and the frame must be
- * painted.  Cell rendering replaces text that does not fit with hash
+/* Queue a redraw of WIDGET and wait for the frame containing it to be
+ * drawn.  Cell rendering replaces text that does not fit with hash
  * marks, so a comparison must not happen before the drawing.  Returns
- * TRUE if the draw was seen.  */
+ * TRUE if the widget's draw handler ran.  */
 static gboolean
 wait_for_redraw (GtkWidget *widget)
 {
-	GdkFrameClock *clock = gtk_widget_get_frame_clock (widget);
-	GtDrawWait w = { FALSE, FALSE };
-	gint64 deadline = g_get_monotonic_time () + G_TIME_SPAN_SECOND;
-	gulong draw_id, paint_id;
+	gboolean drawn = FALSE;
+	gulong draw_id;
 
-	if (!clock) {
+	if (!gtk_widget_get_realized (widget)) {
 		gt_flush_events ();
 		return gtk_widget_get_mapped (widget);
 	}
 
 	draw_id = g_signal_connect (widget, "draw",
-				    G_CALLBACK (cb_draw_started), &w);
-	paint_id = g_signal_connect (clock, "after-paint",
-				     G_CALLBACK (cb_after_paint), &w);
+				    G_CALLBACK (cb_draw_started), &drawn);
 	gtk_widget_queue_draw (widget);
-	while (!(w.started && w.painted) &&
-	       g_get_monotonic_time () < deadline) {
-		while (g_main_context_iteration (NULL, FALSE))
-			;
-		g_usleep (1000);
-	}
+	gtk_test_widget_wait_for_draw (widget);
 	g_signal_handler_disconnect (widget, draw_id);
-	g_signal_handler_disconnect (clock, paint_id);
-	return w.started && w.painted;
+	return drawn;
 }
 
 static void
