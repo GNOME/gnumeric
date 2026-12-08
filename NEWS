@@ -129,6 +129,7 @@ Morten:
 	* Fix gui problems with creating names.  [#908]
 	* Improve testing
 	* Fix POCHHAMMER problems with negative arguments.
+	* Fix gnumeric.xsd problem with determinism.
 
 B.S.:
 	* TEXT speedup.

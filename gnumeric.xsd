@@ -87,8 +87,10 @@
 		namespace="##other" processContents="lax"/>
 
 	<xs:choice>
-	  <xs:sequence> <!-- In new files the Calculation element comes first, in old files last -->
-	    <xs:element name="Calculation" type="gnm:Calculation" minOccurs="0" maxOccurs="1"/>
+	  <xs:sequence> <!-- In new files the Calculation element comes first, in old files last.
+			    It must be required here: an optional Calculation would let both
+			    branches start with the same elements, violating UPA determinism. -->
+	    <xs:element name="Calculation" type="gnm:Calculation"/>
 	    <xs:group ref="gnm:WorkbookContentBlockA"/>
 	  </xs:sequence>
 	  <xs:sequence>
