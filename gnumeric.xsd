@@ -52,10 +52,6 @@
 
 	<xs:element name="Names"		type="gnm:Names" minOccurs="0" maxOccurs="1"/>
 
-	<!-- Deprecated, moved to Calculation and expanded in 1.7.11
-	     Valid value == 1904, anything else == Lotus:1900 -->
-	<xs:element name="DateConvention"	type="xs:int" minOccurs="0" maxOccurs="1"/>
-
 	<!-- preferred height and width -->
 	<xs:element name="Geometry" minOccurs="0" maxOccurs="1">
 	  <xs:complexType>
@@ -72,8 +68,6 @@
 	    <xs:anyAttribute namespace="##other" processContents="lax"/>
 	  </xs:complexType>
 	</xs:element>
-	<xs:element name="GODoc" form="unqualified" minOccurs="0">
-	</xs:element>
       </xs:sequence>
     </xs:group>
 
@@ -85,6 +79,11 @@
 	<!-- ignore office:document-meta -->
 	<xs:any minOccurs="0" maxOccurs="unbounded"
 		namespace="##other" processContents="lax"/>
+
+	<!-- Deprecated, moved to Calculation and expanded in 1.7.11
+	     Valid value == 1904, anything else == Lotus:1900.
+	     The writer emits this before both Calculation and SheetNameIndex. -->
+	<xs:element name="DateConvention"	type="xs:int" minOccurs="0" maxOccurs="1"/>
 
 	<xs:choice>
 	  <xs:sequence> <!-- In new files the Calculation element comes first, in old files last.
@@ -98,6 +97,9 @@
 	    <xs:element name="Calculation" type="gnm:Calculation" minOccurs="0" maxOccurs="1"/>
 	  </xs:sequence>
 	</xs:choice>
+
+	<xs:element name="GODoc" form="unqualified" minOccurs="0">
+	</xs:element>
       </xs:sequence>
       <!-- version number should be v10 - - &gt;
 	   <xs:attribute name="gnm" type="gnm:namespace" use="required"/> -->
