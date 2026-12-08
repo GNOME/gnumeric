@@ -56,4 +56,11 @@ Click E3
 Type =temp [Return]
 Expect E3 #NAME?
 
+# Entering the expressions auto-fits column E, and the resulting width
+# depends on the font metrics.  Reset the column to the default width so
+# that the saved file does not depend on the test machine's fonts.
+Action ColumnSize
+SetState on default_check
+Click Widget ok_button
+
 Save out.gnumeric
