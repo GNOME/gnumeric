@@ -80,6 +80,7 @@ typedef struct {
 #define GNM "gnm:"
 
 /* Precision to use when saving point measures. */
+/* Must match xml_sax_fixup_points in xml-sax-read.c.  */
 #define POINT_SIZE_PRECISION 4
 
 void
@@ -1623,6 +1624,11 @@ gnm_xml_file_save_full (G_GNUC_UNUSED GOFileSaver const *fs,
 		"http://www.w3.org/2001/XMLSchema-instance");
 	gsf_xml_out_add_cstr_unchecked (state.output, "xsi:schemaLocation",
 		"http://www.gnumeric.org/v9.xsd");
+	/*
+	 * Column widths and row heights follow the convention introduced
+	 * after 1.12.62.  See xml-sax-read.c.  Older readers ignore this.
+	 */
+	gsf_xml_out_add_int (state.output, "SizeConvention", 1);
 
 	xml_write_version	    (&state);
 	xml_write_attributes	    (&state);

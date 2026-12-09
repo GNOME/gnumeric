@@ -708,8 +708,6 @@ static void
 gnm_sheet_constructed (GObject *obj)
 {
 	Sheet *sheet = SHEET (obj);
-	int ht;
-	GnmStyle *style;
 
 	if (parent_class->constructed)
 		parent_class->constructed (obj);
@@ -765,12 +763,15 @@ gnm_sheet_constructed (GObject *obj)
 		g_assert_not_reached ();
 	}
 
-	style = sheet_style_default (sheet);
-	ht = gnm_style_get_pango_height (style,
-					 sheet->rendered_values->context, 1);
-	ht += GNM_ROW_MARGIN + GNM_ROW_MARGIN + 1;
-	gnm_style_unref (style);
-	sheet->priv->pixels_per_pt = ht / sheet_row_get_default_size_pts (sheet);
+	/*
+	 * Column and row sizes in points convert to pixels at the resolution
+	 * cell text is rendered at.  Cell fonts are pinned (see
+	 * gnm_font_render_family), so unlike 1.12.60 to 1.12.62 we do not
+	 * scale by the default font's measured line height.  Files written
+	 * by those versions are corrected on load; see xml-sax-read.c.
+	 */
+	sheet->priv->pixels_per_pt =
+		gnm_pango_context_get_resolution (sheet->rendered_values->context) / 72.;
 
 	sheet_scale_changed (sheet, TRUE, TRUE);
 }

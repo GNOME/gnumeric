@@ -38,6 +38,8 @@ gint     gnm_font_equal (gconstpointer v, gconstpointer v2);
 GNM_VAR_DECL double gnm_font_default_width;
 
 int      gnm_font_override_codepage (gchar const *font_name);
+char const *gnm_font_render_family (char const *family);
+void     gnm_font_map_attr_list (PangoAttrList *attrs);
 
 /****************************************************************/
 /* Internal */
@@ -47,6 +49,8 @@ void	 gnm_font_shutdown (void);
 /****************************************************************/
 /* Internal : Deprecated : Wrong place */
 PangoContext *gnm_pango_context_get (void);
+double gnm_pango_context_get_resolution (PangoContext *context);
+double gnm_legacy_pixels_per_pt (void);
 
 /* Alignment definitions */
 /* Do not change these flags they are used as keys in the 1.0.x xml format.  */

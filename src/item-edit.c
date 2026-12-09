@@ -186,6 +186,7 @@ item_edit_draw (GocItem const *item, cairo_t *cr)
 		attr->end_index = end;
 		pango_attr_list_change (attrs, attr);
 		gnm_apply_attribute_list (attrs, entry_attributes);
+		gnm_font_map_attr_list (attrs);
 		pango_layout_set_attributes (ie->layout, attrs);
 		pango_attr_list_unref (attrs);
 		pango_cairo_show_layout (cr, ie->layout);
@@ -195,6 +196,7 @@ item_edit_draw (GocItem const *item, cairo_t *cr)
 		PangoAttrList *orig = pango_attr_list_ref (pango_layout_get_attributes (ie->layout)),
 			*attrs = pango_attr_list_copy (orig);
 		gnm_apply_attribute_list (attrs, entry_attributes);
+		gnm_font_map_attr_list (attrs);
 		pango_layout_set_attributes (ie->layout, attrs);
 		pango_attr_list_unref (attrs);
 		pango_cairo_show_layout (cr, ie->layout);
@@ -426,6 +428,8 @@ item_edit_update_bounds (GocItem *item)
 			attrs = pango_attr_list_copy (attrs);
 		else
 			attrs = gnm_style_generate_attrs_full (ie->style);
+		/* Render with the same font family as the cell itself.  */
+		gnm_font_map_attr_list (attrs);
 
 		/* reverse video the auto completion text  */
 		if (entered_text != NULL && entered_text != text) {
@@ -625,10 +629,13 @@ item_edit_realize (GocItem *item)
 	scale = item->canvas->pixels_per_unit;
 	ie->style = gnm_style_dup
 		(sheet_style_get (sheet, ie->pos.col, ie->pos.row));
-	ie->gfont = gnm_style_get_font
-		(ie->style,
-		 gtk_widget_get_pango_context (GTK_WIDGET (pane)));
-	g_object_ref (ie->gfont);
+	{
+		/* Edit with the same fonts as the cell is drawn with.  */
+		PangoContext *context = gnm_pango_context_get ();
+		ie->gfont = gnm_style_get_font (ie->style, context);
+		g_object_ref (ie->gfont);
+		g_object_unref (context);
+	}
 
 	if (gnm_style_get_align_h (ie->style) == GNM_HALIGN_GENERAL)
 		gnm_style_set_align_h (ie->style, GNM_HALIGN_LEFT);
@@ -646,8 +653,11 @@ item_edit_realize (GocItem *item)
 	item->x1 = item->x0 + 1 / scale;
 	item->y1 = item->y0 + 1 / scale;
 
-	ie->layout = gtk_widget_create_pango_layout (GTK_WIDGET (item->canvas),
-						     NULL);
+	{
+		PangoContext *context = gnm_pango_context_get ();
+		ie->layout = pango_layout_new (context);
+		g_object_unref (context);
+	}
 
 	pango_layout_set_alignment (ie->layout,
 				    sheet->text_is_rtl

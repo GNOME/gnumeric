@@ -158,6 +158,110 @@ get_substitute_font (gchar const *font_name)
 	return fi ? fi->font_substitute_name : NULL;
 }
 
+/*
+ * Generic font families whose actual appearance depends on the machine's
+ * font configuration.  For the purposes of rendering and measuring sheet
+ * cells we pin them to a specific font so that cell metrics -- and thus
+ * column widths, row heights, and text layout -- are less machine
+ * dependent.
+ *
+ * This is purely a rendering matter: the font name stored in styles, shown
+ * to the user, and written to files is unchanged.  The gui (menus, dialogs,
+ * etc.) does not use GnmFont and is not affected.
+ *
+ * All spellings that fontconfig treats as the same generic family are
+ * listed; matching is case-insensitive.  Concrete names such as Arial or
+ * Times New Roman are left alone: fontconfig's metric aliases already
+ * render those consistently where the Liberation fonts are installed.
+ * "System-ui" is deliberately not mapped: choosing it asks for the
+ * desktop's own font.
+ */
+static const struct {
+	const char *family;
+	const char *render_family;
+} font_render_map[] = {
+	{ "Sans",       "Liberation Sans" },
+	{ "Sans Serif", "Liberation Sans" },
+	{ "Sans-Serif", "Liberation Sans" },
+	{ "Serif",      "Liberation Serif" },
+	{ "Monospace",  "Liberation Mono" },
+	{ "Mono",       "Liberation Mono" }
+};
+
+/**
+ * gnm_font_render_family:
+ * @family: (nullable): a font family name as found in a style
+ *
+ * Returns: (nullable) (transfer none): the font family that should be used
+ * when rendering or measuring sheet cells in @family.  That is @family
+ * itself unless @family is one of the generic families we map to a
+ * specific font.
+ */
+char const *
+gnm_font_render_family (char const *family)
+{
+	unsigned ui;
+
+	if (!family)
+		return NULL;
+
+	for (ui = 0; ui < G_N_ELEMENTS (font_render_map); ui++)
+		if (!g_ascii_strcasecmp (font_render_map[ui].family, family))
+			return font_render_map[ui].render_family;
+
+	return family;
+}
+
+static gboolean
+cb_map_attr_family (PangoAttribute *attr, G_GNUC_UNUSED gpointer user)
+{
+	switch (attr->klass->type) {
+	case PANGO_ATTR_FAMILY: {
+		PangoAttrString *sattr = (PangoAttrString *)attr;
+		char const *rf = gnm_font_render_family (sattr->value);
+		if (rf != sattr->value) {
+			g_free (sattr->value);
+			sattr->value = g_strdup (rf);
+		}
+		break;
+	}
+	case PANGO_ATTR_FONT_DESC: {
+		PangoFontDescription *desc = ((PangoAttrFontDesc *)attr)->desc;
+		char const *f = pango_font_description_get_family (desc);
+		char const *rf = gnm_font_render_family (f);
+		if (rf != f)
+			pango_font_description_set_family (desc, rf);
+		break;
+	}
+	default:
+		break;
+	}
+
+	return FALSE; /* Keep everything.  */
+}
+
+/**
+ * gnm_font_map_attr_list:
+ * @attrs: a #PangoAttrList that is not shared with anyone else
+ *
+ * Changes, in place, any font family in @attrs to the family that should
+ * be used for rendering sheet cells.  See gnm_font_render_family.
+ *
+ * This is meant for attribute lists that are about to be used for
+ * rendering; the result should not be stored in styles or files.
+ */
+void
+gnm_font_map_attr_list (PangoAttrList *attrs)
+{
+	PangoAttrList *removed;
+
+	g_return_if_fail (attrs != NULL);
+
+	removed = pango_attr_list_filter (attrs, cb_map_attr_family, NULL);
+	if (removed)
+		pango_attr_list_unref (removed);
+}
+
 static GnmFont *
 style_font_new_simple (PangoContext *context,
 		       char const *font_name, double size_pts,
@@ -199,7 +303,12 @@ style_font_new_simple (PangoContext *context,
 
 		desc = pango_font_description_new ();
 
-		pango_font_description_set_family (desc, font_name);
+		/*
+		 * Note: font->font_name keeps the requested name; only the
+		 * description we render with is mapped.
+		 */
+		pango_font_description_set_family
+			(desc, gnm_font_render_family (font_name));
 		pango_font_description_set_weight (desc,
 			bold ? PANGO_WEIGHT_BOLD : PANGO_WEIGHT_NORMAL);
 		pango_font_description_set_style (desc,
@@ -406,11 +515,114 @@ gnm_pango_context_get (void)
 			pango_cairo_font_map_set_resolution (PANGO_CAIRO_FONT_MAP (fontmap), 96);
 			context = pango_font_map_create_context (PANGO_FONT_MAP (fontmap));
 		}
+
+		/*
+		 * Glyph metrics must not be rounded according to the
+		 * desktop's hinting settings, or cell metrics would depend
+		 * on them.  This is what GtkPrintContext does too, so it
+		 * also makes screen and print metrics agree.  The other
+		 * font options (antialiasing etc.) are left as they are.
+		 */
+		{
+			const cairo_font_options_t *current =
+				pango_cairo_context_get_font_options (context);
+			cairo_font_options_t *options = current
+				? cairo_font_options_copy (current)
+				: cairo_font_options_create ();
+			cairo_font_options_set_hint_metrics (options,
+							     CAIRO_HINT_METRICS_OFF);
+			pango_cairo_context_set_font_options (context, options);
+			cairo_font_options_destroy (options);
+		}
+
 		pango_context_set_language (context, gtk_get_default_language ());
 		pango_context_set_base_dir (context, PANGO_DIRECTION_LTR);
 	}
 
 	return g_object_ref (context);
+}
+
+/**
+ * gnm_pango_context_get_resolution:
+ * @context: a #PangoContext from a cairo font map
+ *
+ * Returns: the resolution, in dots per inch, that text in @context is
+ * rendered at.
+ */
+double
+gnm_pango_context_get_resolution (PangoContext *context)
+{
+	double res = pango_cairo_context_get_resolution (context);
+
+	if (res <= 0) {
+		/* Not set on the context; then the font map's applies.  */
+		PangoFontMap *fm = pango_context_get_font_map (context);
+		if (PANGO_IS_CAIRO_FONT_MAP (fm))
+			res = pango_cairo_font_map_get_resolution (PANGO_CAIRO_FONT_MAP (fm));
+	}
+
+	return res > 0 ? res : 96.;
+}
+
+/**
+ * gnm_legacy_pixels_per_pt:
+ *
+ * Gnumeric 1.12.60 to 1.12.62 converted column and row sizes from points
+ * to pixels with a scale derived from the line height of the default font,
+ * as rendered on the machine at hand.  This recomputes that scale for this
+ * machine: the font is not mapped (see gnm_font_render_family) and the
+ * desktop's hinting applies.
+ *
+ * This is only for interpreting files written by those versions.
+ *
+ * Returns: the 1.12.60 to 1.12.62 pixels-per-point scale on this machine.
+ */
+double
+gnm_legacy_pixels_per_pt (void)
+{
+	static double ppt = -1;
+
+	if (ppt < 0) {
+		GdkScreen *screen = gdk_screen_get_default ();
+		PangoContext *ctx;
+		PangoFontDescription *desc;
+		PangoLayout *layout;
+		int h;
+
+		/* The contexts gnm_pango_context_get used to return.  */
+		if (screen != NULL)
+			ctx = gdk_pango_context_get_for_screen (screen);
+		else {
+			ctx = pango_font_map_create_context
+				(pango_cairo_font_map_get_default ());
+			pango_cairo_context_set_resolution (ctx, 96);
+		}
+
+		desc = pango_font_description_new ();
+		pango_font_description_set_family
+			(desc, gnm_conf_get_core_defaultfont_name ());
+		pango_font_description_set_size
+			(desc, gnm_conf_get_core_defaultfont_size () * PANGO_SCALE);
+		pango_font_description_set_weight
+			(desc, gnm_conf_get_core_defaultfont_bold ()
+			 ? PANGO_WEIGHT_BOLD : PANGO_WEIGHT_NORMAL);
+		pango_font_description_set_style
+			(desc, gnm_conf_get_core_defaultfont_italic ()
+			 ? PANGO_STYLE_ITALIC : PANGO_STYLE_NORMAL);
+
+		/* As gnm_style_get_pango_height and gnm_sheet_constructed did.  */
+		layout = pango_layout_new (ctx);
+		pango_layout_set_font_description (layout, desc);
+		pango_layout_set_text (layout, "+1.23456789E-01", -1);
+		pango_layout_get_pixel_size (layout, NULL, &h);
+		ppt = (h + 1) / 12.75;	/* Grid line; default row height.  */
+
+		g_object_unref (layout);
+		pango_font_description_free (desc);
+		g_object_unref (ctx);
+	}
+
+	return ppt;
 }
 
 /**

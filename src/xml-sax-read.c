@@ -462,7 +462,8 @@ typedef struct {
 	gpointer style_handler_user;
 	GsfXMLInDoc *style_handler_doc;
 
-	gboolean hack_colrow_size;
+	int writer_version;	/* From <Version>, or -1 */
+	int size_convention;	/* From <Workbook SizeConvention>, or 0 */
 } XMLSaxParseState;
 
 static void
@@ -582,6 +583,8 @@ xml_sax_wb (GsfXMLIn *xin, xmlChar const **attrs)
 				}
 		} else if (attr_eq (attrs[0], "xmlns:xsi")) {
 		} else if (attr_eq (attrs[0], "xsi:schemaLocation")) {
+		} else if (gnm_xml_attr_int (attrs, "SizeConvention",
+					     &state->size_convention)) {
 		} else
 			unknown_attr (xin, attrs);
 	}
@@ -627,8 +630,8 @@ xml_sax_version (GsfXMLIn *xin, xmlChar const **attrs)
 			state->version = GNM_XML_V12;
 	}
 
-	state->hack_colrow_size = (version <= 11259) ||
-		(version == 11260 && (getenv("GNM_HACK_COLROW") != NULL));
+	if (epoch >= 0 && major >= 0 && minor >= 0)
+		state->writer_version = version;
 }
 
 static void
@@ -1405,18 +1408,40 @@ xml_sax_sheet_freezepanes (GsfXMLIn *xin, xmlChar const **attrs)
 			&frozen_tl, &unfrozen_tl);
 }
 
+/*
+ * Gnumeric 1.12.60 to 1.12.62, and development versions until the
+ * SizeConvention attribute was introduced, converted column widths and
+ * row heights from points to pixels with a scale derived from the default
+ * font's line height on the machine at hand.  We now use the rendering
+ * resolution, with pinned cell fonts.  On machines whose "Sans" is tall,
+ * that gives fewer pixels for the same points than those versions did,
+ * while cell text does not shrink as much, so text that fitted could
+ * now show "####".
+ *
+ * We therefore widen the columns of such files back to the pixel widths
+ * they had when written, assuming they were written on this machine.  We
+ * never make anything smaller.  Row heights are left alone: the pinned
+ * cell font is never taller, relative to the row, than the fonts it
+ * replaces, and rows do not show "####".
+ *
+ * Files from before 1.12.60 need nothing: they were written with the
+ * same points-to-pixels convention we use now.
+ */
 static double
-maybe_hack_colrow_size (XMLSaxParseState *state, double pts, gboolean is_col)
+xml_sax_col_size_factor (XMLSaxParseState *state)
 {
-	double s = (pts /
-		    colrow_compute_pixel_scale (state->sheet, is_col) *
-		    (gnm_app_display_dpi_get (is_col) / 72.0));
+	PangoContext *context;
+	double now;
 
-	// A weak sanity check
-	if (s >= 1 && s < (is_col ? 200 : 40))
-		pts = s;
+	if (state->writer_version < 11260 || state->size_convention >= 1)
+		return 1;
 
-	return pts;
+	/* The sheet's scale; see gnm_sheet_constructed.  */
+	context = gnm_pango_context_get ();
+	now = gnm_pango_context_get_resolution (context) / 72.;
+	g_object_unref (context);
+
+	return MAX (1., gnm_legacy_pixels_per_pt () / now);
 }
 
 
@@ -1490,32 +1515,34 @@ xml_sax_cols_rows (GsfXMLIn *xin, xmlChar const **attrs)
 		}
 }
 
-static gboolean
-cb_xml_sax_cols_rows_end (GnmColRowIter const *iter, void *xin_, gboolean is_col)
+/*
+ * Round a corrected size the way the writer will store it (see
+ * POINT_SIZE_PRECISION in xml-sax-write.c), so that loading a file and
+ * loading it again after saving give identical sizes.
+ */
+static double
+xml_sax_fixup_points (double pts, double factor)
 {
-	GsfXMLIn *xin = xin_;
-	XMLSaxParseState *state = (XMLSaxParseState *)xin->user_state;
-	Sheet *sheet = state->sheet;
+	char buf[G_ASCII_DTOSTR_BUF_SIZE];
+	g_ascii_formatd (buf, sizeof (buf), "%.4g", pts * factor);
+	return g_ascii_strtod (buf, NULL);
+}
 
-	double pts = maybe_hack_colrow_size (state, iter->cri->size_pts, is_col);
-	// g_printerr ("%d: %g->%g\n", iter->pos, iter->cri->size_pts, pts);
+typedef struct {
+	Sheet *sheet;
+	double factor;
+} XMLSaxColFixup;
 
-	(is_col ? sheet_col_set_size_pts : sheet_row_set_size_pts)
-		(sheet, iter->pos, pts, iter->cri->hard_size);
+static gboolean
+cb_xml_sax_col_fixup (GnmColRowIter const *iter, void *user)
+{
+	XMLSaxColFixup *fixup = user;
 
+	sheet_col_set_size_pts (fixup->sheet, iter->pos,
+				xml_sax_fixup_points (iter->cri->size_pts,
+						      fixup->factor),
+				iter->cri->hard_size);
 	return FALSE;
-}
-
-static gboolean
-cb_xml_sax_cols_end (GnmColRowIter const *iter, void *xin_)
-{
-	return cb_xml_sax_cols_rows_end (iter, xin_, TRUE);
-}
-
-static gboolean
-cb_xml_sax_rows_end (GnmColRowIter const *iter, void *xin_)
-{
-	return cb_xml_sax_cols_rows_end (iter, xin_, FALSE);
 }
 
 static void
@@ -1534,40 +1561,19 @@ xml_sax_cols_rows_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 		return;
 	}
 
-	if (is_col || !state->hack_colrow_size)
-		return;
+	if (is_col) {
+		XMLSaxColFixup fixup = { sheet, xml_sax_col_size_factor (state) };
 
-	// Don't want to deal with this
-	if (sheet->last_zoom_factor_used != 1)
-		return;
-
-	if (fabs (sheet_row_get_default_size_pts (sheet) - 12.75) < 0.051)
-		// Probably something imported.
-		return;
-
-	// Pre 1.12.60 we used nominal pixels for computing row pixel height
-	// and column pixel width.  Anyone with high-dpi displays (relative
-	// to the nominal 96) will therefore have saved too large point
-	// sizes.  Correct for that here.
-	//
-	// Once resaved, the file will have a higher version number inside
-	// and thus not get here again.
-	//
-	// Note: anyone who has saved with the git version between 1.12.59
-	// and now will have to do the correction by hand.  Run *once*
-	// with GNM_HACK_COLROW=1 to force the correction.
-
-	sheet_colrow_foreach (sheet, TRUE, 0, -1, cb_xml_sax_cols_end, xin);
-	sheet_colrow_foreach (sheet, FALSE, 0, -1, cb_xml_sax_rows_end, xin);
-
-	sheet_col_set_default_size_pts (sheet,
-					maybe_hack_colrow_size (state,
-								sheet_col_get_default_size_pts (sheet),
-								TRUE));
-	sheet_row_set_default_size_pts (sheet,
-					maybe_hack_colrow_size (state,
-								sheet_row_get_default_size_pts (sheet),
-								FALSE));
+		if (fixup.factor > 1) {
+			/* The default too, or default-width columns shrink.  */
+			sheet_col_set_default_size_pts
+				(sheet,
+				 xml_sax_fixup_points (sheet_col_get_default_size_pts (sheet),
+						       fixup.factor));
+			sheet_colrow_foreach (sheet, TRUE, 0, -1,
+					      cb_xml_sax_col_fixup, &fixup);
+		}
+	}
 }
 
 static void
@@ -3771,6 +3777,8 @@ read_file_init_state (XMLSaxParseState *state,
 		? sheet->workbook
 		: (wb_view ? wb_view_get_workbook (wb_view) : NULL);
 	state->sheet = sheet;
+	state->writer_version = -1;
+	state->size_convention = 0;
 	state->version = GNM_XML_UNKNOWN;
 	state->last_progress_update = 0;
 	state->convs = gnm_xml_io_conventions ();

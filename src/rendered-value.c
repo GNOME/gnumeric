@@ -429,6 +429,8 @@ gnm_rendered_value_new (GnmCell const *cell,
 
 			// See #607
 			pango_attr_list_splice (attrs, (PangoAttrList *)markup, 0, INT_MAX / 2);
+			/* Markup may name a font family; map it for rendering.  */
+			gnm_font_map_attr_list (attrs);
 			pango_attr_list_unref (orig);
 			pango_attr_list_unref (c_markup);
 		}
