@@ -2300,7 +2300,7 @@ gnm_pane_reposition_cursors (GnmPane *pane)
 		gnm_item_cursor_reposition (GNM_ITEM_CURSOR (l->data));
 
 	/* ctrl pts do not scale with the zoom, compensate */
-	if (pane->drag.ctrl_pts != NULL)
+	if (pane->drag.button == 0 && pane->drag.ctrl_pts != NULL)
 		g_hash_table_foreach (pane->drag.ctrl_pts,
 			(GHFunc) cb_update_ctrl_pts, pane);
 }

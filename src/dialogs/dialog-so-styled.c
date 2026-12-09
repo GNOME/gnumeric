@@ -207,6 +207,16 @@ dialog_so_styled (WBCGtk *wbcg, GObject *so, GOStyle *default_style,
 		GNM_STOCK_OK,		GTK_RESPONSE_OK,
 		NULL);
 
+	/* Name the buttons the way the .ui dialogs do so that tests can
+	 * find them.  */
+	gtk_widget_set_name (help, "help_button");
+	gtk_widget_set_name (gtk_dialog_get_widget_for_response
+			     (GTK_DIALOG (dialog), GTK_RESPONSE_CANCEL),
+			     "cancel_button");
+	gtk_widget_set_name (gtk_dialog_get_widget_for_response
+			     (GTK_DIALOG (dialog), GTK_RESPONSE_OK),
+			     "ok_button");
+
 	g_object_get (so, "style", &style, NULL);
 	editor = go_style_get_editor (style, default_style,
 				      GO_CMD_CONTEXT (wbcg), G_OBJECT (so));

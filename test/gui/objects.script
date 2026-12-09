@@ -1,48 +1,100 @@
 # The Object toolbar: create one of each object by dragging a box on the
-# sheet, then delete it again.  The workbook ends up unchanged; the point
-# is exercising the GUI creation path for every object type.
+# sheet, then delete it again.  The point is exercising the GUI creation
+# path for every object type, including opening and closing each type's
+# properties page.  A final object is left in place: it is selected by
+# clicking, moved with the arrow keys, resized from a drag handle, and
+# its properties page is opened with a double click.
 
+# Open each object's properties page from the context menu and close it
+# again.  The page depends on the object type; widgets interact with a
+# plain click, so right-clicking is the general way in.
+#
 # Frames and widgets.
 Action CreateFrame
 Click[down] B2
 Move D5
 Click[up] D5
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
 
 Action CreateCheckbox
 Click[down] B2
 Move D5
 Click[up] D5
+# A double click opens the page for widgets too, but only on the very
+# edge of the object: the widget swallows clicks anywhere else.  The
+# context menu is easier.
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
 
 Action CreateScrollbar
 Click[down] B2
 Move D5
 Click[up] D5
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
 
 Action CreateSlider
 Click[down] B2
 Move D5
 Click[up] D5
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
 
 Action CreateSpinButton
 Click[down] B2
 Move D5
 Click[up] D5
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
 
 Action CreateList
 Click[down] B2
 Move D5
 Click[up] D5
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
 
 Action CreateCombo
 Click[down] B2
 Move D5
 Click[up] D5
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
 
 # Lines and shapes.
@@ -50,24 +102,48 @@ Action CreateLine
 Click[down] B2
 Move D5
 Click[up] D5
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
 
 Action CreateArrow
 Click[down] B2
 Move D5
 Click[up] D5
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
 
 Action CreateRectangle
 Click[down] B2
 Move D5
 Click[up] D5
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
 
 Action CreateEllipse
 Click[down] B2
 Move D5
 Click[up] D5
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
 
 # Buttons.
@@ -75,12 +151,61 @@ Action CreateButton
 Click[down] B2
 Move D5
 Click[up] D5
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
 
 Action CreateRadioButton
 Click[down] B2
 Move D5
 Click[up] D5
+Click[right] C3
+MenuSelect "Properties"
+ExpectDialog yes
+Pages
+CancelDialog
+ExpectDialog no
 Press [Delete]
+
+# --- Selecting, moving, and resizing an object ---
+# The view of a new object is created by a deferred idle; force redraws
+# so that the click below finds it.
+Action CreateRectangle
+Click[down] B2
+Move D5
+Click[up] D5
+Expect A1 ""
+Expect A1 ""
+
+# Deselect, then select the object again by clicking its interior.
+Press [Escape]
+Click C3
+
+# Move the selected object with the arrow keys, one pixel per press.
+Press [Right]
+Press [Right]
+Press [Right]
+Press [Right]
+Press [Down]
+Press [Down]
+
+# Resize from the south-east drag handle.
+Click[down] object-handle SE
+Move F6
+Click[up] F6
+
+# A shape's properties page also opens with a double click.  Widen the
+# outline through it to exercise the style editing.
+Click[double] C3
+ExpectDialog yes
+Click Widget outline_size_spin
+Press [<Control>a]
+Type 2.5
+Click Widget ok_button
+ExpectDialog no
 
 Save out.gnumeric

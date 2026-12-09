@@ -1,3 +1,19 @@
+2026-12-09  Morten Welinder <terra@gnome.org>
+
+	* src/gui-debug.c (gt_object_handle_index, gt_object_handle_target):
+	New object-handle target for the resize handles of a selected object.
+	* src/gnm-pane.c (gnm_pane_reposition_cursors): Do not reset the
+	coordinates of selected objects while a drag is in progress; that
+	discards the drag's motion and can commit a new object at the wrong
+	size.
+	* src/dialogs/dialog-so-styled.c: Name the help, cancel, and ok
+	buttons the way the .ui dialogs do so that tests can find them.
+	* test/gui/objects.script: Test selecting an object by clicking,
+	moving it with the arrow keys, resizing it from the south-east
+	drag handle, opening the properties page of each object type from
+	the context menu, and widening a shape's outline through its page
+	after opening it with a double click.
+
 2026-12-04  Morten Welinder <terra@gnome.org>
 
 	* test/gui/basic-editing.script: The scientific text does not fit

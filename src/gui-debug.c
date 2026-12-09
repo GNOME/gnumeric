@@ -33,6 +33,9 @@
  *                     selection
  *   selection-border  the frame of the selection; drag it to move the
  *                     selection (hold Control to copy)
+ *   object-handle DIR a resize handle of the selected object; DIR is one
+ *                     of N, NE, E, SE, S, SW, W, NW.  Drag from it to
+ *                     resize the object.
  *   page NAME         the tab of the notebook page labelled NAME, e.g.
  *                     page Alignment
  *   select-all        the select-all button where the headers meet
@@ -586,7 +589,7 @@ gt_join (const char **w, guint from, const char *sep)
 
 typedef enum {
 	GT_CELL, GT_HEADER, GT_SELECT_ALL, GT_TAB, GT_COMMENT, GT_FILL_HANDLE,
-	GT_SELECTION, GT_PAGE, GT_WIDGET
+	GT_SELECTION, GT_OBJECT_HANDLE, GT_PAGE, GT_WIDGET
 } GtKind;
 
 typedef struct {
@@ -1095,6 +1098,76 @@ gt_selection_border_target (WBCGtk *wbcg, GtTarget *t)
 	return gt_fail ("The selection frame is not visible");
 }
 
+/* Map a compass point to the control point index used by
+ * gnm_pane_object_update_bbox: 0=NW, 1=N, 2=NE, 3=W, 4=E, 5=SW, 6=S,
+ * 7=SE.  */
+static int
+gt_object_handle_index (const char *name)
+{
+	static const char * const names[] = {
+		"NW", "N", "NE", "W", "E", "SW", "S", "SE"
+	};
+	unsigned i;
+
+	for (i = 0; i < G_N_ELEMENTS (names); i++)
+		if (g_ascii_strcasecmp (name, names[i]) == 0)
+			return (int)i;
+	return -1;
+}
+
+/* One of the resize handles of the selected object.  */
+static gboolean
+gt_object_handle_target (WBCGtk *wbcg, const char *dir, GtTarget *t)
+{
+	SheetControlGUI *scg = wbcg_cur_scg (wbcg);
+	GHashTableIter iter;
+	gpointer key, value;
+	SheetObject *so;
+	int idx, i;
+
+	idx = gt_object_handle_index (dir);
+	if (idx < 0)
+		return gt_fail ("Unknown object handle \"%s\"", dir);
+	if (scg == NULL)
+		return gt_fail ("No sheet");
+	if (scg->selected_objects == NULL ||
+	    g_hash_table_size (scg->selected_objects) == 0)
+		return gt_fail ("No object is selected");
+
+	g_hash_table_iter_init (&iter, scg->selected_objects);
+	if (!g_hash_table_iter_next (&iter, &key, &value))
+		return gt_fail ("No object is selected");
+	so = key;
+
+	for (i = 0; i < 4; i++) {
+		GnmPane *pane = scg_pane (scg, i);
+		GocItem **ctrl_pts;
+		GocItem *item;
+		GocCanvas *canvas;
+		double x0, y0, x1, y1, ppu;
+
+		if (pane == NULL)
+			continue;
+		ctrl_pts = g_hash_table_lookup (pane->drag.ctrl_pts, so);
+		if (ctrl_pts == NULL)
+			continue;
+		item = ctrl_pts[idx];
+		if (item == NULL || !goc_item_is_visible (item))
+			continue;
+
+		goc_item_get_bounds (item, &x0, &y0, &x1, &y1);
+		canvas = GOC_CANVAS (pane);
+		ppu = canvas->pixels_per_unit;
+		t->kind = GT_OBJECT_HANDLE;
+		gt_set_canvas_target (t, canvas,
+				      (x0 + x1) / 2 * ppu,
+				      (y0 + y1) / 2 * ppu);
+		return TRUE;
+	}
+
+	return gt_fail ("The object's %s handle is not visible", dir);
+}
+
 /* The first notebook in or under W.  */
 static GtkNotebook *
 gt_find_notebook (GtkWidget *w)
@@ -1558,6 +1631,8 @@ gt_resolve (WBCGtk *wbcg, const char **w, GtTarget *t)
 		return gt_fill_handle_target (wbcg, t);
 	} else if (n == 1 && g_ascii_strcasecmp (w[0], "selection-border") == 0) {
 		return gt_selection_border_target (wbcg, t);
+	} else if (n == 2 && g_ascii_strcasecmp (w[0], "object-handle") == 0) {
+		return gt_object_handle_target (wbcg, w[1], t);
 	} else if (n == 2 && g_ascii_strcasecmp (w[0], "page") == 0) {
 		return gt_page_target (wbcg, w[1], t);
 	} else if (n == 1 && g_ascii_strcasecmp (w[0], "select-all") == 0) {
