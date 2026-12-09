@@ -132,14 +132,6 @@ ExpectSelection $B:$B
 Click row 2
 ExpectSelection $2:$2
 
-# Put the whole sheet at the default column width so that the saved file
-# does not depend on column-width metrics.  The initial state of the
-# "Use Default" toggle depends on the selection, so set it.
-Click select-all
-Action ColumnSize
-SetState on default_check
-Click Widget ok_button
-
 MenuSelect Format -> Sheet -> "Hide Gridlines"
 MenuSelect Format -> Sheet -> "Hide Column Headers"
 MenuSelect Format -> Sheet -> "Hide Row Headers"

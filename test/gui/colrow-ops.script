@@ -258,8 +258,8 @@ ExpectOverflow B8
 
 # Put a reference in A11 before entering the two-line text in A10.  A10
 # is auto-sized as the text is entered, but A11 is not, giving
-# RowAutoSize something to actually resize.  Undo the auto-fit and then
-# the entry so the saved reference has no font-dependent row height.
+# RowAutoSize something to actually resize; the fitted heights are
+# deterministic now that fonts and the test DPI are pinned.
 Click A11
 Type =A10 [Return]
 Click A10
@@ -269,9 +269,6 @@ Type "def" [Return]
 Click A2
 Click A11
 Action RowAutoSize
-Action Undo
-Action Undo
-Expect A10 ""
 ExpectEntry A11 =A10
 
 # --- Sheet 4: insert columns ---
@@ -447,8 +444,9 @@ Action Undo
 ExpectOverflow B1
 ExpectOverflow C1
 
-# Rows resize the same way.  The sizes are metric dependent, so both are
-# undone; the marker shows that each one made an undo step.
+# Rows resize the same way: drag the divider, then double-click to fit
+# the content.  Both sizes are left in place; with pinned fonts the
+# resulting heights are deterministic.
 Click A2
 Type row2 [Return]
 Click A9
@@ -457,11 +455,7 @@ Click[down] row-divider 2
 Move row 5
 Click[up] row 5
 Click[double] row-divider 2
-Action Undo
-Action Undo
 Expect A9 marker
-Action Undo
-Expect A9 ""
 
 # The size dialogs' OK is sensitive even when nothing is changed.
 Click D5

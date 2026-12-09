@@ -573,13 +573,4 @@ Expect G7 ""
 Action Redo
 Expect G7 4
 
-# The font tests above gave rows 16-18 heights derived from their fonts;
-# put the whole sheet back to the default row height so that the saved
-# file does not depend on font metrics.  The initial state of the
-# "Use Default" toggle depends on the selection, so set it.
-Click select-all
-Action RowSize
-SetState on default_check
-Click Widget ok_button
-
 Save out.gnumeric

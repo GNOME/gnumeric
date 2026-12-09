@@ -1181,8 +1181,12 @@ sub _vd_xvfb {
 
     # GLX is disabled: widget creation does not need it, and some drivers
     # crash the server while initializing it.
+    #
+    # Pin the resolution to 96 dpi: cell sizes convert pixels to points, so
+    # saved files would otherwise depend on the server's default DPI.
     return &_vd_x_server ('Xvfb', $xvfb,
 			  '-screen', '0', '1280x1024x24',
+			  '-dpi', '96',
 			  '-extension', 'GLX', '-nolisten', 'tcp');
 }
 
@@ -1194,8 +1198,10 @@ sub _vd_xephyr {
     return (undef, 'Xephyr needs a parent DISPLAY', undef)
 	unless defined $ENV{'DISPLAY'} && $ENV{'DISPLAY'} ne '';
 
+    # Resolution pinned as for Xvfb above.
     return &_vd_x_server ('Xephyr', $xephyr,
 			  '-screen', '1280x1024x24',
+			  '-dpi', '96',
 			  '-extension', 'GLX', '-nolisten', 'tcp');
 }
 
