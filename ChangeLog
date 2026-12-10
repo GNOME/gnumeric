@@ -20,6 +20,9 @@
 	backend name and, when given, try only that backend.
 	* test/t4000-gui-scripts.pl (--backend=xvfb|xephyr): New option
 	that forces the virtual display backend.
+	* test/Makefile.am (AM_CPPFLAGS, LDADD, AM_LDFLAGS): Hoist the
+	settings the check programs share out of their per-program
+	variables.
 
 2026-12-09  Morten Welinder <terra@gnome.org>
 
