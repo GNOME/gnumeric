@@ -516,24 +516,31 @@ gnm_pango_context_get (void)
 			context = pango_font_map_create_context (PANGO_FONT_MAP (fontmap));
 		}
 
-		/*
-		 * Glyph metrics must not be rounded according to the
-		 * desktop's hinting settings, or cell metrics would depend
-		 * on them.  This is what GtkPrintContext does too, so it
-		 * also makes screen and print metrics agree.  The other
-		 * font options (antialiasing etc.) are left as they are.
-		 */
-		{
-			const cairo_font_options_t *current =
-				pango_cairo_context_get_font_options (context);
-			cairo_font_options_t *options = current
-				? cairo_font_options_copy (current)
-				: cairo_font_options_create ();
-			cairo_font_options_set_hint_metrics (options,
-							     CAIRO_HINT_METRICS_OFF);
-			pango_cairo_context_set_font_options (context, options);
-			cairo_font_options_destroy (options);
-		}
+		// Glyph metrics must not be rounded according to the
+		// desktop's hinting settings, or cell metrics would depend
+		// on them.  This is what GtkPrintContext does too, so it
+		// also makes screen and print metrics agree.  The other
+		// font options (antialiasing etc.) are left as they are.
+		const cairo_font_options_t *current =
+			pango_cairo_context_get_font_options (context);
+		cairo_font_options_t *options = current
+			? cairo_font_options_copy (current)
+			: cairo_font_options_create ();
+		cairo_font_options_set_hint_metrics (options,
+						     CAIRO_HINT_METRICS_OFF);
+		pango_cairo_context_set_font_options (context, options);
+		cairo_font_options_destroy (options);
+
+		// A display's resolution is often a rounded-off derivative
+		// of its physical size: a server told to run at 96 dpi
+		// reports whole millimetres, which implies something like
+		// 95.976.  Sizes in points convert to pixels with this
+		// resolution, so such noise would make saved sizes depend
+		// on the machine.  Snap nominally integer resolutions.
+		double dpi = gnm_pango_context_get_resolution (context);
+		double snapped = round (dpi);
+		if (fabs (dpi - snapped) < 0.25)
+			pango_cairo_context_set_resolution (context, snapped);
 
 		pango_context_set_language (context, gtk_get_default_language ());
 		pango_context_set_base_dir (context, PANGO_DIRECTION_LTR);
