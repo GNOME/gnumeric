@@ -1,0 +1,150 @@
+# Rich-text editing: while a cell is being edited the font-style actions
+# apply to the selected part of the entry, so a string can have parts in
+# different styles.  The saved file pins the resulting markup.
+
+# --- Bold, italic, and superscript parts of one string ---
+Click A1
+Type "one two three" [Return]
+Click[double] A1
+Press [Home]
+Press [<Shift>Right] [<Shift>Right] [<Shift>Right]
+Action FontBold
+Press [Right]
+Press [Right]
+Press [<Shift>Right] [<Shift>Right] [<Shift>Right]
+Action FontItalic
+Press [End]
+Press [<Shift>Left] [<Shift>Left] [<Shift>Left] [<Shift>Left] [<Shift>Left]
+Action FontSuperscript
+Press [Return]
+Expect A1 "one two three"
+ExpectEntry A1 "one two three"
+
+# --- Subscript, underline, and strikethrough ---
+Click A2
+Type "x1 y2" [Return]
+Click[double] A2
+Press [End]
+Press [<Shift>Left]
+Action FontSubscript
+Press [Home]
+Press [<Shift>Right] [<Shift>Right]
+Action FontUnderline
+Press [Right]
+Press [Right]
+Press [<Shift>Right] [<Shift>Right]
+Action FontStrikeThrough
+Press [Return]
+Expect A2 "x1 y2"
+
+# --- Bold and italic on the same run; bold comes off again ---
+Click A3
+Type "alpha beta" [Return]
+Click[double] A3
+Press [Home]
+Press [<Shift>Right] [<Shift>Right] [<Shift>Right] [<Shift>Right] [<Shift>Right]
+Action FontBold
+Action FontItalic
+Action FontBold
+Press [Return]
+Expect A3 "alpha beta"
+
+# --- Editing a string that already has markup ---
+Click[double] A3
+Press [End]
+Press [<Shift>Left] [<Shift>Left] [<Shift>Left] [<Shift>Left]
+Action FontStrikeThrough
+Press [Return]
+Expect A3 "alpha beta"
+
+# --- Typing inside a styled run keeps its style ---
+Click A4
+Type "hello world" [Return]
+Click[double] A4
+Press [Home]
+Press [<Shift>Right] [<Shift>Right] [<Shift>Right] [<Shift>Right] [<Shift>Right]
+Action FontBold
+Press [Right]
+Type x
+Press [Return]
+Expect A4 "hellox world"
+
+# --- Deleting inside a styled run shrinks it ---
+Click A5
+Type "abcdef" [Return]
+Click[double] A5
+Press [Home]
+Press [<Shift>Right] [<Shift>Right] [<Shift>Right] [<Shift>Right]
+Action FontBold
+Press [Right]
+Press [BackSpace]
+Press [Return]
+Expect A5 "abcef"
+
+# --- Escape drops markup changes that were not committed ---
+Click A6
+Type "cancel me" [Return]
+Click[double] A6
+Press [Home]
+Press [<Shift>Right] [<Shift>Right] [<Shift>Right] [<Shift>Right] [<Shift>Right] [<Shift>Right]
+Action FontBold
+Press [Escape]
+Expect A6 "cancel me"
+ExpectEntry A6 "cancel me"
+
+# --- Superscript and subscript replace each other ---
+Click A7
+Type "e = mc2" [Return]
+Click[double] A7
+Press [End]
+Press [<Shift>Left]
+Action FontSuperscript
+Action FontSubscript
+Press [Return]
+Expect A7 "e = mc2"
+
+Click A8
+Type "e = mc2" [Return]
+Click[double] A8
+Press [End]
+Press [<Shift>Left]
+Action FontSubscript
+Action FontSuperscript
+Press [Return]
+Expect A8 "e = mc2"
+
+# Toggling the script off again leaves explicit zero attributes behind.
+Click A9
+Type "e = mc2" [Return]
+Click[double] A9
+Press [End]
+Press [<Shift>Left]
+Action FontSuperscript
+Action FontSuperscript
+Press [Return]
+Expect A9 "e = mc2"
+
+# --- A bold cell can have part of a string made non-bold ---
+Click A10
+Type "red green" [Return]
+Click A10
+Action FontBold
+Click[double] A10
+Press [End]
+Press [<Shift>Left] [<Shift>Left] [<Shift>Left] [<Shift>Left] [<Shift>Left]
+Action FontBold
+Press [Return]
+Expect A10 "red green"
+
+# --- Multi-byte characters keep the right offsets ---
+Click A11
+Type "ångström x" [Return]
+Click[double] A11
+Press [Home]
+Press [<Shift>Right] [<Shift>Right] [<Shift>Right] [<Shift>Right]
+Press [<Shift>Right] [<Shift>Right] [<Shift>Right] [<Shift>Right]
+Action FontBold
+Press [Return]
+Expect A11 "ångström x"
+
+Save out.gnumeric

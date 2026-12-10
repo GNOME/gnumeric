@@ -685,24 +685,22 @@ set_cur_fmt (WBCGtk *wbcg, int target_pos_in_bytes)
 	wbcg->edit_line.cur_fmt = new_list;
 }
 
-static void
-cb_entry_cursor_pos (WBCGtk *wbcg)
+/* The font attributes in effect where the cursor is, or at the first
+ * selected character.  NULL when there is nothing to look at, or when
+ * nothing has been styled in the entry.  POS_OUT, when not NULL,
+ * receives the position in bytes.  */
+static GnmStyle *
+style_at_entry_pos (WBCGtk *wbcg, int *pos_out)
 {
 	gint start, end, target_pos_in_chars, target_pos_in_bytes;
 	GtkEditable *entry = GTK_EDITABLE (wbcg_get_entry (wbcg));
 	char const *str = gtk_entry_get_text (GTK_ENTRY (entry));
 	int edit_pos = gtk_editable_get_position (entry);
+	GnmStyle *style;
+	GSList *ptr, *attrs;
 
-	if (str[0] == 0)
-		return;
-
-	if (edit_pos != gtk_entry_get_text_length (GTK_ENTRY (entry))) {
-		/* The cursor is no longer at the end.  */
-		wbcg->auto_completing = FALSE;
-	}
-
-	if (!wbcg->edit_line.full_content)
-		return;
+	if (str[0] == 0 || wbcg->edit_line.full_content == NULL)
+		return NULL;
 
 	/* 1) Use first selected character if there is a selection
 	 * 2) Use the character just before the edit pos if it exists
@@ -717,19 +715,44 @@ cb_entry_cursor_pos (WBCGtk *wbcg)
 
 	target_pos_in_bytes = g_utf8_offset_to_pointer (str, target_pos_in_chars) - str;
 
-	/* Make bold/italic/etc buttons show the right thing.  */
-	{
-		GnmStyle *style = gnm_style_new ();
-		GSList *ptr, *attrs = attrs_at_byte (wbcg->edit_line.full_content, target_pos_in_bytes);
-		for (ptr = attrs; ptr != NULL ; ptr = ptr->next) {
-			PangoAttribute *attr = ptr->data;
-			gnm_style_set_from_pango_attribute (style, attr);
-			pango_attribute_destroy (attr);
-		}
-		wb_control_style_feedback (GNM_WBC (wbcg), style);
-		gnm_style_unref (style);
-		g_slist_free (attrs);
+	style = gnm_style_new ();
+	attrs = attrs_at_byte (wbcg->edit_line.full_content, target_pos_in_bytes);
+	for (ptr = attrs; ptr != NULL ; ptr = ptr->next) {
+		PangoAttribute *attr = ptr->data;
+		gnm_style_set_from_pango_attribute (style, attr);
+		pango_attribute_destroy (attr);
 	}
+	g_slist_free (attrs);
+
+	if (pos_out != NULL)
+		*pos_out = target_pos_in_bytes;
+	return style;
+}
+
+static void
+cb_entry_cursor_pos (WBCGtk *wbcg)
+{
+	GtkEditable *entry = GTK_EDITABLE (wbcg_get_entry (wbcg));
+	char const *str = gtk_entry_get_text (GTK_ENTRY (entry));
+	int edit_pos = gtk_editable_get_position (entry);
+	int target_pos_in_bytes;
+	GnmStyle *style;
+
+	if (str[0] == 0)
+		return;
+
+	if (edit_pos != gtk_entry_get_text_length (GTK_ENTRY (entry))) {
+		/* The cursor is no longer at the end.  */
+		wbcg->auto_completing = FALSE;
+	}
+
+	if (!wbcg->edit_line.full_content)
+		return;
+
+	/* Make bold/italic/etc buttons show the right thing.  */
+	style = style_at_entry_pos (wbcg, &target_pos_in_bytes);
+	wb_control_style_feedback (GNM_WBC (wbcg), style);
+	gnm_style_unref (style);
 
 	set_cur_fmt (wbcg, target_pos_in_bytes);
 }
@@ -861,6 +884,65 @@ PangoAttrList *
 wbcg_edit_get_markup (WBCGtk *wbcg, gboolean full)
 {
 	return full ? wbcg->edit_line.full_content : wbcg->edit_line.markup;
+}
+
+/**
+ * wbcg_edit_get_cursor_attr:
+ * @wbcg: #WBCGtk
+ * @t: the font style element to query
+ * @val: (out): the value of that element
+ *
+ * While a cell is being edited, report the value of font style element
+ * @t at the cursor, or at the first selected character; the cell's
+ * style when the entry has no markup.  Unlike the state of the toolbar
+ * toggles this follows the text immediately and is not confused by an
+ * old toggle state.  Only the elements that toggle_font_attr works on
+ * are supported.
+ *
+ * Returns: %TRUE if the value is known.
+ **/
+gboolean
+wbcg_edit_get_cursor_attr (WBCGtk *wbcg, GnmStyleElement t, unsigned *val)
+{
+	GnmStyle *style = style_at_entry_pos (wbcg, NULL);
+
+	if (style == NULL) {
+		/* Nothing has been styled: the cell's style is in effect. */
+		WorkbookView *wbv = wb_control_view (GNM_WBC (wbcg));
+		if (wbv->current_style == NULL)
+			return FALSE;
+		style = gnm_style_ref (wbv->current_style);
+	}
+
+	switch (t) {
+	case MSTYLE_FONT_BOLD:
+		*val = gnm_style_is_element_set (style, t) &&
+			gnm_style_get_font_bold (style);
+		break;
+	case MSTYLE_FONT_ITALIC:
+		*val = gnm_style_is_element_set (style, t) &&
+			gnm_style_get_font_italic (style);
+		break;
+	case MSTYLE_FONT_UNDERLINE:
+		*val = gnm_style_is_element_set (style, t)
+			? gnm_style_get_font_uline (style) : UNDERLINE_NONE;
+		break;
+	case MSTYLE_FONT_STRIKETHROUGH:
+		*val = gnm_style_is_element_set (style, t) &&
+			gnm_style_get_font_strike (style);
+		break;
+	case MSTYLE_FONT_SCRIPT:
+		*val = gnm_style_is_element_set (style, t)
+			? gnm_style_get_font_script (style)
+			: GO_FONT_SCRIPT_STANDARD;
+		break;
+	default:
+		gnm_style_unref (style);
+		return FALSE;
+	}
+
+	gnm_style_unref (style);
+	return TRUE;
 }
 
 

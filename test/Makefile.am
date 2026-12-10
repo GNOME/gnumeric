@@ -370,6 +370,8 @@ GUI_TEST_FILES =						\
 	gui/paste-special.ref.gnumeric			\
 	gui/print-page-breaks.script			\
 	gui/print-page-breaks.ref.gnumeric		\
+	gui/rich-text.script				\
+	gui/rich-text.ref.gnumeric			\
 	gui/sheets.script				\
 	gui/sheets.ref.gnumeric				\
 	gui/sorting.script				\

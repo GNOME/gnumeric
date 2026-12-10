@@ -5,10 +5,15 @@
 # the workbook each script saves against test/gui/NAME.ref.gnumeric using
 # ssdiff.
 #
-# Usage: t4000-gui-scripts.pl [--update] [--valgrind] [name...]
+# Usage: t4000-gui-scripts.pl [--update] [--valgrind] [--insanity] [--backend=NAME] [name...]
 #   --update  Replace the reference files with the new results.  Look at them
 #             before you commit them.
 #   --valgrind  Run gnumeric under valgrind and fail on any valgrind error.
+#   --insanity  Skip the sanity checks of the harness itself.  Use this
+#             while working on the harness, where a broken harness would
+#             otherwise waste a run on every mistake.
+#   --backend=xvfb|xephyr  Force the virtual display backend instead of
+#             trying Xvfb and then Xephyr.
 
 use strict;
 use lib ($0 =~ m|^(.*/)| ? $1 : ".");
@@ -19,20 +24,31 @@ use File::Copy qw(copy);
 
 my $update = 0;
 my $valgrind = 0;
+my $insanity = 0;
+my $backend;			# undef: whichever works
 my @only;
 foreach my $arg (@ARGV) {
     if ($arg eq '--update') { $update = 1; }
     elsif ($arg eq '--valgrind') { $valgrind = 1; }
+    elsif ($arg eq '--insanity') { $insanity = 1; }
+    elsif ($arg =~ /^--backend=(.*)$/) {
+	$backend = $1;
+	die "Use --backend=xvfb or --backend=xephyr.\n"
+	    unless $backend eq 'xvfb' || $backend eq 'xephyr';
+    }
+    elsif ($arg eq '--backend') {
+	die "Use --backend=xvfb or --backend=xephyr.\n";
+    }
     else { push @only, $arg; }
 }
 
 &message ("GUI scripts on a virtual display.");
 
 # -----------------------------------------------------------------------------
-# Virtual display: Xvfb, or Xephyr when that does not work.  Skips the test
-# when there is no way to get a display.
+# Virtual display: the backend named by --backend, or Xvfb, or Xephyr when
+# that does not work.  Skips the test when there is no way to get a display.
 
-&start_virtual_display ();
+&start_virtual_display ($backend);
 
 my $tmp = tempdir ('gnm-gui-test-XXXXXX', TMPDIR => 1, CLEANUP => 1);
 
@@ -172,7 +188,11 @@ sub sanity_checks {
 
 # Check the checker
 # A harness that cannot say no is worthless.
-&sanity_checks ();
+if ($insanity) {
+    print STDERR "Skipping sanity checks...\n\n";
+} else {
+    &sanity_checks ();
+}
 
 my @scripts = sort glob (&make_absolute ("$topsrc/test/gui") . "/*.script");
 &GnumericTest::report_skip ("No scripts") unless @scripts;

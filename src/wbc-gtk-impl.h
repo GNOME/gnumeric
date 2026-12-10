@@ -165,6 +165,8 @@ void	 wbcg_clone_sheet	(GtkWidget *ignored, WBCGtk *wbcg);
 void	 wbcg_init_editline	(WBCGtk *wbcg);
 void	 wbc_gtk_init_actions	(WBCGtk *wbcg);
 void	 wbc_gtk_markup_changer	(WBCGtk *wbcg);
+gboolean wbcg_edit_get_cursor_attr (WBCGtk *wbcg, GnmStyleElement t,
+				    unsigned *val);
 
 void     wbcg_font_action_set_font_desc (GtkAction *act, PangoFontDescription *desc);
 

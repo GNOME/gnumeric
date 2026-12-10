@@ -1060,10 +1060,11 @@ sub report_skip {
 # Virtual displays, for the tests that need real GTK widgets.
 #
 # start_virtual_display() starts the first of Xvfb and Xephyr that works, and
-# points the environment at it so that child processes use it.  It skips the
-# whole test (exit 77) when none can be started.  Xephyr is nested, so it needs
-# the DISPLAY of a parent server.  The server is stopped, and its files
-# removed, when the script ends.
+# points the environment at it so that child processes use it.  Its optional
+# argument names a backend, in which case only that one is tried.  It skips
+# the whole test (exit 77) when no server can be started.  Xephyr is nested,
+# so it needs the DISPLAY of a parent server.  The server is stopped, and its
+# files removed, when the script ends.
 
 my $vd_owner = 0;			# pid that started the server
 my $vd_pid = 0;				# the server, 0 when not running
@@ -1206,9 +1207,23 @@ sub _vd_xephyr {
 }
 
 sub start_virtual_display {
+    my ($backend) = @_;
     my (@errors, @logs);
+    my @server;
 
-    foreach my $start (\&_vd_xvfb, \&_vd_xephyr) {
+    if (defined $backend) {
+	my %known = (
+	    'xvfb' => \&_vd_xvfb,
+	    'xephyr' => \&_vd_xephyr,
+	);
+	die "Unknown virtual display backend \"$backend\"\n"
+	    unless exists $known{$backend};
+	@server = ($known{$backend});
+    } else {
+	@server = (\&_vd_xvfb, \&_vd_xephyr);
+    }
+
+    foreach my $start (@server) {
 	my ($env, $what, $log) = &$start ();
 
 	if ($env) {

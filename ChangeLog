@@ -1,3 +1,26 @@
+2026-12-10  Morten Welinder <terra@gnome.org>
+
+	* src/wbc-gtk-actions.c (toggle_font_attr): While editing, decide
+	what a font action should do from the attributes at the cursor or
+	at the first selected character, not from the toolbar toggle
+	state, which is updated on a delay and is not reset between
+	cells.  Make superscript and subscript clear each other.
+	* src/wbc-gtk-edit.c (style_at_entry_pos): New; split out of
+	cb_entry_cursor_pos.  (wbcg_edit_get_cursor_attr): New; report
+	the font attributes that apply at the cursor.  (cb_entry_cursor_pos):
+	Use style_at_entry_pos.
+	* src/wbc-gtk-impl.h (wbcg_edit_get_cursor_attr): Declare.
+	* test/gui/rich-text.script: New test of editing strings with
+	parts that are bold, italic, underlined, struck through, or
+	scripts; the saved file pins the markup.
+	* test/Makefile.am (GUI_TEST_FILES): Add it.
+	* test/t4000-gui-scripts.pl (--insanity): New option that skips
+	the sanity checks of the harness itself.
+	* test/GnumericTest.pm (start_virtual_display): Take an optional
+	backend name and, when given, try only that backend.
+	* test/t4000-gui-scripts.pl (--backend=xvfb|xephyr): New option
+	that forces the virtual display backend.
+
 2026-12-09  Morten Welinder <terra@gnome.org>
 
 	* src/gui-debug.c (gt_object_handle_index, gt_object_handle_target):

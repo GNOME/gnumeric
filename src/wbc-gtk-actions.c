@@ -1597,10 +1597,16 @@ toggle_font_attr (WBCGtk *wbcg, GtkToggleAction *act,
 
 	if (wbcg_is_editing (wbcg)) {
 		PangoAttribute *attr = NULL;
+		unsigned current;
 
-		/* While editing the toolbar mirrors the entry selection,
-		 * and that is fed to the toggles without delay.  */
-		val = gtk_toggle_action_get_active (act) ? true_val : false_val;
+		/* The toggle state lags behind the cursor, and is not
+		 * reset between cells, so work the current state out from
+		 * the text being edited.  */
+		if (wbcg_edit_get_cursor_attr (wbcg, t, &current))
+			val = (current == true_val) ? false_val : true_val;
+		else
+			val = gtk_toggle_action_get_active (act)
+				? true_val : false_val;
 		switch (t) {
 		default:
 		case MSTYLE_FONT_BOLD:
@@ -1625,9 +1631,14 @@ toggle_font_attr (WBCGtk *wbcg, GtkToggleAction *act,
 				attr = go_pango_attr_subscript_new (FALSE);
 				break;
 			case GO_FONT_SCRIPT_SUPER:
+				/* The two kinds are mutually exclusive.  */
+				wbcg_edit_add_markup
+					(wbcg, go_pango_attr_subscript_new (FALSE));
 				attr = go_pango_attr_superscript_new (TRUE);
 				break;
 			case GO_FONT_SCRIPT_SUB:
+				wbcg_edit_add_markup
+					(wbcg, go_pango_attr_superscript_new (FALSE));
 				attr = go_pango_attr_subscript_new (TRUE);
 				break;
 			}
