@@ -86,4 +86,9 @@ ExpectOverflow !A3
 ExpectFail Verify
 ExpectFail Stop
 
+ExpectFail Start is not visible
+ExpectVisible IV2000
+ExpectFail Verify
+ExpectFail Stop
+
 Save out.gnumeric

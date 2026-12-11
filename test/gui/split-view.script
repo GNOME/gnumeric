@@ -1,0 +1,29 @@
+# Test freeze panes (split view) via View -> Freeze Panes
+# Experiment 1 (Sheet1): click C6 then freeze -> A,B columns and rows 1-5 fixed
+Click C6
+MenuSelect "View" -> "Freeze Panes"
+Press [Page_Down] [Page_Down]
+ExpectVisible C5
+Press [<Control>Right]
+ExpectVisible A1
+
+# Experiment 2 (Sheet2): click C1 then freeze -> only columns frozen
+Action InsertSheetAtEnd
+Click tab 2
+Click C1
+MenuSelect "View" -> "Freeze Panes"
+
+# Experiment 3 (Sheet3): click A6 then freeze -> only rows frozen
+Action InsertSheetAtEnd
+Click tab 3
+Click A6
+MenuSelect "View" -> "Freeze Panes"
+
+# Experiment 4 (Sheet4): freeze then unfreeze
+Action InsertSheetAtEnd
+Click tab 4
+Click C6
+MenuSelect "View" -> "Freeze Panes"
+MenuSelect "View" -> "Unfreeze Panes"
+
+Save out.gnumeric

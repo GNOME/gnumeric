@@ -2867,6 +2867,34 @@ gt_cmd_expect_overflow (WBCGtk *wbcg, const char **w)
 }
 
 static void
+gt_cmd_expect_visible (WBCGtk *wbcg, const char **w)
+{
+	SheetControlGUI *scg = wbcg_cur_scg (wbcg);
+	Sheet *sheet;
+	GnmCellPos pos;
+	GtTarget t;
+
+	if (!scg) {
+		gt_fail ("No sheet");
+		return;
+	}
+	if (!w[0] || gt_nwords (w) != 1 || w[1]) {
+		gt_fail_fatal ("ExpectVisible takes one cell");
+		return;
+	}
+	sheet = scg_sheet (scg);
+	if (!gt_parse_cell (w[0], sheet, &pos)) {
+		gt_fail ("Cannot parse cell %s", w[0]);
+		return;
+	}
+	if (scg && scg->grid)
+		gtk_test_widget_wait_for_draw (GTK_WIDGET (scg->grid));
+	gt_target_clear (&t);
+	if (!gt_find_in_panes (scg, pos.col, pos.row, &t))
+		gt_fail ("Cell %s is not visible", w[0]);
+}
+
+static void
 gt_cmd_expect_selection (WBCGtk *wbcg, const char **w)
 {
 	SheetControlGUI *scg = wbcg_cur_scg (wbcg);
@@ -3135,6 +3163,8 @@ cb_step (G_GNUC_UNUSED gpointer data)
 		gt_cmd_expect (wbcg, w, TRUE);
 	else if (g_ascii_strcasecmp (cmd, "ExpectComment") == 0)
 		gt_cmd_expect_comment (wbcg, w);
+	else if (g_ascii_strcasecmp (cmd, "ExpectVisible") == 0)
+		gt_cmd_expect_visible (wbcg, w);
 	else if (g_ascii_strcasecmp (cmd, "ExpectOverflow") == 0)
 		gt_cmd_expect_overflow (wbcg, w);
 	else if (g_ascii_strcasecmp (cmd, "ExpectSelection") == 0)
