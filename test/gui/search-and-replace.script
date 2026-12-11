@@ -1,0 +1,144 @@
+# The Search & Replace dialog (Ctrl-H): replacing text, expressions, and
+# comments, the apply and cancel buttons, the options, and the pages.
+
+# --- Data on Sheet1, with a comment ---
+Click A1
+Type "one apple" [Return]
+Type "two apple" [Return]
+Type pineapple [Return]
+Click B1
+Type grape [Return]
+Type grapefruit [Return]
+Type "grape grape" [Return]
+Click C1
+Type abc123 [Return]
+Type def456 [Return]
+Click D1
+Type =SUM(E1) [Return]
+Click F1
+Type Orange [Return]
+Type orange [Return]
+Type ORANGE [Return]
+Click G1
+Type Plum [Return]
+Type PLUM [Return]
+Click C3
+Action InsertComment
+Click Widget new-author-entry
+Press [<Control>a]
+Type Tester
+Click Widget comment-text
+Type fruity
+Click Widget ok_button
+
+# --- Replace all, through the pages of the dialog ---
+Click A1
+Press [<Control>h]
+ExpectDialog yes
+Pages
+Click page Normal
+Click Widget search_entry
+Type apple
+Click Widget replace_entry
+Type banana
+Click Widget ok_button
+ExpectEntry A1 "one banana"
+ExpectEntry A2 "two banana"
+ExpectEntry A3 pinebanana
+ExpectDialog no
+
+# --- Apply stays open; cancel closes ---
+Action EditReplace
+Click Widget search_entry
+Type banana
+Click Widget replace_entry
+Type cherry
+Click Widget apply_button
+ExpectDialog yes
+ExpectEntry A1 "one cherry"
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type cherry
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type date
+Click Widget apply_button
+ExpectEntry A1 "one date"
+Click Widget cancel_button
+ExpectDialog no
+
+# --- Case matters when ignore case is off ---
+Action EditReplace
+Click Widget search_entry
+Type orange
+Click Widget replace_entry
+Type purple
+SetState off ignore_case
+Click Widget ok_button
+ExpectEntry F1 Orange
+ExpectEntry F2 purple
+ExpectEntry F3 ORANGE
+
+# --- ... and not when it is on ---
+Action EditReplace
+Click Widget search_entry
+Type plum
+Click Widget replace_entry
+Type fig
+SetState on ignore_case
+Click Widget ok_button
+ExpectEntry G1 fig
+ExpectEntry G2 fig
+
+# --- Whole words only ---
+Action EditReplace
+Click Widget search_entry
+Type grape
+Click Widget replace_entry
+Type lemon
+SetState on match_words
+Click Widget ok_button
+ExpectEntry B1 lemon
+ExpectEntry B2 grapefruit
+ExpectEntry B3 "lemon lemon"
+
+# --- A regular expression, restricted to strings ---
+Action EditReplace
+Click page Advanced
+SetState off search_expr
+SetState off search_other
+SetState on search_type_regexp
+Click page Normal
+Click Widget search_entry
+Type "[0-9]+"
+Click Widget replace_entry
+Type X
+Click Widget ok_button
+ExpectEntry C1 abcX
+ExpectEntry C2 defX
+ExpectEntry D1 =sum(E1)
+
+# --- Inside an expression ---
+Action EditReplace
+Click Widget search_entry
+Type E1
+Click Widget replace_entry
+Type E2
+Click Widget ok_button
+ExpectEntry D1 =sum(E2)
+
+# --- Inside a comment ---
+Action EditReplace
+Click page Advanced
+SetState on search_comments
+Click page Normal
+Click Widget search_entry
+Type fruity
+Click Widget replace_entry
+Type fresh
+Click Widget ok_button
+ExpectComment C3 fresh
+
+Save out.gnumeric

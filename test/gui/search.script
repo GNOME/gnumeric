@@ -1,0 +1,141 @@
+# The Search dialog (Ctrl-F): finding cells, moving through the matches,
+# the search options, and the pages of the dialog.
+
+# --- Data on two sheets, with a comment on the first ---
+Click A1
+Type apple [Return]
+Type banana [Return]
+Type "apple pie" [Return]
+Click B1
+Type 42 [Return]
+Type 100 [Return]
+Click C1
+Action InsertComment
+Click Widget new-author-entry
+Press [<Control>a]
+Type Tester
+Click Widget comment-text
+Type fruity
+Click Widget ok_button
+Action InsertSheetAtEnd
+Click tab 2
+Click A1
+Type apple [Return]
+Type pear [Return]
+Click tab 1
+
+# --- Find cells, then move through the matches ---
+Click A1
+Press [<Control>f]
+ExpectDialog yes
+Pages
+Click page Normal
+Click Widget search_entry
+Type apple
+Click Widget search_button
+ExpectSelection $A$1
+Click treecell search_matches 2 Cell
+ExpectSelection $A$3
+Click treecell search_matches 3 Cell
+ExpectSheet Sheet2
+ExpectSelection $A$1
+Click Widget prev_button
+ExpectSheet Sheet1
+ExpectSelection $A$3
+Click Widget next_button
+ExpectSheet Sheet2
+Click Widget close_button
+ExpectDialog no
+
+# --- Ignore case and whole words ---
+Click tab 1
+Click A1
+Action EditFind
+Click Widget search_entry
+Type APPLE
+Click Widget search_button
+ExpectSelection $A$1
+Click page Normal
+SetState off ignore_case
+Click Widget search_button
+ExpectFail Start next_button
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click page Normal
+SetState on ignore_case
+SetState on match_words
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type app
+Click Widget search_button
+ExpectFail Start next_button
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click page Normal
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type apple
+Click Widget search_button
+ExpectSelection $A$1
+Click Widget close_button
+
+# --- A regular expression ---
+Click tab 1
+Click A1
+Action EditFind
+Click Widget search_entry
+Type ^apple
+Click page Advanced
+SetState on search_type_regexp
+Click page Normal
+Click Widget search_button
+ExpectSelection $A$1
+Click treecell search_matches 2 Cell
+ExpectSelection $A$3
+Click Widget close_button
+
+# --- A number ---
+Click tab 1
+Click A1
+Action EditFind
+Click Widget search_entry
+Type 42
+Click page Advanced
+SetState on search_type_number
+Click page Normal
+Click Widget search_button
+ExpectSelection $B$1
+Click Widget close_button
+
+# --- A comment ---
+Click tab 1
+Click A1
+Action EditFind
+Click Widget search_entry
+Type fruity
+Click page Advanced
+SetState on search_comments
+Click page Normal
+Click Widget search_button
+ExpectSelection $C$1
+CancelDialog
+
+# --- A range as the scope ---
+Select A1:A2
+Action EditFind
+Click Widget search_entry
+Type apple
+SetState on scope_range
+Click Widget search_button
+ExpectSelection $A$1
+ExpectFail Start next_button
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click Widget close_button
+
+Save out.gnumeric

@@ -74,8 +74,6 @@ struct GnmItemGrid_ {
 
 	GdkCursor *cursor_link, *cursor_cross;
 
-	guint32 last_click_time;
-
 	/* Style: */
 	GdkRGBA function_marker_color;
 	GdkRGBA function_marker_border_color;
@@ -1032,35 +1030,46 @@ item_grid_button_pressed (GocItem *item, int button, double x_, double y_)
 
 	switch (button) {
 	case 1:
-	case 2: {
-		guint32 double_click_time;
-
-		/*
-		 *  If the second click is on a different cell than the
-		 *  first one this cannot be a double-click
-		 */
-		if (already_selected) {
-			g_object_get (gtk_widget_get_settings (GTK_WIDGET (canvas)),
-				      "gtk-double-click-time", &double_click_time,
-				      NULL);
-
-			if ((ig->last_click_time + double_click_time) > gdk_event_get_time (event) &&
-			    wbcg_edit_start (wbcg, FALSE, FALSE)) {
-				break;
-			}
-		}
-
-		ig->last_click_time = gdk_event_get_time (event);
+	case 2:
 		ig->selecting = GNM_ITEM_GRID_SELECTING_CELL_RANGE;
 		gnm_pane_slide_init (pane);
 		gnm_simple_canvas_grab (item);
 		break;
-	}
 
 	case 3: scg_context_menu (scg, event, FALSE, FALSE);
 		break;
 	default:
 		break;
+	}
+
+	return TRUE;
+}
+
+/*
+ * Double clicks edit the cell.  GDK only reports them for two clicks
+ * that are close in both time and position, so switching sheets, for
+ * example, does not count.
+ */
+static gboolean
+item_grid_button2_pressed (GocItem *item, int button,
+			   G_GNUC_UNUSED double x_, G_GNUC_UNUSED double y_)
+{
+	GnmItemGrid *ig = GNM_ITEM_GRID (item);
+	GnmPane *pane = GNM_PANE (item->canvas);
+	WBCGtk *wbcg = scg_wbcg (ig->scg);
+
+	if (button != 1 && button != 2)
+		return FALSE;
+
+	/*
+	 * The press half of the double click selected the cell and set
+	 * up a drag.  Drop that and start editing instead.
+	 */
+	if (ig->selecting == GNM_ITEM_GRID_SELECTING_CELL_RANGE) {
+		ig->selecting = GNM_ITEM_GRID_NO_SELECTION;
+		gnm_pane_slide_stop (pane);
+		gnm_simple_canvas_ungrab (item);
+		wbcg_edit_start (wbcg, FALSE, FALSE);
 	}
 
 	return TRUE;
@@ -1303,6 +1312,7 @@ gnm_item_grid_class_init (GObjectClass *gobject_klass)
 	item_klass->draw_region     = item_grid_draw_region;
 	item_klass->update_bounds   = item_grid_update_bounds;
 	item_klass->button_pressed  = item_grid_button_pressed;
+	item_klass->button2_pressed = item_grid_button2_pressed;
 	item_klass->button_released = item_grid_button_released;
 	item_klass->motion          = item_grid_motion;
 	item_klass->enter_notify    = item_grid_enter_notify;

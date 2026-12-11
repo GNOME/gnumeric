@@ -262,18 +262,21 @@ dialog_search_replace (WBCGtk *wbcg,
 	grid = GTK_GRID (go_gtk_builder_get_widget (gui, "normal-grid"));
 	dd->search_text = GTK_ENTRY (gtk_entry_new ());
 	gtk_widget_set_hexpand (GTK_WIDGET (dd->search_text), TRUE);
+	gtk_widget_set_name (GTK_WIDGET (dd->search_text), "search_entry");
 	gtk_grid_attach (grid, GTK_WIDGET (dd->search_text), 1, 1, 2, 1);
 	gnm_editable_enters (GTK_WINDOW (dialog),
 				  GTK_WIDGET (dd->search_text));
 
 	dd->replace_text = GTK_ENTRY (gtk_entry_new ());
 	gtk_widget_set_hexpand (GTK_WIDGET (dd->replace_text), TRUE);
+	gtk_widget_set_name (GTK_WIDGET (dd->replace_text), "replace_entry");
 	gtk_grid_attach (grid, GTK_WIDGET (dd->replace_text), 1, 2, 2, 1);
 	gnm_editable_enters (GTK_WINDOW (dialog),
 				  GTK_WIDGET (dd->replace_text));
 
 	dd->rangetext = gnm_expr_entry_new (wbcg, TRUE);
 	gnm_expr_entry_set_flags (dd->rangetext, 0, GNM_EE_MASK);
+	gtk_widget_set_name (GTK_WIDGET (dd->rangetext), "search_range");
 	gtk_widget_set_hexpand (GTK_WIDGET (dd->rangetext), TRUE);
 	gtk_grid_attach (grid, GTK_WIDGET (dd->rangetext), 1, 9, 2, 1);
 	selection_text = selection_to_string (

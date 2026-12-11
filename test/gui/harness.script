@@ -42,6 +42,11 @@ Action
 ExpectFail Verify
 ExpectFail Stop
 
+ExpectFail Start Unknown WaitFor condition
+WaitFor no-such-condition
+ExpectFail Verify
+ExpectFail Stop
+
 ExpectFail Start No menu item matching
 MenuSelect no-such-item
 ExpectFail Verify
@@ -88,6 +93,14 @@ ExpectFail Stop
 
 ExpectFail Start is not visible
 ExpectVisible IV2000
+ExpectFail Verify
+ExpectFail Stop
+
+ExpectVisible A1
+ExpectVisible !IV2000
+
+ExpectFail Start is visible
+ExpectVisible !A1
 ExpectFail Verify
 ExpectFail Stop
 

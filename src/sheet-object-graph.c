@@ -823,6 +823,7 @@ sheet_object_graph_guru (WBCGtk *wbcg, GogGraph *graph,
 		g_object_set (w, "xalign", 0., NULL);
 		gtk_grid_attach (GTK_GRID (custom), w, 0, 0, 1, 1);
 		w = gtk_combo_box_text_new ();
+		gtk_widget_set_name (w, "graph-series-as");
 		gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (w), _("Auto"));
 		/*Translators: Series as "Columns"*/
 		gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (w), C_("graph", "Columns"));
@@ -832,9 +833,11 @@ sheet_object_graph_guru (WBCGtk *wbcg, GogGraph *graph,
 		g_signal_connect (G_OBJECT (w), "changed", G_CALLBACK (cb_selection_mode_changed), data);
 		gtk_grid_attach (GTK_GRID (custom), w, 1, 0, 1, 1);
 		w = gtk_check_button_new_with_label (_("Use first series as shared abscissa"));
+		gtk_widget_set_name (w, "graph-shared-abscissa");
 		g_signal_connect (G_OBJECT (w), "toggled", G_CALLBACK (cb_shared_mode_changed), data);
 		gtk_grid_attach (GTK_GRID (custom), w, 0, 1, 2, 1);
 		w = gtk_check_button_new_with_label (_("New graph sheet"));
+		gtk_widget_set_name (w, "graph-new-sheet");
 		g_signal_connect (G_OBJECT (w), "toggled", G_CALLBACK (cb_sheet_target_changed), data);
 		gtk_grid_attach (GTK_GRID (custom), w, 0, 2, 2, 1);
 		data->obj = G_OBJECT (custom);

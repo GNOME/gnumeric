@@ -1,0 +1,115 @@
+# The Edit -> Select menu: All, Column, Row, Array, Depends, Inputs,
+# the Go to items, and Next Object.
+
+# --- Data.  B1 and E1 feed off A1, C1 feeds off B1, and the array
+#     H1:H2 feeds off the range A1:A2. ---
+Click A1
+Type 10 [Return]
+Type 20 [Return]
+Type 30 [Return]
+Click B1
+Type =A1+A2 [Return]
+Click B2
+Type =A2+A3 [Return]
+Click C1
+Type =B1*2 [Return]
+Click C2
+Type =B2*2 [Return]
+Click D1
+Type =C1+C2 [Return]
+Click E1
+Type =SUM(A1:A3) [Return]
+Select H1:H2
+Type =A1:A2
+Press [<Control><Shift>Return]
+
+# A cell on another sheet that depends on A1; Depends must stay here.
+Action InsertSheetAtEnd
+Click tab 2
+Click A1
+Type =Sheet1!A1+1 [Return]
+Click tab 1
+
+# --- Inputs ---
+Click B1
+MenuSelect "Edit" -> "Select" -> "Inputs"
+ExpectSelection $A$2,$A$1
+
+Click E1
+MenuSelect "Edit" -> "Select" -> "Inputs"
+ExpectSelection $A$1:$A$3
+
+Click C1
+MenuSelect "Edit" -> "Select" -> "Inputs"
+ExpectSelection $B$1
+
+# A cell without an expression has no inputs; the selection stays.
+Select A5:B6
+MenuSelect "Edit" -> "Select" -> "Inputs"
+ExpectSelection $A$5:$B$6
+
+# --- Depends ---
+Click A1
+MenuSelect "Edit" -> "Select" -> "Depends"
+ExpectSelection $B$1,$E$1,$H$1
+
+# Nothing depends on D1; the selection stays.
+Click D1
+MenuSelect "Edit" -> "Select" -> "Depends"
+ExpectSelection $D$1
+
+# --- Array ---
+Click H2
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $H$1:$H$2
+
+# B1 is not part of an array; the selection stays.
+Click B1
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $B$1
+
+# --- Row and Column take the shape of the current selection ---
+Select B1:C2
+MenuSelect "Edit" -> "Select" -> "Row"
+ExpectSelection $1:$2
+
+Select B1:C2
+MenuSelect "Edit" -> "Select" -> "Column"
+ExpectSelection $B:$C
+
+# --- All ---
+Click A1
+MenuSelect "Edit" -> "Select" -> "All"
+ExpectSelection $1:$65536
+
+# --- The edges of the data ---
+Click A2
+MenuSelect "Edit" -> "Select" -> "Go to Top"
+ExpectSelection $A$1
+Click A2
+MenuSelect "Edit" -> "Select" -> "Go to Bottom"
+ExpectSelection $A$3
+Click A2
+MenuSelect "Edit" -> "Select" -> "Go to First"
+ExpectSelection $A$2
+Click A2
+MenuSelect "Edit" -> "Select" -> "Go to Last"
+ExpectSelection $C$2
+
+# --- Next Object selects the objects, which Delete then removes ---
+Action CreateFrame
+Click[down] B8
+Move D12
+Click[up] D12
+Click G4
+Action CreateFrame
+Click[down] F8
+Move H12
+Click[up] H12
+Click G4
+MenuSelect "Edit" -> "Select" -> "Next Object"
+Press [Delete]
+MenuSelect "Edit" -> "Select" -> "Next Object"
+Press [Delete]
+
+Save out.gnumeric

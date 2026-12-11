@@ -1,4 +1,5 @@
-# Test freeze panes (split view) via View -> Freeze Panes
+# Test freeze panes (split view) via View -> Freeze Panes and by dragging
+# the split dividers next to the scrollbars.
 # Experiment 1 (Sheet1): click C6 then freeze -> A,B columns and rows 1-5 fixed
 Click C6
 MenuSelect "View" -> "Freeze Panes"
@@ -25,5 +26,43 @@ Click tab 4
 Click C6
 MenuSelect "View" -> "Freeze Panes"
 MenuSelect "View" -> "Unfreeze Panes"
+
+# Experiment 5 (Sheet5): like experiment 1, but drag the two dividers
+# next to the scrollbars instead of using the menu
+Action InsertSheetAtEnd
+Click tab 5
+Click[down] split-divider col
+Move split-divider col B
+Click[up] split-divider col B
+WaitFor pane-drag-handler
+Click[down] split-divider row
+Move split-divider row 5
+Click[up] split-divider row 5
+WaitFor pane-drag-handler
+Press [Page_Down] [Page_Down]
+ExpectVisible C5
+Press [<Control>Right]
+ExpectVisible A1
+
+# Experiment 6 (Sheet6): move a column split by dragging the divider
+Action InsertSheetAtEnd
+Click tab 6
+Click[down] split-divider col
+Move split-divider col B
+Click[up] split-divider col B
+WaitFor pane-drag-handler
+Click[down] split-divider col
+Move split-divider col D
+Click[up] split-divider col D
+WaitFor pane-drag-handler
+Press [<Control>Right]
+ExpectVisible D1
+ExpectVisible !E1
+Click[down] split-divider col
+Move split-divider col A
+Click[up] split-divider col A
+WaitFor pane-drag-handler
+ExpectVisible A1
+ExpectVisible !B1
 
 Save out.gnumeric

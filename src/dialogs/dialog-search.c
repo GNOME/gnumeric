@@ -506,6 +506,7 @@ dialog_search (WBCGtk *wbcg)
 #endif
 			);
 	gnm_expr_entry_set_flags (dd->rangetext, 0, GNM_EE_MASK);
+	gtk_widget_set_name (GTK_WIDGET (dd->rangetext), "search_range");
 	grid = GTK_GRID (gtk_builder_get_object (gui, "normal-grid"));
 	gtk_widget_set_hexpand (GTK_WIDGET (dd->rangetext), TRUE);
 	gtk_grid_attach (grid, GTK_WIDGET (dd->rangetext), 1, 6, 1, 1);
@@ -520,11 +521,13 @@ dialog_search (WBCGtk *wbcg)
 
 	dd->gentry = GTK_ENTRY (gtk_entry_new ());
 	gtk_widget_set_hexpand (GTK_WIDGET (dd->gentry), TRUE);
+	gtk_widget_set_name (GTK_WIDGET (dd->gentry), "search_entry");
 	gtk_grid_attach (grid, GTK_WIDGET (dd->gentry), 1, 0, 1, 1);
 	gtk_widget_grab_focus (GTK_WIDGET (dd->gentry));
 	gnm_editable_enters (GTK_WINDOW (dialog), GTK_WIDGET (dd->gentry));
 
 	dd->matches_table = make_matches_table (dd);
+	gtk_widget_set_name (GTK_WIDGET (dd->matches_table), "search_matches");
 
 	{
 		GtkWidget *scrolled_window =

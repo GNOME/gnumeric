@@ -295,6 +295,8 @@ endif
 endif
 
 GUI_TEST_FILES =						\
+	gui/auto-format.script				\
+	gui/auto-format.ref.gnumeric			\
 	gui/autofill.script				\
 	gui/autofill.ref.gnumeric			\
 	gui/basic-editing.script			\
@@ -305,6 +307,8 @@ GUI_TEST_FILES =						\
 	gui/colrow-ops.ref.gnumeric			\
 	gui/comments.script				\
 	gui/comments.ref.gnumeric			\
+	gui/cond-format.script				\
+	gui/cond-format.ref.gnumeric			\
 	gui/dialog-file-stub.script			\
 	gui/dialog-file-stub.ref.gnumeric		\
 	gui/dialog-tool-stub.script			\
@@ -315,12 +319,18 @@ GUI_TEST_FILES =						\
 	gui/format-cells.ref.gnumeric			\
 	gui/format-toolbar.script			\
 	gui/format-toolbar.ref.gnumeric			\
+	gui/fullscreen.script				\
+	gui/fullscreen.ref.gnumeric			\
 	gui/goto.script					\
 	gui/goto.ref.gnumeric				\
+	gui/graph.script				\
+	gui/graph.ref.gnumeric				\
 	gui/harness.script				\
 	gui/harness.ref.gnumeric			\
 	gui/hlink.script				\
 	gui/hlink.ref.gnumeric				\
+	gui/keynav.script				\
+	gui/keynav.ref.gnumeric				\
 	gui/mouse-buttons.script			\
 	gui/mouse-buttons.ref.gnumeric			\
 	gui/objects.script				\
@@ -331,10 +341,18 @@ GUI_TEST_FILES =						\
 	gui/print-page-breaks.ref.gnumeric		\
 	gui/rich-text.script				\
 	gui/rich-text.ref.gnumeric			\
+	gui/search.script				\
+	gui/search.ref.gnumeric				\
+	gui/search-and-replace.script			\
+	gui/search-and-replace.ref.gnumeric		\
+	gui/select.script				\
+	gui/select.ref.gnumeric				\
 	gui/sheets.script				\
 	gui/sheets.ref.gnumeric				\
 	gui/sorting.script				\
 	gui/sorting.ref.gnumeric			\
+	gui/split-view.script				\
+	gui/split-view.ref.gnumeric			\
 	gui/toolbars.script				\
 	gui/toolbars.ref.gnumeric			\
 	gui/typing.script				\

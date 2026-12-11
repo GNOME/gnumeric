@@ -1,0 +1,46 @@
+# The graph wizard (Insert -> Chart...): an XY graph from a data range,
+# a theme, and grid lines, in the two steps of the dialog.
+
+# --- Data: an x column and a y column ---
+Click A1
+Type 0 [Return]
+Type 1 [Return]
+Type 2 [Return]
+Type 3 [Return]
+Type 4 [Return]
+Click B1
+Type 0 [Return]
+Type 1 [Return]
+Type 4 [Return]
+Type 9 [Return]
+Type 16 [Return]
+
+# --- Step 1: the chart type and the shape of the data ---
+Select A1:B5
+Action ChartGuru
+ExpectDialog yes
+Click treecell type-treeview XY "Plot Type"
+SetState Columns graph-series-as
+SetState on graph-shared-abscissa
+Click Widget button_navigate
+
+# --- Step 2: styling and grid lines ---
+Click treecell graph-guru-tree Graph Name
+Click page Theme
+SetState Guppi theme_combo
+Click treecell graph-guru-tree X-Axis Name
+Click Widget gog-child-button
+MenuSelect "MajorGrid to X-Axis"
+Click treecell graph-guru-tree Y-Axis Name
+Click Widget gog-child-button
+MenuSelect "MajorGrid to Y-Axis"
+
+Click Widget button_ok
+ExpectDialog no
+
+# --- Place the graph on the sheet ---
+Click[down] D7
+Move H16
+Click[up] H16
+
+Save out.gnumeric

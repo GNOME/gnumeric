@@ -1,0 +1,61 @@
+# The Format -> Autoformat dialog: the default template, the category
+# combo, choosing a preview, the notebook pages, apply and cancel.
+
+# --- A small table for the first template ---
+Click A1
+Type Region [Return]
+Type North [Return]
+Type South [Return]
+Click B1
+Type Jan [Return]
+Type 6 [Return]
+Type 12 [Return]
+Click C1
+Type Feb [Return]
+Type 13 [Return]
+Type 4 [Return]
+
+# --- The first template of the default category, General ---
+Select A1:C3
+MenuSelect "Format" -> "Autoformat..."
+Pages
+Click page Preview
+Click Widget format_ok
+Expect A1 Region
+Expect B2 6
+
+# --- Another category and a preview picked by hand.  Ice applies a
+#     number format to part of the region. ---
+Click A5
+Type 1234 [Return]
+Type 0.5 [Return]
+Click B5
+Type 10 [Return]
+Type 42 [Return]
+Click C5
+Type 5 [Return]
+Type 7 [Return]
+Select A5:E9
+MenuSelect "Format" -> "Autoformat..."
+SetState Financial format_category
+Click Widget Ice
+Click Widget format_ok
+Expect A5 1234
+Expect A6 0.5
+Expect B5 10
+Expect B6 $42.00
+Expect C5 5
+Expect C6 $7.00
+
+# --- Cancelling leaves the sheet as it was ---
+Click D1
+Type 99 [Return]
+Click D1
+MenuSelect "Format" -> "Autoformat..."
+SetState Colourful format_category
+Click Widget Banana
+Click Widget format_cancel
+Expect D1 99
+Expect A1 Region
+
+Save out.gnumeric

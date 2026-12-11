@@ -28,6 +28,13 @@
  *   column AZ         the header of a column  ("col" also works)
  *   column-divider AZ the divider after column AZ in the header
  *   row-divider 42    the divider after row 42 in the header
+ *   split-divider col the split handle to the left of the horizontal
+ *   split-divider row scrollbar, or the one above the vertical one.
+ *                     Drag from it to split the view.
+ *   split-divider col AZ
+ *   split-divider row 42
+ *                     the point on that handle where a drag has to end
+ *                     for the split to fall after column AZ or row 42.
  *   comment B1        the comment indicator in the corner of a cell
  *   fill-handle       the autofill drag handle at the corner of the
  *                     selection
@@ -49,7 +56,10 @@
  *                     widget "sheet-tab-background" -> "arrow".
  *   treecell T V R C  the cell in the tree view named T, at the 1-based
  *                     row R of the rows it shows (children of a collapsed
- *                     row do not count), in the column titled C.
+ *                     row do not count), in the column titled C.  If R is
+ *                     not a number, it is the row whose cell in column C
+ *                     matches it the way MenuSelect matches menu items.
+ *                     Mnemonic underscores in C are ignored.
  *
  * The pixel position of a sheet target is computed from the sheet geometry.
  * The script never mentions pixels.  A sheet target that is scrolled out of
@@ -124,6 +134,8 @@
  *   ExpectComment A2 text   Check the text of a cell's comment.  An empty
  *                           string checks that the cell has no comment.
  *   ExpectComment !A2       Check that the cell has no comment.
+ *   ExpectVisible A2        Check that a cell is visible on screen.
+ *   ExpectVisible !A2       Check that it is not.
  *   ExpectOverflow A2       Check that a cell shows hash marks (###).
  *   ExpectOverflow !A2      Check that it does not.
  *   ExpectSelection A1:B3   Check the selection, as the name box shows it.
@@ -145,6 +157,11 @@
  *   Save out.gnumeric [saver-id]
  *                           Save without going through a dialog.  The saver
  *                           comes from the file name unless given.
+ *   WaitFor NAME            Wait until a condition holds.  NAME is
+ *                           currently pane-drag-handler: a drag of the
+ *                           split handle has taken effect, which the
+ *                           sheet does 250ms after the handle stopped
+ *                           moving.  More conditions may follow.
  *   Sleep 100               Pause (milliseconds).
  *   Echo some text          Print the arguments, separated by spaces.
  *   Quit                    End the script (implicit at the end).
@@ -206,6 +223,14 @@ typedef struct {
 		guint button;
 		guint state;	/* the modifiers it was pressed with */
 	} held;
+
+	/* Where the paned of a split-divider drag was when the drag
+	 * started; GtkPaned moves it by the pointer's offset.  */
+	struct {
+		gboolean active;
+		GtkPaned *paned;
+		gdouble pos;
+	} split_drag;
 
 	/* The window for later Press/Type commands, or NULL for the main
 	 * window.  Set by clicking a widget in a dialog.  */
@@ -589,7 +614,7 @@ gt_join (const char **w, guint from, const char *sep)
 
 typedef enum {
 	GT_CELL, GT_HEADER, GT_SELECT_ALL, GT_TAB, GT_COMMENT, GT_FILL_HANDLE,
-	GT_SELECTION, GT_OBJECT_HANDLE, GT_PAGE, GT_WIDGET
+	GT_SELECTION, GT_OBJECT_HANDLE, GT_PAGE, GT_WIDGET, GT_SPLIT_DIVIDER
 } GtKind;
 
 typedef struct {
@@ -813,6 +838,116 @@ gt_divider_target (WBCGtk *wbcg, gboolean is_col, int idx, GtTarget *t)
 	return TRUE;
 }
 
+/*
+ * The split handle: to the left of the horizontal scrollbar (is_col) or
+ * above the vertical one.  Without NAME it points at the middle of the
+ * handle, which is where a drag from it starts and ends.  With NAME it
+ * points where a drag has to end for the split to fall at the far edge
+ * of column or row NAME.
+ */
+static gboolean
+gt_split_divider_target (WBCGtk *wbcg, gboolean is_col, const char *name,
+			 GtTarget *t)
+{
+	SheetControlGUI *scg = wbcg_cur_scg (wbcg);
+	SheetView *sv;
+	GtkPaned *paned;
+	GtkWidget *canvas;
+	GdkWindow *win;
+	GtkAllocation a, pa;
+	GnmPane *pane;
+	GnmCellPos pos;
+	double x = 0, y = 0, here;
+	char *cell;
+	gboolean ok;
+	int hs, min_pos, max_pos;
+
+	if (!scg)
+		return gt_fail ("No sheet");
+
+	paned = is_col ? scg->hpane : scg->vpane;
+	win = gtk_paned_get_handle_window (paned);
+	if (win == NULL)
+		return gt_fail ("The split divider is not visible");
+
+	gtk_widget_style_get (GTK_WIDGET (paned), "handle-size", &hs, NULL);
+	t->kind = GT_SPLIT_DIVIDER;
+	t->window = win;
+	t->via_main = TRUE;
+
+	if (name == NULL) {
+		/* Grab the middle of the handle.  Let a pending layout
+		 * finish so that the geometry matches the position.  */
+		wait_for_redraw (GTK_WIDGET (paned));
+		gt.split_drag.active = TRUE;
+		gt.split_drag.paned = paned;
+		gt.split_drag.pos = gtk_paned_get_position (paned);
+		t->x = is_col ? hs / 2.0 : gdk_window_get_width (win) / 2.0;
+		t->y = is_col ? gdk_window_get_height (win) / 2.0 : hs / 2.0;
+		return TRUE;
+	}
+
+	sv = scg_view (scg);
+	cell = is_col ? g_strconcat (name, "1", NULL)
+		      : g_strconcat ("A", name, NULL);
+	ok = gt_parse_cell (cell, scg_sheet (scg), &pos);
+	g_free (cell);
+	if (!ok)
+		return gt_fail ("Bad %s %s", is_col ? "column" : "row", name);
+
+	/* The boundary lies in the frozen strip when it is left of or
+	 * above the split that is already there.  */
+	pane = scg->pane[0];
+	if (gnm_sheet_view_is_frozen (sv)) {
+		if (is_col && scg->pane[1] != NULL &&
+		    pos.col < sv->unfrozen_top_left.col)
+			pane = scg->pane[1];
+		if (!is_col && scg->pane[3] != NULL &&
+		    pos.row < sv->unfrozen_top_left.row)
+			pane = scg->pane[3];
+	}
+
+	if (is_col) {
+		if (!gt_axis_divider (scg, pane, TRUE, pos.col, &x))
+			return gt_fail ("Column %s is not visible", name);
+		canvas = GTK_WIDGET (pane->col.canvas);
+	} else {
+		if (!gt_axis_divider (scg, pane, FALSE, pos.row, &y))
+			return gt_fail ("Row %s is not visible", name);
+		canvas = GTK_WIDGET (pane->row.canvas);
+	}
+	gt_canvas_to_window (GOC_CANVAS (canvas), &x, &y);
+	gtk_widget_get_allocation (canvas, &a);
+	gtk_widget_get_allocation (GTK_WIDGET (paned), &pa);
+
+	/* The canvas and the paned share a parent, so taking the paned's
+	 * origin off gives the coordinates the paned itself works in.  */
+	x += a.x - pa.x;
+	y += a.y - pa.y;
+
+	/* A drag moves the paned by the distance the pointer moved, so
+	 * the event belongs at the boundary less the position the paned
+	 * started the drag at.  */
+	here = gt.split_drag.active && gt.split_drag.paned == paned
+		? gt.split_drag.pos : gtk_paned_get_position (paned);
+	g_object_get (G_OBJECT (paned), "min-position", &min_pos,
+		      "max-position", &max_pos, NULL);
+	if (is_col) {
+		if (x - hs / 2.0 < min_pos || x - hs / 2.0 > max_pos)
+			return gt_fail ("The split cannot be dragged to column %s",
+					name);
+		t->x = x - here;
+		t->y = gdk_window_get_height (win) / 2.0;
+	} else {
+		if (y - hs / 2.0 < min_pos || y - hs / 2.0 > max_pos)
+			return gt_fail ("The split cannot be dragged to row %s",
+					name);
+		t->x = gdk_window_get_width (win) / 2.0;
+		t->y = y - here;
+	}
+	return TRUE;
+}
+
 /* COL and ROW as above.  Scrolls into view if need be. */
 static gboolean
 gt_cell_like_target (WBCGtk *wbcg, int col, int row, const char *what,
@@ -916,6 +1051,23 @@ gt_point_target (GtkWidget *widget, GtKind kind, GtTarget *t)
 	int x, y;
 
 	gtk_widget_get_allocation (widget, &a);
+
+	/* A layout puts what it shows in a window of its own; an event
+	 * meant for that belongs to the bin window, not to the widget's
+	 * outer window.  */
+	if (GTK_IS_LAYOUT (widget)) {
+		win = gtk_layout_get_bin_window (GTK_LAYOUT (widget));
+		if (win != NULL) {
+			t->kind = kind;
+			t->widget = widget;
+			t->window = win;
+			t->via_main = FALSE;
+			t->x = a.width / 2;
+			t->y = a.height / 2;
+			return TRUE;
+		}
+	}
+
 	win = gtk_widget_get_window (widget);
 	if (win == NULL)
 		return gt_fail ("The widget has no window");
@@ -1484,7 +1636,8 @@ gt_tree_view_visible_path (GtkTreeView *tv, long row)
 		}
 
 		for (;;) {
-			if (!gtk_tree_path_up (path)) {
+			if (!gtk_tree_path_up (path) ||
+			    gtk_tree_path_get_depth (path) == 0) {
 				gtk_tree_path_free (path);
 				return NULL;
 			}
@@ -1498,8 +1651,165 @@ gt_tree_view_visible_path (GtkTreeView *tv, long row)
 	return NULL;
 }
 
-/* A cell in the tree view named WIDGET_NAME: 1-based row ROW of the
- * visible rows, and the column whose title is COLUMN_NAME.  */
+/* The model column that COLUMN displays as text, or -1.  */
+static gint
+gt_column_text_column (GtkTreeViewColumn *column)
+{
+	GtkCellArea *area = gtk_cell_layout_get_area (GTK_CELL_LAYOUT (column));
+	GList *cells, *l;
+	gint res = -1;
+
+	if (area == NULL)
+		return -1;
+	cells = gtk_cell_layout_get_cells (GTK_CELL_LAYOUT (column));
+	for (l = cells; l != NULL; l = l->next) {
+		if (GTK_IS_CELL_RENDERER_TEXT (l->data)) {
+			gint c = gtk_cell_area_attribute_get_column
+				(area, GTK_CELL_RENDERER (l->data), "text");
+			if (c >= 0) {
+				res = c;
+				break;
+			}
+		}
+	}
+	g_list_free (cells);
+	return res;
+}
+
+/* Does the tree column titled TITLE match NAME?  Mnemonic underscores
+ * are ignored, the way MenuSelect ignores them.  */
+static gboolean
+gt_column_title_matches (const char *title, const char *name)
+{
+	if (title == NULL)
+		return FALSE;
+	if (strcmp (title, name) == 0)
+		return TRUE;
+	for (; *title; title++) {
+		if (*title == '_') {
+			if (title[1] == '_')
+				title++;	/* A literal underscore.  */
+			else
+				continue;	/* A mnemonic marker.  */
+		}
+		if (*name != *title)
+			return FALSE;
+		name++;
+	}
+	return *name == 0;
+}
+
+/* The path of the visible row of TV whose text in model column MODEL_COLUMN
+ * matches NEEDLE the way MenuSelect matches menu items, or NULL.  When
+ * several rows match and none exactly, *CANDIDATES gets their texts.  */
+static GtkTreePath *
+gt_tree_view_find_row (GtkTreeView *tv, gint model_column, const char *needle,
+		       char **candidates)
+{
+	GtkTreeModel *model = gtk_tree_view_get_model (tv);
+	GtkTreePath *path, *match = NULL;
+	GString *found = NULL;
+	char *folded;
+	gboolean exact = FALSE;
+	guint nmatch = 0;
+
+	if (candidates != NULL)
+		*candidates = NULL;
+	if (model == NULL)
+		return NULL;
+
+	folded = g_utf8_casefold (needle, -1);
+	path = gtk_tree_path_new_first ();
+	while (path != NULL) {
+		GtkTreeIter iter;
+		GValue value = G_VALUE_INIT;
+		char *text = NULL;
+
+		if (!gtk_tree_model_get_iter (model, &iter, path)) {
+			gtk_tree_path_free (path);
+			path = NULL;
+			break;
+		}
+
+		gtk_tree_model_get_value (model, &iter, model_column, &value);
+		if (G_VALUE_HOLDS_STRING (&value))
+			text = g_value_dup_string (&value);
+		g_value_unset (&value);
+
+		if (text != NULL) {
+			char *folded_text = g_utf8_casefold (text, -1);
+
+			if (strstr (folded_text, folded) != NULL) {
+				nmatch++;
+				if (match == NULL)
+					match = gtk_tree_path_copy (path);
+				if (strcmp (folded_text, folded) == 0) {
+					exact = TRUE;
+					gtk_tree_path_free (match);
+					match = gtk_tree_path_copy (path);
+				}
+				if (found == NULL)
+					found = g_string_new (text);
+				else {
+					g_string_append (found, "\", \"");
+					g_string_append (found, text);
+				}
+			}
+			g_free (folded_text);
+		}
+		g_free (text);
+
+		if (exact)
+			break;
+
+		/* Depth-first: first child when expanded, else the next
+		 * sibling, else up and on to the next sibling there.  */
+		if (gtk_tree_view_row_expanded (tv, path)) {
+			GtkTreeIter child;
+			if (gtk_tree_model_iter_children (model, &child, &iter)) {
+				gtk_tree_path_down (path);
+				continue;
+			}
+		}
+		if (gtk_tree_model_iter_next (model, &iter)) {
+			gtk_tree_path_next (path);
+			continue;
+		}
+		for (;;) {
+			if (!gtk_tree_path_up (path) ||
+			    gtk_tree_path_get_depth (path) == 0) {
+				gtk_tree_path_free (path);
+				path = NULL;
+				break;
+			}
+			if (gtk_tree_model_get_iter (model, &iter, path) &&
+			    gtk_tree_model_iter_next (model, &iter)) {
+				gtk_tree_path_next (path);
+				break;
+			}
+		}
+	}
+	if (path != NULL)
+		gtk_tree_path_free (path);
+	g_free (folded);
+
+	if (!exact && nmatch > 1) {
+		/* Ambiguous, and no exact match to settle it.  */
+		if (candidates != NULL)
+			*candidates = g_string_free (found, FALSE);
+		else
+			g_string_free (found, TRUE);
+		gtk_tree_path_free (match);
+		return NULL;
+	}
+	if (found != NULL)
+		g_string_free (found, TRUE);
+	return match;
+}
+
+/* A cell in the tree view named WIDGET_NAME: the 1-based visible row ROW,
+ * or the visible row whose cell in column COLUMN_NAME matches ROW as text,
+ * in the column whose title is COLUMN_NAME.  */
 static gboolean
 gt_treecell_target (WBCGtk *wbcg, const char *widget_name, const char *row_str,
 		    const char *column_name, GtTarget *t)
@@ -1513,20 +1823,24 @@ gt_treecell_target (WBCGtk *wbcg, const char *widget_name, const char *row_str,
 	GdkRectangle vis;
 	GdkWindow *win;
 	char *end;
-	long row = strtol (row_str, &end, 10);
+	long row;
+	gboolean numeric;
 
 	if (w == NULL)
 		return FALSE;
-	if (*row_str == 0 || *end != 0 || row < 1)
+	if (*row_str == 0)
 		return gt_fail ("Bad tree row \"%s\"", row_str);
 	if (!GTK_IS_TREE_VIEW (w))
 		return gt_fail ("\"%s\" is not a tree view", widget_name);
 	tv = GTK_TREE_VIEW (w);
 
+	row = strtol (row_str, &end, 10);
+	numeric = (*end == 0 && row >= 1);
+
 	columns = gtk_tree_view_get_columns (tv);
 	for (l = columns; l != NULL; l = l->next) {
-		const char *title = gtk_tree_view_column_get_title (l->data);
-		if (title != NULL && strcmp (title, column_name) == 0) {
+		if (gt_column_title_matches
+		    (gtk_tree_view_column_get_title (l->data), column_name)) {
 			column = l->data;
 			break;
 		}
@@ -1543,9 +1857,28 @@ gt_treecell_target (WBCGtk *wbcg, const char *widget_name, const char *row_str,
 		gt_flush_events ();
 	}
 
-	path = gt_tree_view_visible_path (tv, row);
-	if (path == NULL)
-		return gt_fail ("The tree has no row %s", row_str);
+	if (numeric) {
+		path = gt_tree_view_visible_path (tv, row);
+		if (path == NULL)
+			return gt_fail ("The tree has no row %s", row_str);
+	} else {
+		gint model_column = gt_column_text_column (column);
+		char *candidates = NULL;
+
+		if (model_column < 0)
+			return gt_fail ("Column \"%s\" has no text", column_name);
+		path = gt_tree_view_find_row (tv, model_column, row_str, &candidates);
+		if (path == NULL) {
+			if (candidates != NULL) {
+				gt_fail ("Tree row \"%s\" is ambiguous: \"%s\"",
+					 row_str, candidates);
+				g_free (candidates);
+			} else
+				gt_fail ("No tree row matching \"%s\" in column \"%s\"",
+					 row_str, column_name);
+			return FALSE;
+		}
+	}
 	gtk_tree_view_scroll_to_cell (tv, path, column, FALSE, 0, 0);
 	gt_flush_events ();
 	gtk_tree_view_get_background_area (tv, path, column, &rect);
@@ -1625,6 +1958,15 @@ gt_resolve (WBCGtk *wbcg, const char **w, GtTarget *t)
 		if (!ok)
 			return gt_fail ("Bad row %s", w[1]);
 		return gt_divider_target (wbcg, FALSE, pos.row, t);
+	} else if ((n == 2 || n == 3) &&
+		   g_ascii_strcasecmp (w[0], "split-divider") == 0 &&
+		   (g_ascii_strcasecmp (w[1], "column") == 0 ||
+		    g_ascii_strcasecmp (w[1], "col") == 0)) {
+		return gt_split_divider_target (wbcg, TRUE, n == 3 ? w[2] : NULL, t);
+	} else if ((n == 2 || n == 3) &&
+		   g_ascii_strcasecmp (w[0], "split-divider") == 0 &&
+		   g_ascii_strcasecmp (w[1], "row") == 0) {
+		return gt_split_divider_target (wbcg, FALSE, n == 3 ? w[2] : NULL, t);
 	} else if (n == 2 && g_ascii_strcasecmp (w[0], "comment") == 0) {
 		return gt_comment_target (wbcg, w[1], t);
 	} else if (n == 1 && g_ascii_strcasecmp (w[0], "fill-handle") == 0) {
@@ -1863,6 +2205,8 @@ gt_do_click (const GtTarget *t, const GtClickOpts *o)
 		gt_send_pointer (t, GDK_BUTTON_RELEASE, o->button,
 				 o->state | gt.held.state | mask);
 		gt.held.active = FALSE;
+		if (t->kind == GT_SPLIT_DIVIDER)
+			gt.split_drag.active = FALSE;
 		return TRUE;
 	}
 
@@ -2132,11 +2476,19 @@ gt_menu_find_item (GtkWidget *shell, const char *needle)
 }
 
 static void
+cb_menu_deactivated (G_GNUC_UNUSED GtkMenuShell *shell, gboolean *closed)
+{
+	*closed = TRUE;
+}
+
+static void
 gt_cmd_menu_select (WBCGtk *wbcg, const char **w)
 {
 	GtkWidget *open_menu = gt_open_menu ();
 	GtkWidget *shell = (open_menu != NULL) ? open_menu :
 		gtk_ui_manager_get_widget (wbcg->ui, "/menubar");
+	gboolean menu_closed = FALSE;
+	gulong closed_id = 0;
 	guint i = 0, n = gt_nwords (w);
 
 	if (!GTK_IS_MENU_SHELL (shell)) {
@@ -2182,7 +2534,13 @@ gt_cmd_menu_select (WBCGtk *wbcg, const char **w)
 				g_string_free (text, TRUE);
 				return;
 			}
+			if (open_menu != NULL)
+				closed_id = g_signal_connect (open_menu, "deactivate",
+							      G_CALLBACK (cb_menu_deactivated),
+							      &menu_closed);
 			gtk_menu_item_activate (item);
+			if (closed_id != 0 && open_menu != NULL)
+				g_signal_handler_disconnect (open_menu, closed_id);
 			g_string_free (text, TRUE);
 			break;
 		}
@@ -2204,11 +2562,13 @@ gt_cmd_menu_select (WBCGtk *wbcg, const char **w)
 	}
 
 	/* The command never opens menus of its own, but it may have been
-	 * pointed at an open one.  */
+	 * pointed at an open one.  A menu that the activation already
+	 * closed must not be popped down again.  */
 	if (open_menu != NULL) {
 		g_object_remove_weak_pointer (G_OBJECT (open_menu),
 					      (gpointer *)&open_menu);
-		gtk_menu_popdown (GTK_MENU (open_menu));
+		if (!menu_closed)
+			gtk_menu_popdown (GTK_MENU (open_menu));
 	}
 }
 
@@ -2873,25 +3233,41 @@ gt_cmd_expect_visible (WBCGtk *wbcg, const char **w)
 	Sheet *sheet;
 	GnmCellPos pos;
 	GtTarget t;
+	const char *name;
+	gboolean want_visible = TRUE;
+	gboolean visible;
 
 	if (!scg) {
 		gt_fail ("No sheet");
 		return;
 	}
-	if (!w[0] || gt_nwords (w) != 1 || w[1]) {
-		gt_fail_fatal ("ExpectVisible takes one cell");
+	if (gt_nwords (w) != 1) {
+		gt_fail ("ExpectVisible takes a cell");
 		return;
+	}
+	name = w[0];
+	if (*name == '!') {
+		want_visible = FALSE;
+		name++;
 	}
 	sheet = scg_sheet (scg);
-	if (!gt_parse_cell (w[0], sheet, &pos)) {
-		gt_fail ("Cannot parse cell %s", w[0]);
+	if (!gt_parse_cell (name, sheet, &pos)) {
+		gt_fail ("Cannot parse cell %s", name);
 		return;
 	}
-	if (scg && scg->grid)
+	if (scg->grid)
 		gtk_test_widget_wait_for_draw (GTK_WIDGET (scg->grid));
 	gt_target_clear (&t);
-	if (!gt_find_in_panes (scg, pos.col, pos.row, &t))
-		gt_fail ("Cell %s is not visible", w[0]);
+	visible = gt_find_in_panes (scg, pos.col, pos.row, &t);
+
+	if (visible && !want_visible) {
+		gt_fail ("Cell %s is visible", name);
+		return;
+	}
+	if (!visible && want_visible) {
+		gt_fail ("Cell %s is not visible", name);
+		return;
+	}
 }
 
 static void
@@ -2929,6 +3305,47 @@ gt_cmd_expect_sheet (WBCGtk *wbcg, const char **w)
 		return;
 	}
 	g_free (expected);
+}
+
+/* The conditions WaitFor knows: return TRUE when the wait is over.  */
+typedef gboolean (*GtWaitFunc) (WBCGtk *wbcg);
+
+/* The sheet applies a drag of the split handle 250ms after the handle
+ * stopped moving, see cb_resize_pane_motion.  */
+static gboolean
+gt_wait_pane_drag_handler (WBCGtk *wbcg)
+{
+	SheetControlGUI *scg = wbcg_cur_scg (wbcg);
+
+	return scg == NULL || scg->pane_drag_handler == 0;
+}
+
+static const struct {
+	const char *name;
+	GtWaitFunc done;
+} gt_waits[] = {
+	{ "pane-drag-handler", gt_wait_pane_drag_handler }
+};
+
+static void
+gt_cmd_wait_for (WBCGtk *wbcg, const char **w)
+{
+	guint i;
+
+	if (gt_nwords (w) != 1) {
+		gt_fail ("WaitFor takes one condition");
+		return;
+	}
+	for (i = 0; i < G_N_ELEMENTS (gt_waits); i++) {
+		if (g_ascii_strcasecmp (w[0], gt_waits[i].name) != 0)
+			continue;
+		/* Let the main loop run; the timeout of the run puts
+		 * an upper limit on this.  */
+		while (!gt_waits[i].done (wbcg))
+			gtk_main_iteration ();
+		return;
+	}
+	gt_fail ("Unknown WaitFor condition \"%s\"", w[0]);
 }
 
 static void
@@ -3173,6 +3590,8 @@ cb_step (G_GNUC_UNUSED gpointer data)
 		gt_cmd_expect_sheet (wbcg, w);
 	else if (g_ascii_strcasecmp (cmd, "Save") == 0)
 		gt_cmd_save (wbcg, w);
+	else if (g_ascii_strcasecmp (cmd, "WaitFor") == 0)
+		gt_cmd_wait_for (wbcg, w);
 	else if (g_ascii_strcasecmp (cmd, "Echo") == 0) {
 		char *s = gt_join (w, 0, " ");
 		g_printerr ("%s\n", s);
