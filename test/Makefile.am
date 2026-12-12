@@ -218,7 +218,6 @@ TESTS =	t1000-statfuns.pl			\
 	t7210-sampling.pl			\
 	t7211-ranking.pl			\
 	t7212-principal-components.pl		\
-	t7213-auto-expression.pl		\
 	t7214-normality-test.pl			\
 	t7215-sign-test.pl			\
 	t7216-wilcoxon-signed-rank-test.pl	\

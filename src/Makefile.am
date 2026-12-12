@@ -263,7 +263,6 @@ widgets_HEADERS = \
 
 tools_SOURCES =	\
 	tools/analysis-anova.c			\
-	tools/analysis-auto-expression.c	\
 	tools/analysis-chi-squared.c		\
 	tools/analysis-exp-smoothing.c		\
 	tools/analysis-frequency.c		\
@@ -296,7 +295,6 @@ tools_SOURCES =	\
 toolsdir = $(libspreadsheet_includedir)/tools
 tools_HEADERS = \
 	tools/analysis-anova.h			\
-	tools/analysis-auto-expression.h	\
 	tools/analysis-chi-squared.h		\
 	tools/analysis-exp-smoothing.h		\
 	tools/analysis-frequency.h		\

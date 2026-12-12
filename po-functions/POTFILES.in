@@ -292,7 +292,6 @@ src/stf-parse.c
 src/stf.c
 src/style.c
 src/tools/analysis-anova.c
-src/tools/analysis-auto-expression.c
 src/tools/analysis-chi-squared.c
 src/tools/analysis-exp-smoothing.c
 src/tools/analysis-frequency.c

@@ -55,7 +55,7 @@
 #include <selection.h>
 #include <file-autoft.h>
 #include <ranges.h>
-#include <tools/analysis-auto-expression.h>
+#include <tools/analysis-tools.h>
 #include <sheet-object-cell-comment.h>
 #include <print-info.h>
 #include <expr-name.h>

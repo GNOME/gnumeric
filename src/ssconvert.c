@@ -36,7 +36,6 @@
 #include <gui-clipboard.h>
 #include <tools/analysis-tools.h>
 #include <tools/analysis-anova.h>
-#include <tools/analysis-auto-expression.h>
 #include <tools/analysis-chi-squared.h>
 #include <tools/analysis-exp-smoothing.h>
 #include <tools/analysis-frequency.h>
@@ -980,8 +979,6 @@ run_tool_test (const char *tool, char **argv, WorkbookView *wbv)
 		atool = gnm_frequency_tool_new ();
 	} else if (g_str_equal (tool, "principal-components")) {
 		atool = gnm_principal_components_tool_new ();
-	} else if (g_str_equal (tool, "auto-expression")) {
-		atool = gnm_auto_expression_tool_new ();
 	} else if (g_str_equal (tool, "normality-test")) {
 		atool = gnm_normality_tool_new ();
 	} else if (g_str_equal (tool, "one-mean-test")) {
