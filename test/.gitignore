@@ -3,11 +3,12 @@ Makefile
 .deps
 .libs
 *.o
-test-parser
-test-value
 test-expr
-test-rendered-value
+test-format
 test-mstyle
+test-parser
+test-rendered-value
+test-value
 import-db
 *~
 zzufit.tmp
