@@ -1,0 +1,50 @@
+# Exercise the auto-expression (status area) right-click menu.
+# Enter numbers, select them, then right-click the auto-expr widget and
+# pick several compute functions to exercise the menu/actions.
+
+Click A1
+Type 1 [Tab]
+Type 2 [Return]
+Type 3 [Tab]
+Type 4 [Return]
+Type 5 [Tab]
+Type 6 [Return]
+Type 7 [Tab]
+Type 8 [Return]
+Type 9 [Tab]
+Type 10 [Return]
+
+Select A1:B5
+
+Click[right] Widget auto_expr_event_box
+MenuSelect "Sum"
+
+Click[right] Widget auto_expr_event_box
+MenuSelect "Min"
+
+Click[right] Widget auto_expr_event_box
+MenuSelect "Max"
+
+Click[right] Widget auto_expr_event_box
+MenuSelect "Average"
+
+Click[right] Widget auto_expr_event_box
+MenuSelect "Count"
+
+Click[right] Widget auto_expr_event_box
+MenuSelect "Sum"
+
+Click[right] Widget auto_expr_event_box
+MenuSelect "Insert Formula Below"
+ExpectEntry A6 "=sum(A1:A5)"
+ExpectEntry B6 "=sum(B1:B5)"
+
+Click[right] Widget auto_expr_event_box
+MenuSelect "Insert Formula to Side"
+ExpectEntry C1 "=sum(A1:B1)"
+ExpectEntry C2 "=sum(A2:B2)"
+ExpectEntry C3 "=sum(A3:B3)"
+ExpectEntry C4 "=sum(A4:B4)"
+ExpectEntry C5 "=sum(A5:B5)"
+
+Save out.gnumeric

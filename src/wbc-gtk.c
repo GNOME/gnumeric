@@ -48,6 +48,7 @@
 #include <gnumeric-conf.h>
 #include <dialogs/dialogs.h>
 #include <gui-clipboard.h>
+#include <clipboard.h>
 #include <libgnumeric.h>
 #include <gnm-pane-impl.h>
 #include <graph.h>
@@ -4213,80 +4214,81 @@ static void
 cb_auto_expr_insert_formula (WBCGtk *wbcg, gboolean below)
 {
 	SheetControlGUI *scg = wbcg_cur_scg (wbcg);
+	Sheet *sheet = scg_sheet (scg);
 	GnmRange const *selection = selection_first_range (scg_view (scg), NULL, NULL);
-	GnmRange output;
-	GnmRange *input;
-	gboolean multiple, use_last_cr;
-	data_analysis_output_t *dao;
-	GnmAnalysisTool *tool;
-	GnmAutoExpressionTool *specs;
+	GnmRange input, output;
+	GnmFunc *func = NULL;
+	GnmExprTop const *texpr;
+	GnmSheetRange *sr;
+	GOUndo *undo, *redo;
+	char *text, *name;
 
 	g_return_if_fail (selection != NULL);
 
+	input = *selection;
+	range_normalize (&input);
+
+	/*
+	 * The output is a single row just below (or a single column just
+	 * to the right of) the selection, with the same extent.  If there
+	 * is no room for it, do nothing.
+	 */
+	output = input;
 	if (below) {
-		multiple = (range_width (selection) > 1);
-		output = *selection;
-		range_normalize (&output);
-		output.start.row = output.end.row;
-		use_last_cr = (range_height (selection) > 1) && sheet_is_region_empty (scg_sheet (scg), &output);
-		if (!use_last_cr) {
-			if (range_translate (&output, scg_sheet (scg), 0, 1))
-				return;
-			if (multiple && gnm_sheet_get_last_col (scg_sheet (scg)) > output.end.col)
-				output.end.col++;
-		}
-		input = gnm_range_dup (selection);
-		range_normalize (input);
-		if (use_last_cr)
-			input->end.row--;
+		output.start.row = output.end.row = input.end.row + 1;
+		if (output.start.row >= gnm_sheet_get_max_rows (sheet))
+			return;
 	} else {
-		multiple = (range_height (selection) > 1);
-		output = *selection;
-		range_normalize (&output);
-		output.start.col = output.end.col;
-		use_last_cr = (range_width (selection) > 1) && sheet_is_region_empty (scg_sheet (scg), &output);
-		if (!use_last_cr) {
-			if (range_translate (&output, scg_sheet (scg), 1, 0))
-				return;
-			if (multiple && gnm_sheet_get_last_row (scg_sheet (scg)) > output.end.row)
-				output.end.row++;
-		}
-		input = gnm_range_dup (selection);
-		range_normalize (input);
-		if (use_last_cr)
-			input->end.col--;
+		output.start.col = output.end.col = input.end.col + 1;
+		if (output.start.col >= gnm_sheet_get_max_cols (sheet))
+			return;
 	}
 
-	dao = dao_init (GNM_DAO_OUTPUT_RANGE);
-	dao->start_col         = output.start.col;
-	dao->start_row         = output.start.row;
-	dao->cols              = range_width (&output);
-	dao->rows              = range_height (&output);
-	dao->dst_sheet         = scg_sheet (scg);
-	dao->autofit_flag      = FALSE;
-	dao->put_formulas      = TRUE;
+	if (cmd_cell_range_is_locked_effective (sheet, &output,
+						GNM_WBC (wbcg),
+						_("Insert Formula")))
+		return;
+	if (sheet_range_splits_array (sheet, &output, NULL,
+				      GO_CMD_CONTEXT (wbcg),
+				      _("Insert Formula")))
+		return;
 
-	tool = gnm_auto_expression_tool_new ();
-	specs = GNM_AUTO_EXPRESSION_TOOL (tool);
-	specs->parent.base.input = g_slist_prepend (NULL, value_new_cellrange_r (scg_sheet (scg), input));
-	g_free (input);
-	specs->parent.base.group_by = below ? GNM_TOOL_GROUPED_BY_COL : GNM_TOOL_GROUPED_BY_ROW;
-	specs->parent.base.labels = FALSE;
-	specs->multiple = multiple;
-	specs->below = below;
-
-	{
-		GnmFunc *func = NULL;
-		g_object_get (G_OBJECT (wb_control_view (GNM_WBC (wbcg))),
-			      "auto-expr-func", &func, NULL);
-		g_object_set (specs, "function",
-			      func ? gnm_func_get_name (func, FALSE) : "sum",
-			      NULL);
-		g_clear_object (&func);
+	g_object_get (G_OBJECT (wb_control_view (GNM_WBC (wbcg))),
+		      "auto-expr-func", &func, NULL);
+	if (!func) {
+		func = gnm_func_lookup ("sum", NULL);
+		if (!func)
+			return;
+		g_object_ref (func);
 	}
 
-	cmd_analysis_tool (GNM_WBC (wbcg), scg_sheet (scg), dao, tool);
-	g_object_unref (tool);
+	/*
+	 * One expression with relative references, stored in every output
+	 * cell, gives per-column (or per-row) formulas, as in a fill.
+	 */
+	if (below)
+		texpr = gnm_expr_top_new
+			(gnm_expr_new_funcall1
+			 (func, make_rangeref (0, -range_height (&input),
+					       0, -1)));
+	else
+		texpr = gnm_expr_top_new
+			(gnm_expr_new_funcall1
+			 (func, make_rangeref (-range_width (&input), 0,
+					       -1, 0)));
+
+	name = undo_range_name (sheet, &output);
+	text = g_strdup_printf (_("Inserting formulas in %s"), name);
+	g_free (name);
+
+	undo = clipboard_copy_range_undo (sheet, &output);
+	sr = gnm_sheet_range_new (sheet, &output);
+	redo = sheet_range_set_expr_undo (sr, texpr);	/* takes sr */
+	gnm_expr_top_unref (texpr);
+
+	cmd_generic (GNM_WBC (wbcg), text, undo, redo);
+	g_free (text);
+	g_clear_object (&func);
 }
 
 static void

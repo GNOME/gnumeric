@@ -131,6 +131,7 @@ Morten:
 	* Fix POCHHAMMER problems with negative arguments.
 	* Fix gnumeric.xsd problem with determinism.
 	* Internally map "Sans" to "Liberation Sans" for predictability.
+	* Make "Insert Function Below" do just what it says.
 
 B.S.:
 	* TEXT speedup.
