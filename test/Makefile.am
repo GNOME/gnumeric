@@ -296,6 +296,8 @@ endif
 endif
 
 GUI_TEST_FILES =						\
+	gui/array.script				\
+	gui/array.ref.gnumeric				\
 	gui/auto-format.script				\
 	gui/auto-format.ref.gnumeric			\
 	gui/autofill.script				\

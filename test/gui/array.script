@@ -1,0 +1,197 @@
+# Array formulas, which are entered with Ctrl-Shift-Enter.
+#
+# ExpectEntry shows an array formula the way it shows any formula, so the
+# array shape is checked with Edit -> Select -> Array, which selects the
+# whole array that the current cell belongs to.
+
+# --- Data: A1:A3 and B1:B3 ---
+Click A1
+Type 1 [Return]
+Type 2 [Return]
+Type 3 [Return]
+Click B1
+Type 10 [Return]
+Type 20 [Return]
+Type 30 [Return]
+
+# --- A multi-cell array: one formula in the whole selection ---
+Select C1:C3
+Type =A1:A3*2
+Press [<Control><Shift>Return]
+ExpectEntry C1 =A1:A3*2
+ExpectEntry C2 =A1:A3*2
+ExpectEntry C3 =A1:A3*2
+Expect C1 2
+Expect C2 4
+Expect C3 6
+Click C2
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $C$1:$C$3
+
+# --- The same formula entered with Enter is not an array: it takes the
+#     value from its own row (implicit intersection) ---
+Click E2
+Type =A1:A3*2 [Return]
+ExpectEntry E2 =A1:A3*2
+Expect E2 4
+Click E2
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $E$2
+
+# --- A single-cell array, where the array arithmetic stays inside ---
+Click E1
+Type =SUM(A1:A3*B1:B3)
+Press [<Control><Shift>Return]
+ExpectEntry E1 =sum(A1:A3*B1:B3)
+Expect E1 140
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $E$1
+
+# --- A row array from a column range ---
+Select G1:I1
+Type =TRANSPOSE(A1:A3)
+Press [<Control><Shift>Return]
+Expect G1 1
+Expect H1 2
+Expect I1 3
+Click H1
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $G$1:$I$1
+
+# --- A selection that is bigger than the result is padded with #N/A ---
+Select K1:K5
+Type =A1:A3
+Press [<Control><Shift>Return]
+Expect K1 1
+Expect K3 3
+Expect K4 "#N/A"
+Expect K5 "#N/A"
+Click K5
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $K$1:$K$5
+
+# --- A selection that is smaller than the result cuts the result off ---
+Select M1:M2
+Type =A1:A3
+Press [<Control><Shift>Return]
+Expect M1 1
+Expect M2 2
+Expect M3 ""
+Click M2
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $M$1:$M$2
+
+# --- Entering over a whole array replaces it, even with a bigger one ---
+Select P1:P3
+Type =A1:A3+B1:B3
+Press [<Control><Shift>Return]
+Expect P1 11
+Expect P3 33
+Select P1:Q3
+Type =A1:A3*B1:B3
+Press [<Control><Shift>Return]
+ExpectEntry Q2 =A1:A3*B1:B3
+Expect P1 10
+Expect P3 90
+Expect Q1 10
+Expect Q3 90
+Click Q2
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $P$1:$Q$3
+
+# --- Arrays are recalculated ---
+Click A1
+Type 100 [Return]
+Expect C1 200
+Expect C2 4
+Expect C3 6
+Expect E1 1130
+Expect E2 4
+Expect G1 100
+Expect K1 100
+Expect M1 100
+Expect P1 1000
+Expect Q1 1000
+Expect P3 90
+
+# --- Clearing a whole array, and undo and redo of that ---
+Select C1:C3
+Press [Delete]
+Expect C1 ""
+Expect C2 ""
+Expect C3 ""
+Action Undo
+Expect C1 200
+Expect C2 4
+Expect C3 6
+Click C2
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $C$1:$C$3
+Action Redo
+Expect C1 ""
+Expect C3 ""
+Action Undo
+Expect C1 200
+Expect C3 6
+
+# --- Part of an array cannot be changed: each of these is refused with
+#     an error notice and leaves the array as it was ---
+Click C3
+Press[async] [Delete]
+ExpectDialog yes
+CancelDialog
+ExpectDialog no
+Expect C3 6
+
+Click C2
+Type[async] 7 [Return]
+ExpectDialog yes
+CancelDialog
+ExpectDialog no
+Press [Escape]
+Expect C2 4
+ExpectEntry C2 =A1:A3*2
+
+Click C2
+ActionAsync InsertRows
+ExpectDialog yes
+CancelDialog
+ExpectDialog no
+Expect C4 ""
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $C$1:$C$3
+
+# --- A row inserted above the array moves it, and its references ---
+Click C1
+Action InsertRows
+Expect C1 ""
+ExpectEntry C2 =A2:A4*2
+Expect C2 200
+Expect C4 6
+Click C3
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $C$2:$C$4
+
+# --- Cut keeps the references, copy shifts them; both keep the array ---
+Select C2:C4
+Press [<Control>x]
+Click F10
+Press [<Control>v]
+ExpectEntry F10 =A2:A4*2
+Expect F10 200
+Expect F12 6
+Expect C2 ""
+Click F11
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $F$10:$F$12
+
+Press [<Control>c]
+Click I10
+Press [<Control>v]
+ExpectEntry I10 =D2:D4*2
+Expect I10 0
+Click I11
+MenuSelect "Edit" -> "Select" -> "Array"
+ExpectSelection $I$10:$I$12
+
+Save out.gnumeric

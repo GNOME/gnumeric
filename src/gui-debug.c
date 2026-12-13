@@ -91,6 +91,11 @@
  *                           for a toggle; quote it when it contains spaces
  *                           for a combo box.
  *
+ *   Press[async] ARG...     Send the keys from an idle, so that the commands
+ *                           after it run even when a key opens a modal
+ *                           dialog, such as the error notice for an edit
+ *                           of part of an array.
+ *
  *   Press ARG...            Send key events.  "Type" is a synonym.  Plain
  *                           text and quoted strings are typed character by
  *                           character.  [spec] is a single key, written the
@@ -2866,6 +2871,35 @@ gt_cmd_press (WBCGtk *wbcg, GPtrArray *toks)
 	}
 }
 
+typedef struct {
+	WBCGtk *wbcg;
+	GPtrArray *toks;
+} GtAsyncPress;
+
+static gboolean
+cb_async_press (gpointer data)
+{
+	GtAsyncPress *ap = data;
+
+	gt_cmd_press (ap->wbcg, ap->toks);
+	g_ptr_array_free (ap->toks, TRUE);
+	g_free (ap);
+	return FALSE;
+}
+
+/* Press[async]: send the keys from an idle, so that the commands after it
+ * run even when a key opens a modal dialog, as a cell edit that is refused
+ * with an error notice does.  Takes over the tokens.  */
+static void
+gt_schedule_press (WBCGtk *wbcg, GPtrArray *toks)
+{
+	GtAsyncPress *ap = g_new (GtAsyncPress, 1);
+
+	ap->wbcg = wbcg;
+	ap->toks = toks;
+	g_idle_add_full (G_PRIORITY_DEFAULT_IDLE, cb_async_press, ap, NULL);
+}
+
 /* The visible modal window, such as an error notice, if any.  It blocks
  * all the others, including a guru, so it is the one to work on.  */
 static GtkWidget *
@@ -3632,8 +3666,12 @@ cb_step (G_GNUC_UNUSED gpointer data)
 
 	if (opts && opts[0] &&
 	    g_ascii_strcasecmp (cmd, "Click") != 0 &&
-	    g_ascii_strcasecmp (cmd, "Move") != 0)
+	    g_ascii_strcasecmp (cmd, "Move") != 0 &&
+	    !is_keys)
 		gt_fail_fatal ("%s takes no options", cmd);
+	if (is_keys && opts && opts[0] &&
+	    (g_ascii_strcasecmp (opts[0], "async") != 0 || opts[1]))
+		gt_fail_fatal ("Unknown option [%s]", opts[0]);
 
 	if (g_ascii_strcasecmp (cmd, "Click") == 0)
 		gt_cmd_click (wbcg, opts, w);
@@ -3649,7 +3687,10 @@ cb_step (G_GNUC_UNUSED gpointer data)
 		gt_cmd_select (wbcg, w);
 	else if (g_ascii_strcasecmp (cmd, "SetState") == 0)
 		gt_cmd_set_state (wbcg, w);
-	else if (is_keys)
+	else if (is_keys && opts && opts[0]) {
+		gt_schedule_press (wbcg, toks);
+		toks = g_ptr_array_new_with_free_func (gt_tok_free);
+	} else if (is_keys)
 		gt_cmd_press (wbcg, toks);
 	else if (g_ascii_strcasecmp (cmd, "Pages") == 0)
 		gt_cmd_pages (wbcg, w);
