@@ -1,16 +1,6 @@
 /*
  * test-format.c: Tests for the Gnumeric format API (gnm-format.h).
  *
- * The tests use the GLib test framework and register under /format/.
- * Every function and macro in gnm-format.h is exercised:
- *
- *   format_value, format_value_gstring, format_value_layout,
- *   gnm_format_layout, gnm_format_specialize,
- *   gnm_format_is_date_for_value, gnm_format_is_time_for_value,
- *   gnm_format_month_before_day, gnm_format_frob_slashes,
- *   gnm_format_for_date_editing, gnm_format_has_hour,
- *   gnm_format_import and the UNICODE_* constants.
- *
  * Expected strings assume the C/POSIX locale for anything that is
  * locale dependent; main() therefore forces it.
  */

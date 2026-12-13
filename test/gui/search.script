@@ -138,4 +138,348 @@ ExpectFail Verify
 ExpectFail Stop
 Click Widget close_button
 
+# ===== New: sheet 3 data =====
+Action InsertSheetAtEnd
+Click tab 3
+Click A1
+Type "kiwi a1" [Return]
+Type "kiwi a2" [Return]
+Type plain [Return]
+Click B1
+Type "kiwi b1" [Return]
+Type "kiwi b2" [Return]
+Click D1
+Type 7 [Return]
+Type =D1*2 [Return]
+Type =D1+D2 [Return]
+Click E1
+Type 1234 [Return]
+Click F1
+Type "café" [Return]
+Type "café" [Return]
+Click A3
+Action InsertComment
+Click Widget new-author-entry
+Press [<Control>a]
+Type Tester
+Click Widget comment-text
+Type "kiwi memo"
+Click Widget ok_button
+ExpectEntry F1 "café"
+
+# ===== Result order: by row or by column =====
+Click tab 3
+Click A1
+Action EditFind
+Click page Advanced
+SetState on search_string
+SetState on search_other
+SetState on search_expr
+SetState off search_comments
+SetState off search_expr_results
+SetState on search_type_text
+SetState on row_major
+Click page Normal
+SetState on ignore_case
+SetState off match_words
+SetState on scope_sheet
+Click Widget search_entry
+Type kiwi
+Click Widget search_button
+ExpectSelection $A$1
+Click treecell search_matches 2 Cell
+ExpectSelection $B$1
+Click treecell search_matches 3 Cell
+ExpectSelection $A$2
+Click treecell search_matches 4 Cell
+ExpectSelection $B$2
+Click Widget prev_button
+ExpectSelection $A$2
+Click page Advanced
+SetState on column_major
+Click page Normal
+Click Widget search_button
+ExpectSelection $A$1
+Click treecell search_matches 2 Cell
+ExpectSelection $A$2
+Click treecell search_matches 3 Cell
+ExpectSelection $B$1
+Click treecell search_matches 4 Cell
+ExpectSelection $B$2
+Click Widget close_button
+
+# ===== Scope: this sheet or the whole workbook =====
+Click tab 3
+Click A1
+Action EditFind
+Click page Advanced
+SetState on search_string
+SetState on search_other
+SetState on search_expr
+SetState off search_comments
+SetState off search_expr_results
+SetState on search_type_text
+Click page Normal
+SetState on ignore_case
+SetState off match_words
+SetState on scope_sheet
+Click Widget search_entry
+Type apple
+Click Widget search_button
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click page Normal
+SetState on scope_workbook
+Click Widget search_button
+ExpectSheet Sheet1
+ExpectSelection $A$1
+Click Widget close_button
+
+# ===== No cell types selected =====
+Click tab 3
+Click A1
+Action EditFind
+Click page Advanced
+SetState off search_string
+SetState off search_other
+SetState off search_expr
+SetState off search_comments
+SetState off search_expr_results
+Click page Normal
+SetState on scope_sheet
+Click Widget search_entry
+Type kiwi
+Click[async] Widget search_button
+ExpectDialog yes
+CancelDialog
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click Widget close_button
+
+# ===== Other values (numbers) as text =====
+Click tab 3
+Click A1
+Action EditFind
+Click page Advanced
+SetState off search_string
+SetState on search_other
+SetState off search_expr
+SetState off search_comments
+SetState off search_expr_results
+SetState on search_type_text
+Click page Normal
+SetState on scope_sheet
+Click Widget search_entry
+Type 123
+Click Widget search_button
+ExpectSelection $E$1
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click page Advanced
+SetState on search_string
+SetState off search_other
+Click page Normal
+Click Widget search_button
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click Widget close_button
+
+# ===== Expressions =====
+Click tab 3
+Click A1
+Action EditFind
+Click page Advanced
+SetState off search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState off search_expr_results
+Click page Normal
+SetState on scope_sheet
+Click Widget search_entry
+Type D1
+Click Widget search_button
+ExpectSelection $D$2
+Click Widget next_button
+ExpectSelection $D$3
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click Widget close_button
+
+# ===== Results of expressions =====
+Click tab 3
+Click A1
+Action EditFind
+Click page Advanced
+SetState off search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState off search_expr_results
+Click page Normal
+SetState on scope_sheet
+Click Widget search_entry
+Type 14
+Click Widget search_button
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click page Advanced
+SetState on search_expr_results
+Click page Normal
+Click Widget search_button
+ExpectSelection $D$2
+Click Widget close_button
+
+# ===== Numbers =====
+Click tab 3
+Click A1
+Action EditFind
+Click page Advanced
+SetState on search_string
+SetState on search_other
+SetState on search_expr
+SetState on search_comments
+SetState off search_expr_results
+SetState on search_type_number
+Click page Normal
+SetState on scope_sheet
+Click Widget search_entry
+Type 7
+Click Widget search_button
+ExpectSelection $D$1
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click page Normal
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type 7.0
+Click Widget search_button
+ExpectSelection $D$1
+Click page Normal
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type 14
+Click Widget search_button
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click page Advanced
+SetState on search_expr_results
+Click page Normal
+Click Widget search_button
+ExpectSelection $D$2
+Click Widget close_button
+
+# ===== Accented text is normalized =====
+Click tab 3
+Click A1
+Action EditFind
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState off search_expr
+SetState off search_comments
+SetState off search_expr_results
+SetState on search_type_text
+Click page Normal
+SetState on scope_sheet
+Click Widget search_entry
+Type "café"
+Click Widget search_button
+ExpectSelection $F$1
+Click Widget next_button
+ExpectSelection $F$2
+Click Widget close_button
+
+# ===== Invalid searches are rejected =====
+Click tab 3
+Click A1
+Action EditFind
+Click page Advanced
+SetState on search_string
+SetState on search_type_regexp
+Click page Normal
+Click Widget search_entry
+Type "[unclosed"
+Click[async] Widget search_button
+ExpectDialog yes
+CancelDialog
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click page Advanced
+SetState on search_type_number
+Click page Normal
+Click page Normal
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type notanumber
+Click[async] Widget search_button
+ExpectDialog yes
+CancelDialog
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click Widget close_button
+
+# ===== Empty, bad and good ranges, one after the other =====
+Click tab 3
+Click A1
+Action EditFind
+Click page Normal
+Click Widget search_entry
+Type kiwi
+SetState on scope_range
+Click Widget search_range
+Press [<Control>a]
+Press [BackSpace]
+Click[async] Widget search_button
+ExpectDialog yes
+CancelDialog
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click Widget search_range
+Type "A1:"
+Click[async] Widget search_button
+ExpectDialog yes
+CancelDialog
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click Widget search_range
+Press [<Control>a]
+Type B1:B2
+Click Widget search_button
+ExpectSelection $B$1
+Click Widget next_button
+ExpectSelection $B$2
+ExpectFail Start not sensitive
+Click Widget next_button
+ExpectFail Verify
+ExpectFail Stop
+Click Widget close_button
+
 Save out.gnumeric

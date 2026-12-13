@@ -22,6 +22,16 @@ Click no-such-target
 ExpectFail Verify
 ExpectFail Stop
 
+ExpectFail Start [async] needs a complete click
+Click[async,down] A1
+ExpectFail Verify
+ExpectFail Stop
+
+ExpectFail Start [async] only works on widgets
+Click[async] A1
+ExpectFail Verify
+ExpectFail Stop
+
 ExpectFail Start No widget named
 Click Widget no-such-widget
 ExpectFail Verify

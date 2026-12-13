@@ -115,8 +115,11 @@ dialog_search_replace_save_in_prefs (DialogState *dd)
 		(gnm_gui_group_value (gui, scope_group));
 }
 
-static void
-apply_clicked (G_GNUC_UNUSED GtkWidget *widget, DialogState *dd)
+/* Returns TRUE if the replace was done.  If the input was rejected, or the
+ * replace failed and nothing was changed, FALSE is returned and the dialog
+ * should stay up so that the input can be fixed.  */
+static gboolean
+do_apply (DialogState *dd)
 {
 	GtkBuilder *gui = dd->gui;
 	GtkDialog *dialog = dd->dialog;
@@ -127,6 +130,7 @@ apply_clicked (G_GNUC_UNUSED GtkWidget *widget, DialogState *dd)
 	int i;
 	GnmSearchReplaceScope scope;
 	char *search_text, *replace_text;
+	gboolean failed;
 
 	i = gnm_gui_group_value (gui, scope_group);
 	scope = (i == -1) ? GNM_SRS_SHEET : (GnmSearchReplaceScope)i;
@@ -170,7 +174,7 @@ apply_clicked (G_GNUC_UNUSED GtkWidget *widget, DialogState *dd)
 				      "%s", err);
 		g_free (err);
 		g_object_unref (sr);
-		return;
+		return FALSE;
 	} else if (!sr->search_strings &&
 		   !sr->search_other_values &&
 		   !sr->search_expressions &&
@@ -179,20 +183,27 @@ apply_clicked (G_GNUC_UNUSED GtkWidget *widget, DialogState *dd)
 		go_gtk_notice_dialog (GTK_WINDOW (dialog), GTK_MESSAGE_ERROR,
 				 _("You must select some cell types to search."));
 		g_object_unref (sr);
-		return;
+		return FALSE;
 	}
 
-	cb (wbcg, sr);
+	failed = cb (wbcg, sr);
 	g_object_unref (sr);
+	return !failed;
 }
 
 static void
-ok_clicked (GtkWidget *widget, DialogState *dd)
+apply_clicked (G_GNUC_UNUSED GtkWidget *widget, DialogState *dd)
 {
-        apply_clicked (widget, dd);
+	do_apply (dd);
+}
 
-	gtk_widget_destroy (GTK_WIDGET (dd->dialog));
-	dd = NULL;  /* Destroyed */
+static void
+ok_clicked (G_GNUC_UNUSED GtkWidget *widget, DialogState *dd)
+{
+	if (do_apply (dd)) {
+		gtk_widget_destroy (GTK_WIDGET (dd->dialog));
+		dd = NULL;  /* Destroyed */
+	}
 }
 
 static void

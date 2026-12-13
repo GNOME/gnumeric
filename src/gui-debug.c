@@ -72,6 +72,10 @@
  *      double triple        Several clicks.  A double click is press,
  *                           release, press, release.
  *      shift ctrl alt       Hold a modifier while clicking.
+ *      async                Send the click from an idle, so that the commands
+ *                           after it run even when the click blocks in a
+ *                           main loop of its own, as the buttons that
+ *                           open a modal dialog do.  Widgets only.
  *      down                 Only press, and keep holding the button.
  *      up                   Only release the button held by "down".
  *
@@ -122,6 +126,9 @@
  *
  *   CancelDialog            Cancel the open dialog by sending it a delete
  *                           event, the way its window close button would.
+ *                           When a modal dialog, such as an error notice, is
+ *                           open on top of another, it is the one cancelled,
+ *                           and the one that widget names are looked up in.
  *
  *   Pages                   Select every page of the open dialog's
  *                           notebook in turn, checking that each is shown.
@@ -175,6 +182,7 @@
  * default 60) puts an upper limit on the run, exit status 2.
  */
 
+#include <widgets/gnm-expr-entry.h>
 #include <gnumeric-config.h>
 #include <gnumeric.h>
 #include <gui-debug.h>
@@ -2053,6 +2061,7 @@ typedef struct {
 	int clicks;		/* 1, 2 or 3 */
 	guint state;		/* modifiers */
 	gboolean down, up;
+	gboolean async;		/* click from an idle, don't wait for it */
 } GtClickOpts;
 
 static gboolean
@@ -2064,6 +2073,7 @@ gt_parse_options (char **opts, GtClickOpts *o, gboolean allow_buttons)
 	o->clicks = 1;
 	o->state = 0;
 	o->down = o->up = FALSE;
+	o->async = FALSE;
 
 	for (p = opts; p && *p; p++) {
 		const char *s = *p;
@@ -2090,6 +2100,8 @@ gt_parse_options (char **opts, GtClickOpts *o, gboolean allow_buttons)
 			o->down = TRUE;
 		else if (g_ascii_strcasecmp (s, "up") == 0)
 			o->up = TRUE;
+		else if (g_ascii_strcasecmp (s, "async") == 0)
+			o->async = TRUE;
 		else
 			return gt_fail ("Unknown option [%s]", s);
 	}
@@ -2098,6 +2110,8 @@ gt_parse_options (char **opts, GtClickOpts *o, gboolean allow_buttons)
 		return gt_fail ("[down] and [up] do not go together");
 	if ((o->down || o->up) && o->clicks != 1)
 		return gt_fail ("[double] and [triple] need a complete click");
+	if (o->async && (o->down || o->up))
+		return gt_fail ("[async] needs a complete click");
 	return TRUE;
 }
 
@@ -2232,6 +2246,37 @@ gt_do_click (const GtTarget *t, const GtClickOpts *o)
 	return TRUE;
 }
 
+typedef struct {
+	GtTarget t;
+	GtClickOpts o;
+} GtAsyncClick;
+
+static gboolean
+cb_async_click (gpointer data)
+{
+	GtAsyncClick *ac = data;
+
+	gt_do_click (&ac->t, &ac->o);
+	g_object_unref (ac->t.widget);
+	g_free (ac);
+	return FALSE;
+}
+
+/* Click from an idle, just above the script steps, so that the commands
+ * after it run even if the click enters a main loop of its own, as the
+ * handlers of buttons that run a modal dialog do.  The target is a widget,
+ * kept alive until the click has been sent.  */
+static void
+gt_schedule_click (const GtTarget *t, const GtClickOpts *o)
+{
+	GtAsyncClick *ac = g_new (GtAsyncClick, 1);
+
+	ac->t = *t;
+	ac->o = *o;
+	g_object_ref (ac->t.widget);
+	g_idle_add_full (G_PRIORITY_DEFAULT_IDLE, cb_async_click, ac, NULL);
+}
+
 /* ------------------------------------------------------------------------- */
 /* Command implementations */
 
@@ -2249,11 +2294,23 @@ gt_cmd_click (WBCGtk *wbcg, char **opts, const char **w)
 	/* Later key events belong to the widget's window, and give the
 	 * widget the focus so that typing goes there.  */
 	if (t.kind == GT_WIDGET) {
-		if (gtk_widget_get_can_focus (t.widget))
+		if (GNM_EXPR_ENTRY_IS (t.widget))
+			gnm_expr_entry_grab_focus (GNM_EXPR_ENTRY (t.widget), FALSE);
+		else if (gtk_widget_get_can_focus (t.widget))
 			gtk_widget_grab_focus (t.widget);
 		gt_set_key_window (gtk_widget_get_toplevel (t.widget));
 	} else
 		gt_set_key_window (NULL);
+
+	if (o.async) {
+		if (t.kind != GT_WIDGET) {
+			gt_fail ("[async] only works on widgets");
+			return;
+		}
+		gt_schedule_click (&t, &o);
+		gt_target_clear (&t);
+		return;
+	}
 
 	if (!gt_do_click (&t, &o))
 		return;
@@ -2809,6 +2866,28 @@ gt_cmd_press (WBCGtk *wbcg, GPtrArray *toks)
 	}
 }
 
+/* The visible modal window, such as an error notice, if any.  It blocks
+ * all the others, including a guru, so it is the one to work on.  */
+static GtkWidget *
+gt_modal_window (WBCGtk *wbcg)
+{
+	GtkWidget *main_window = wbcg != NULL
+		? GTK_WIDGET (wbcg_toplevel (wbcg)) : NULL;
+	GList *toplevels, *l;
+	GtkWidget *res = NULL;
+
+	toplevels = gtk_window_list_toplevels ();
+	for (l = toplevels; l != NULL && res == NULL; l = l->next) {
+		GtkWidget *w = GTK_WIDGET (l->data);
+		if (w != main_window && GTK_IS_DIALOG (w) &&
+		    gtk_widget_get_visible (w) &&
+		    gtk_window_get_modal (GTK_WINDOW (w)))
+			res = w;
+	}
+	g_list_free (toplevels);
+	return res;
+}
+
 /* The visible dialog that a command can work on, if any.  */
 static GtkWidget *
 gt_open_dialog (WBCGtk *wbcg)
@@ -2816,8 +2895,11 @@ gt_open_dialog (WBCGtk *wbcg)
 	GtkWidget *main_window = wbcg != NULL
 		? GTK_WIDGET (wbcg_toplevel (wbcg)) : NULL;
 	GtkWidget *guru = wbcg != NULL ? wbcg_get_guru (wbcg) : NULL;
+	GtkWidget *modal = gt_modal_window (wbcg);
 	GList *toplevels, *l;
 
+	if (modal != NULL)
+		return modal;
 	if (guru != NULL && gtk_widget_get_visible (guru))
 		return guru;
 
@@ -2936,8 +3018,11 @@ gt_open_window (WBCGtk *wbcg)
 	GtkWidget *main_window = wbcg != NULL
 		? GTK_WIDGET (wbcg_toplevel (wbcg)) : NULL;
 	GtkWidget *guru = wbcg != NULL ? wbcg_get_guru (wbcg) : NULL;
+	GtkWidget *modal = gt_modal_window (wbcg);
 	GList *toplevels, *l;
 
+	if (modal != NULL)
+		return modal;
 	if (guru != NULL && gtk_widget_get_visible (guru))
 		return guru;
 

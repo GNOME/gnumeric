@@ -141,4 +141,690 @@ Type fresh
 Click Widget ok_button
 ExpectComment C3 fresh
 
+# ===== New: more data =====
+Click I1
+Type Pear [Return]
+Type PEAR [Return]
+Type pear [Return]
+Click J1
+Type a1 [Return]
+Type a2 [Return]
+Click K1
+Type zip [Return]
+Type zip [Return]
+Click L1
+Type zip [Return]
+Type zip [Return]
+Click M1
+Type =SUM(N1) [Return]
+Type =SUM(N1) [Return]
+Type =SUM(N1) [Return]
+Type =SUM(N1) [Return]
+Type =SUM(N1) [Return]
+Click O1
+Type user@host [Return]
+Type cost [Return]
+Click P1
+Type 1234 [Return]
+Click Q1
+Type "foo bar" [Return]
+Click R1
+Type wb [Return]
+Type wb [Return]
+Click S1
+Type rng [Return]
+Type rng [Return]
+Type rng [Return]
+Click U1
+Type zop [Return]
+Type zop [Return]
+Click V1
+Type zop [Return]
+Type zop [Return]
+Action InsertSheetAtEnd
+Click tab 2
+Click A1
+Type wb [Return]
+Type sheetonly [Return]
+Click tab 1
+Click Q3
+Type sheetonly [Return]
+
+# ===== Preserve case =====
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState on preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_workbook
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type pear
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type plum
+Click Widget ok_button
+ExpectEntry I1 Plum
+ExpectEntry I2 PLUM
+ExpectEntry I3 plum
+
+# ===== Regular expression with back references =====
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_regexp
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_workbook
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type "([a-z]+)@([a-z]+)"
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type "$2 at $1"
+Click Widget ok_button
+ExpectEntry O1 "host at user"
+
+# ===== A backslash makes the next character literal =====
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_regexp
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_workbook
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type cost
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type "\\$x"
+Click Widget ok_button
+ExpectEntry O2 $x
+
+# ===== Numbers, as text, and undo =====
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState off search_string
+SetState on search_other
+SetState off search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_workbook
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type 23
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type 99
+Click Widget ok_button
+ExpectEntry P1 1994
+Action Undo
+ExpectEntry P1 1234
+Action Redo
+ExpectEntry P1 1994
+
+# ===== An empty replacement =====
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_workbook
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type " bar"
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Click Widget ok_button
+ExpectEntry Q1 foo
+
+# ===== A string that turns into a number =====
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_range
+Click Widget search_range
+Press [<Control>a]
+Type J1
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type a
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Click Widget ok_button
+ExpectEntry J1 1
+ExpectEntry J2 a2
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState on keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_range
+Click Widget search_range
+Press [<Control>a]
+Type J2
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type a
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Click Widget ok_button
+ExpectEntry J2 "'2"
+
+# ===== Scope: this sheet only =====
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_sheet
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type wb
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type w1
+Click Widget ok_button
+ExpectEntry R1 w1
+ExpectEntry R2 w1
+Click tab 2
+ExpectEntry A1 wb
+Click tab 1
+
+# ===== Scope: the workbook =====
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_workbook
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type sheetonly
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type shared
+Click Widget ok_button
+Click tab 1
+ExpectEntry Q3 shared
+Click tab 2
+ExpectEntry A2 shared
+Click tab 1
+
+# ===== Scope: a range =====
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_range
+Click Widget search_range
+Press [<Control>a]
+Type S1:S2
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type rng
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type r2
+Click Widget ok_button
+ExpectEntry S1 r2
+ExpectEntry S2 r2
+ExpectEntry S3 rng
+
+# ===== Query, by row =====
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState on query
+SetState on scope_workbook
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type zip
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type zap
+Click[async] Widget ok_button
+Click Widget qd_yes
+Click Widget qd_no
+Click Widget qd_yes
+Click Widget qd_cancel
+ExpectDialog no
+ExpectEntry K1 zap
+ExpectEntry L1 zip
+ExpectEntry K2 zap
+ExpectEntry L2 zip
+
+# ===== Query, by column =====
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on column_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState on query
+SetState on scope_workbook
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type zop
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type zep
+Click[async] Widget ok_button
+Click Widget qd_yes
+Click Widget qd_yes
+Click Widget qd_no
+Click Widget qd_yes
+ExpectDialog no
+ExpectEntry U1 zep
+ExpectEntry U2 zep
+ExpectEntry V1 zop
+ExpectEntry V2 zep
+
+# ===== Replacements that do not parse: skip =====
+Click tab 1
+Select M1:M1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_skip
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_range
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type N1
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type N1+
+Click Widget ok_button
+ExpectEntry M1 =sum(N1)
+
+# ===== Replacements that do not parse: error =====
+Click tab 1
+Select M2:M2
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_error
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_range
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type N1
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type N1+
+Click Widget ok_button
+ExpectEntry M2 "=error(\"=sum(N1+)\")"
+
+# ===== Replacements that do not parse: string =====
+Click tab 1
+Select M3:M3
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_string
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_range
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type N1
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type N1+
+Click Widget ok_button
+ExpectEntry M3 "'=sum(N1+)"
+
+# ===== Replacements that do not parse: query =====
+Click tab 1
+Select M4:M4
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_query
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_range
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type N1
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type N1+
+Click Widget ok_button
+ExpectEntry M4 =sum(N1)
+
+# ===== Replacements that do not parse: fail =====
+Click tab 1
+Select M5:M5
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_range
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type N1
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type N1+
+Click[async] Widget ok_button
+ExpectDialog yes
+CancelDialog
+ExpectDialog yes
+Click Widget cancel_button
+ExpectDialog no
+ExpectEntry M5 =sum(N1)
+
+# ===== Invalid replacements are rejected =====
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState on search_string
+SetState off search_other
+SetState on search_expr
+SetState off search_comments
+SetState on search_type_regexp
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_workbook
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type "[unclosed"
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type x
+Click[async] Widget ok_button
+ExpectDialog yes
+CancelDialog
+ExpectDialog yes
+Click Widget cancel_button
+ExpectDialog no
+Click tab 1
+Click A1
+Action EditReplace
+Click page Advanced
+SetState off search_string
+SetState off search_other
+SetState off search_expr
+SetState off search_comments
+SetState on search_type_text
+SetState on row_major
+SetState off keep_strings
+Click page "Error Behaviour"
+SetState on error_fail
+Click page Normal
+SetState on ignore_case
+SetState off preserve_case
+SetState off match_words
+SetState off query
+SetState on scope_workbook
+Click Widget search_entry
+Press [<Control>a]
+Press [BackSpace]
+Type pear
+Click Widget replace_entry
+Press [<Control>a]
+Press [BackSpace]
+Type x
+Click[async] Widget ok_button
+ExpectDialog yes
+CancelDialog
+ExpectDialog yes
+Click Widget cancel_button
+ExpectDialog no
+
 Save out.gnumeric
