@@ -169,11 +169,12 @@
  *   Save out.gnumeric [saver-id]
  *                           Save without going through a dialog.  The saver
  *                           comes from the file name unless given.
- *   WaitFor NAME            Wait until a condition holds.  NAME is
- *                           currently pane-drag-handler: a drag of the
- *                           split handle has taken effect, which the
- *                           sheet does 250ms after the handle stopped
- *                           moving.  More conditions may follow.
+ *   WaitFor NAME            Wait until a condition holds.  NAME is one of
+ *                           pane-drag-handler: a drag of the split handle
+ *                           has taken effect, which the sheet does 250ms
+ *                           after the handle stopped moving; dialog: a
+ *                           dialog that a command can work on is open;
+ *                           no-dialog: no such dialog is open.
  *   Sleep 100               Pause (milliseconds).
  *   Echo some text          Print the arguments, separated by spaces.
  *   Quit                    End the script (implicit at the end).
@@ -3439,11 +3440,26 @@ gt_wait_pane_drag_handler (WBCGtk *wbcg)
 	return scg == NULL || scg->pane_drag_handler == 0;
 }
 
+/* A dialog that a command can work on, as ExpectDialog sees it.  */
+static gboolean
+gt_wait_dialog (WBCGtk *wbcg)
+{
+	return gt_open_dialog (wbcg) != NULL;
+}
+
+static gboolean
+gt_wait_no_dialog (WBCGtk *wbcg)
+{
+	return gt_open_dialog (wbcg) == NULL;
+}
+
 static const struct {
 	const char *name;
 	GtWaitFunc done;
 } gt_waits[] = {
-	{ "pane-drag-handler", gt_wait_pane_drag_handler }
+	{ "pane-drag-handler", gt_wait_pane_drag_handler },
+	{ "dialog", gt_wait_dialog },
+	{ "no-dialog", gt_wait_no_dialog }
 };
 
 static void

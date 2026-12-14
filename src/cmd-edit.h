@@ -29,6 +29,12 @@ typedef enum {
 	PASTE_INSERT_COLS = 3
 } PasteInsertMode;
 
+/* The move that makes room for @target by shifting cells down or right */
+gboolean cmd_shift_get_move (WorkbookControl *wbc, Sheet *sheet,
+			     GnmRange const *target, gboolean down,
+			     GnmExprRelocateInfo *rinfo,
+			     gboolean *nothing_to_move);
+
 void cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, GnmRange const *target_range, PasteInsertMode mode);
 
 G_END_DECLS

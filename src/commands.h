@@ -3,6 +3,7 @@
 
 #include <gnumeric.h>
 #include <mstyle.h>
+#include <cmd-edit.h>
 
 G_BEGIN_DECLS
 
@@ -59,6 +60,11 @@ gboolean cmd_resize_colrow	(WorkbookControl *wbc, Sheet *sheet,
 gboolean cmd_autofit_selection  (WorkbookControl *wbc, SheetView *sv, Sheet *sheet,
 				 gboolean fit_width,
 				 ColRowIndexList *selectionlist);
+
+gboolean cmd_insert_cells	(WorkbookControl *wbc, Sheet *sheet,
+				 PasteInsertMode mode, GnmRange const *target,
+				 GnmExprRelocateInfo const *cut,
+				 GnmCellRegion *contents);
 
 gboolean cmd_paste_cut		(WorkbookControl *wbc,
 				 GnmExprRelocateInfo const *info,

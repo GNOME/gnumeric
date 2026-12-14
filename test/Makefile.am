@@ -332,6 +332,8 @@ GUI_TEST_FILES =						\
 	gui/harness.ref.gnumeric			\
 	gui/hlink.script				\
 	gui/hlink.ref.gnumeric				\
+	gui/insert-cut.script				\
+	gui/insert-cut.ref.gnumeric			\
 	gui/keynav.script				\
 	gui/keynav.ref.gnumeric				\
 	gui/mouse-buttons.script			\

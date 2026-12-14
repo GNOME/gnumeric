@@ -1293,6 +1293,140 @@ cmd_create_data_table (WorkbookControl *wbc, Sheet *sheet, GnmRange const *r,
 	return result;
 }
 
+/*
+ * Inserting or deleting columns and rows moves a cut or copied range on the
+ * sheet.  These keep the clipboard in step.
+ */
+typedef struct {
+	GnmRange  *range;	/* NULL if there is nothing to track */
+	gboolean   is_cut;
+	SheetView *view;
+} ColRowClipboard;
+
+static void
+colrow_clipboard_save (ColRowClipboard *cb, Sheet *sheet)
+{
+	/* We store the cut or/copied range if applicable */
+	if (!gnm_app_clipboard_is_empty () &&
+	    gnm_app_clipboard_area_get () &&
+	    sheet == gnm_app_clipboard_sheet_get ()) {
+		cb->range = gnm_range_dup (gnm_app_clipboard_area_get ());
+		cb->is_cut = gnm_app_clipboard_is_cut ();
+		gnm_sheet_view_weak_ref (gnm_app_clipboard_sheet_view_get (),
+					 &cb->view);
+	} else
+		cb->range = NULL;
+}
+
+/* Ins/Del Row/Col re-ants things completely to account
+ * for the shift of col/rows. */
+static void
+colrow_clipboard_redo (ColRowClipboard const *cb, WorkbookControl *wbc,
+		       gboolean is_cols, gboolean is_insert,
+		       int idx, int count)
+{
+	GnmRange s;
+	int key, threshold;
+
+	if (cb->range == NULL || cb->view == NULL)
+		return;
+
+	if (!cb->is_cut) {
+		gnm_app_clipboard_unant ();
+		return;
+	}
+
+	s = *cb->range;
+	key = is_insert ? count : -count;
+	threshold = is_insert ? idx : idx + count;
+
+	/*
+	 * Really only applies if the regions that are
+	 * inserted/deleted are above the cut/copied region.
+	 */
+	if (is_cols) {
+		if (threshold <= s.start.col) {
+			s.start.col += key;
+			s.end.col   += key;
+		}
+	} else if (threshold <= s.start.row) {
+		s.start.row += key;
+		s.end.row   += key;
+	}
+
+	gnm_app_clipboard_cut_copy (wbc, cb->is_cut, cb->view, &s, FALSE);
+}
+
+static void
+colrow_clipboard_undo (ColRowClipboard const *cb, WorkbookControl *wbc)
+{
+	if (cb->range != NULL && cb->view != NULL)
+		gnm_app_clipboard_cut_copy (wbc, cb->is_cut, cb->view,
+					    cb->range, FALSE);
+}
+
+static void
+colrow_clipboard_clear (ColRowClipboard *cb)
+{
+	g_free (cb->range);
+	cb->range = NULL;
+	gnm_sheet_view_weak_unref (&cb->view);
+}
+
+/*
+ * Returns TRUE, having told the user, if inserting @count columns or rows
+ * at @start would push data off the sheet.
+ */
+static gboolean
+colrow_insert_loses_data (WorkbookControl *wbc, Sheet *sheet,
+			  gboolean is_cols, int start, int count)
+{
+	GnmRange r;
+
+	range_init_full_sheet (&r, sheet);
+	if (is_cols)
+		r.start.col = r.end.col - count + 1;
+	else
+		r.start.row = r.end.row - count + 1;
+
+	if (sheet_range_trim (sheet, &r, FALSE, FALSE))
+		return FALSE;
+
+	go_gtk_notice_dialog
+		(wbcg_toplevel (WBC_GTK (wbc)), GTK_MESSAGE_ERROR,
+		 is_cols
+		 ? ngettext ("Inserting %i column before column %s would push data off the sheet. "
+			     "Please enlarge the sheet first.",
+			     "Inserting %i columns before column %s would push data off the sheet. "
+			     "Please enlarge the sheet first.",
+			     count)
+		 : ngettext ("Inserting %i row before row %s would push data off the sheet. "
+			     "Please enlarge the sheet first.",
+			     "Inserting %i rows before row %s would push data off the sheet. "
+			     "Please enlarge the sheet first.",
+			     count),
+		 count, is_cols ? col_name (start) : row_name (start));
+	return TRUE;
+}
+
+static gboolean
+colrow_change_is_locked (WorkbookControl *wbc, Sheet *sheet,
+			 gboolean is_cols, gboolean is_insert,
+			 int index, int count, char const *descriptor)
+{
+	int first, last;
+	GnmRange r;
+
+	/* Range that will get deleted. */
+	first = is_insert
+		? colrow_max (is_cols, sheet) - count
+		: index;
+	last = first + count - 1;
+	(is_cols ? range_init_cols : range_init_rows) (&r, sheet, first, last);
+
+	return cmd_cell_range_is_locked_effective (sheet, &r, wbc, descriptor);
+}
+
 /******************************************************************/
 
 #define CMD_INS_DEL_COLROW_TYPE        (cmd_ins_del_colrow_get_type ())
@@ -1304,11 +1438,9 @@ typedef struct {
 	Sheet		*sheet;
 	gboolean	 is_insert;
 	gboolean	 is_cols;
-	gboolean         is_cut;
 	int		 index;
 	int		 count;
-	GnmRange        *cutcopied;
-	SheetView	*cut_copy_view;
+	ColRowClipboard  clipboard;
 
 	gboolean       (*redo_action) (Sheet *sheet, int col, int count,
 				       GOUndo **pundo, GOCmdContext *cc);
@@ -1353,12 +1485,7 @@ cmd_ins_del_colrow_undo (GnmCommand *cmd, WorkbookControl *wbc)
 		me->undo = NULL;
 	}
 
-	/* Ins/Del Row/Col re-ants things completely to account
-	 * for the shift of col/rows.
-	 */
-	if (me->cutcopied != NULL && me->cut_copy_view != NULL)
-		gnm_app_clipboard_cut_copy (wbc, me->is_cut, me->cut_copy_view,
-					    me->cutcopied, FALSE);
+	colrow_clipboard_undo (&me->clipboard, wbc);
 
 	return FALSE;
 }
@@ -1376,34 +1503,8 @@ cmd_ins_del_colrow_redo (GnmCommand *cmd, WorkbookControl *wbc)
 		return TRUE;
 	}
 
-	/* Ins/Del Row/Col re-ants things completely to account
-	 * for the shift of col/rows. */
-	if (me->cutcopied != NULL && me->cut_copy_view != NULL) {
-		if (me->is_cut) {
-			GnmRange s = *me->cutcopied;
-			int key = me->is_insert ? count : -count;
-			int threshold = me->is_insert ? idx : idx + count;
-
-			/*
-			 * Really only applies if the regions that are
-			 * inserted/deleted are above the cut/copied region.
-			 */
-			if (me->is_cols) {
-				if (threshold <= s.start.col) {
-					s.start.col += key;
-					s.end.col   += key;
-				}
-			} else if (threshold <= s.start.row) {
-				s.start.row += key;
-				s.end.row   += key;
-			}
-
-			gnm_app_clipboard_cut_copy (wbc, me->is_cut,
-						    me->cut_copy_view,
-						    &s, FALSE);
-		} else
-			gnm_app_clipboard_unant ();
-	}
+	colrow_clipboard_redo (&me->clipboard, wbc, me->is_cols,
+			       me->is_insert, idx, count);
 
 	return FALSE;
 }
@@ -1416,9 +1517,7 @@ cmd_ins_del_colrow_finalize (GObject *cmd)
 	if (me->undo)
 		g_object_unref (me->undo);
 
-	g_free (me->cutcopied);
-
-	gnm_sheet_view_weak_unref (&(me->cut_copy_view));
+	colrow_clipboard_clear (&me->clipboard);
 
 	gnm_command_finalize (cmd);
 }
@@ -1430,8 +1529,6 @@ cmd_ins_del_colrow (WorkbookControl *wbc,
 		    char *descriptor, int index, int count)
 {
 	CmdInsDelColRow *me;
-	int first, last;
-	GnmRange r;
 
 	g_return_val_if_fail (IS_SHEET (sheet), TRUE);
 	g_return_val_if_fail (count > 0, TRUE);
@@ -1450,33 +1547,18 @@ cmd_ins_del_colrow (WorkbookControl *wbc,
 		? (me->is_cols ? cmd_insert_cols : cmd_insert_rows)
 		: (me->is_cols ? cmd_delete_cols : cmd_delete_rows);
 
-	/* Range that will get deleted. */
-	first = me->is_insert
-		? colrow_max (is_cols, sheet) - count
-		: index;
-	last = first + count - 1;
-	(is_cols ? range_init_cols : range_init_rows) (&r, sheet, first, last);
-
 	/* Note: redo_action checks for array subdivision.  */
 
 	/* Check for locks */
-	if (cmd_cell_range_is_locked_effective (sheet, &r, wbc, descriptor)) {
+	if (colrow_change_is_locked (wbc, sheet, is_cols, is_insert,
+				     index, count, descriptor)) {
 		/* The command has not adopted descriptor yet.  */
 		g_free (descriptor);
 		g_object_unref (me);
 		return TRUE;
 	}
 
-	/* We store the cut or/copied range if applicable */
-	if (!gnm_app_clipboard_is_empty () &&
-	    gnm_app_clipboard_area_get () &&
-	    sheet == gnm_app_clipboard_sheet_get ()) {
-		me->cutcopied = gnm_range_dup (gnm_app_clipboard_area_get ());
-		me->is_cut    = gnm_app_clipboard_is_cut ();
-		gnm_sheet_view_weak_ref (gnm_app_clipboard_sheet_view_get (),
-			&(me->cut_copy_view));
-	} else
-		me->cutcopied = NULL;
+	colrow_clipboard_save (&me->clipboard, sheet);
 
 	me->cmd.sheet = sheet;
 	me->cmd.size = count * 10;  /* FIXME?  */
@@ -1499,21 +1581,9 @@ cmd_insert_cols (WorkbookControl *wbc,
 		 Sheet *sheet, int start_col, int count)
 {
 	char *mesg;
-	GnmRange r;
 
-	range_init_full_sheet (&r, sheet);
-	r.start.col = r.end.col - count + 1;
-
-	if (!sheet_range_trim (sheet, &r, FALSE, FALSE)) {
-		go_gtk_notice_dialog (wbcg_toplevel (WBC_GTK (wbc)), GTK_MESSAGE_ERROR,
-				      ngettext ("Inserting %i column before column %s would push data off the sheet. "
-						"Please enlarge the sheet first.",
-						"Inserting %i columns before column %s would push data off the sheet. "
-						"Please enlarge the sheet first.",
-						count),
-				      count, col_name (start_col));
+	if (colrow_insert_loses_data (wbc, sheet, TRUE, start_col, count))
 		return TRUE;
-	}
 
 	mesg  = g_strdup_printf
 		(ngettext ("Inserting %d column before %s",
@@ -1537,21 +1607,9 @@ cmd_insert_rows (WorkbookControl *wbc,
 		 Sheet *sheet, int start_row, int count)
 {
 	char *mesg;
-	GnmRange r;
 
-	range_init_full_sheet (&r, sheet);
-	r.start.row = r.end.row - count + 1;
-
-	if (!sheet_range_trim (sheet, &r, FALSE, FALSE)) {
-		go_gtk_notice_dialog (wbcg_toplevel (WBC_GTK (wbc)), GTK_MESSAGE_ERROR,
-				      ngettext ("Inserting %i row before row %s would push data off the sheet. "
-						"Please enlarge the sheet first.",
-						"Inserting %i rows before row %s would push data off the sheet. "
-						"Please enlarge the sheet first.",
-						count),
-				      count, row_name (start_row));
+	if (colrow_insert_loses_data (wbc, sheet, FALSE, start_row, count))
 		return TRUE;
-	}
 
 	mesg = g_strdup_printf
 		(ngettext ("Inserting %d row before %s",
@@ -2785,20 +2843,25 @@ cmd_selection_group (WorkbookControl *wbc,
 
 /******************************************************************/
 
+/* A move of a range of cells, and what is needed to take it back.  */
+typedef struct {
+	GnmExprRelocateInfo info;
+	GSList *paste_contents;
+	GOUndo *reloc_undo;
+	ColRowStateList *saved_sizes;
+
+	/* handle redo-ing an undo with contents from a deleted sheet */
+	GnmCellRegion *deleted_sheet_contents;
+} MoveRange;
+
 #define CMD_PASTE_CUT_TYPE        (cmd_paste_cut_get_type ())
 #define CMD_PASTE_CUT(o)          (G_TYPE_CHECK_INSTANCE_CAST ((o), CMD_PASTE_CUT_TYPE, CmdPasteCut))
 
 typedef struct {
 	GnmCommand cmd;
 
-	GnmExprRelocateInfo info;
-	GSList *paste_contents;
-	GOUndo *reloc_undo;
+	MoveRange move;
 	gboolean move_selection;
-	ColRowStateList *saved_sizes;
-
-	/* handle redo-ing an undo with contents from a deleted sheet */
-	GnmCellRegion *deleted_sheet_contents;
 } CmdPasteCut;
 
 MAKE_GNM_COMMAND (CmdPasteCut, cmd_paste_cut, NULL)
@@ -2809,13 +2872,13 @@ typedef struct {
 } PasteContent;
 
 /**
- * cmd_paste_cut_update:
+ * move_range_update:
  *
  * Utility routine to update things when we are transfering between sheets and
  * workbooks.
  */
 static void
-cmd_paste_cut_update (GnmExprRelocateInfo const *info,
+move_range_update (GnmExprRelocateInfo const *info,
 		      G_GNUC_UNUSED WorkbookControl *wbc)
 {
 	Sheet *o = info->origin_sheet;
@@ -2832,9 +2895,8 @@ cmd_paste_cut_update (GnmExprRelocateInfo const *info,
 }
 
 static gboolean
-cmd_paste_cut_undo (GnmCommand *cmd, WorkbookControl *wbc)
+move_range_undo (MoveRange *me, WorkbookControl *wbc, gboolean move_selection)
 {
-	CmdPasteCut *me = CMD_PASTE_CUT (cmd);
 	GnmExprRelocateInfo reverse;
 
 	g_return_val_if_fail (me != NULL, TRUE);
@@ -2883,10 +2945,10 @@ cmd_paste_cut_undo (GnmCommand *cmd, WorkbookControl *wbc)
 	/* Force update of the status area */
 	sheet_flag_status_update_range (me->info.target_sheet, NULL);
 
-	cmd_paste_cut_update (&me->info, wbc);
+	move_range_update (&me->info, wbc);
 
 	/* Select the original region */
-	if (me->move_selection && IS_SHEET (me->info.origin_sheet))
+	if (move_selection && IS_SHEET (me->info.origin_sheet))
 		select_range (me->info.origin_sheet,
 			      &me->info.origin,
 			      wbc);
@@ -2895,9 +2957,8 @@ cmd_paste_cut_undo (GnmCommand *cmd, WorkbookControl *wbc)
 }
 
 static gboolean
-cmd_paste_cut_redo (GnmCommand *cmd, WorkbookControl *wbc)
+move_range_apply (MoveRange *me, WorkbookControl *wbc, gboolean move_selection)
 {
-	CmdPasteCut *me = CMD_PASTE_CUT (cmd);
 	GnmRange tmp;
 
 	g_return_val_if_fail (me != NULL, TRUE);
@@ -2950,25 +3011,24 @@ cmd_paste_cut_redo (GnmCommand *cmd, WorkbookControl *wbc)
 	} else
 		sheet_move_range (&me->info, &me->reloc_undo, GO_CMD_CONTEXT (wbc));
 
-	cmd_paste_cut_update (&me->info, wbc);
+	move_range_update (&me->info, wbc);
 
 	/* Backup row heights and adjust row heights to fit */
 	me->saved_sizes = colrow_get_states (me->info.target_sheet, FALSE, tmp.start.row, tmp.end.row);
 	rows_height_update (me->info.target_sheet, &tmp, FALSE);
 
 	/* Make sure the destination is selected */
-	if (me->move_selection)
+	if (move_selection)
 		select_range (me->info.target_sheet, &tmp, wbc);
 
 	return FALSE;
 }
 
 static void
-cmd_paste_cut_finalize (GObject *cmd)
+move_range_clear (MoveRange *me)
 {
-	CmdPasteCut *me = CMD_PASTE_CUT (cmd);
-
 	colrow_state_list_destroy (me->saved_sizes);
+	me->saved_sizes = NULL;
 	while (me->paste_contents) {
 		PasteContent *pc = me->paste_contents->data;
 		me->paste_contents = g_slist_remove (me->paste_contents, pc);
@@ -2983,6 +3043,64 @@ cmd_paste_cut_finalize (GObject *cmd)
 		cellregion_unref (me->deleted_sheet_contents);
 		me->deleted_sheet_contents = NULL;
 	}
+}
+
+/*
+ * Returns TRUE, having told the user, if the cells cannot be moved.
+ */
+static gboolean
+move_range_check (WorkbookControl *wbc, GnmExprRelocateInfo const *info,
+		  char const *descriptor)
+{
+	GnmRange r = info->origin;
+
+	if (range_translate (&r, info->target_sheet,
+			     info->col_offset, info->row_offset)) {
+		go_cmd_context_error_invalid (GO_CMD_CONTEXT (wbc), descriptor,
+					      _("is beyond sheet boundaries"));
+		return TRUE;
+	}
+
+	/* Check array subdivision & merged regions */
+	if (sheet_range_splits_region (info->target_sheet, &r,
+		(info->origin_sheet == info->target_sheet)
+		? &info->origin : NULL, GO_CMD_CONTEXT (wbc), descriptor))
+		return TRUE;
+
+	/*
+	 * Check for locks.  Moving cells both clears the origin and
+	 * overwrites the target.  Callers such as cmd_shift_rows and
+	 * cmd_shift_cols (Insert/Delete Cells) do not check this themselves.
+	 */
+	return (cmd_cell_range_is_locked_effective (info->origin_sheet,
+						    &info->origin, wbc,
+						    descriptor) ||
+		cmd_cell_range_is_locked_effective (info->target_sheet,
+						    &r, wbc, descriptor));
+}
+
+static gboolean
+cmd_paste_cut_undo (GnmCommand *cmd, WorkbookControl *wbc)
+{
+	CmdPasteCut *me = CMD_PASTE_CUT (cmd);
+
+	return move_range_undo (&me->move, wbc, me->move_selection);
+}
+
+static gboolean
+cmd_paste_cut_redo (GnmCommand *cmd, WorkbookControl *wbc)
+{
+	CmdPasteCut *me = CMD_PASTE_CUT (cmd);
+
+	return move_range_apply (&me->move, wbc, me->move_selection);
+}
+
+static void
+cmd_paste_cut_finalize (GObject *cmd)
+{
+	CmdPasteCut *me = CMD_PASTE_CUT (cmd);
+
+	move_range_clear (&me->move);
 
 	gnm_command_finalize (cmd);
 }
@@ -3001,7 +3119,6 @@ cmd_paste_cut (WorkbookControl *wbc, GnmExprRelocateInfo const *info,
 	       gboolean move_selection, char *descriptor)
 {
 	CmdPasteCut *me;
-	GnmRange r;
 	char *where;
 
 	g_return_val_if_fail (info != NULL, TRUE);
@@ -3019,48 +3136,15 @@ cmd_paste_cut (WorkbookControl *wbc, GnmExprRelocateInfo const *info,
 		descriptor = g_strdup_printf (_("Moving %s"), where);
 	g_free (where);
 
-	g_return_val_if_fail (info != NULL, TRUE);
-
-	r = info->origin;
-	if (range_translate (&r, info->target_sheet,
-			     info->col_offset, info->row_offset)) {
-
-		go_cmd_context_error_invalid (GO_CMD_CONTEXT (wbc), descriptor,
-					_("is beyond sheet boundaries"));
-		g_free (descriptor);
-		return TRUE;
-	}
-
-	/* Check array subdivision & merged regions */
-	if (sheet_range_splits_region (info->target_sheet, &r,
-		(info->origin_sheet == info->target_sheet)
-		? &info->origin : NULL, GO_CMD_CONTEXT (wbc), descriptor)) {
-		g_free (descriptor);
-		return TRUE;
-	}
-
-	/*
-	 * Check for locks.  Moving cells both clears the origin and
-	 * overwrites the target.  Callers such as cmd_shift_rows and
-	 * cmd_shift_cols (Insert/Delete Cells) do not check this themselves.
-	 */
-	if (cmd_cell_range_is_locked_effective (info->origin_sheet,
-						&info->origin, wbc,
-						descriptor) ||
-	    cmd_cell_range_is_locked_effective (info->target_sheet,
-						&r, wbc, descriptor)) {
+	if (move_range_check (wbc, info, descriptor)) {
 		g_free (descriptor);
 		return TRUE;
 	}
 
 	me = g_object_new (CMD_PASTE_CUT_TYPE, NULL);
 
-	me->info = *info;
-	me->paste_contents  = NULL;
-	me->deleted_sheet_contents = NULL;
-	me->reloc_undo = NULL;
+	me->move.info = *info;
 	me->move_selection = move_selection;
-	me->saved_sizes    = NULL;
 
 	me->cmd.sheet = NULL;  /* we have potentially two different.  */
 	me->cmd.size = 1;  /* FIXME?  */
@@ -3110,15 +3194,20 @@ warn_if_date_trouble (WorkbookControl *wbc, GnmCellRegion *cr)
 #define CMD_PASTE_COPY_TYPE        (cmd_paste_copy_get_type ())
 #define CMD_PASTE_COPY(o)          (G_TYPE_CHECK_INSTANCE_CAST ((o), CMD_PASTE_COPY_TYPE, CmdPasteCopy))
 
+/* A paste of copied cells, and what is needed to take it back.  */
 typedef struct {
-	GnmCommand cmd;
-
 	GnmCellRegion   *contents;
 	GSList          *pasted_objects,*orig_contents_objects;
 	GnmPasteTarget   dst;
 	gboolean         has_been_through_cycle;
 	gboolean         only_objects;
 	gboolean single_merge_to_single_merge;
+} PasteCopy;
+
+typedef struct {
+	GnmCommand cmd;
+
+	PasteCopy paste;
 } CmdPasteCopy;
 
 static void
@@ -3134,8 +3223,10 @@ cmd_paste_copy_repeat (GnmCommand const *cmd, WorkbookControl *wbc)
 	if (r == NULL)
 		return;
 
-	paste_target_init (&new_dst, sv_sheet (sv), r, orig->dst.paste_flags);
-	newcr = clipboard_copy_range (orig->dst.sheet, &orig->dst.range);
+	paste_target_init (&new_dst, sv_sheet (sv), r,
+			   orig->paste.dst.paste_flags);
+	newcr = clipboard_copy_range (orig->paste.dst.sheet,
+				      &orig->paste.dst.range);
 	cmd_paste_copy (wbc, &new_dst, newcr);
 	cellregion_unref (newcr);
 }
@@ -3200,10 +3291,8 @@ cmd_paste_copy_select_obj (SheetObject *so, SheetControlGUI *scg)
 }
 
 static gboolean
-cmd_paste_copy_impl (GnmCommand *cmd, WorkbookControl *wbc,
-		     gboolean is_undo)
+paste_copy_apply (PasteCopy *me, WorkbookControl *wbc, gboolean is_undo)
 {
-	CmdPasteCopy *me = CMD_PASTE_COPY (cmd);
 	GnmCellRegion *contents;
 	GSList *old_objects;
 
@@ -3294,7 +3383,7 @@ cmd_paste_copy_impl (GnmCommand *cmd, WorkbookControl *wbc,
 	if (me->only_objects && GNM_IS_WBC_GTK (wbc)) {
 		SheetControlGUI *scg =
 			wbcg_get_nth_scg (WBC_GTK (wbc),
-					  cmd->sheet->index_in_wb);
+					  me->dst.sheet->index_in_wb);
 		scg_object_unselect (scg, NULL);
 		g_slist_foreach (me->pasted_objects,
 				 (GFunc) cmd_paste_copy_select_obj, scg);
@@ -3304,64 +3393,51 @@ cmd_paste_copy_impl (GnmCommand *cmd, WorkbookControl *wbc,
 	return FALSE;
 }
 
-static gboolean
-cmd_paste_copy_undo (GnmCommand *cmd, WorkbookControl *wbc)
-{
-	return cmd_paste_copy_impl (cmd, wbc, TRUE);
-}
-
-static gboolean
-cmd_paste_copy_redo (GnmCommand *cmd, WorkbookControl *wbc)
-{
-	return cmd_paste_copy_impl (cmd, wbc, FALSE);
-}
-
 static void
-cmd_paste_copy_finalize (GObject *cmd)
+paste_copy_clear (PasteCopy *me)
 {
-	CmdPasteCopy *me = CMD_PASTE_COPY (cmd);
-
 	if (me->contents) {
 		cellregion_unref (me->contents);
 		me->contents = NULL;
 	}
 	g_slist_free_full (me->pasted_objects, (GDestroyNotify)g_object_unref);
+	me->pasted_objects = NULL;
 	g_slist_free_full (me->orig_contents_objects, (GDestroyNotify)g_object_unref);
+	me->orig_contents_objects = NULL;
+}
+
+static gboolean
+cmd_paste_copy_undo (GnmCommand *cmd, WorkbookControl *wbc)
+{
+	return paste_copy_apply (&CMD_PASTE_COPY (cmd)->paste, wbc, TRUE);
+}
+
+static gboolean
+cmd_paste_copy_redo (GnmCommand *cmd, WorkbookControl *wbc)
+{
+	return paste_copy_apply (&CMD_PASTE_COPY (cmd)->paste, wbc, FALSE);
+}
+
+static void
+cmd_paste_copy_finalize (GObject *cmd)
+{
+	paste_copy_clear (&CMD_PASTE_COPY (cmd)->paste);
 	gnm_command_finalize (cmd);
 }
 
-/**
- * cmd_paste_copy:
- * @wbc: #WorkbookControl
- * @pt:
- * @content: (transfer none):
- *
- * Returns: %TRUE if there was a problem, %FALSE otherwise.
+/*
+ * Set up @me to paste @cr at @pt.  Returns TRUE, having cleared @me, if that
+ * cannot be done.
  */
-gboolean
-cmd_paste_copy (WorkbookControl *wbc,
-		GnmPasteTarget const *pt, GnmCellRegion *cr)
+static gboolean
+paste_copy_prepare (PasteCopy *me, WorkbookControl *wbc,
+		    GnmPasteTarget const *pt, GnmCellRegion *cr,
+		    char const *descriptor)
 {
-	CmdPasteCopy *me;
 	int n_r = 1, n_c = 1;
-	char *range_name;
 	GnmRange const *merge_src;
 
-	g_return_val_if_fail (pt != NULL, TRUE);
-	g_return_val_if_fail (IS_SHEET (pt->sheet), TRUE);
-	g_return_val_if_fail (cr != NULL, TRUE);
-
 	cellregion_ref (cr);
-
-	me = g_object_new (CMD_PASTE_COPY_TYPE, NULL);
-
-	me->cmd.sheet = pt->sheet;
-	me->cmd.size = 1;  /* FIXME?  */
-
-	range_name = undo_range_name (pt->sheet, &pt->range);
-	me->cmd.cmd_descriptor = g_strdup_printf (_("Pasting into %s"),
-						  range_name);
-	g_free (range_name);
 
 	me->dst = *pt;
 	me->contents = cr;
@@ -3404,9 +3480,9 @@ cmd_paste_copy (WorkbookControl *wbc,
 			/* Before looking for tiling if we are not transposing,
 			 * allow pasting a full col or row from a single cell */
 			n_c = range_width (r);
-			if (n_c == 1 && cr->cols == gnm_sheet_get_max_cols (me->cmd.sheet)) {
+			if (n_c == 1 && cr->cols == gnm_sheet_get_max_cols (pt->sheet)) {
 				r->start.col = 0;
-				r->end.col = gnm_sheet_get_last_col (me->cmd.sheet);
+				r->end.col = gnm_sheet_get_last_col (pt->sheet);
 			} else {
 				n_c /= cr->cols;
 				if (n_c < 1) n_c = 1;
@@ -3414,9 +3490,9 @@ cmd_paste_copy (WorkbookControl *wbc,
 			}
 
 			n_r = range_height (r);
-			if (n_r == 1 && cr->rows == gnm_sheet_get_max_rows (me->cmd.sheet)) {
+			if (n_r == 1 && cr->rows == gnm_sheet_get_max_rows (pt->sheet)) {
 				r->start.row = 0;
-				r->end.row = gnm_sheet_get_last_row (me->cmd.sheet);
+				r->end.row = gnm_sheet_get_last_row (pt->sheet);
 			} else {
 				n_r /= cr->rows;
 				if (n_r < 1) n_r = 1;
@@ -3453,7 +3529,7 @@ cmd_paste_copy (WorkbookControl *wbc,
 							 "%s copies?"), number);
 		g_free (number);
 		if (!result) {
-			g_object_unref (me);
+			paste_copy_clear (me);
 			return TRUE;
 		}
 	}
@@ -3462,9 +3538,9 @@ cmd_paste_copy (WorkbookControl *wbc,
 	/* Use translate to do a quiet sanity check */
 	if (range_translate (&me->dst.range, pt->sheet, 0, 0)) {
 		go_cmd_context_error_invalid (GO_CMD_CONTEXT (wbc),
-					me->cmd.cmd_descriptor,
+					descriptor,
 					_("is beyond sheet boundaries"));
-		g_object_unref (me);
+		paste_copy_clear (me);
 		return TRUE;
 	}
 
@@ -3472,19 +3548,57 @@ cmd_paste_copy (WorkbookControl *wbc,
 	/*a single merge to a single merge*/
 	if ((!me->only_objects) && (!me->single_merge_to_single_merge)&&
 	    sheet_range_splits_region (pt->sheet, &me->dst.range,
-				       NULL, GO_CMD_CONTEXT (wbc), me->cmd.cmd_descriptor)) {
-		g_object_unref (me);
+				       NULL, GO_CMD_CONTEXT (wbc), descriptor)) {
+		paste_copy_clear (me);
 		return TRUE;
 	}
 
 	/* Check for locks on the real target, after tiling/enlarging. */
 	if (cmd_cell_range_is_locked_effective (pt->sheet, &me->dst.range, wbc,
-						me->cmd.cmd_descriptor)) {
-		g_object_unref (me);
+						descriptor)) {
+		paste_copy_clear (me);
 		return TRUE;
 	}
 
 	warn_if_date_trouble (wbc, cr);
+
+	return FALSE;
+}
+
+/**
+ * cmd_paste_copy:
+ * @wbc: #WorkbookControl
+ * @pt:
+ * @content: (transfer none):
+ *
+ * Returns: %TRUE if there was a problem, %FALSE otherwise.
+ */
+gboolean
+cmd_paste_copy (WorkbookControl *wbc,
+		GnmPasteTarget const *pt, GnmCellRegion *cr)
+{
+	CmdPasteCopy *me;
+	char *range_name;
+
+	g_return_val_if_fail (pt != NULL, TRUE);
+	g_return_val_if_fail (IS_SHEET (pt->sheet), TRUE);
+	g_return_val_if_fail (cr != NULL, TRUE);
+
+	me = g_object_new (CMD_PASTE_COPY_TYPE, NULL);
+
+	me->cmd.sheet = pt->sheet;
+	me->cmd.size = 1;  /* FIXME?  */
+
+	range_name = undo_range_name (pt->sheet, &pt->range);
+	me->cmd.cmd_descriptor = g_strdup_printf (_("Pasting into %s"),
+						  range_name);
+	g_free (range_name);
+
+	if (paste_copy_prepare (&me->paste, wbc, pt, cr,
+				me->cmd.cmd_descriptor)) {
+		g_object_unref (me);
+		return TRUE;
+	}
 
 	return gnm_command_push_undo (wbc, G_OBJECT (me));
 }
@@ -7151,6 +7265,227 @@ gboolean
 cmd_generic (WorkbookControl *wbc, const char *txt, GOUndo *undo, GOUndo *redo)
 {
 	return cmd_generic_with_size (wbc, txt, 1, undo, redo);
+}
+
+/******************************************************************/
+
+#define CMD_INSERT_CELLS_TYPE        (cmd_insert_cells_get_type ())
+#define CMD_INSERT_CELLS_CMD(o)      (G_TYPE_CHECK_INSTANCE_CAST ((o), CMD_INSERT_CELLS_TYPE, CmdInsertCells))
+
+typedef struct {
+	GnmCommand cmd;
+
+	PasteInsertMode mode;
+	GnmRange target;
+
+	/* Copied cells, or NULL when moving cut cells */
+	GnmCellRegion *contents;
+
+	/* Making room: either a shift or new columns/rows */
+	MoveRange shift;
+	gboolean shifted;
+	GOUndo *insert_undo;
+	ColRowClipboard clipboard;
+
+	/* Filling it: move.info is set up for cut cells */
+	MoveRange move;
+	PasteCopy paste;
+} CmdInsertCells;
+
+MAKE_GNM_COMMAND (CmdInsertCells, cmd_insert_cells, NULL)
+
+static gboolean
+cmd_insert_cells_is_colrow (CmdInsertCells const *me)
+{
+	return me->mode == PASTE_INSERT_ROWS || me->mode == PASTE_INSERT_COLS;
+}
+
+/* Returns TRUE, without having changed anything, if there was a problem.  */
+static gboolean
+cmd_insert_cells_make_room (CmdInsertCells *me, WorkbookControl *wbc)
+{
+	Sheet *sheet = me->cmd.sheet;
+	char const *descriptor = me->cmd.cmd_descriptor;
+
+	if (cmd_insert_cells_is_colrow (me)) {
+		gboolean is_cols = me->mode == PASTE_INSERT_COLS;
+		int start = is_cols ? me->target.start.col : me->target.start.row;
+		int count = is_cols
+			? range_width (&me->target)
+			: range_height (&me->target);
+
+		if (colrow_insert_loses_data (wbc, sheet, is_cols, start, count) ||
+		    colrow_change_is_locked (wbc, sheet, is_cols, TRUE,
+					     start, count, descriptor))
+			return TRUE;
+
+		if ((is_cols ? sheet_insert_cols : sheet_insert_rows)
+		    (sheet, start, count, &me->insert_undo, GO_CMD_CONTEXT (wbc)))
+			return TRUE;
+
+		colrow_clipboard_redo (&me->clipboard, wbc, is_cols, TRUE,
+				       start, count);
+	} else {
+		gboolean nothing_to_move;
+
+		if (cmd_shift_get_move (wbc, sheet, &me->target,
+					me->mode == PASTE_INSERT_SHIFT_DOWN,
+					&me->shift.info, &nothing_to_move))
+			return TRUE;
+		if (nothing_to_move)
+			return FALSE;
+
+		if (move_range_check (wbc, &me->shift.info, descriptor) ||
+		    move_range_apply (&me->shift, wbc, FALSE))
+			return TRUE;
+		me->shifted = TRUE;
+	}
+
+	return FALSE;
+}
+
+static void
+cmd_insert_cells_remove_room (CmdInsertCells *me, WorkbookControl *wbc)
+{
+	if (me->shifted) {
+		move_range_undo (&me->shift, wbc, FALSE);
+		me->shifted = FALSE;
+	}
+	if (me->insert_undo) {
+		go_undo_undo (me->insert_undo);
+		g_object_unref (me->insert_undo);
+		me->insert_undo = NULL;
+		colrow_clipboard_undo (&me->clipboard, wbc);
+	}
+}
+
+static gboolean
+cmd_insert_cells_fill (CmdInsertCells *me, WorkbookControl *wbc)
+{
+	GnmPasteTarget pt;
+
+	if (me->contents == NULL)
+		return (move_range_check (wbc, &me->move.info,
+					  me->cmd.cmd_descriptor) ||
+			move_range_apply (&me->move, wbc, TRUE));
+
+	paste_target_init (&pt, me->cmd.sheet, &me->target, PASTE_ALL_CELL);
+	me->paste.has_been_through_cycle = FALSE;
+	if (paste_copy_prepare (&me->paste, wbc, &pt, me->contents,
+				me->cmd.cmd_descriptor))
+		return TRUE;
+
+	if (paste_copy_apply (&me->paste, wbc, FALSE)) {
+		paste_copy_clear (&me->paste);
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
+static gboolean
+cmd_insert_cells_redo (GnmCommand *cmd, WorkbookControl *wbc)
+{
+	CmdInsertCells *me = CMD_INSERT_CELLS_CMD (cmd);
+
+	if (cmd_insert_cells_make_room (me, wbc))
+		return TRUE;
+
+	if (cmd_insert_cells_fill (me, wbc)) {
+		cmd_insert_cells_remove_room (me, wbc);
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
+static gboolean
+cmd_insert_cells_undo (GnmCommand *cmd, WorkbookControl *wbc)
+{
+	CmdInsertCells *me = CMD_INSERT_CELLS_CMD (cmd);
+
+	if (me->contents == NULL) {
+		if (move_range_undo (&me->move, wbc, TRUE))
+			return TRUE;
+	} else {
+		if (paste_copy_apply (&me->paste, wbc, TRUE))
+			return TRUE;
+		paste_copy_clear (&me->paste);
+	}
+
+	cmd_insert_cells_remove_room (me, wbc);
+
+	return FALSE;
+}
+
+static void
+cmd_insert_cells_finalize (GObject *cmd)
+{
+	CmdInsertCells *me = CMD_INSERT_CELLS_CMD (cmd);
+
+	move_range_clear (&me->shift);
+	move_range_clear (&me->move);
+	paste_copy_clear (&me->paste);
+	if (me->insert_undo)
+		g_object_unref (me->insert_undo);
+	colrow_clipboard_clear (&me->clipboard);
+	if (me->contents)
+		cellregion_unref (me->contents);
+
+	gnm_command_finalize (cmd);
+}
+
+/**
+ * cmd_insert_cells:
+ * @wbc: #WorkbookControl
+ * @sheet: #Sheet to insert into
+ * @mode: how to make room
+ * @target: where the new cells go; its size is that of the new cells
+ * @cut: (nullable): the move of the cut cells to @target, with the origin as
+ * it will be once room has been made
+ * @contents: (nullable): the copied cells; exactly one of @cut and @contents
+ * must be given
+ *
+ * Make room and fill it, as one undo item.  Nothing is changed if either
+ * cannot be done.
+ *
+ * Returns: %TRUE if there was a problem.
+ **/
+gboolean
+cmd_insert_cells (WorkbookControl *wbc, Sheet *sheet, PasteInsertMode mode,
+		  GnmRange const *target, GnmExprRelocateInfo const *cut,
+		  GnmCellRegion *contents)
+{
+	CmdInsertCells *me;
+
+	g_return_val_if_fail (IS_SHEET (sheet), TRUE);
+	g_return_val_if_fail (target != NULL, TRUE);
+	g_return_val_if_fail ((cut == NULL) != (contents == NULL), TRUE);
+
+	me = g_object_new (CMD_INSERT_CELLS_TYPE, NULL);
+
+	me->mode = mode;
+	me->target = *target;
+	if (cut)
+		me->move.info = *cut;
+	else {
+		cellregion_ref (contents);
+		me->contents = contents;
+		if (cmd_insert_cells_is_colrow (me))
+			colrow_clipboard_save (&me->clipboard, sheet);
+	}
+
+	me->cmd.sheet = sheet;
+	me->cmd.size = cmd_insert_cells_is_colrow (me)
+		? 10 * (mode == PASTE_INSERT_COLS
+			? range_width (target)
+			: range_height (target))
+		: 2;
+	me->cmd.cmd_descriptor = g_strdup (cut
+					   ? _("Insert Cut Cells")
+					   : _("Insert Copied Cells"));
+
+	return gnm_command_push_undo (wbc, G_OBJECT (me));
 }
 
 /******************************************************************/

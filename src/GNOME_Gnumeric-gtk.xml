@@ -39,6 +39,7 @@
       <menuitem action="EditCopy"/>
       <menuitem action="EditPaste"/>
       <menuitem action="EditPasteSpecial"/>
+      <menuitem action="EditPasteInsert"/>
 <!--TODO  menuitem action="EditPasteLink" -->
       <separator/>
       <menu name="Clear" action="MenuEditClear">

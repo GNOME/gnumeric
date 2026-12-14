@@ -391,6 +391,77 @@ cmd_paste_to_selection (WorkbookControl *wbc, SheetView *dest_sv, int paste_flag
 	cmd_paste (wbc, &pt);
 }
 
+/*
+ * The move of the cells in (col,row):(end_col,end_row) by @col_offset and
+ * @row_offset, where the far end of the range is the edge of the sheet in the
+ * direction of the move.  Returns TRUE, having told the user, if that would
+ * push data off the sheet.
+ */
+static gboolean
+shift_get_move (WorkbookControl *wbc, Sheet *sheet,
+		GnmRange const *range, int col_offset, int row_offset,
+		GnmExprRelocateInfo *rinfo, gboolean *nothing_to_move)
+{
+	rinfo->reloc_type = GNM_EXPR_RELOCATE_MOVE_RANGE;
+	rinfo->col_offset = col_offset;
+	rinfo->row_offset = row_offset;
+	rinfo->origin_sheet = rinfo->target_sheet = sheet;
+	rinfo->origin = *range;
+	*nothing_to_move = FALSE;
+
+	if (col_offset > 0 || row_offset > 0) {
+		GnmRange r = rinfo->origin;
+		if (col_offset > 0)
+			r.start.col = r.end.col - col_offset + 1;
+		else
+			r.start.row = r.end.row - row_offset + 1;
+
+		if (!sheet_is_region_empty (sheet, &r)) {
+			go_gtk_notice_dialog (wbcg_toplevel (WBC_GTK (wbc)), GTK_MESSAGE_ERROR,
+					      _("Inserting these cells would push data off the sheet. "
+						"Please enlarge the sheet first."));
+			return TRUE;
+		}
+		rinfo->origin.end.col -= col_offset;
+		rinfo->origin.end.row -= row_offset;
+		/* The region is empty and reaches the edge: nothing to move. */
+		if (rinfo->origin.end.col < rinfo->origin.start.col ||
+		    rinfo->origin.end.row < rinfo->origin.start.row)
+			*nothing_to_move = TRUE;
+	}
+
+	return FALSE;
+}
+
+/**
+ * cmd_shift_get_move:
+ * @wbc: The error context.
+ * @sheet: the sheet
+ * @target: the cells to make room for
+ * @down: whether to shift cells down rather than right
+ * @rinfo: (out): the move
+ * @nothing_to_move: (out): set when no move is needed
+ *
+ * Returns: %TRUE if there was a problem.
+ **/
+gboolean
+cmd_shift_get_move (WorkbookControl *wbc, Sheet *sheet,
+		    GnmRange const *target, gboolean down,
+		    GnmExprRelocateInfo *rinfo, gboolean *nothing_to_move)
+{
+	GnmRange r = *target;
+
+	if (down)
+		r.end.row = gnm_sheet_get_last_row (sheet);
+	else
+		r.end.col = gnm_sheet_get_last_col (sheet);
+
+	return shift_get_move (wbc, sheet, &r,
+			       down ? 0 : range_width (target),
+			       down ? range_height (target) : 0,
+			       rinfo, nothing_to_move);
+}
+
 /**
  * cmd_shift_rows:
  * @wbc: The error context.
@@ -410,33 +481,15 @@ cmd_shift_rows (WorkbookControl *wbc, Sheet *sheet,
 		int col, int start_row, int end_row, int count)
 {
 	GnmExprRelocateInfo rinfo;
+	gboolean nothing_to_move;
+	GnmRange r;
 	char *desc;
 
-	rinfo.reloc_type = GNM_EXPR_RELOCATE_MOVE_RANGE;
-	rinfo.col_offset = count;
-	rinfo.row_offset = 0;
-	rinfo.origin_sheet = rinfo.target_sheet = sheet;
-	rinfo.origin.start.row = start_row;
-	rinfo.origin.start.col = col;
-	rinfo.origin.end.row = end_row;
-	rinfo.origin.end.col = gnm_sheet_get_last_col (sheet);
-
-
-	if (count > 0) {
-		GnmRange r = rinfo.origin;
-		r.start.col = r.end.col - count + 1;
-
-		if (!sheet_is_region_empty (sheet, &r)) {
-			go_gtk_notice_dialog (wbcg_toplevel (WBC_GTK (wbc)), GTK_MESSAGE_ERROR,
-					      _("Inserting these cells would push data off the sheet. "
-						"Please enlarge the sheet first."));
-			return;
-		}
-		rinfo.origin.end.col -= count;
-		/* The region is empty and reaches the edge: nothing to move. */
-		if (rinfo.origin.end.col < rinfo.origin.start.col)
-			return;
-	}
+	range_init (&r, col, start_row,
+		    gnm_sheet_get_last_col (sheet), end_row);
+	if (shift_get_move (wbc, sheet, &r, count, 0, &rinfo, &nothing_to_move) ||
+	    nothing_to_move)
+		return;
 
 	desc = g_strdup_printf ((start_row != end_row)
 				? _("Shift rows %s")
@@ -464,31 +517,15 @@ cmd_shift_cols (WorkbookControl *wbc, Sheet *sheet,
 		int start_col, int end_col, int row, int count)
 {
 	GnmExprRelocateInfo rinfo;
+	gboolean nothing_to_move;
+	GnmRange r;
 	char *desc;
 
-	rinfo.reloc_type = GNM_EXPR_RELOCATE_MOVE_RANGE;
-	rinfo.col_offset = 0;
-	rinfo.row_offset = count;
-	rinfo.origin_sheet = rinfo.target_sheet = sheet;
-	rinfo.origin.start.col = start_col;
-	rinfo.origin.start.row = row;
-	rinfo.origin.end.col = end_col;
-	rinfo.origin.end.row = gnm_sheet_get_last_row (sheet);
-	if (count > 0) {
-		GnmRange r = rinfo.origin;
-		r.start.row = r.end.row - count + 1;
-
-		if (!sheet_is_region_empty (sheet, &r)) {
-			go_gtk_notice_dialog (wbcg_toplevel (WBC_GTK (wbc)), GTK_MESSAGE_ERROR,
-					      _("Inserting these cells would push data off the sheet. "
-						"Please enlarge the sheet first."));
-			return;
-		}
-		rinfo.origin.end.row -= count;
-		/* The region is empty and reaches the edge: nothing to move. */
-		if (rinfo.origin.end.row < rinfo.origin.start.row)
-			return;
-	}
+	range_init (&r, start_col, row,
+		    end_col, gnm_sheet_get_last_row (sheet));
+	if (shift_get_move (wbc, sheet, &r, 0, count, &rinfo, &nothing_to_move) ||
+	    nothing_to_move)
+		return;
 
 	desc = g_strdup_printf ((start_col != end_col)
 				? _("Shift columns %s")
@@ -501,23 +538,26 @@ cmd_shift_cols (WorkbookControl *wbc, Sheet *sheet,
  * cmd_paste_insert:
  * @wbc: workbook control
  * @dest_sv: target sheet view
- * @target_range: optional target range (if NULL, uses first range of current selection)
- * @mode: insertion mode (PASTE_INSERT_SHIFT_RIGHT, PASTE_INSERT_SHIFT_DOWN, PASTE_INSERT_ROWS, PASTE_INSERT_COLS)
+ * @target_range: (nullable): target range; if %NULL, the first range of the
+ * current selection is used
+ * @mode: how to make room for the new cells
  *
- * Inserts space and pastes cut or copied cells into target area.
+ * Makes room at the target and moves the cut cells, or pastes the copied
+ * cells, there.  This is a single undo item.  Nothing is changed if any part
+ * of it cannot be done.  Without anything on the clipboard it just inserts.
  **/
 void
-cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, GnmRange const *target_range, PasteInsertMode mode)
+cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv,
+		  GnmRange const *target_range, PasteInsertMode mode)
 {
 	GnmRange const *dst_range;
 	GnmRange const *src_range;
 	GnmCellRegion *content;
 	Sheet *dest_sheet;
 	Sheet *src_sheet;
+	gboolean is_cut;
 	int cols, rows;
-	int dst_start_col, dst_start_row;
-	GnmRange adjusted_src_range;
-	GnmPasteTarget pt;
+	GnmRange orig_src, moved_src;
 	GnmRange target_area;
 
 	g_return_if_fail (GNM_IS_SHEET_VIEW (dest_sv));
@@ -526,7 +566,7 @@ cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, GnmRange const *targ
 	if (target_range != NULL)
 		dst_range = target_range;
 	else
-		dst_range = selection_first_range (dest_sv, GO_CMD_CONTEXT (wbc), _("Insert Cut Cells"));
+		dst_range = selection_first_range (dest_sv, GO_CMD_CONTEXT (wbc), _("Insert Cells"));
 	if (!dst_range)
 		return;
 
@@ -534,14 +574,16 @@ cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, GnmRange const *targ
 	content = gnm_app_clipboard_contents_get ();
 	src_sheet = gnm_app_clipboard_sheet_get ();
 
-	if (src_range != NULL && content == NULL) {
-		/* Cut cells */
-		cols = range_width (src_range);
-		rows = range_height (src_range);
-	} else if (content != NULL) {
+	if (content != NULL) {
 		/* Copied cells */
+		is_cut = FALSE;
 		cols = content->cols;
 		rows = content->rows;
+	} else if (src_range != NULL) {
+		/* Cut cells */
+		is_cut = TRUE;
+		cols = range_width (src_range);
+		rows = range_height (src_range);
 	} else {
 		/* Plain insert without clipboard */
 		cols = range_width (dst_range);
@@ -563,77 +605,72 @@ cmd_paste_insert (WorkbookControl *wbc, SheetView *dest_sv, GnmRange const *targ
 		return;
 	}
 
-	dst_start_col = dst_range->start.col;
-	dst_start_row = dst_range->start.row;
+	/* A copy of just objects has no cells to make room for.  */
+	if (cols < 1 || rows < 1)
+		return;
 
-	target_area.start.col = dst_start_col;
-	target_area.start.row = dst_start_row;
+	target_area.start = dst_range->start;
 	target_area.end.col = target_area.start.col + cols - 1;
 	target_area.end.row = target_area.start.row + rows - 1;
 
-	if (src_range != NULL && src_sheet == dest_sheet && range_overlap (src_range, &target_area)) {
-		go_gtk_notice_dialog (wbcg_toplevel (WBC_GTK (wbc)), GTK_MESSAGE_ERROR,
-				      _("Cannot insert cut cells into the source selection."));
-		return;
+	if (is_cut) {
+		orig_src = moved_src = *src_range;
 	}
 
-	if (src_range != NULL) {
-		adjusted_src_range = *src_range;
-		if (src_sheet == dest_sheet) {
-			if (mode == PASTE_INSERT_ROWS && adjusted_src_range.start.row >= dst_start_row) {
-				adjusted_src_range.start.row += rows;
-				adjusted_src_range.end.row += rows;
-			} else if (mode == PASTE_INSERT_COLS && adjusted_src_range.start.col >= dst_start_col) {
-				adjusted_src_range.start.col += cols;
-				adjusted_src_range.end.col += cols;
-			} else if (mode == PASTE_INSERT_SHIFT_DOWN &&
-				   adjusted_src_range.start.row >= dst_start_row &&
-				   adjusted_src_range.start.col <= (dst_start_col + cols - 1) &&
-				   adjusted_src_range.end.col >= dst_start_col) {
-				adjusted_src_range.start.row += rows;
-				adjusted_src_range.end.row += rows;
-			} else if (mode == PASTE_INSERT_SHIFT_RIGHT &&
-				   adjusted_src_range.start.col >= dst_start_col &&
-				   adjusted_src_range.start.row <= (dst_start_row + rows - 1) &&
-				   adjusted_src_range.end.row >= dst_start_row) {
-				adjusted_src_range.start.col += cols;
-				adjusted_src_range.end.col += cols;
+	if (is_cut && src_sheet == dest_sheet) {
+		/* The part of the sheet that moves to make room.  */
+		GnmRange shifted = target_area;
+
+		if (range_overlap (&orig_src, &target_area)) {
+			go_gtk_notice_dialog (wbcg_toplevel (WBC_GTK (wbc)), GTK_MESSAGE_ERROR,
+					      _("Cannot insert cut cells into the source selection."));
+			return;
+		}
+
+		if (mode == PASTE_INSERT_ROWS) {
+			shifted.start.col = 0;
+			shifted.end.col = gnm_sheet_get_last_col (dest_sheet);
+		}
+		if (mode == PASTE_INSERT_COLS) {
+			shifted.start.row = 0;
+			shifted.end.row = gnm_sheet_get_last_row (dest_sheet);
+		}
+		if (mode == PASTE_INSERT_ROWS || mode == PASTE_INSERT_SHIFT_DOWN)
+			shifted.end.row = gnm_sheet_get_last_row (dest_sheet);
+		else
+			shifted.end.col = gnm_sheet_get_last_col (dest_sheet);
+
+		if (range_overlap (&orig_src, &shifted)) {
+			if (!range_contained (&orig_src, &shifted)) {
+				go_gtk_notice_dialog (wbcg_toplevel (WBC_GTK (wbc)), GTK_MESSAGE_ERROR,
+						      _("Inserting here would split the cut cells."));
+				return;
+			}
+
+			/* The source moves along with everything else.  */
+			if (mode == PASTE_INSERT_ROWS || mode == PASTE_INSERT_SHIFT_DOWN) {
+				moved_src.start.row += rows;
+				moved_src.end.row += rows;
+			} else {
+				moved_src.start.col += cols;
+				moved_src.end.col += cols;
 			}
 		}
 	}
 
-	switch (mode) {
-	case PASTE_INSERT_SHIFT_RIGHT:
-		cmd_shift_rows (wbc, dest_sheet, dst_start_col, dst_start_row, dst_start_row + rows - 1, cols);
-		break;
-	case PASTE_INSERT_SHIFT_DOWN:
-		cmd_shift_cols (wbc, dest_sheet, dst_start_col, dst_start_col + cols - 1, dst_start_row, rows);
-		break;
-	case PASTE_INSERT_ROWS:
-		cmd_insert_rows (wbc, dest_sheet, dst_start_row, rows);
-		break;
-	case PASTE_INSERT_COLS:
-		cmd_insert_cols (wbc, dest_sheet, dst_start_col, cols);
-		break;
-	}
-
-	paste_target_init (&pt, dest_sheet, &target_area, PASTE_ALL_CELL);
-
-	if (content == NULL && src_range != NULL) {
+	if (is_cut) {
 		GnmExprRelocateInfo rinfo;
-		char *desc;
+
 		rinfo.reloc_type = GNM_EXPR_RELOCATE_MOVE_RANGE;
-		rinfo.origin = adjusted_src_range;
-		rinfo.col_offset = target_area.start.col - rinfo.origin.start.col;
-		rinfo.row_offset = target_area.start.row - rinfo.origin.start.row;
+		rinfo.origin = moved_src;
+		rinfo.col_offset = target_area.start.col - moved_src.start.col;
+		rinfo.row_offset = target_area.start.row - moved_src.start.row;
 		rinfo.origin_sheet = src_sheet;
 		rinfo.target_sheet = dest_sheet;
-
-		desc = g_strdup (_("Insert Cut Cells"));
-		if (!cmd_paste_cut (wbc, &rinfo, TRUE, desc))
+		if (!cmd_insert_cells (wbc, dest_sheet, mode, &target_area,
+				       &rinfo, NULL))
 			gnm_app_clipboard_clear (TRUE);
-	} else if (content != NULL) {
-		cmd_paste_copy (wbc, &pt, content);
-	}
+	} else
+		cmd_insert_cells (wbc, dest_sheet, mode, &target_area,
+				  NULL, content);
 }
-

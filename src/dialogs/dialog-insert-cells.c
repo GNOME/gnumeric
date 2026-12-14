@@ -68,6 +68,9 @@ cb_insert_cell_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 	GtkWidget *radio_0;
 	int  cols, rows;
 	int i;
+	GnmRange sel;
+	Sheet *sheet;
+	gboolean paste_mode;
 
 	radio_0 = go_gtk_builder_get_widget (state->gui, "radio_0");
 	g_return_if_fail (radio_0 != NULL);
@@ -75,10 +78,19 @@ cb_insert_cell_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 	i = gnm_gtk_radio_group_get_selected
 	  (gtk_radio_button_get_group (GTK_RADIO_BUTTON (radio_0)));
 
-	cols = state->sel->end.col - state->sel->start.col + 1;
-	rows = state->sel->end.row - state->sel->start.row + 1;
+	sel = *state->sel;
+	sheet = state->sheet;
+	paste_mode = state->paste_mode;
+	cols = range_width (&sel);
+	rows = range_height (&sel);
 
-	if (state->paste_mode || gnm_app_clipboard_is_cut ()) {
+	/*
+	 * Close the dialog first so that an error notice does not end up on
+	 * top of it.  This frees @state.
+	 */
+	gtk_widget_destroy (state->dialog);
+
+	if (paste_mode || gnm_app_clipboard_is_cut ()) {
 		PasteInsertMode mode;
 		switch (i) {
 		case 0: mode = PASTE_INSERT_SHIFT_RIGHT; break;
@@ -86,32 +98,31 @@ cb_insert_cell_ok_clicked (G_GNUC_UNUSED GtkWidget *button,
 		case 2: mode = PASTE_INSERT_ROWS; break;
 		default: mode = PASTE_INSERT_COLS; break;
 		}
-		cmd_paste_insert (wbc, sv, state->sel, mode);
+		cmd_paste_insert (wbc, sv, &sel, mode);
 	} else {
 		switch (i) {
 		case 0:
-			cmd_shift_rows (wbc, state->sheet,
-					state->sel->start.col,
-					state->sel->start.row,
-					state->sel->end.row, cols);
+			cmd_shift_rows (wbc, sheet,
+					sel.start.col,
+					sel.start.row,
+					sel.end.row, cols);
 			break;
 		case 1:
-			cmd_shift_cols (wbc, state->sheet,
-					state->sel->start.col,
-					state->sel->end.col,
-					state->sel->start.row, rows);
+			cmd_shift_cols (wbc, sheet,
+					sel.start.col,
+					sel.end.col,
+					sel.start.row, rows);
 			break;
 		case 2:
-			cmd_insert_rows (wbc, state->sheet,
-					 state->sel->start.row, rows);
+			cmd_insert_rows (wbc, sheet,
+					 sel.start.row, rows);
 			break;
 		default:
-			cmd_insert_cols (wbc, state->sheet,
-					 state->sel->start.col, cols);
+			cmd_insert_cols (wbc, sheet,
+					 sel.start.col, cols);
 			break;
 		}
 	}
-	gtk_widget_destroy (state->dialog);
 }
 
 static void

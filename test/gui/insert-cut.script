@@ -1,0 +1,409 @@
+# Insert cut and copied cells: making room, moving or pasting, one undo
+# item, and leaving the sheet alone when any of that cannot be done.
+
+# --- Data ---
+Click A1
+Type a1 [Return]
+Type a2 [Return]
+Type a3 [Return]
+Click D1
+Type NEW [Return]
+
+# --- Cut, shift down; undo and redo are single steps ---
+Click D1
+Action EditCut
+Click A2
+Action InsertCells
+Click Widget radio_1
+Click Widget okbutton
+Expect A2 NEW
+Expect A3 a2
+Expect A4 a3
+Expect D1 ""
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+Action Redo
+Expect A2 NEW
+Expect A4 a3
+Expect D1 ""
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# --- Cut, shift right ---
+Click D1
+Action EditCut
+Click A2
+Action InsertCells
+Click Widget radio_0
+Click Widget okbutton
+Expect A2 NEW
+Expect B2 a2
+Expect D1 ""
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# --- Copied cells, from the Edit menu ---
+Click D1
+Action EditCopy
+Click A2
+MenuSelect "Edit" -> "Insert Cut/Copied Cells"
+Click Widget radio_1
+Click Widget okbutton
+Expect A2 NEW
+Expect A3 a2
+Expect A4 a3
+Expect D1 NEW
+Action Undo
+Expect A2 a2
+Action Redo
+Expect A2 NEW
+Expect A4 a3
+Expect D1 NEW
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# --- A copy can be inserted at the copied cell itself ---
+Click A2
+Action EditCopy
+Action EditPasteInsert
+Click Widget radio_1
+Click Widget okbutton
+Expect A2 a2
+Expect A3 a2
+Expect A4 a3
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# --- Plain Insert Cells ignores a copy left on the clipboard ---
+Click D1
+Action EditCopy
+Click A2
+Action InsertCells
+Click Widget radio_1
+Click Widget okbutton
+Expect A2 ""
+Expect A3 a2
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# --- A cut row, from the context menu ---
+Click row 3
+Action EditCut
+Click[right] row 1
+MenuSelect "Insert 1 Cut Row"
+Expect A1 a3
+Expect A2 a1
+Expect A3 a2
+Expect A4 ""
+Expect D2 NEW
+Action Undo
+Expect A2 a2
+Action Redo
+Expect A1 a3
+Expect A2 a1
+Expect D2 NEW
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# --- A cut column ---
+Click column D
+Action EditCut
+Click column A
+Action InsertCells
+Expect A1 NEW
+Expect B1 a1
+Expect E1 ""
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# --- A copied column ---
+Click column D
+Action EditCopy
+Click column A
+Action EditPasteInsert
+Expect A1 NEW
+Expect B1 a1
+Expect E1 NEW
+Action Undo
+Expect A1 a1
+Expect D1 NEW
+Action Redo
+Expect A1 NEW
+Expect B1 a1
+Expect E1 NEW
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# --- A cut cell that is itself moved by the shift ---
+Click A3
+Action EditCut
+Click A1
+Action InsertCells
+Click Widget radio_1
+Click Widget okbutton
+Expect A1 a3
+Expect A2 a1
+Expect A3 a2
+Expect A4 ""
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# --- Dragging the selection border with Shift inserts ---
+Click A1
+Click[down] selection-border
+Move[shift] A2
+Move[shift] A3
+Click[up,shift] A3
+Expect A1 ""
+Expect A2 a2
+Expect A3 a1
+Expect A4 a3
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+Click A1
+Click[ctrl,down] selection-border
+Move[shift,ctrl] A2
+Move[shift,ctrl] A3
+Click[up,shift,ctrl] A3
+Expect A1 a1
+Expect A3 a1
+Expect A4 a3
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# --- Refused: the shift would move only part of the cut cells ---
+Click G3
+Type G3 [Tab]
+Type H3 [Return]
+Click H4
+Type H4 [Return]
+Select G3:H3
+Action EditCut
+Click F1
+Action InsertCells
+Click Widget radio_1
+Click[async] Widget okbutton
+WaitFor dialog
+ExpectDialog yes
+CancelDialog
+WaitFor no-dialog
+ExpectDialog no
+Expect F1 ""
+Expect G1 ""
+Expect G3 G3
+Expect H3 H3
+Expect H4 H4
+
+# The same when inserting whole rows splits the source.
+Select H3:H4
+Action EditCut
+Click A4
+Action InsertCells
+Click Widget radio_2
+Click[async] Widget okbutton
+WaitFor dialog
+ExpectDialog yes
+CancelDialog
+WaitFor no-dialog
+ExpectDialog no
+Expect H3 H3
+Expect H4 H4
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# --- Refused: cut cells inserted into themselves ---
+Select A1:A2
+Action EditCut
+Click A2
+Action InsertCells
+Click Widget radio_1
+Click[async] Widget okbutton
+WaitFor dialog
+ExpectDialog yes
+CancelDialog
+WaitFor no-dialog
+ExpectDialog no
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# --- Refused: the shift would split an array ---
+Select A6:B6
+Type "={1,2}" [<Control><Shift>Return]
+Click D1
+Action EditCopy
+Click A2
+Action EditPasteInsert
+Click Widget radio_1
+Click[async] Widget okbutton
+WaitFor dialog
+ExpectDialog yes
+CancelDialog
+WaitFor no-dialog
+ExpectDialog no
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+Click D1
+Action EditCut
+Click A2
+Action InsertCells
+Click Widget radio_1
+Click[async] Widget okbutton
+WaitFor dialog
+ExpectDialog yes
+CancelDialog
+WaitFor no-dialog
+ExpectDialog no
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# The cut is still on the clipboard.
+Click E1
+Action EditPaste
+Expect E1 NEW
+Expect D1 ""
+Action Undo
+
+Expect A1 a1
+Expect A2 a2
+Expect A3 a3
+Expect A4 ""
+Expect D1 NEW
+
+# The refusals put nothing on the undo list: one Undo removes the array.
+Expect A6 1
+Action Undo
+Expect A6 ""
+Expect D1 NEW
+
+# --- Rollback: room is made, then moving the cut cells is refused ---
+Action InsertSheetAtEnd
+Click tab "Sheet2"
+Click A1
+Type s2 [Return]
+Click tab "Sheet1"
+Click D1
+Action SheetReorder
+Click treecell sheet-list 1 Lock
+Click Widget cancel_button
+Action EditCut
+Click tab "Sheet2"
+Click A1
+Action InsertCells
+Click Widget radio_1
+Click[async] Widget okbutton
+WaitFor dialog
+ExpectDialog yes
+CancelDialog
+WaitFor no-dialog
+ExpectDialog no
+Expect A1 s2
+Expect A2 ""
+Click tab "Sheet1"
+Expect D1 NEW
+Action SheetReorder
+Click treecell sheet-list 1 Lock
+Click Widget cancel_button
+
+# Again, unprotected, between two sheets.
+Click D1
+Action EditCut
+Click tab "Sheet2"
+Click A1
+Action InsertCells
+Click Widget radio_1
+Click Widget okbutton
+Expect A1 NEW
+Expect A2 s2
+Click tab "Sheet1"
+Expect D1 ""
+
+# --- Leave some results in the saved workbook ---
+Click A1
+Action EditCopy
+Click A3
+Action EditPasteInsert
+Click Widget radio_1
+Click Widget okbutton
+Expect A3 a1
+Expect A4 a3
+
+Save out.gnumeric
