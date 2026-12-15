@@ -75,10 +75,12 @@ GSF_CLASS (GnmUndoColrowRestoreStateGroup, gnm_undo_colrow_restore_state_group,
 
 /**
  * gnm_undo_colrow_restore_state_group_new:
- * @sheet:
+ * @sheet: (transfer none): #Sheet whose column or row states are affected
  * @is_cols: %TRUE for columns, %FALSE for rows.
- * @selection:
- * @saved_state:
+ * @selection: (transfer full) (nullable): list of #ColRowIndex ranges whose
+ *   states are restored
+ * @saved_state: (transfer full) (nullable): saved column or row states to
+ *   restore
  *
  * Returns: (transfer full): a new undo object.
  **/
@@ -140,13 +142,16 @@ GSF_CLASS (GnmUndoColrowSetSizes, gnm_undo_colrow_set_sizes,
 
 /**
  * gnm_undo_colrow_set_sizes_new:
- * @sheet:
+ * @sheet: (transfer none): #Sheet whose column or row sizes are changed
  * @is_cols: %TRUE for columns, %FALSE for rows.
- * @selection:
- * @new_size:
+ * @selection: (transfer full) (nullable): list of #ColRowIndex ranges to
+ *   resize, or %NULL when @r is used
+ * @new_size: new size in pixels, 0 for default, negative to autofit
  * @r: (nullable):
  *
- * If r is non-null and new_size < 0, selection is ignored.
+ * Creates a new undo object for setting column or row sizes.  When @r is
+ * not %NULL and @new_size < 0, the affected indices are taken from @r and
+ * @selection is simply freed.
  *
  * Returns: (transfer full): a new undo object.
  **/
@@ -173,6 +178,7 @@ gnm_undo_colrow_set_sizes_new (Sheet *sheet, gboolean is_cols,
 	} else {
 		int first, last;
 
+		colrow_index_list_destroy (selection);
 		if (is_cols) {
 			first = r->start.col;
 			last = r->end.col;
@@ -289,14 +295,17 @@ GSF_CLASS (GnmUndoFilterSetCondition, gnm_undo_filter_set_condition,
 
 /**
  * gnm_undo_filter_set_condition_new:
- * @filter:
- * @i:
- * @cond: (nullable):
- * @retrieve_from_filter:
+ * @filter: (transfer none): #GnmFilter containing the condition
+ * @i: zero-based index of the condition
+ * @cond: (transfer full) (nullable): new #GnmFilterCondition
+ * @retrieve_from_filter: if %TRUE, duplicate the old condition from @filter
  *
- * if (retrieve_from_filter), cond is ignored
+ * Creates a new undo object for setting a filter condition.  When
+ * @retrieve_from_filter is %TRUE, the old condition is duplicated from
+ * the filter and @cond is simply freed; otherwise the undo object takes
+ * ownership of @cond and frees it when destroyed.
  *
- * Returns: a new undo object.
+ * Returns: (transfer full): a new undo object.
  **/
 GOUndo *
 gnm_undo_filter_set_condition_new (GnmFilter *filter, unsigned i,
@@ -313,10 +322,11 @@ gnm_undo_filter_set_condition_new (GnmFilter *filter, unsigned i,
 	ua->filter = gnm_filter_ref (filter);
 	ua->i = i;
 
-	if (retrieve_from_filter)
+	if (retrieve_from_filter) {
 		ua->cond = gnm_filter_condition_dup
 			(gnm_filter_get_condition (filter, i));
-	else
+		gnm_filter_condition_free (cond);
+	} else
 		ua->cond = cond;
 
 	return (GOUndo *)ua;

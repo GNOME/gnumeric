@@ -474,6 +474,8 @@ gnm_cell_combo_view_popdown (SheetObjectView *sov, guint32 activate_time)
  * @container: SheetObjectViewContainer (a GnmPane)
  *
  * Create and register an in cell combo to pick from an autofilter list.
+ *
+ * Returns: (transfer none): the new #SheetObjectView.
  **/
 SheetObjectView *
 gnm_cell_combo_view_new (SheetObject *so, GType type,

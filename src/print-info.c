@@ -199,7 +199,7 @@ gnm_print_hf_copy (GnmPrintHF const *source)
 
 /**
  * gnm_print_hf_free:
- * @print_hf: (nullable): #GnmPrintHF
+ * @print_hf: (transfer full) (nullable): #GnmPrintHF
  *
  * Frees the #GnmPrintHF.
  **/
@@ -235,7 +235,7 @@ gnm_print_hf_get_type (void)
 
 /**
  * gnm_print_info_free:
- * @pi: (nullable): #GnmPrintInformation
+ * @pi: (transfer full): #GnmPrintInformation
  *
  * Frees the #GnmPrintInformation.
  **/
@@ -411,8 +411,9 @@ gnm_print_info_load_defaults (GnmPrintInformation *res)
 
 /**
  * gnm_print_information_new:
+ * @load_defaults: %TRUE to load the global default print settings
  *
- * Returns: a newly allocated #GnmPrintInformation buffer
+ * Returns: (transfer full): a newly allocated #GnmPrintInformation buffer
  *
  */
 GnmPrintInformation *
@@ -578,7 +579,7 @@ unit_name_to_unit (char const *name)
  * unit_to_unit_name:
  * @unit: #GtkUnit
  *
- * Returns: the name of the unit @unit.
+ * Returns: (transfer none): the name of the unit @unit.
  **/
 char const *
 unit_to_unit_name (GtkUnit unit)
@@ -826,11 +827,11 @@ render_opcode (GString *target, char /* non-const */ *opcode,
 
 /**
  * gnm_print_hf_format_render:
- * @format: the format string
+ * @format: (nullable): the format string
  * @info: #GnmPrintHFRenderInfo
  * @render_type: #GnmPrintHFRenderType
  *
- * Returns: (transfer full): the rendered string.
+ * Returns: (transfer full) (nullable): the rendered string.
  **/
 char *
 gnm_print_hf_format_render (char const *format, GnmPrintHFRenderInfo *info, GnmPrintHFRenderType render_type)
@@ -888,7 +889,7 @@ gnm_print_hf_render_info_new (void)
 
 /**
  * gnm_print_hf_render_info_free:
- * @hfi: #GnmPrintHFRenderInfo
+ * @hfi: (transfer full): #GnmPrintHFRenderInfo
  *
  * Frees the #GnmPrintHFRenderInfo.
  **/
@@ -1799,7 +1800,7 @@ GSF_CLASS (GnmPageBreaks, gnm_page_breaks,
 
 /**
  * gnm_page_breaks_new:
- * @is_vert:
+ * @is_vert: %TRUE for vertical page breaks, %FALSE for horizontal
  *
  * Allocate a collection of page breaks.
  *
@@ -2027,8 +2028,10 @@ gnm_page_breaks_set_break (GnmPageBreaks *breaks,
 
 /**
  * gnm_page_break_type_from_str:
- * @str:
+ * @str: string representation of a page break type
  *
+ * Returns: the #GnmPageBreakType corresponding to @str, or
+ * %GNM_PAGE_BREAK_NONE if @str is unknown.
  **/
 GnmPageBreakType
 gnm_page_break_type_from_str (char const *str)
@@ -2088,7 +2091,7 @@ print_info_set_printtofile_uri (GnmPrintInformation *pi,
  * print_info_set_printtofile_from_settings:
  * @pi: #GnmPrintInformation
  * @settings: #GtkPrintSettings
- * @default_uri: default uri
+ * @default_uri: (nullable): default uri
  *
  * Sets the print-to-file URI for @pi from @settings.
  **/
@@ -2158,7 +2161,7 @@ print_info_set_printrange (GnmPrintInformation *pi, PrintRange pr)
  * print_info_get_printtofile_uri:
  * @pi: @GnmPrintInformation
  *
- * Returns: (transfer none): The uri used for print-to-file.
+ * Returns: (transfer none) (nullable): The uri used for print-to-file.
  */
 char const *
 print_info_get_printtofile_uri (GnmPrintInformation *pi)
@@ -2170,8 +2173,8 @@ print_info_get_printtofile_uri (GnmPrintInformation *pi)
 
 /**
  * print_load_repeat_range:
- * @str: string to parse
- * @r: #GnmRange
+ * @str: (nullable): string to parse
+ * @r: (out): #GnmRange
  * @sheet: #Sheet
  *
  * Returns: %TRUE if the string was parsed.

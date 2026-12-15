@@ -955,10 +955,10 @@ cb_warn_toggled (GtkToggleButton *button, gboolean *b)
 /**
  * wbcg_edit_start:
  * @wbcg:       The workbook to be edited.
- * @blankp:   If true, erase current cell contents first.  If false, leave the
+ * @blankp:   If %TRUE, erase current cell contents first.  If %FALSE, leave the
  *            contents alone.
- * @cursorp:  If true, create an editing cursor in the current sheet.  (If
- *            false, the text will be edited in the edit box above the sheet,
+ * @cursorp:  If %TRUE, create an editing cursor in the current sheet.  (If
+ *            %FALSE, the text will be edited in the edit box above the sheet,
  *            but this is not handled by this function.)
  *
  * Initiate editing of a cell in the sheet.  Note that we have two modes of
@@ -1413,7 +1413,7 @@ wbcg_detach_guru (WBCGtk *wbcg)
  * wbcg_get_guru:
  * @wbcg: #WBCGtk
  *
- * Returns: (transfer none): the guru attached to the workbook view.
+ * Returns: (transfer none) (nullable): the guru attached to the workbook view.
  **/
 GtkWidget *
 wbcg_get_guru (WBCGtk const *wbcg)

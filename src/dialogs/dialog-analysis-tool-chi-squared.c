@@ -64,7 +64,7 @@ typedef struct {
  * @button:
  * @state:
  *
- * Retrieve the information from the dialog and call the fourier_tool.
+ * Retrieve the information from the dialog and call the chi_squared_tool.
  * Note that we assume that the ok_button is only active if the entry fields
  * contain sensible data.
  **/
@@ -175,13 +175,15 @@ chi_squared_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
 
 
 /**
- * dialog_chi_squared_tool:
- * @wbcg:
- * @sheet:
- * @independence
+ * dialog_chi_square_tool:
+ * @wbcg: (nullable): #WBCGtk
+ * @sheet: #Sheet the sheet to operate on
+ * @independence: %TRUE for a test of independence, %FALSE for homogeneity
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_chi_square_tool (WBCGtk *wbcg, Sheet *sheet, gboolean independence)

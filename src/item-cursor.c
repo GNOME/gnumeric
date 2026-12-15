@@ -549,6 +549,7 @@ gnm_item_cursor_bound_set (GnmItemCursor *ic, GnmRange const *bound)
 
 /**
  * gnm_item_cursor_reposition:
+ * @ic: #GnmItemCursor
  *
  * Re-compute the pixel position of the cursor.
  *

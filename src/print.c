@@ -504,6 +504,8 @@ print_hf_line (GtkPrintContext   *context, cairo_t *cr, Sheet const *sheet,
  * where the first of the repeated rows "naturally" occurs are printed in
  * the normal way. On subsequent pages, repated rows are printed before the
  * regular flow.
+ *
+ * Returns: %TRUE, indicating the page has been rendered
  **/
 static gboolean
 print_page (G_GNUC_UNUSED GtkPrintOperation *operation,
@@ -1771,7 +1773,7 @@ gnm_print_uri_change_extension (char const *uri, GtkPrintSettings* settings)
 
 /**
  * gnm_print_sheet:
- * @wbc: #WorkbookControl
+ * @wbc: (nullable): #WorkbookControl
  * @sheet: #Sheet
  * @preview: whether to preview
  * @default_range: #PrintRange
@@ -2030,7 +2032,7 @@ gnm_draw_so_page_cb (G_GNUC_UNUSED GtkPrintOperation *operation,
 
 /**
  * gnm_print_so:
- * @wbc: #WorkbookControl
+ * @wbc: (nullable): #WorkbookControl
  * @sos: (element-type SheetObject) (transfer none): sheet objects to print
  * @export_dst: (nullable): #GsfOutput
  *

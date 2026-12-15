@@ -285,9 +285,9 @@ gnm_sheet_slicer_overlaps_range (GnmSheetSlicer const *gss, GnmRange const *r)
  * @pos: #GnmCellPos const
  *
  * Checks to see if @pos (in absolute position, not relative to @gss' corner)
- * corresponds to a field header.  [Does not add a reference]
+ * corresponds to a field header.
  *
- * Returns: (nullable): a #GODataSlicerField.
+ * Returns: (transfer none) (nullable): a #GODataSlicerField.
  **/
 GODataSlicerField *
 gnm_sheet_slicer_field_header_at_pos (GnmSheetSlicer const *gss,
@@ -332,7 +332,8 @@ gnm_sheet_slicer_field_header_at_pos (GnmSheetSlicer const *gss,
  * @sheet: #Sheet
  * @pos: #GnmCellPos
  *
- * Returns: (transfer none): %NULL or the #GnmSheetSlicer in @sheet that overlaps with @pos.
+ * Returns: (transfer none) (nullable): the #GnmSheetSlicer in @sheet that
+ * overlaps with @pos.
  **/
 GnmSheetSlicer *
 gnm_sheet_slicers_at_pos (Sheet const *sheet, GnmCellPos const *pos)

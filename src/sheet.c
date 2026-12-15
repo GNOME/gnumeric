@@ -1512,7 +1512,7 @@ gnm_sheet_resize_main (Sheet *sheet, int cols, int rows,
  * @cc: #GOCmdContext.
  * @perr: (out): will be %TRUE on error.
  *
- * Returns: (transfer full): the newly allocated #GOUndo.
+ * Returns: (transfer full) (nullable): the newly allocated #GOUndo.
  **/
 GOUndo *
 gnm_sheet_resize (Sheet *sheet, int cols, int rows,
@@ -1648,7 +1648,7 @@ sheet_redraw_all (Sheet const *sheet, gboolean headers)
  * sheet_range_calc_spans:
  * @sheet: The sheet,
  * @r:     the region to update.
- * @flags:
+ * @flags: #GnmSpanCalcFlags controlling the span calculation.
  *
  * This is used to re-calculate cell dimensions and re-render
  * a cell's text. eg. if a format has changed we need to re-render
@@ -1969,7 +1969,7 @@ sheet_flag_status_update_cell (GnmCell const *cell)
 
 /**
  * sheet_flag_status_update_range:
- * @sheet:
+ * @sheet: #Sheet
  * @range: (nullable): GnmRange, or %NULL for full sheet
  *
  *    flag the sheet as requiring an update to the status display
@@ -2002,7 +2002,7 @@ sheet_flag_style_update_range (Sheet const *sheet, GnmRange const *range)
 
 /**
  * sheet_flag_recompute_spans:
- * @sheet:
+ * @sheet: #Sheet
  *
  * Flag the sheet as requiring a full span recomputation the next time
  * sheet_update is called.
@@ -2028,6 +2028,8 @@ cb_outline_level (GnmColRowIter const *iter, gpointer data)
  * @is_cols: %TRUE for columns, %FALSE for rows.
  *
  * Find the current max outline level.
+ *
+ * Returns: the maximum outline level of the columns or rows.
  **/
 static int
 sheet_colrow_fit_gutter (Sheet const *sheet, gboolean is_cols)
@@ -2204,7 +2206,8 @@ sheet_update (Sheet const *sheet)
  * @col:    the cell column
  * @row:    the cell row
  *
- * Returns: (nullable): a #GnmCell, or %NULL if the cell does not exist
+ * Returns: (transfer none) (nullable): a #GnmCell, or %NULL if the cell
+ * does not exist
  **/
 GnmCell *
 sheet_cell_get (Sheet const *sheet, int col, int row)
@@ -2227,7 +2230,7 @@ sheet_cell_get (Sheet const *sheet, int col, int row)
  * @col:    the cell column
  * @row:    the cell row
  *
- * Returns: a #GnmCell containing at (@col,@row).
+ * Returns: (transfer none): a #GnmCell containing at (@col,@row).
  * If no cell existed at that location before, it is created.
  **/
 GnmCell *
@@ -2352,9 +2355,9 @@ sheet_colrow_restore_states (Sheet *sheet, gboolean is_cols,
 
 /**
  * sheet_colrow_gutter:
- * @sheet:
+ * @sheet: #Sheet
  * @is_cols: %TRUE for columns, %FALSE for rows.
- * @max_outline:
+ * @max_outline: the maximum outline level.
  *
  * Set the maximum outline levels for cols or rows.
  */
@@ -2530,7 +2533,7 @@ sheet_get_cells_extent (Sheet const *sheet)
  * sheet_get_nominal_printarea:
  * @sheet: #Sheet
  *
- * Returns: (transfer full) (nullable): the explicitly set print area, or %NULL.
+ * Returns: (transfer full) (nullable): the explicitly set print area.
  **/
 GnmRange *
 sheet_get_nominal_printarea (Sheet const *sheet)
@@ -3146,13 +3149,18 @@ sheet_range_set_markup_cb (GnmSheetRange const *sr, PangoAttrList *markup)
  * @sr: (transfer full): #GnmSheetRange
  * @markup: (transfer none) (nullable): #PangoAttrList
  *
+ * Creates the undo object for applying @markup to the cells in @sr.
+ * When @markup is %NULL, %NULL is returned and @sr is freed.
+ *
  * Returns: (transfer full) (nullable): the newly created #GOUndo.
  **/
 GOUndo *
 sheet_range_set_markup_undo (GnmSheetRange *sr, PangoAttrList *markup)
 {
-	if (markup == NULL)
+	if (markup == NULL) {
+		gnm_sheet_range_free (sr);
 		return NULL;
+	}
 	return go_undo_binary_new
 		(sr, pango_attr_list_ref (markup),
 		 (GOUndoBinaryFunc) sheet_range_set_markup_cb,
@@ -3912,7 +3920,7 @@ sheet_range_splits_array (Sheet const *sheet,
  * @sheet: the sheet.
  * @r: The range whose boundaries are checked
  * @ignore: (nullable): An optional range in which it is ok to have arrays and merges
- * @cc: The context that issued the command
+ * @cc: (nullable): The context that issued the command
  * @cmd: The translated command name.
  *
  * A utility to see whether moving the range @r will split any arrays
@@ -3957,7 +3965,7 @@ sheet_range_splits_region (Sheet const *sheet,
  * sheet_ranges_split_region:
  * @sheet: the sheet.
  * @ranges: (element-type GnmRange): A list of ranges to check.
- * @cc: The context that issued the command
+ * @cc: (nullable): The context that issued the command
  * @cmd: The translated command name.
  *
  * A utility to see whether moving any of the ranges @ranges will split any
@@ -3990,7 +3998,7 @@ cb_cell_is_array (GnmCellIter const *iter, G_GNUC_UNUSED gpointer user)
  * @sheet: The sheet
  * @r: the range to check.
  * @cc: (nullable): a place to report errors.
- * @cmd:
+ * @cmd: The translated command name.
  * @merges: if %TRUE, check for merges.
  * @arrays: if %TRUE, check for arrays.
  *
@@ -4037,7 +4045,7 @@ sheet_range_contains_merges_or_arrays (Sheet const *sheet, GnmRange const *r,
 
 /**
  * sheet_colrow_get_default:
- * @sheet:
+ * @sheet: #Sheet
  * @is_cols: %TRUE for columns, %FALSE for rows.
  *
  * Returns: (transfer none): the default #ColRowInfo.
@@ -4345,6 +4353,8 @@ sheet_colrow_copy_info (Sheet *sheet, int colrow, gboolean is_cols,
  *
  * Iterates through the existing rows or columns within the range supplied.
  * If a callback returns %TRUE, iteration stops.
+ *
+ * Returns: %TRUE if the callback requested iteration to stop, %FALSE otherwise.
  **/
 gboolean
 sheet_colrow_foreach (Sheet const *sheet,
@@ -4437,7 +4447,7 @@ sheet_cells (Sheet *sheet, const GnmRange *r)
 /**
  * sheet_foreach_cell_in_range:
  * @sheet: #Sheet
- * @flags:
+ * @flags: #CellIterFlags controlling which cells are visited.
  * @r: #GnmRange
  * @callback: (scope call): #CellFilterFunc
  * @closure: user data.
@@ -4478,7 +4488,7 @@ sheet_foreach_cell_in_range (Sheet *sheet, CellIterFlags flags,
 /**
  * sheet_foreach_cell_in_region:
  * @sheet: #Sheet
- * @flags:
+ * @flags: #CellIterFlags controlling which cells are visited.
  * @start_col: Starting column
  * @start_row: Starting row
  * @end_col: Ending column, -1 meaning last
@@ -4681,8 +4691,8 @@ sheet_foreach_cell_in_region (Sheet *sheet, CellIterFlags flags,
 /**
  * sheet_cell_foreach:
  * @sheet: #Sheet
- * @callback: (scope call):
- * @data:
+ * @callback: (scope call): callback invoked for each #GnmCell in the sheet
+ * @data: user data passed to @callback.
  *
  * Call @callback with an argument of @data for each cell in the sheet
  **/
@@ -4718,7 +4728,7 @@ cb_sheet_cells_collect (G_GNUC_UNUSED gpointer unused,
 /**
  * sheet_cell_positions:
  * @sheet: The sheet to find cells in.
- * @comments: If true, include cells with only comments also.
+ * @comments: If %TRUE, include cells with only comments also.
  *
  * Collects a GPtrArray of GnmEvalPos pointers for all cells in a sheet.
  * No particular order should be assumed.
@@ -4800,8 +4810,8 @@ sheet_is_cell_empty (Sheet *sheet, int col, int row)
 
 /**
  * sheet_cell_add_to_hash:
- * @sheet The sheet where the cell is inserted
- * @cell  The cell, it should already have col/pos pointers
+ * @sheet: The sheet where the cell is inserted
+ * @cell:  The cell, it should already have col/pos pointers
  *        initialized pointing to the correct ColRowInfo
  *
  * GnmCell::pos must be valid before this is called.  The position is used as the
@@ -4917,10 +4927,12 @@ gnm_sheet_cell_shutdown (void)
 /**
  * sheet_cell_create:
  * @sheet: #Sheet
- * @col:
- * @row:
+ * @col: column index.
+ * @row: row index.
  *
  * Creates a new cell and adds it to the sheet hash.
+ *
+ * Returns: (transfer none): the new cell.
  **/
 GnmCell *
 sheet_cell_create (Sheet *sheet, int col, int row)
@@ -4994,10 +5006,10 @@ sheet_cell_destroy (Sheet *sheet, GnmCell *cell, gboolean queue_recalc)
 
 /**
  * sheet_cell_remove:
- * @sheet:
- * @cell:
- * @redraw:
- * @queue_recalc:
+ * @sheet: #Sheet
+ * @cell: the cell to remove.
+ * @redraw: if %TRUE, redraw the cell's region.
+ * @queue_recalc: if %TRUE, queue dependent cells for recalculation.
  *
  * Remove the cell from the web of dependencies of a
  *        sheet.  Do NOT free the cell, optionally redraw it, optionally
@@ -5417,7 +5429,7 @@ sheet_clear_region_cb (GnmSheetRange *sr, int *flags)
 
 /**
  * sheet_clear_region_undo:
- * @sr: #GnmSheetRange
+ * @sr: (transfer full): #GnmSheetRange
  * @clear_flags: flags.
  *
  * Returns: (transfer full): the new #GOUndo.
@@ -5778,8 +5790,10 @@ sheet_insdel_colrow (Sheet *sheet, int pos, int count,
  * @sheet: #Sheet
  * @col: At which position we want to insert
  * @count: The number of columns to be inserted
- * @pundo: (out) (transfer full) (nullable): undo closure
- * @cc: The command context
+ * @pundo: (out) (optional) (transfer full) (nullable): undo closure
+ * @cc: (nullable): The command context
+ *
+ * Returns: %TRUE if the operation failed, %FALSE on success.
  **/
 gboolean
 sheet_insert_cols (Sheet *sheet, int col, int count,
@@ -5796,8 +5810,10 @@ sheet_insert_cols (Sheet *sheet, int col, int count,
  * @sheet: The sheet
  * @col:     At which position we want to start deleting columns
  * @count:   The number of columns to be deleted
- * @pundo: (out) (transfer full) (nullable): undo closure
- * @cc: The command context
+ * @pundo: (out) (optional) (transfer full) (nullable): undo closure
+ * @cc: (nullable): The command context
+ *
+ * Returns: %TRUE if the operation failed, %FALSE on success.
  */
 gboolean
 sheet_delete_cols (Sheet *sheet, int col, int count,
@@ -5814,8 +5830,10 @@ sheet_delete_cols (Sheet *sheet, int col, int count,
  * @sheet: The sheet
  * @row: At which position we want to insert
  * @count: The number of rows to be inserted
- * @pundo: (out) (transfer full) (nullable): undo closure
- * @cc: The command context
+ * @pundo: (out) (optional) (transfer full) (nullable): undo closure
+ * @cc: (nullable): The command context
+ *
+ * Returns: %TRUE if the operation failed, %FALSE on success.
  */
 gboolean
 sheet_insert_rows (Sheet *sheet, int row, int count,
@@ -5832,8 +5850,10 @@ sheet_insert_rows (Sheet *sheet, int row, int count,
  * @sheet: The sheet
  * @row: At which position we want to start deleting rows
  * @count: The number of rows to be deleted
- * @pundo: (out) (transfer full) (nullable): undo closure
- * @cc: The command context
+ * @pundo: (out) (optional) (transfer full) (nullable): undo closure
+ * @cc: (nullable): The command context
+ *
+ * Returns: %TRUE if the operation failed, %FALSE on success.
  */
 gboolean
 sheet_delete_rows (Sheet *sheet, int row, int count,
@@ -5865,8 +5885,8 @@ cb_collect_cell (GnmCellIter const *iter, gpointer user)
 
 /**
  * sheet_move_range:
- * @cc: The command context
- * @rinfo:
+ * @cc: (nullable): The command context
+ * @rinfo: #GnmExprRelocateInfo describing the move.
  * @pundo: (out) (optional) (transfer full): undo object
  *
  * Move a range as specified in @rinfo report warnings to @cc.
@@ -6866,11 +6886,11 @@ sheet_set_outline_direction (Sheet *sheet, gboolean is_cols)
 
 /**
  * sheet_get_view:
- * @sheet: The sheet
- * @wbv:
+ * @sheet: (nullable): The sheet
+ * @wbv: #WorkbookView to look up the #SheetView for.
  *
  * Find the SheetView corresponding to the supplied @wbv.
- * Returns: (transfer none): the view.
+ * Returns: (transfer none) (nullable): the view.
  */
 SheetView *
 sheet_get_view (Sheet const *sheet, WorkbookView const *wbv)
@@ -6913,8 +6933,8 @@ cb_queue_respan (GnmColRowIter const *iter, void *user_data)
 /**
  * sheet_queue_respan:
  * @sheet: The sheet
- * @start_row:
- * @end_row:
+ * @start_row: the first row to queue for respanning.
+ * @end_row: the last row to queue for respanning.
  *
  * queues a span generation for the selected rows.
  * the caller is responsible for queuing a redraw
@@ -6988,7 +7008,7 @@ cb_find_extents (GnmCellIter const *iter, GnmCellPos *extent)
 /**
  * sheet_range_trim:
  * @sheet: sheet cells are contained on
- * @r:	   range to trim empty cells from
+ * @r: (inout): range to trim empty cells from
  * @cols:  trim from right
  * @rows:  trim from bottom
  *
@@ -7027,8 +7047,8 @@ sheet_range_trim (Sheet const *sheet, GnmRange *r,
  * @top: %TRUE if we should check for a top row heading, %FALSE for a left column heading
  * @ignore_styles: if %TRUE, ignore formatting when checking for headings
  *
- * Checks for a header row in @sheet!@src.  If top is true it looks for a
- * header row from the top and if false it looks for a header col from the
+ * Checks for a header row in @sheet!@src.  If top is %TRUE it looks for a
+ * header row from the top and if %FALSE it looks for a header col from the
  * left
  *
  * Returns: %TRUE if @src seems to have a heading
@@ -7149,7 +7169,7 @@ gnm_sheet_get_size2 (Sheet const *sheet, Workbook const *wb)
 /**
  * gnm_sheet_set_solver_params:
  * @sheet: #Sheet
- * @param: (transfer full): #GnmSolverParameters
+ * @param: (transfer none): #GnmSolverParameters
  *
  * Sets the solver parameters for @sheet.
  **/
@@ -7227,7 +7247,7 @@ gnm_sheet_scenario_new (Sheet *sheet, const char *name)
  * @sheet: #Sheet
  * @name: the scenario name.
  *
- * Returns: (transfer none) (nullable): the found scenario, or %NULL.
+ * Returns: (transfer none) (nullable): the found scenario.
  **/
 GnmScenario *
 gnm_sheet_scenario_find (Sheet *sheet, const char *name)
@@ -7308,8 +7328,8 @@ gnm_sheet_get_sort_setups (Sheet *sheet)
 /**
  * gnm_sheet_add_sort_setup:
  * @sheet: #Sheet
- * @key: unique key for the setup
- * @setup: the setup to add
+ * @key: (transfer full): unique key for the setup
+ * @setup: (transfer full): the setup to add
  *
  * Adds a sort setup to @sheet.
  **/
@@ -7324,9 +7344,9 @@ gnm_sheet_add_sort_setup (Sheet *sheet, char *key, gpointer setup)
 /**
  * gnm_sheet_find_sort_setup:
  * @sheet: #Sheet
- * @key:
+ * @key: unique key for the sort setup.
  *
- * Returns: (transfer none) (nullable): the found sort setup or %NULL.
+ * Returns: (transfer none) (nullable): the found sort setup.
  **/
 gconstpointer
 gnm_sheet_find_sort_setup (Sheet *sheet, char const *key)

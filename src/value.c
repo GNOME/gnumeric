@@ -414,6 +414,12 @@ value_new_cellrange_unsafe (GnmCellRef const *a, GnmCellRef const *b)
 
 /**
  * value_new_cellrange:
+ * @a: first #GnmCellRef corner
+ * @b: second #GnmCellRef corner
+ * @eval_col: evaluation column used to resolve mixed relative/absolute
+ *   column references
+ * @eval_row: evaluation row used to resolve mixed relative/absolute
+ *   row references
  *
  * Create a new range reference.
  *
@@ -422,6 +428,9 @@ value_new_cellrange_unsafe (GnmCellRef const *a, GnmCellRef const *b)
  * mixed mode references create the possibility of inversion.
  * users of these values need to use the utility routines to
  * evaluate the ranges in their context and normalize then.
+ *
+ * Returns: (transfer full): a new cell range value for the range from @a
+ * to @b.
  */
 GnmValue *
 value_new_cellrange (GnmCellRef const *a, GnmCellRef const *b,
@@ -471,7 +480,7 @@ value_new_cellrange (GnmCellRef const *a, GnmCellRef const *b,
 
 /**
  * value_new_cellrange_r:
- * @sheet: Sheet
+ * @sheet: (nullable): Sheet
  * @r: #GnmRange
  *
  * Returns: (transfer full): a new cell range value for @r
@@ -530,7 +539,7 @@ value_new_cellrange_str (Sheet *sheet, char const *str)
  * @pp:  if a relative range is specified, then it will be interpreted relative
  *       to this position (affects only A1-style relative references).
  * @str: a range specification (ex: "A1", "A1:C3", "Sheet1!A1:C3", "R1C1").
- * @flags:
+ * @flags: #GnmExprParseFlags controlling parsing
  *
  * Parse @str using the convention associated with @pp's associated
  * sheet.
@@ -876,10 +885,14 @@ value_compare_real (GnmValue const *a, GnmValue const *b,
 
 /**
  * value_cmp:
- * @ptr_a:
- * @ptr_b:
+ * @ptr_a: pointer to the first #GnmValue pointer
+ * @ptr_b: pointer to the second #GnmValue pointer
  *
  * qsort style comparison function for ascending order
+ *
+ * Returns: less than, equal to, or greater than zero if the value pointed to
+ * by @ptr_a compares less than, equal to, or greater than that pointed to by
+ * @ptr_b.
  **/
 int
 value_cmp (void const *ptr_a, void const *ptr_b)
@@ -904,10 +917,14 @@ value_cmp (void const *ptr_a, void const *ptr_b)
 
 /**
  * value_cmp_reverse:
- * @ptr_a:
- * @ptr_b:
+ * @ptr_a: pointer to the first #GnmValue pointer
+ * @ptr_b: pointer to the second #GnmValue pointer
  *
  * qsort style comparison function for descending order.
+ *
+ * Returns: less than, equal to, or greater than zero if the value pointed to
+ * by @ptr_a compares greater than, equal to, or less than that pointed to by
+ * @ptr_b.
  **/
 int
 value_cmp_reverse (void const *ptr_a, void const *ptr_b)
@@ -1044,8 +1061,8 @@ value_type_of (const GnmValue *v)
 
 /**
  * value_get_as_bool:
- * @v: #GnmValue
- * @err: (out): location to store error flag
+ * @v: (nullable): #GnmValue
+ * @err: (out) (optional): location to store error flag
  *
  * Returns: @v interpreted as a boolean.
  **/
@@ -1107,7 +1124,7 @@ value_get_as_checked_bool (GnmValue const *v)
 
 /**
  * value_get_as_gstring:
- * @v: #GnmValue
+ * @v: (nullable): #GnmValue
  * @target: #GString
  * @conv: #GnmConventions
  *
@@ -1625,8 +1642,8 @@ compare_error_error (GnmValue const *va, GnmValue const *vb)
 
 /**
  * value_diff:
- * @a: value a
- * @b: value b
+ * @a: (nullable): value a
+ * @b: (nullable): value b
  *
  * IGNORES format.
  *
@@ -1864,8 +1881,8 @@ value_compare_real (GnmValue const *a, GnmValue const *b,
 
 /**
  * value_compare:
- * @a: first #GnmValue
- * @b: second #GnmValue
+ * @a: (nullable): first #GnmValue
+ * @b: (nullable): second #GnmValue
  * @case_sensitive: whether string comparison should be case sensitive
  *
  * Returns: the difference between @a and @b.
@@ -1878,8 +1895,8 @@ value_compare (GnmValue const *a, GnmValue const *b, gboolean case_sensitive)
 
 /**
  * value_compare_no_cache:
- * @a: first #GnmValue
- * @b: second #GnmValue
+ * @a: (nullable): first #GnmValue
+ * @b: (nullable): second #GnmValue
  * @case_sensitive: whether string comparison should be case sensitive
  *
  * Returns: the difference between @a and @b, without using the cache.
@@ -1892,7 +1909,7 @@ value_compare_no_cache (GnmValue const *a, GnmValue const *b,
 }
 
 /**
- * value_set_format:
+ * value_set_fmt:
  * @v: #GnmValue
  * @fmt: (nullable): #GOFormat
  *

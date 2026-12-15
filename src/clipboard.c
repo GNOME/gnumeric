@@ -273,7 +273,7 @@ struct paste_cell_data {
  * @target_col:  Column to put the cell into
  * @target_row:  Row to put the cell into.
  * @src:         A #GnmCellCopy with the content to paste
- * @paste_flags: Bit mask that describes the paste options.
+ * @dat:         The paste operation context.
  *
  * Pastes a cell in the spreadsheet.
  */
@@ -842,7 +842,7 @@ clipboard_copy_ranges_undo (Sheet *sheet, GSList *ranges)
 /**
  * clipboard_copy_obj:
  * @sheet: #Sheet
- * @objects: (element-type SheetObject): #GSList
+ * @objects: (element-type SheetObject) (transfer none): #GSList
  *
  * Returns: (transfer full): a cell region with copies of objects in list.
  **/
@@ -1125,7 +1125,7 @@ cb_cellregion_extent (GnmCellCopy *cc, gconstpointer ignore, GnmRange *extent)
 /**
  * cellregion_extent:
  * @cr: #GnmCellRegion
- * @extent: #GnmRange
+ * @extent: (out): #GnmRange
  *
  * Find the min and max col/row with cell content
  **/
@@ -1286,7 +1286,7 @@ gnm_cell_copy_free (GnmCellCopy *cc)
  * @col_offset: column offset
  * @row_offset: row offset
  *
- * Returns: (transfer full): a newly allocated #GnmCellCopy.
+ * Returns: (transfer none): a newly allocated #GnmCellCopy.
  **/
 GnmCellCopy *
 gnm_cell_copy_new (GnmCellRegion *cr, int col_offset, int row_offset)

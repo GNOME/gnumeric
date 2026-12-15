@@ -101,7 +101,7 @@ pg_fetch_cell (GnmPreviewGrid *pg, int col, int row)
  * @y: offset
  * @row_origin: (out) (optional): the origin of the row containing pixel @y is put here
  *
- * Return value: Row containing pixel y (and origin in @row_origin)
+ * Returns: Row containing pixel y (and origin in @row_origin)
  **/
 static int
 pg_get_row_offset (GnmPreviewGrid *pg, int const y, int *row_origin)
@@ -133,7 +133,7 @@ pg_get_row_offset (GnmPreviewGrid *pg, int const y, int *row_origin)
  * @x: offset
  * @col_origin: (out) (optional): the origin of the column containing pixel @x is put here
  *
- * Return value: Column containing pixel x (and origin in @col_origin)
+ * Returns: Column containing pixel x (and origin in @col_origin)
  **/
 static int
 pg_get_col_offset (GnmPreviewGrid *pg, int const x, int *col_origin)

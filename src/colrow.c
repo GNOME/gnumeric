@@ -145,7 +145,7 @@ colrow_compute_pts_from_pixels (ColRowInfo *cri, Sheet const *sheet,
  * col_row_info_is_default:
  * @cri: #ColRowInfo
  *
- * %TRUE if @cri is the default style for columns or rows.
+ * Returns: %TRUE if @cri is the default style for columns or rows.
  **/
 gboolean
 col_row_info_is_default (ColRowInfo const *cri)
@@ -158,7 +158,7 @@ col_row_info_is_default (ColRowInfo const *cri)
  * col_row_info_is_empty:
  * @cri: #ColRowInfo
  *
- * %TRUE if there is no information in col/row @cri.
+ * Returns: %TRUE if there is no information in col/row @cri.
  **/
 gboolean
 col_row_info_is_empty (ColRowInfo const *cri)
@@ -226,7 +226,7 @@ colrow_free (ColRowInfo *cri)
 
 /**
  * colrow_state_list_foreach:
- * @list: The #ColRowStateList to iterate.
+ * @list: (nullable): The #ColRowStateList to iterate.
  * @sheet: (nullable): Origin #Sheet.
  * @is_cols: %TRUE for columns, %FALSE for rows.
  * @base: index of first column or row.
@@ -318,7 +318,7 @@ colrow_vis_list_length (ColRowVisList *list)
 
 /**
  * colrow_state_group_destroy:
- * @set: (transfer full): the group to destroy.
+ * @set: (transfer full) (nullable): the group to destroy.
  *
  * Returns: (transfer none) (nullable): %NULL.
  **/
@@ -384,9 +384,9 @@ colrow_index_list_to_string (ColRowIndexList *list, gboolean is_cols, gboolean *
 
 /**
  * colrow_get_index_list:
- * @first:
- * @last:
- * @list: (transfer full):
+ * @first: first column or row index
+ * @last: last column or row index
+ * @list: (transfer full) (nullable): existing list to add to, or %NULL
  *
  * Build an ordered list of pairs doing intelligent merging
  * of overlapping regions.
@@ -462,7 +462,7 @@ colrow_set_single_state (ColRowState *state,
 
 /**
  * colrow_state_list_destroy:
- * @list: (transfer full): the list to destroy.
+ * @list: (transfer full) (nullable): the list to destroy.
  **/
 void
 colrow_state_list_destroy (ColRowStateList *list)
@@ -562,8 +562,8 @@ cb_clear_variable_width_content (GnmCellIter const *iter,
  * colrow_get_sizes: (skip)
  * @sheet: #Sheet
  * @is_cols: %TRUE for columns, %FALSE for rows.
- * @src:
- * @new_size:
+ * @src: list of #ColRowIndex ranges whose states are saved
+ * @new_size: requested new size in pixels, or non-positive if not resizing
  *
  * Returns: (transfer full):
  **/
@@ -602,10 +602,10 @@ colrow_get_sizes (Sheet *sheet, gboolean is_cols,
  * colrow_set_sizes: (skip)
  * @sheet: #Sheet
  * @is_cols: %TRUE for columns, %FALSE for rows.
- * @src:
- * @new_size:
- * @from:
- * @to:
+ * @src: list of #ColRowIndex ranges to resize
+ * @new_size: new size in pixels, or negative to fit contents
+ * @from: first column or row index to restrict fitting (0 for all)
+ * @to: last column or row index to restrict fitting (-1 for all)
  *
  * Returns: (transfer full):
  **/
@@ -798,8 +798,8 @@ colrow_set_states (Sheet *sheet, gboolean is_cols,
  * colrow_restore_state_group: (skip)
  * @sheet: #Sheet
  * @is_cols: %TRUE for columns, %FALSE for rows.
- * @selection:
- * @state_groups:
+ * @selection: list of #ColRowIndex ranges whose states are restored
+ * @state_groups: saved states matching @selection
  *
  **/
 void
@@ -1094,11 +1094,12 @@ colrow_visibility (Sheet const *sheet, ColRowVisibility * const dat,
  * colrow_get_outline_toggle: (skip)
  * @sheet: #Sheet
  * @is_cols: %TRUE for columns, %FALSE for rows.
- * @visible:
- * @first:
- * @last:
+ * @visible: %TRUE to find hidden col/rows to show, %FALSE to find visible
+ *   col/rows to hide
+ * @first: first column or row index
+ * @last: last column or row index
  *
- * Returns: (transfer full):
+ * Returns: (transfer full) (nullable):
  **/
 ColRowVisList *
 colrow_get_outline_toggle (Sheet const *sheet, gboolean is_cols, gboolean visible,
@@ -1138,7 +1139,7 @@ cb_colrow_visibility (SheetView *sv, GnmRange const *r, gpointer closure)
  * Searches the selection list and generates a list of index,count
  * pairs of row/col ranges that need to be hidden or unhidden.
  *
- * Returns: (transfer full): the list.
+ * Returns: (transfer full) (nullable): the list.
  */
 ColRowVisList *
 colrow_get_visibility_toggle (SheetView *sv, gboolean is_cols,
@@ -1159,7 +1160,7 @@ colrow_get_visibility_toggle (SheetView *sv, gboolean is_cols,
  * @sheet: The #Sheet to change
  * @is_cols: %TRUE for columns, %FALSE for rows.
  * @visible: Should we unhide or hide the cols/rows.
- * @list: #ColRowVisList
+ * @list: (nullable): #ColRowVisList
  *
  * This is the high level command that is wrapped by undo and redo.
  * It should not be called by other commands.
@@ -1188,8 +1189,8 @@ colrow_set_visibility_list (Sheet *sheet, gboolean is_cols,
 /**
  * colrow_info_set_outline:
  * @cri: #ColRowInfo to tweak
- * @outline_level:
- * @is_collapsed:
+ * @outline_level: the new outline level
+ * @is_collapsed: %TRUE if the col/row terminates an outline group
  *
  * Adjust the outline state of a col/row
  */
@@ -1204,9 +1205,17 @@ colrow_info_set_outline (ColRowInfo *cri, int outline_level, gboolean is_collaps
 
 /**
  * colrow_find_outline_bound:
+ * @sheet: #Sheet
+ * @is_cols: %TRUE for columns, %FALSE for rows
+ * @index: starting column or row index
+ * @depth: outline depth to match
+ * @inc: %TRUE to search forward, %FALSE to search backward
  *
  * find the next/prev col/row at the designated depth starting from the
  * supplied @index.
+ *
+ * Returns: the last col/row index reached in the direction of @inc whose
+ * outline level is at least @depth, or @index if there is none.
  */
 int
 colrow_find_outline_bound (Sheet const *sheet, gboolean is_cols,
@@ -1335,11 +1344,11 @@ colrow_set_visibility (Sheet *sheet, gboolean is_cols,
 
 /**
  * colrow_get_global_outline: (skip)
- * @sheet:
+ * @sheet: #Sheet
  * @is_cols: %TRUE for columns, %FALSE for rows.
- * @depth:
- * @show: (out): columns/rows that need to be shown
- * @hide: (out): columns/rows that need to be hidden
+ * @depth: outline depth threshold
+ * @show: (out) (nullable): columns/rows that need to be shown
+ * @hide: (out) (nullable): columns/rows that need to be hidden
  *
  * Collect the sets of visibility changes required to change the visibility of
  * all outlined columns/rows such that those depths less than  @depth are visible.

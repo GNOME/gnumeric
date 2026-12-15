@@ -105,7 +105,7 @@ dao_init_new_sheet (Sheet *ref_sheet)
 
 /**
  * dao_free:
- * @dao: #data_analysis_output_t
+ * @dao: (transfer full): #data_analysis_output_t
  *
  * Frees the #data_analysis_output_t structure.
  **/
@@ -119,8 +119,8 @@ void dao_free (data_analysis_output_t *dao)
 
 /**
  * dao_load_from_value: (skip)
- * @dao:
- * @output_range:
+ * @dao: #data_analysis_output_t to configure
+ * @output_range: cell-range #GnmValue specifying the target region
  *
  **/
 void
@@ -195,9 +195,9 @@ dao_command_descriptor (data_analysis_output_t *dao, char const *format)
 
 /**
  * dao_adjust:
- * @dao:
- * @cols:
- * @rows:
+ * @dao: #data_analysis_output_t to adjust
+ * @cols: requested number of columns, or -1 to leave it unchanged
+ * @rows: requested number of rows, or -1 to leave it unchanged
  *
  * shrinks the dao to the given cols/rows
  * (or enlarges it if dao was a singleton)
@@ -269,6 +269,7 @@ dao_prepare_output (WorkbookControl *wbc, data_analysis_output_t *dao,
 		dao->start_col = dao->start_row = 0;
 		workbook_sheet_attach (wb, dao->dst_sheet);
 		wbc = workbook_control_new_wrapper (wbc, NULL, wb, NULL);
+		g_object_unref (wb);
 	}
 
 	if (wbc)
@@ -285,8 +286,8 @@ dao_prepare_output (WorkbookControl *wbc, data_analysis_output_t *dao,
 /**
  * dao_format_output:
  * @wbc: control
- * @dao:
- * @cmd:
+ * @dao: #data_analysis_output_t to clear and format
+ * @cmd: translated command name used in error messages
  *
  * Formats the output range according to the settings
  *
@@ -374,7 +375,7 @@ dao_cell_is_visible (data_analysis_output_t *dao, int col, int row)
 
 /**
  * dao_set_array_expr: (skip)
- * @dao:
+ * @dao: #data_analysis_output_t to write to
  * @col: starting column
  * @row: starting row
  * @cols: number of columns
@@ -406,7 +407,7 @@ dao_set_array_expr (data_analysis_output_t *dao,
 
 /**
  * dao_set_cell_array_expr: (skip)
- * @dao:
+ * @dao: #data_analysis_output_t to write to
  * @col: column
  * @row: row
  * @expr: (transfer full): expression to set
@@ -422,7 +423,7 @@ dao_set_cell_array_expr (data_analysis_output_t *dao, int col, int row,
 
 /**
  * dao_set_cell_expr: (skip)
- * @dao:
+ * @dao: #data_analysis_output_t to write to
  * @col: column
  * @row: row
  * @expr: (transfer full): expression to set
@@ -453,7 +454,7 @@ dao_set_cell_expr (data_analysis_output_t *dao, int col, int row,
 
 /**
  * dao_set_cell_value:
- * @dao:
+ * @dao: #data_analysis_output_t to write to
  * @col: column
  * @row: row
  * @v: (transfer full):
@@ -483,7 +484,7 @@ dao_set_cell_value (data_analysis_output_t *dao, int col, int row, GnmValue *v)
 
 /**
  * dao_set_cell:
- * @dao:
+ * @dao: #data_analysis_output_t to write to
  * @col: column
  * @row: row
  * @text: (nullable):
@@ -529,11 +530,11 @@ dao_set_cell_printf (data_analysis_output_t *dao, int col, int row,
 
 
 /**
- * set_cell_float:
- * @dao:
+ * dao_set_cell_float:
+ * @dao: #data_analysis_output_t to write to
  * @col: column
  * @row: row
- * @v:
+ * @v: #gnm_float value to set
  *
  * set cell to a gnm_float
  **/
@@ -545,11 +546,11 @@ dao_set_cell_float (data_analysis_output_t *dao, int col, int row, gnm_float v)
 
 
 /**
- * set_cell_int:
- * @dao:
+ * dao_set_cell_int:
+ * @dao: #data_analysis_output_t to write to
  * @col: column
  * @row: row
- * @v:
+ * @v: integer value to set
  *
  * set cell to an int
  **/
@@ -562,7 +563,7 @@ dao_set_cell_int (data_analysis_output_t *dao, int col, int row, int v)
 
 /**
  * dao_set_cell_na:
- * @dao:
+ * @dao: #data_analysis_output_t to write to
  * @col: column
  * @row: row
  *
@@ -576,11 +577,11 @@ dao_set_cell_na (data_analysis_output_t *dao, int col, int row)
 
 /**
  * dao_set_cell_float_na:
- * @dao:
+ * @dao: #data_analysis_output_t to write to
  * @col: column
  * @row: row
- * @v:
- * @is_valid:
+ * @v: #gnm_float value to set if valid
+ * @is_valid: whether @v is valid; if %FALSE, an NA error is written
  *
  * set cell to a gnm_float or NA as appropriate
  **/
@@ -597,7 +598,7 @@ dao_set_cell_float_na (data_analysis_output_t *dao, int col, int row,
 
 /**
  * dao_set_cell_comment:
- * @dao:
+ * @dao: #data_analysis_output_t to write to
  * @col: column
  * @row: row
  * @comment: comment text
@@ -620,9 +621,9 @@ dao_set_cell_comment (data_analysis_output_t *dao, int col, int row,
 
 /**
  * dao_autofit_these_columns:
- * @dao:
- * @from_col:
- * @to_col:
+ * @dao: #data_analysis_output_t to adjust
+ * @from_col: first column to autofit, relative to the output
+ * @to_col: last column to autofit, relative to the output
  *
  * Fits the specified columns to their content
  **/
@@ -646,7 +647,7 @@ dao_autofit_these_columns (data_analysis_output_t *dao, int from_col, int to_col
 
 /**
  * dao_autofit_columns:
- * @dao:
+ * @dao: #data_analysis_output_t to adjust
  *
  * fits all columns to their content
  **/
@@ -702,7 +703,7 @@ dao_autofit_rows (data_analysis_output_t *dao)
  * @row1:
  * @col2:
  * @row2:
- * @style: (transfer full):
+ * @mstyle: (transfer full):
  *
  * Applies a partial style to the given region.
  **/
@@ -724,11 +725,11 @@ dao_set_style (data_analysis_output_t *dao, int col1, int row1,
 
 /**
  * dao_set_bold:
- * @dao:
- * @col1:
- * @row1:
- * @col2:
- * @row2:
+ * @dao: #data_analysis_output_t to modify
+ * @col1: start column
+ * @row1: start row
+ * @col2: end column
+ * @row2: end row
  *
  * Sets the given cell range to bold
  **/
@@ -745,11 +746,11 @@ dao_set_bold (data_analysis_output_t *dao, int col1, int row1,
 
 /**
  * dao_set_italic:
- * @dao:
- * @col1:
- * @row1:
- * @col2:
- * @row2:
+ * @dao: #data_analysis_output_t to modify
+ * @col1: start column
+ * @row1: start row
+ * @col2: end column
+ * @row2: end row
  *
  * Sets the given cell range to italic
  **/
@@ -765,11 +766,11 @@ dao_set_italic (data_analysis_output_t *dao, int col1, int row1,
 
 /**
  * dao_set_format_percent:
- * @dao:
- * @col1:
- * @row1:
- * @col2:
- * @row2:
+ * @dao: #data_analysis_output_t to modify
+ * @col1: start column
+ * @row1: start row
+ * @col2: end column
+ * @row2: end row
  *
  * Set the given cell range to percent format
  **/
@@ -784,11 +785,11 @@ dao_set_format_percent (data_analysis_output_t *dao, int col1, int row1,
 
 /**
  * dao_set_format_date:
- * @dao:
- * @col1:
- * @row1:
- * @col2:
- * @row2:
+ * @dao: #data_analysis_output_t to modify
+ * @col1: start column
+ * @row1: start row
+ * @col2: end column
+ * @row2: end row
  *
  * Set the given cell range to date format
  **/
@@ -803,12 +804,12 @@ dao_set_format_date (data_analysis_output_t *dao, int col1, int row1,
 
 /**
  * dao_set_format:
- * @dao:
- * @col1:
- * @row1:
- * @col2:
- * @row2:
- * @format:
+ * @dao: #data_analysis_output_t to modify
+ * @col1: start column
+ * @row1: start row
+ * @col2: end column
+ * @row2: end row
+ * @format: format string in Excel syntax
  *
  * Set the given cell range to given format
  **/
@@ -833,13 +834,13 @@ dao_set_format (data_analysis_output_t *dao, int col1, int row1,
 
 /**
  * dao_set_colors:
- * @dao:
- * @col1:
- * @row1:
- * @col2:
- * @row2:
- * @fore: (nullable) (transfer full):
- * @back: (nullable) (transfer full):
+ * @dao: #data_analysis_output_t to modify
+ * @col1: start column
+ * @row1: start row
+ * @col2: end column
+ * @row2: end row
+ * @fore: (nullable) (transfer full): foreground text #GnmColor, or %NULL
+ * @back: (nullable) (transfer full): background #GnmColor, or %NULL
  *
  * Set the given cell range to given background and text colors
  **/
@@ -887,15 +888,15 @@ dao_set_align (data_analysis_output_t *dao, int col1, int row1,
 
 /**
  * dao_set_border:
- * @dao:
- * @col1:
- * @row1:
- * @col2:
- * @row2:
- * @elem:
- * @border:
- * @color: (transfer full):
- * @orientation:
+ * @dao: #data_analysis_output_t to modify
+ * @col1: start column
+ * @row1: start row
+ * @col2: end column
+ * @row2: end row
+ * @elem: border element (#GnmStyleElement)
+ * @border: border line type (#GnmStyleBorderType)
+ * @color: (transfer full): border #GnmColor
+ * @orientation: border orientation (#GnmStyleBorderOrientation)
  **/
 void
 dao_set_border (data_analysis_output_t *dao, int col1, int row1,
@@ -918,10 +919,12 @@ dao_set_border (data_analysis_output_t *dao, int col1, int row1,
 
 /**
  * dao_get_colrow_state_list:
- * @dao:
+ * @dao: #data_analysis_output_t to query
  * @is_cols: %TRUE for columns, %FALSE for rows.
  *
- * Returns: (transfer full):
+ * Returns: (type GSList) (transfer full) (nullable)
+ * (element-type ColRowRLEState): the run-length-encoded column or row
+ * states of the target range, or %NULL when @dao does not target a range.
  **/
 ColRowStateList *
 dao_get_colrow_state_list (data_analysis_output_t *dao, gboolean is_cols)
@@ -946,9 +949,9 @@ dao_get_colrow_state_list (data_analysis_output_t *dao, gboolean is_cols)
 
 /**
  * dao_set_colrow_state_list:
- * @dao:
+ * @dao: #data_analysis_output_t to restore into
  * @is_cols: %TRUE for columns, %FALSE for rows.
- * @list:
+ * @list: run-length-encoded column or row states to restore
  *
  **/
 void
@@ -989,10 +992,10 @@ dao_append_date (GString *buf)
 
 /**
  * dao_write_header:
- * @dao:
+ * @dao: #data_analysis_output_t to write to
  * @toolname: name of the tool, like Solver or Risk simulation
- * @title:
- * @sheet:
+ * @title: title of the report
+ * @sheet: the #Sheet whose name is included in the report
  *
  * Writes the titles of a report.
  **/
@@ -1212,7 +1215,7 @@ dao_get_rangeref (data_analysis_output_t *dao, int ax, int ay,  int bx, int by)
  * @dao: #data_analysis_output_t
  * @col: col
  * @row: row
- * @so: #SheetObject
+ * @so: (transfer full): #SheetObject
  *
  * Places @so in the output sheet at (@col, @row).
  **/
@@ -1243,11 +1246,11 @@ dao_set_sheet_object (data_analysis_output_t *dao, int col, int row, SheetObject
 
 /**
  * dao_go_data_vector:
- * @dao:
- * @ax:
- * @ay:
- * @bx:
- * @by:
+ * @dao: #data_analysis_output_t providing the sheet
+ * @ax: start column, relative to the output
+ * @ay: start row, relative to the output
+ * @bx: end column, relative to the output
+ * @by: end row, relative to the output
  *
  * Returns: (transfer full):
  **/
@@ -1261,9 +1264,9 @@ dao_go_data_vector (data_analysis_output_t *dao, int ax, int ay,  int bx, int by
 
 /**
  * dao_surrender_so:
- * @dao:
+ * @dao: #data_analysis_output_t to take sheet objects from
  *
- * Returns: (element-type GObject) (transfer full):
+ * Returns: (element-type GObject) (transfer full) (nullable):
  **/
 GSList *
 dao_surrender_so (data_analysis_output_t *dao)

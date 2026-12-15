@@ -149,8 +149,12 @@ cols_name (int start_col, int end_col)
 
 /**
  * col_parse: (skip)
+ * @str: the string to parse
+ * @ss: size of the sheet where parsing is being done
+ * @res: (out): storage for the column number
+ * @relative: (out): storage for the relative flag
  *
- * Returns: (transfer none):
+ * Returns: (transfer none) (nullable):
  */
 char const *
 col_parse (char const *str, GnmSheetSize const *ss,
@@ -239,8 +243,12 @@ rows_name (int start_row, int end_row)
 
 /**
  * row_parse: (skip)
+ * @str: the string to parse
+ * @ss: size of the sheet where parsing is being done
+ * @res: (out): storage for the row number
+ * @relative: (out): storage for the relative flag
  *
- * Returns: (transfer none):
+ * Returns: (transfer none) (nullable):
  */
 char const *
 row_parse (char const *str, GnmSheetSize const *ss,
@@ -310,10 +318,11 @@ wb_rel_uri (Workbook *wb, Workbook *ref_wb)
 /**
  * cellref_as_string: (skip)
  * @out: #GnmConventionsOut
- * @cell_ref:
+ * @cell_ref: #GnmCellRef to format as a string
  * @no_sheetname: If %TRUE, suppress sheet name
  *
- * Emits a string containing representation of @ref as evaluated at @pp.
+ * Emits a string containing representation of @cell_ref as evaluated at
+ * the parse position in @out.
  * @no_sheetname can be used to suppress the addition of the sheetname
  * for non-local references.
  **/
@@ -649,8 +658,8 @@ cellref_r1c1_get (GnmCellRef *out, GnmSheetSize const *ss,
  * Converts the string representation of a #GnmCellRef into
  * an internal representation.
  *
- * Returns: (transfer none): a pointer to the character following the
- * cellref.
+ * Returns: (transfer none) (nullable): a pointer to the character
+ * following the cellref.
  **/
 char const *
 cellref_parse (GnmCellRef *out, GnmSheetSize const *ss,
@@ -746,13 +755,14 @@ cell_name (GnmCell const *cell)
  * cellpos_parse: (skip)
  * @cell_str:   a string representation of a cell name.
  * @ss:          #GnmSheetSize
- * @res:         result
+ * @res:         (out): result
  * @strict:      if this is %TRUE, then parsing stops at possible errors,
  *               otherwise an attempt is made to return cell names with
  *               trailing garbage.
  *
- * Returns: (transfer none): pointer to following char on success, %NULL on
- * failure.  (In the strict case, that would be a pointer to the \0 or %NULL.)
+ * Returns: (transfer none) (nullable): pointer to following char on
+ * success, %NULL on failure.  (In the strict case, that would be a
+ * pointer to the \0 or %NULL.)
  */
 char const *
 cellpos_parse (char const *cell_str, GnmSheetSize const *ss,
@@ -776,13 +786,16 @@ cellpos_parse (char const *cell_str, GnmSheetSize const *ss,
 
 /**
  * gnm_expr_char_start_p: (skip)
- * @c: string
+ * @c: (nullable): string
  *
  * Can the supplied string be an expression ?  It does not guarantee that it is,
  * however, it is possible.  If it is possible it strips off any header
  * characters that are not relevant.
  *
  * NOTE : things like -1,234 will match
+ *
+ * Returns: (transfer none) (nullable): a pointer into @c at the start of
+ * the possible expression.
  */
 char const *
 gnm_expr_char_start_p (char const * c)
@@ -972,12 +985,12 @@ unquote (char *dst, char const *src, int n)
  * wbref_parse:
  * @convs: #GnmConventions const
  * @start: start of the string to parse
- * @wb: (out): where the workbook is returned
+ * @wb: (out) (transfer none): where the workbook is returned
  * @ref_wb: #Workbook
  *
- * Returns: (nullable): %NULL if there is a valid workbook name but it is unknown.
- *           If the string is a valid workbook known name it returns a pointer
- *           the end of the name.
+ * Returns: (transfer none) (nullable): %NULL if there is a valid workbook
+ *           name but it is unknown.  If the string is a valid workbook
+ *           known name it returns a pointer to the end of the name.
  *           Otherwise returns @start and does not modify @wb.
  **/
 static char const *
@@ -1059,14 +1072,13 @@ sheetname_unescape (GString *target, char const *str)
  * sheetref_parse: (skip)
  * @convs: #GnmConventions
  * @start:
- * @sheet: (out)
+ * @sheet: (out) (transfer none) (nullable)
  * @wb: A #Workbook
  * @allow_3d:
  *
- * Returns: (transfer none): %NULL if there is a valid sheet name but it
- * is unknown.  If the string is a valid sheet name it returns a pointer
- * the end of the name.  Otherwise returns @start and does not
- * modify @sheet.
+ * Returns: (transfer none): a pointer to the character following the
+ * sheet name, or @start if the sheet is unknown or the syntax is
+ * invalid.  In those cases %NULL is stored in @sheet.
  **/
 static char const *
 sheetref_parse (GnmConventions const *convs,
@@ -1634,10 +1646,16 @@ gnm_conventions_new (void)
 }
 
 /**
- * gnm_conventions_set_extension:
+ * gnm_conventions_set_extension: (skip)
  * @convs: #GnmConventions
  * @pdata: pointer to plugin-specific data
- * @pdata_free: function to free @pdata when @convs is destroyed
+ * @pdata_free: (nullable): function to free @pdata when @convs is destroyed
+ *
+ * If @pdata_free is %NULL, @pdata remains owned by the caller and must
+ * remain valid for as long as @convs; otherwise @convs takes ownership of
+ * @pdata and frees it with @pdata_free when a new extension is set or
+ * @convs is destroyed.  The ownership of @pdata is thus conditional, which
+ * cannot be expressed to language bindings, hence the (skip).
  **/
 void
 gnm_conventions_set_extension (GnmConventions *convs, gpointer pdata, GDestroyNotify pdata_free)

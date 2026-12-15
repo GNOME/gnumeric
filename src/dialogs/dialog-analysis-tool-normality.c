@@ -170,10 +170,13 @@ normality_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 
 /**
  * dialog_normality_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: (nullable): #WBCGtk
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
+ *
+ * Returns: 0 normally or if an existing dialog was raised; 1 if @wbcg is
+ * %NULL, required plugins are missing, or the alpha entry is missing.
  *
  **/
 int

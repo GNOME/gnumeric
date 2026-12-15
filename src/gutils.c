@@ -224,7 +224,7 @@ gnm_locale_dir (void)
  * gnm_usr_dir:
  * @versioned: if %TRUE, include the Gnumeric version in the path
  *
- * Returns: (transfer none): the Gnumeric user directory.
+ * Returns: (transfer none) (nullable): the Gnumeric user directory.
  **/
 char const *
 gnm_usr_dir (gboolean versioned)
@@ -248,7 +248,8 @@ all_ascii (const char *s)
 /**
  * gnm_utf8_strto:
  * @s: string to parse
- * @end: (out) (optional): location to store end of parsed string
+ * @end: (out) (optional) (transfer none): location to store end of
+ * parsed string
  *
  * Like strto[ld], but...
  * 1. handles non-ascii characters
@@ -352,7 +353,8 @@ handle_denormal:
 /**
  * gnm_utf8_strtol:
  * @s: string to parse
- * @end: (out) (optional): location to store end of parsed string
+ * @end: (out) (optional) (transfer none): location to store end of
+ * parsed string
  *
  * Like strtol, but...
  * 1. handles non-ascii characters
@@ -416,7 +418,7 @@ gnm_utf8_strtol (const char *s, char **end)
 
 /**
  * gnm_regcomp_XL:
- * @preg: #GORegexp
+ * @preg: (out): #GORegexp
  * @pattern: Excel-style pattern (with * and ?)
  * @cflags: regex flags
  * @anchor_start: if %TRUE, anchor at start of string
@@ -715,6 +717,9 @@ gnm_pango_matrix_rotate (PangoMatrix *matrix, double degrees)
  * @text: (nullable): text to examine
  *
  * Determine the script direction of @text.
+ *
+ * Returns: the #PangoDirection of @text (%PANGO_DIRECTION_RTL or
+ * %PANGO_DIRECTION_LTR), or %PANGO_DIRECTION_NEUTRAL if none/%NULL.
  */
 PangoDirection
 gnm_text_base_dir (const char *text)
@@ -744,9 +749,9 @@ struct GnmLocale_ {
 /**
  * gnm_push_C_locale: (skip)
  *
- * Returns: the current locale.  Sets the locale and the value-format
- * engine's locale to 'C'.  The caller must call gnm_pop_C_locale to free the
- * result and restore the previous locale.
+ * Returns: (transfer full): the current locale.  Sets the locale and the
+ * value-format engine's locale to 'C'.  The caller must call
+ * gnm_pop_C_locale to free the result and restore the previous locale.
  **/
 GnmLocale *
 gnm_push_C_locale (void)
@@ -764,7 +769,7 @@ gnm_push_C_locale (void)
 
 /**
  * gnm_pop_C_locale: (skip)
- * @locale: #GnmLocale
+ * @locale: (transfer full): #GnmLocale
  *
  * Frees the result of gnm_push_C_locale and restores the original locale.
  **/

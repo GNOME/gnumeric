@@ -515,9 +515,9 @@ cell_comment_set_pos (GnmComment *cc, GnmCellPos const *pos)
  * cell_set_comment:
  * @sheet: #Sheet.
  * @pos: the position.
- * @author: (transfer none): comment author.
- * @text: (transfer none): comment text.
- * @markup: (transfer none): comment markup.
+ * @author: (nullable): comment author.
+ * @text: comment text.
+ * @markup: (transfer none) (nullable): comment markup.
  *
  * Returns: (transfer none): the newly allocated #GnmComment.
  **/

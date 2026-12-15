@@ -434,29 +434,41 @@ callback_function_collect (GnmEvalPos const *ep, GnmValue const *value,
 }
 
 /**
- * collect_floats: (skip):
- *
- * exprlist:       List of expressions to evaluate.
- * cr:             Current location (for resolving relative cells).
- * flags:          COLLECT_IGNORE_STRINGS: silently ignore strings.
+ * collect_floats: (skip)
+ * @argc:          number of arguments
+ * @argv:          (in) (array length=argc): list of expressions to evaluate.
+ * @ep:            Current location (for resolving relative cells).
+ * @flags:         COLLECT_IGNORE_STRINGS: silently ignore strings.
  *                 COLLECT_COERCE_STRINGS: coerce string into numbers
  *                 COLLECT_ZERO_STRINGS: count strings as 0.
  *                   (Alternative: return #VALUE!.)
  *                 COLLECT_IGNORE_BOOLS: silently ignore bools.
- *                 COLLECT_ZEROONE_BOOLS: count FALSE as 0, TRUE as 1.
+ *                 COLLECT_ZEROONE_BOOLS: count %FALSE as 0, %TRUE as 1.
  *                   (Alternative: return #VALUE!.)
  *		   COLLECT_IGNORE_SUBTOTAL : ignore expressions that include
  *			the function SUBTOTAL directly and ignore any content
  *			in filtered rows.
- * n:              Output parameter for number of floats.
+ * @n:             (out): Output parameter for number of floats.
+ * @error:         (out) (nullable): Output parameter for an error value.
+ * @info:          (out) (optional) (nullable) (element-type guint)
+ *                 (transfer container): Output parameter for the indices of
+ *                 ignored values.
+ * @constp:        (out) (optional): Output parameter for a flag indicating
+ *                 whether the caller owns the returned array.
  *
- * Return value:
+ * Returns:
  *   %NULL in case of strict and a blank.
  *   A copy of the error in the case of strict and an error.
  *   Non-%NULL in case of success.  Then @n will be set.
  *
  * Evaluate a list of expressions and return the result as an array of
  * gnm_float.
+ *
+ * If @constp is not %NULL, it is set to %TRUE when the returned array
+ * belongs to the collect cache, in which case the caller must not free it,
+ * and %FALSE when the caller owns the array.  The ownership of the result
+ * is thus conditional, which cannot be expressed to language bindings,
+ * hence the (skip).
  */
 gnm_float *
 collect_floats (int argc, GnmExprConstPtr const *argv,
@@ -603,15 +615,18 @@ collect_floats_value (GnmValue const *val, GnmEvalPos const *ep,
 
 /* ------------------------------------------------------------------------- */
 /**
- * collect_floats_value_with_info:
+ * collect_floats_value_with_info: (skip)
  * @val: #GnmValue
  * @ep: #GnmEvalPos
  * @flags: #CollectFlags
- * @n:
- * @info: (element-type guint):
- * @error:
+ * @n: (out): output parameter for the number of values.
+ * @info: (out) (optional) (nullable) (element-type guint)
+ * (transfer container): output parameter for the indices of ignored values.
+ * @error: (out) (nullable): output parameter for an error value.
  *
  * Like collect_floats_value, but keeps info on missing values
+ *
+ * Returns: a newly allocated array of values, or %NULL in case of error.
  **/
 
 gnm_float *
@@ -642,9 +657,15 @@ typedef struct {
 
 /**
  * cb_iterate_cellrange:
+ * @iter: the #GnmCellIter for the current cell position
+ * @user: the #IterateCallbackClosure for the iteration
  *
  * Helper routine used by the function_iterate_do_value routine.
  * Invoked by the sheet cell range iterator.
+ *
+ * Returns: (transfer full) (nullable): the result of the callback (an error
+ * value, VALUE_TERMINATE, or %NULL), a newly allocated error value if strict
+ * mode encounters an error, or %NULL for an ignored subtotal cell.
  **/
 static GnmValue *
 cb_iterate_cellrange (GnmCellIter const *iter, gpointer user)
@@ -736,17 +757,17 @@ function_iterate_do_value (GnmValue const *value,
  * @ep:               The position in a workbook at which to evaluate
  * @callback: (scope call): The routine to be invoked for every value computed
  * @callback_closure: Closure for the callback.
- * @argc:
- * @argv:
- * @strict:           If TRUE, the function is considered "strict".  This means
+ * @argc:             number of arguments
+ * @argv:             (in) (array length=argc): function arguments
+ * @strict:           If %TRUE, the function is considered "strict".  This means
  *                   that if an error value occurs as an argument, the iteration
- *                   will stop and that error will be returned.  If FALSE, an
+ *                   will stop and that error will be returned.  If %FALSE, an
  *                   error will be passed on to the callback (as a GnmValue *
  *                   of type VALUE_ERROR).
- * @iter_flags:
+ * @iter_flags: flags controlling which cells are ignored during iteration
  *
- * Return value:
- *    NULL            : if no errors were reported.
+ * Returns: (transfer full) (nullable):
+ *    %NULL           : if no errors were reported.
  *    GnmValue *         : if an error was found during strict evaluation
  *    VALUE_TERMINATE : if the callback requested termination of the iteration.
  *
@@ -947,7 +968,8 @@ bool_range_function (int argc, GnmExprConstPtr const *argv,
  *
  * gnm_slist_sort_merge merges two lists of unsigned integers.
  *
- * Returns: (element-type guint) (transfer container): the merged list.
+ * Returns: (element-type guint) (transfer container) (nullable): the merged
+ * list.
  **/
 GSList *
 gnm_slist_sort_merge (GSList *l1,
@@ -1062,8 +1084,10 @@ collect_float_pairs_ce (GnmValue const *vx, GnmValue const *vy,
  * @v1: value describing second data range
  * @ep: evaluation position
  * @flags: flags describing how to handle value types
- * @xs0: (out) (array length=n): return location for first data vector
- * @xs1: (out) (array length=n): return location for second data vector
+ * @xs0: (out) (array length=n) (nullable): return location for first data
+ * vector
+ * @xs1: (out) (array length=n) (nullable): return location for second data
+ * vector
  * @n: (out): return location for number of data points
  * @constp: (out) (optional): Return location for a flag describing who owns
  * the vectors returned in @xs0 and @xs1.  If present and %TRUE, the
@@ -1073,7 +1097,8 @@ collect_float_pairs_ce (GnmValue const *vx, GnmValue const *vy,
  * If @n is not positive upon return, no data has been allocated.
  * If @n is negative upon return, the two ranges had different sizes.
  *
- * Note: introspection cannot handle this function's parameter mix.
+ * The ownership of the result is thus conditional, which cannot be expressed
+ * to language bindings, hence the (skip).
  *
  * Returns: (transfer full) (nullable): Error value.
  */

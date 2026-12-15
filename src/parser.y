@@ -472,10 +472,14 @@ build_set (GnmExprList *list)
 
 /**
  * parse_string_as_value:
+ * @str: a #GnmExpr containing a constant string to parse
  *
  * Try to parse the entered text as a basic value (empty, boolean, int,
  * gnm_float, err) if this succeeds, we store this as a GnmValue otherwise, we
  * return a string.
+ *
+ * Returns: (transfer full): a constant expression for the parsed value, or
+ * @str itself if it could not be parsed as a simple value.
  */
 static GnmExpr *
 parse_string_as_value (GnmExpr *str)
@@ -538,10 +542,13 @@ parser_simple_name (const char *str, Sheet *sheet)
 
 /**
  * parser_simple_val_or_name:
- * @str : An expression with oper constant, whose value is a string.
+ * @str_expr: An expression with oper constant, whose value is a string.
  *
  * Check to see if a string is a simple value or failing that a named
  * expression, if it is not create a placeholder name for it.
+ *
+ * Returns: (transfer full) (nullable): a new constant, name, or placeholder
+ * name expression, or %NULL if @str_expr cannot be used as a name.
  */
 static GnmExpr *
 parser_simple_val_or_name (GnmExpr *str_expr)
@@ -1593,6 +1600,9 @@ setup_state (ParserState *pstate, const char *str,
  * take responsibility for freeing that struct and its contents.
  * with parse_error_free.
  * If @convs is %NULL, use the conventions from @pp.
+ *
+ * Returns: (transfer full) (nullable): a new #GnmExprTop containing the
+ * parsed expression, or %NULL on a parse error.
  **/
 GnmExprTop const *
 gnm_expr_parse_str (char const *str, GnmParsePos const *pp,

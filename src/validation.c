@@ -287,8 +287,8 @@ GSF_CLASS (GnmValidation, gnm_validation,
  * @type: #ValidationType
  * @op: #ValidationOp
  * @sheet: #Sheet
- * @title: will be copied.
- * @msg: will be copied.
+ * @title: (nullable): will be copied.
+ * @msg: (nullable): will be copied.
  * @texpr0: (transfer full) (nullable): first expression
  * @texpr1: (transfer full) (nullable): second expression
  * @allow_blank: if %TRUE, allow blank cells
@@ -299,7 +299,7 @@ GSF_CLASS (GnmValidation, gnm_validation,
  * and gnm_validation_is_ok can be used to ensure that things are properly
  * setup.
  *
- * Returns: (transfer full): a new @GnmValidation object
+ * Returns: (transfer full): a new #GnmValidation object
  **/
 GnmValidation *
 gnm_validation_new (ValidationStyle style,
@@ -396,7 +396,7 @@ gnm_validation_dup_to (GnmValidation *v, Sheet *sheet)
  * @b: second #GnmValidation
  * @relax_sheet: whether to ignore the sheet
  *
- * Returns: TRUE if @a and @b are equal.
+ * Returns: %TRUE if @a and @b are equal.
  **/
 gboolean
 gnm_validation_equal (GnmValidation const *a, GnmValidation const *b,
@@ -449,7 +449,7 @@ gnm_validation_get_sheet (GnmValidation const *v)
 /**
  * gnm_validation_set_expr:
  * @v: #GnmValidation
- * @texpr: #GnmExprTop
+ * @texpr: (nullable): #GnmExprTop
  * @indx: 0 or 1
  *
  * Assign an expression to a validation.  gnm_validation_is_ok can be used to
@@ -533,14 +533,17 @@ cb_validate_custom (GnmValueIter const *v_iter, GnmValue const *target)
 
 /**
  * gnm_validation_eval:
- * @wbc:
- * @mstyle:
- * @sheet:
- * @pos:
+ * @wbc: #WorkbookControl
+ * @mstyle: #GnmStyle containing the validation rule
+ * @sheet: #Sheet containing the cell
+ * @pos: #GnmCellPos of the cell to validate
  * @showed_dialog: (out) (optional):
  *
  * Checks the validation in @mstyle, if any.  Set @showed_dialog to %TRUE
  * if a dialog was shown as a result.
+ *
+ * Returns: #ValidationStatus for the cell, one of the
+ * GNM_VALIDATION_STATUS_* values.
  **/
 ValidationStatus
 gnm_validation_eval (WorkbookControl *wbc, GnmStyle const *mstyle,

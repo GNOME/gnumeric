@@ -163,7 +163,7 @@ GSF_CLASS (GODataSlicerField, go_data_slicer_field,
  * go_data_slicer_field_get_cache_field:
  * @dsf: #GODataSlicerField const
  *
- * Returns : the underlying cache field
+ * Returns: (transfer none) (nullable): the underlying cache field
  **/
 GODataCacheField *
 go_data_slicer_field_get_cache_field (GODataSlicerField const *dsf)
@@ -181,7 +181,7 @@ go_data_slicer_field_get_cache_field (GODataSlicerField const *dsf)
  * underlying cache field.   If there is a need (e.g. for export) to get the
  * exact name without the default, use the properties.
  *
- * Returns: the name of the field.
+ * Returns: (transfer none) (nullable): the name of the field.
  **/
 GOString *
 go_data_slicer_field_get_name (GODataSlicerField const *dsf)

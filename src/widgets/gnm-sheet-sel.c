@@ -46,7 +46,7 @@ static GOOptionMenuClass *gnm_sheet_sel_parent_class;
 /**
  * gnm_sheet_sel_set_sheet:
  * @ss: #GnmSheetSel
- * @sheet: (transfer none): #Sheet
+ * @sheet: (transfer none) (nullable): #Sheet
  */
 void
 gnm_sheet_sel_set_sheet (GnmSheetSel *ss, Sheet *sheet)
@@ -85,7 +85,7 @@ gnm_sheet_sel_set_sheet (GnmSheetSel *ss, Sheet *sheet)
  * gnm_sheet_sel_get_sheet:
  * @ss: #GnmSheetSel
  *
- * Returns: (transfer none): Selected #Sheet
+ * Returns: (transfer none) (nullable): Selected #Sheet
  */
 Sheet *
 gnm_sheet_sel_get_sheet (GnmSheetSel *ss)
@@ -166,7 +166,7 @@ GSF_CLASS (GnmSheetSel, gnm_sheet_sel,
 /**
  * gnm_sheet_sel_new:
  *
- * Returns: (transfer full): a new sheet selector.
+ * Returns: (transfer floating): a new sheet selector.
  **/
 GtkWidget *
 gnm_sheet_sel_new (void)

@@ -311,7 +311,7 @@ run_shuffling_tool (GnmDataShuffle *st, WorkbookControl *wbc)
  * gnm_data_shuffle_new:
  * @dao: (transfer full): #data_analysis_output_t
  * @sheet: #Sheet
- * @input_range: (transfer none): range to shuffle
+ * @input_range: range to shuffle
  * @shuffling_type: #GnmDataShuffleType
  *
  * Returns: (transfer full): a new #GnmDataShuffle.

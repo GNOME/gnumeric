@@ -110,8 +110,10 @@ typedef enum {
  * name_guru_translate_pathstring_to_iter:
  * @state:
  * @path_string: in the filter_model
- * @iter:        in the base model
+ * @iter:        (out): in the base model
  *
+ * Returns: %TRUE if @path_string resolves to a row in the filter model,
+ * %FALSE otherwise
  **/
 
 static gboolean
@@ -209,7 +211,7 @@ name_guru_unref_all (NameGuruState *state)
 }
 
 /**
- * name_guru_warned_if_used:
+ * name_guru_warn:
  * @state:
  * @nexpr: expression to be deleted
  *
@@ -1303,7 +1305,7 @@ name_guru_init (NameGuruState *state, WBCGtk *wbcg, gboolean is_paste_dialog)
 
 /**
  * dialog_define_names:
- * @wbcg:
+ * @wbcg: the #WBCGtk for the workbook in which to define names
  *
  * Create and show the define names dialog.
  **/
@@ -1333,7 +1335,7 @@ dialog_define_names (WBCGtk *wbcg)
 
 /**
  * dialog_paste_names:
- * @wbcg:
+ * @wbcg: the #WBCGtk for the workbook in which to paste names
  *
  * Create and show the define names dialog.
  **/

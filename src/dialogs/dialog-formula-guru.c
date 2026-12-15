@@ -987,8 +987,10 @@ dialog_formula_guru_show (FormulaGuruState *state)
 }
 
 /**
- * dialog_formula_guru
+ * dialog_formula_guru:
  * @wbcg: The workbook to use as a parent window.
+ * @func: (nullable): the #GnmFunc to use, or %NULL to show the function
+ *                    selector first.
  *
  * Pop up a function selector then a formula guru.
  */

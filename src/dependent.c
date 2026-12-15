@@ -376,11 +376,13 @@ dependent_types_shutdown (void)
 }
 
 /**
- * dependent_register_type:
+ * dependent_type_register:
  * @klass: A vtable
  *
  * Store the vtable and allocate an ID for a new class
  * of dependents.
+ *
+ * Returns: the ID allocated for the new dependent class, or 0 on failure.
  */
 guint32
 dependent_type_register (GnmDependentClass const *klass)
@@ -409,7 +411,7 @@ dependent_type_register (GnmDependentClass const *klass)
 
 /**
  * dependent_changed:
- * @cell: the dependent that changed
+ * @dep: the dependent that changed
  *
  * Queues a recalc.
  */
@@ -430,7 +432,7 @@ dependent_changed (GnmDependent *dep)
  *
  * When the expression associated with @dep needs to change this routine
  * dispatches to the virtual handler, unlinking @dep if necessary beforehand.
- * Adds a ref to @new_expr.
+ * Adds a ref to @new_texpr.
  *
  * NOTE : it does NOT relink dependents in case they are going to move later.
  **/
@@ -493,8 +495,8 @@ dependent_move (GnmDependent *dep, int dx, int dy)
 
 /**
  * dependent_set_sheet:
- * @dep:
- * @sheet:
+ * @dep: the #GnmDependent to associate with @sheet
+ * @sheet: the #Sheet the dependent belongs to
  */
 void
 dependent_set_sheet (GnmDependent *dep, Sheet *sheet)
@@ -1621,6 +1623,9 @@ dependent_unlink (GnmDependent *dep)
  * This function evaluates the contents of the cell,
  * it should not be used by anyone. It is an internal
  * function.
+ *
+ * Returns: %TRUE if evaluation is complete, %FALSE if another
+ * iteration is required.
  **/
 static gboolean
 gnm_cell_eval_content (GnmCell *cell)
@@ -1868,9 +1873,9 @@ cb_cell_list_deps (GnmDependent *dep, gpointer user)
 
 /**
  * gnm_dep_deps_of_cellpos:
- * @sheet:
- * @col:
- * @row:
+ * @sheet: the #Sheet containing the cell
+ * @col: column index of the cell
+ * @row: row index of the cell
  * @deps: (element-type GnmDependent):
  *
  * Adds dependents to the cell at the given coordinates to @deps.  The cell
@@ -1884,7 +1889,7 @@ gnm_dep_deps_of_cellpos (Sheet const *sheet, int col, int row, GPtrArray *deps)
 
 /**
  * gnm_dep_deps_of_cell:
- * @cell:
+ * @cell: the #GnmCell whose dependents to find
  * @deps: (element-type GnmDependent):
  *
  * Adds @cell's dependents to @deps.
@@ -1985,7 +1990,7 @@ typedef struct
 
 /**
  * dependents_unrelocate_free:
- * @info:
+ * @info: (transfer full) (nullable):
  *
  * Free the undo info associated with a dependent relocation.
  */
@@ -2005,7 +2010,7 @@ dependents_unrelocate_free (GSList *info)
 
 /**
  * dependents_unrelocate:
- * @info:
+ * @info: (transfer none) (nullable):
  *
  * Apply the undo info associated with a dependent relocation.
  */
@@ -2054,10 +2059,10 @@ dependents_unrelocate (GSList *info)
 
 /**
  * dependents_link:
- * @deps: (element-type GnmDependent): An slist of dependents.
+ * @deps: (transfer none) (element-type GnmDependent) (nullable): An slist of
+ * dependents.
  *
- * link a list of dependents.  (The list used to get freed, but is not
- * freed anymore.)
+ * link a list of dependents.
  */
 void
 dependents_link (GSList *deps)
@@ -2168,8 +2173,8 @@ names_referencing_sheet (Sheet *sheet)
  * @info: the descriptor record for what is being moved where.
  *
  * Fixes references to or from a region that is going to be moved.
- * Returns: (transfer full): a list of the locations and expressions that were changed outside of
- * the region.
+ * Returns: (transfer full) (nullable): undo information for the locations and
+ * expressions that were changed outside of the region.
  **/
 GOUndo *
 dependents_relocate (GnmExprRelocateInfo const *rinfo)
@@ -2848,7 +2853,7 @@ workbook_queue_volatile_recalc (Workbook *wb)
 
 /**
  * workbook_recalc:
- * @wb:
+ * @wb: the #Workbook to recalculate
  *
  * Computes all dependents in @wb that have been flagged as requiring
  * recomputation.
@@ -2897,7 +2902,7 @@ workbook_recalc (Workbook *wb)
 
 /**
  * workbook_recalc_all:
- * @wb:
+ * @wb: the #Workbook to recalculate
  *
  * Queues all dependents for recalc and recalculates.
  */
@@ -3189,8 +3194,8 @@ dump_dynamic_dep (GnmDependent *dep, DynamicDep *dyn, GHashTable *alldeps)
 
 /**
  * gnm_dep_container_dump:
- * @deps:
- * @sheet:
+ * @deps: the #GnmDepContainer to dump
+ * @sheet: the #Sheet whose dependents are dumped
  *
  * A useful utility for checking the state of the dependency data structures.
  */

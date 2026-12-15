@@ -683,7 +683,8 @@ sheet_object_graph_new (GogGraph *graph)
  * sheet_object_graph_get_gog:
  * @sog: #SheetObject
  *
- * Returns: (transfer none): the embedded #GogGraph or %NULL on error.
+ * Returns: (transfer none) (nullable): the embedded #GogGraph
+ * or %NULL on error.
  **/
 
 GogGraph *

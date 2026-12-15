@@ -797,8 +797,9 @@ dialog_doc_metadata_set_gsf_prop_val (DialogDocMetaData *state,
  * dialog_doc_metadata_set_gsf_prop
  * @state: dialog main struct
  * @name: property name
- * @value: property value
- * @lnk: property linked to
+ * @value: (nullable): property value
+ * @lnk: (nullable): property linked to
+ * @type: property type
  *
  * Sets a new value to the property in the GsfDocMetaData struct
  *
@@ -900,7 +901,9 @@ dialog_doc_metadata_set_gsf_prop (DialogDocMetaData *state,
  * dialog_doc_metadata_set_prop
  * @state: dialog main struct
  * @prop_name: property name
- * @prop_value: property value
+ * @prop_value: (nullable): property value
+ * @link_value: (nullable): property linked to
+ * @type: property type
  *
  * Tries to update the property value in all the dialog and in the GsfDocMetaData
  * struct. If the property was not found, creates a new one.
@@ -1366,7 +1369,8 @@ cb_dialog_doc_metadata_add_clicked (G_GNUC_UNUSED GtkWidget *w,
  * dialog_doc_metadata_update_prop
  * @state: dialog main struct
  * @prop_name: property name
- * @prop_value: property value
+ * @prop_value: (nullable): property value
+ * @prop: (nullable): property stored in GsfDocMetaData
  *
  * Updates a label or a entry text with the new value.
  *
@@ -1502,7 +1506,7 @@ cb_dialog_doc_metadata_remove_clicked (GtkWidget         *remove_bt,
 
 /**
  * cb_dialog_doc_metadata_tree_prop_selected
- * @combo_box: widget
+ * @selection: widget
  * @state: dialog main struct
  *
  * Update the highlited item in the 'Properties' page combo box.
@@ -1571,6 +1575,9 @@ cb_dialog_doc_metadata_tree_prop_selected (GtkTreeSelection  *selection,
  * @prop_value: property value
  *
  * Retrieves an arbitrary property value always as string.
+ *
+ * Returns: (transfer full) (nullable): the property value as a string, or
+ * %NULL if its type is not recognized.
  *
  **/
 static gchar *

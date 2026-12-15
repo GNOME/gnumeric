@@ -71,6 +71,8 @@ typedef struct {
  * @state: #OneeMeanTestToolState
  *
  * Update the dialog widgets sensitivity
+ *
+ * Returns: %TRUE if the dialog settings are valid, %FALSE otherwise.
  **/
 static gboolean
 one_mean_test_tool_update_common_sensitivity_cb (OneeMeanTestToolState *state)
@@ -196,7 +198,11 @@ one_mean_test_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
 
 /**
  * dialog_one_mean_test_tool:
+ * @wbcg: (nullable): #WBCGtk
+ * @sheet: #Sheet
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_one_mean_test_tool (WBCGtk *wbcg, Sheet *sheet)

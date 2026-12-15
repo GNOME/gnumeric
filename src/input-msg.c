@@ -74,7 +74,7 @@ GSF_CLASS (GnmInputMsg, gnm_input_msg,
  * @msg: (nullable): A message to show
  * @title: (nullable): A title to show for the message
  *
- * Returns: a ref to new #GnmInputMsg.
+ * Returns: (transfer full): a new #GnmInputMsg.
  **/
 GnmInputMsg *
 gnm_input_msg_new (char const *msg, char const *title)

@@ -1778,7 +1778,7 @@ GSF_CLASS_FULL (GnmExprEntry, gnm_expr_entry,
 /**
  * gee_prepare_range :
  * @gee:
- * @dst:
+ * @dst: (out): address to receive the logical range
  *
  * Adjust @dst as necessary to conform to @gee's requirements
  * Produces the _logical_ range, a merge is displayed as only the topleft.
@@ -1910,6 +1910,9 @@ gee_find_lexer_token (GnmLexerItem const *gli, guint token_pos,
  *
  * Look at the current selection to see how much of it needs to be changed when
  * selecting a range.
+ *
+ * Returns: %TRUE if a range can be selected at the current position,
+ *          %FALSE otherwise.
  **/
 gboolean
 gnm_expr_entry_find_range (GnmExprEntry *gee)
@@ -2193,7 +2196,7 @@ gee_reset_update_timer (GnmExprEntry *gee, gboolean user_requested)
 
 /**
  * gnm_expr_entry_signal_update:
- * @gee:
+ * @gee: a #GnmExprEntry
  * @user_requested: is the update requested by the user (eg activation)
  *
  * Higher level operations know when they are logically complete and can notify
@@ -2241,7 +2244,7 @@ gnm_expr_entry_set_update_policy (GnmExprEntry *gee,
  * The entry is created with default flag settings which are suitable for use
  * in many dialogs, but see #gnm_expr_entry_set_flags.
  *
- * Returns: (transfer full): a new #GnmExprEntry.
+ * Returns: (transfer floating): a new #GnmExprEntry.
  **/
 GnmExprEntry *
 gnm_expr_entry_new (WBCGtk *wbcg, gboolean with_icon)
@@ -2329,7 +2332,7 @@ gnm_expr_entry_set_flags (GnmExprEntry *gee,
 /**
  * gnm_expr_entry_set_scg:
  * @gee: a #GnmExprEntry
- * @scg: a #SheetControlGUI
+ * @scg: (nullable): a #SheetControlGUI
  *
  * Associates the entry with a SheetControlGUI. The entry widget
  * automatically removes the association when the SheetControlGUI is
@@ -2430,7 +2433,7 @@ gnm_expr_entry_load_from_dep (GnmExprEntry *gee, GnmDependent const *dep)
 /**
  * gnm_expr_entry_load_from_expr:
  * @gee: a #GnmExprEntry
- * @texpr: An expression
+ * @texpr: (nullable): An expression
  * @pp: The parse position
  *
  * Sets the text of the entry, and removes saved information about earlier
@@ -2526,7 +2529,7 @@ gnm_expr_entry_load_from_range (GnmExprEntry *gee,
  * @sheet: (out) (optional) (transfer none): address to receive #sheet
  *
  * Get the range selection. GnmRange is copied, Sheet is not. If sheet
- * argument is NULL, the corresponding value is not returned.
+ * argument is %NULL, the corresponding value is not returned.
  *
  * Returns: %TRUE if the returned range is indeed valid.
  * The resulting range is normalized.
@@ -2592,7 +2595,7 @@ gnm_expr_entry_can_rangesel (GnmExprEntry *gee)
  * gnm_expr_entry_parse:
  * @gee: the entry
  * @pp: a parse position
- * @perr: (out) (nullable): details of any error
+ * @perr: (out) (optional): details of any error
  * @start_sel: start range selection when things change.
  * @flags: #GnmExprParseFlags
  *
@@ -2689,7 +2692,7 @@ gnm_expr_entry_parse (GnmExprEntry *gee, GnmParsePos const *pp,
 
 /**
  * gnm_expr_entry_get_text:
- * @gee:
+ * @gee: a #GnmExprEntry
  *
  * A small convenience routine.  Think long and hard before using this.
  * There are lots of parse routines that serve the common case.
@@ -2708,8 +2711,8 @@ gnm_expr_entry_get_text	(GnmExprEntry const *gee)
  * @gee: GnmExprEntry
  * @sheet: the sheet where the cell range is evaluated.
  *
- * Returns: (nullable): #GnmValue of type VALUE_CELLRANGE if the range was
- *	successfully parsed or %NULL on failure.
+ * Returns: (transfer full) (nullable): #GnmValue of type VALUE_CELLRANGE
+ *	if the range was successfully parsed or %NULL on failure.
  */
 GnmValue *
 gnm_expr_entry_parse_as_value (GnmExprEntry *gee, Sheet *sheet)

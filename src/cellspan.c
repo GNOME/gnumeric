@@ -177,6 +177,8 @@ cell_span_info_get_type (void)
 
 /**
  * cellspan_is_empty:
+ * @col: column of the cell to test
+ * @ok_span_cell: the cell whose row and sheet contain the test cell
  *
  * Utility to ensure that a cell is completely empty.
  *    - no spans
@@ -188,7 +190,8 @@ cell_span_info_get_type (void)
  *
  * We could probably have done the same thing with the span regions too, but
  * the current representation is not well suited to that type of search
- * returns %TRUE if the cell is empty.
+ *
+ * Returns: %TRUE if the cell is empty.
  */
 static inline gboolean
 cellspan_is_empty (int col, GnmCell const *ok_span_cell)

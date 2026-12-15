@@ -190,11 +190,12 @@ frequency_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 /**
  * frequency_tool_set_predetermined:
  * @widget:
- * @focus_widget:
+ * @event:
  * @state:
  *
  * Output range entry was focused. Switch to output range.
  *
+ * Returns: %FALSE to let the event propagate.
  **/
 static gboolean
 frequency_tool_set_predetermined (G_GNUC_UNUSED GtkWidget *widget,
@@ -211,6 +212,7 @@ frequency_tool_set_predetermined (G_GNUC_UNUSED GtkWidget *widget,
  * @event:
  * @state:
  *
+ * Returns: %FALSE to let the event propagate.
  **/
 static gboolean
 frequency_tool_set_calculated (G_GNUC_UNUSED GtkWidget *widget,
@@ -223,11 +225,13 @@ frequency_tool_set_calculated (G_GNUC_UNUSED GtkWidget *widget,
 
 /**
  * dialog_frequency_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: (nullable): #WBCGtk
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_frequency_tool (WBCGtk *wbcg, Sheet *sheet)

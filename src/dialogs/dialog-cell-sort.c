@@ -609,6 +609,7 @@ dialog_load_selection (SortFlowState *state)
 
 /**
  * cb_sort_selection_changed:
+ * @state: #SortFlowState
  *
  * Refreshes the buttons on a row (un)selection
  */

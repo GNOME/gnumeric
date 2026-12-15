@@ -175,7 +175,7 @@ resize_columns (Sheet *sheet)
  * @fo: file opener
  * @enc: encoding of file
  * @context: command context
- * @book: workbook
+ * @view: the workbook view
  * @input: file to read from+convert
  *
  * Main routine, handles importing a file including all dialog mumbo-jumbo
@@ -267,9 +267,9 @@ cb_get_content (GnmCellIter const *iter, GsfOutput *buf)
 /**
  * stf_text_to_columns:
  * @wbc: The control making the request
- * @cc:
+ * @cc: #GOCmdContext
  *
- * Main routine, handles importing a file including all dialog mumbo-jumbo
+ * Turn the text in the selected cells into columns.
  **/
 void
 stf_text_to_columns (WorkbookControl *wbc, GOCmdContext *cc)
@@ -387,7 +387,7 @@ clear_stray_NULs (GOIOContext *context, GString *utf8data)
  * @fo: file opener
  * @enc: (nullable): encoding
  * @context: command context
- * @book: workbook
+ * @view: the workbook view
  * @input: file to read from+convert
  *
  * Attempt to auto-detect CSV or tab-delimited file

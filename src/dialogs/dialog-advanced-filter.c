@@ -191,7 +191,7 @@ advanced_filter_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 
 /**
  * dialog_advanced_filter:
- * @wbcg:
+ * @wbcg: the #WBCGtk for the workbook whose dialog to show
  *
  * Show the dialog (guru).
  **/

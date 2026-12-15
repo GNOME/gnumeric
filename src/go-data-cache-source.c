@@ -47,7 +47,7 @@ go_data_cache_source_get_type (void)
  * go_data_cache_source_allocate:
  * @src: a #GODataCacheSource
  *
- * Creates a ref to a new #GODataCache from @src.
+ * Creates a new #GODataCache from @src.
  *
  * Returns: (transfer full): a new #GODataCache.
  **/

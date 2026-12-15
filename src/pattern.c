@@ -45,10 +45,11 @@ static const GOPatternType patterns[] = {
 
 /**
  * gnm_pattern_background_set:
- * @mstyle:
- * @cr:
- * @is_selected:
- * @ctxt:
+ * @mstyle: #GnmStyle supplying the background pattern and colors
+ * @cr: #cairo_t to set the background source on
+ * @is_selected: %TRUE if the cell is selected
+ * @ctxt: (nullable): #GtkStyleContext used when @is_selected is %TRUE, or
+ *   %NULL
  *
  * Returns: %TRUE if there is a background to paint.
  *

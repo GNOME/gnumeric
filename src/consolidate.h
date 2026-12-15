@@ -43,7 +43,7 @@ struct GnmConsolidate_ {
 
 GType        gnm_consolidate_get_type (void);
 GnmConsolidate *gnm_consolidate_new  (void);
-void         gnm_consolidate_free (GnmConsolidate *cs, gboolean content_only);
+void         gnm_consolidate_free (GnmConsolidate *cs);
 
 void         gnm_consolidate_set_function    (GnmConsolidate *cs, GnmFunc *fd);
 void         gnm_consolidate_set_mode        (GnmConsolidate *cs,

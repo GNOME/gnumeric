@@ -88,7 +88,7 @@ static void cb_resize_pane_motion (GtkPaned *p, GParamSpec *pspec, SheetControlG
  * @scg: #SheetControlGUI
  * @pane: the pane index.
  *
- * Returns: (transfer none): the pane.
+ * Returns: (transfer none) (nullable): the pane.
  **/
 GnmPane *
 scg_pane (SheetControlGUI *scg, int p)
@@ -105,7 +105,7 @@ scg_pane (SheetControlGUI *scg, int p)
  * scg_view:
  * @scg: #SheetControlGUI
  *
- * Returns: (transfer none): the sheet view.
+ * Returns: (transfer none) (nullable): the sheet view.
  **/
 SheetView *
 scg_view (SheetControlGUI const *scg)
@@ -119,7 +119,7 @@ scg_view (SheetControlGUI const *scg)
  * scg_sheet:
  * @scg: #SheetControlGUI
  *
- * Returns: (transfer none): the sheet.
+ * Returns: (transfer none) (nullable): the sheet.
  **/
 Sheet *
 scg_sheet (SheetControlGUI const *scg)
@@ -132,7 +132,7 @@ scg_sheet (SheetControlGUI const *scg)
  * scg_wbc:
  * @scg: #SheetControlGUI
  *
- * Returns: (transfer none): the workbook control.
+ * Returns: (transfer none) (nullable): the workbook control.
  **/
 WorkbookControl *
 scg_wbc (SheetControlGUI const *scg)
@@ -146,7 +146,7 @@ scg_wbc (SheetControlGUI const *scg)
  * scg_wbcg:
  * @scg: #SheetControlGUI
  *
- * Returns: (transfer none): the #WBCGtk.
+ * Returns: (transfer none) (nullable): the #WBCGtk.
  **/
 
 WBCGtk *
@@ -792,6 +792,8 @@ scg_init (SheetControlGUI *scg)
 
 /**
  * gnm_pane_update_inital_top_left:
+ * @pane: #GnmPane
+ *
  * A convenience routine to store the new topleft back in the view.
  */
 static void
@@ -1080,8 +1082,8 @@ gnm_pane_make_cell_visible (GnmPane *pane, int col, int row,
 /**
  * scg_make_cell_visible:
  * @scg: The gui control
- * @col:
- * @row:
+ * @col: column index of the cell to make visible
+ * @row: row index of the cell to make visible
  * @force_scroll: Completely recalibrate the offsets to the new position
  * @couple_panes: Scroll scroll dynamic panes back to bounds if target
  *                 is in frozen segment.
@@ -2613,7 +2615,7 @@ scg_cursor_visible (SheetControlGUI *scg, gboolean is_visible)
  * scg_mode_edit:
  * @scg:  The sheet control
  *
- * Put @sheet into the standard state 'edit mode'.  This shuts down
+ * Put @scg into the standard state 'edit mode'.  This shuts down
  * any object editing and frees any objects that are created but not
  * realized.
  **/
@@ -2683,7 +2685,7 @@ calc_obj_place (GnmPane *pane, gint64 canvas_coord, gboolean is_col,
  * @so: The #SheetObject to select.
  *
  * Adds @so to the set of selected objects and prepares it for user editing.
- * Adds a reference to @ref if it is selected.
+ * Adds a reference to @so if it is selected.
  **/
 void
 scg_object_select (SheetControlGUI *scg, SheetObject *so)
@@ -2731,7 +2733,7 @@ cb_scg_object_unselect (SheetObject *so, G_GNUC_UNUSED double *coords, SheetCont
 /**
  * scg_object_unselect:
  * @scg: #SheetControlGUI
- * @so: #SheetObject (nullable)
+ * @so: (nullable): #SheetObject
  *
  * Unselect the supplied object, and drop out of edit mode if this is the last
  * one.  If @so is %NULL unselect _all_ objects.
@@ -2924,8 +2926,8 @@ cb_drag_selected_objects (SheetObject *so, double *coords, ObjDragInfo *info)
 /**
  * scg_objects_drag:
  * @scg: #SheetControlGUI
- * @pane: #GnmPane
- * @primary: #SheetObject (optionally NULL)
+ * @pane: (nullable): #GnmPane
+ * @primary: (nullable): #SheetObject
  * @dx: (inout): horizontal distance
  * @dy: (inout): vertical distance
  * @drag_type: what part of the object is being dragged
@@ -3231,7 +3233,7 @@ scg_comment_display_filter_cb (PangoAttribute *attribute, gboolean *state)
 /**
  * scg_comment_display:
  * @scg: The SheetControl
- * @cc: A cell comment
+ * @cc: (nullable): A cell comment
  * @x: x coordinate
  * @y: y coordinate
  *
@@ -3552,7 +3554,7 @@ scg_rangesel_stop (SheetControlGUI *scg, gboolean clear_string)
 
 /**
  * scg_set_display_cursor:
- * @scg:
+ * @scg: #SheetControlGUI
  *
  * Set the displayed cursor type.
  */
@@ -4018,11 +4020,11 @@ cb_scg_queued_movement (SheetControlGUI *scg)
 
 /**
  * scg_queue_movement:
- * @scg:
+ * @scg: #SheetControlGUI
  * @handler: (scope async): The movement handler
  * @n:		how far
- * @jump:	TRUE jump to bound
- * @horiz:	TRUE to move by columns
+ * @jump:	if %TRUE, jump to bound
+ * @horiz:	if %TRUE, move by columns
  *
  * Do motion compression when possible to avoid redrawing an area that will
  * disappear when we scroll again.

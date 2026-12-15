@@ -40,6 +40,9 @@
  *
  * Updates @r to fill @sheet in its entirety.
  *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
+ *
  * Returns: (type void): @r
  */
 GnmRange *
@@ -60,6 +63,9 @@ range_init_full_sheet (GnmRange *r, Sheet const *sheet)
  * @end_col: Ending column
  *
  * Updates @r to span full columns @start_col through @end_col completely.
+ *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
  *
  * Returns: (type void): @r
  */
@@ -82,6 +88,9 @@ range_init_cols (GnmRange *r, Sheet const *sheet, int start_col, int end_col)
  *
  * Updates @r to span full rows @start_row through @end_row completely.
  *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
+ *
  * Returns: (type void): @r
  */
 GnmRange *
@@ -99,6 +108,9 @@ range_init_rows (GnmRange *r, Sheet const *sheet, int start_row, int end_row)
  * @r: #GnmRange
  *
  * Updates @r to a meaningless range
+ *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
  *
  * Returns: (type void): @r
  */
@@ -118,6 +130,9 @@ range_init_invalid (GnmRange *r)
  * @rr: #GnmRangeRef
  *
  * Updates @r to be the same as the range part of @rr.
+ *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
  *
  * Returns: (type void): @r
  */
@@ -141,6 +156,9 @@ range_init_rangeref (GnmRange *range, GnmRangeRef const *rr)
  *
  * Updates @r to be the same as the cell range of @v.
  *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
+ *
  * Returns: (type void): @r
  */
 GnmRange *
@@ -158,6 +176,9 @@ range_init_value (GnmRange *range, GnmValue const *v)
  * @pos: A #GnmCellPos
  *
  * Updates @r to be the singleton range of @pos
+ *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
  *
  * Returns: (type void): @r
  */
@@ -178,6 +199,9 @@ range_init_cellpos (GnmRange *r, GnmCellPos const *pos)
  * @rows: number of rows
  *
  * Updates @r to start at @start and spanning @cols columns and @rows rows.
+ *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
  *
  * Returns: (type void): @r
  */
@@ -202,6 +226,9 @@ range_init_cellpos_size (GnmRange *r,
  *
  * Updates @r to start at (@start_col,@start_row) and end
  * at (@end_col,@end_row).
+ *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
  *
  * Returns: (type void): @r
  */
@@ -228,6 +255,9 @@ range_init (GnmRange *r, int start_col, int start_row,
  * Parse a simple range (no abs/rel refs, no sheet refs)
  * Store the result in @r.
  *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
+ *
  * Returns: %TRUE on success.
  **/
 gboolean
@@ -251,8 +281,8 @@ range_parse (GnmRange *r, char const *text, GnmSheetSize const *ss)
 
 /**
  * range_list_destroy:
- * @ranges: (element-type GnmValue) (transfer full): a list of value ranges
- * to destroy.
+ * @ranges: (element-type GnmValue) (transfer full) (nullable): a list of value
+ * ranges to destroy.
  *
  * Destroys a list of ranges returned from parse_cell_range_list.  Note:
  * the element type here is GnmValue, not GnmRange.
@@ -268,7 +298,7 @@ range_list_destroy (GSList *ranges)
  * range_as_string:
  * @r: A #GnmRange
  *
- * Returns: (transfer none): a string representation of @src
+ * Returns: (transfer none): a string representation of @r
  **/
 char const *
 range_as_string (GnmRange const *r)
@@ -322,12 +352,12 @@ ranges_dump (GList *l, char const *txt)
 
 /**
  * range_contained:
- * @a:
- * @b:
+ * @a: the range to check
+ * @b: the containing range
  *
  * Is @a totally contained by @b
  *
- * Return value:
+ * Returns: %TRUE if @a is totally contained by @b, %FALSE otherwise
  **/
 gboolean
 range_contained (GnmRange const *a, GnmRange const *b)
@@ -563,12 +593,15 @@ range_fragment (GnmRange const *a, GnmRange const *b)
  *
  * This computes the intersection of two ranges; on a Venn
  * diagram this would be A (upside down U) B.
- * If the ranges do not intersect, false is returned an the
+ * If the ranges do not intersect, %FALSE is returned an the
  * values of @r are unpredictable.
  *
  * NB. totally commutative
  *
- * Return value: %TRUE if the ranges intersect, %FALSE otherwise
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
+ *
+ * Returns: %TRUE if the ranges intersect, %FALSE otherwise
  **/
 gboolean
 range_intersection (GnmRange *r, GnmRange const *a, GnmRange const *b)
@@ -592,6 +625,9 @@ range_intersection (GnmRange *r, GnmRange const *a, GnmRange const *b)
  * @src: a range
  *
  * Ensures that start <= end for rows and cols.
+ *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
  **/
 void
 range_normalize (GnmRange *src)
@@ -621,7 +657,7 @@ range_normalize (GnmRange *src)
  * include cells not in either range since
  * it must return a #GnmRange.
  *
- * Return value: the union
+ * Returns: the union
  **/
 GnmRange
 range_union (GnmRange const *a, GnmRange const *b)
@@ -673,7 +709,7 @@ range_is_full (GnmRange const *r, Sheet const *sheet, gboolean horiz)
 
 /**
  * range_clip_to_finite:
- * @range:
+ * @range: the range to clip
  * @sheet: the sheet in which @range lives
  *
  * Clip the range to the area of the sheet with content.
@@ -685,6 +721,9 @@ range_is_full (GnmRange const *r, Sheet const *sheet, gboolean horiz)
  * intend to select just that.
  *
  * WARNING THIS IS EXPENSIVE!
+ *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
  **/
 void
 range_clip_to_finite (GnmRange *range, Sheet *sheet)
@@ -730,14 +769,17 @@ range_height (GnmRange const *r)
 
 /**
  * range_translate:
- * @range:
+ * @range: the range to translate
  * @sheet: the sheet in which @range lives
- * @col_offset:
- * @row_offset:
+ * @col_offset: horizontal offset to apply
+ * @row_offset: vertical offset to apply
  *
  * Translate the range and return %TRUE if it is invalidated.
  *
- * Return: %TRUE if the range is no longer valid.
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
+ *
+ * Returns: %TRUE if the range is no longer valid.
  **/
 gboolean
 range_translate (GnmRange *range, Sheet const *sheet, int col_offset, int row_offset)
@@ -768,6 +810,9 @@ range_translate (GnmRange *range, Sheet const *sheet, int col_offset, int row_of
  *
  * Silently clip a range to ensure that it does not contain areas
  * outside the valid bounds.  Does NOT fix inverted ranges.
+ *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
  **/
 void
 range_ensure_sanity (GnmRange *range, Sheet const *sheet)
@@ -784,6 +829,8 @@ range_ensure_sanity (GnmRange *range, Sheet const *sheet)
  * @range: the range to check
  *
  * Generate warnings if the range is out of bounds or inverted.
+ *
+ * Returns: %TRUE if the range passed all sanity checks, %FALSE otherwise
  **/
 gboolean
 range_is_sane (GnmRange const *range)
@@ -808,7 +855,10 @@ range_is_sane (GnmRange const *range)
  * Effectively mirrors the ranges in 'boundary' around a
  * leading diagonal projected from offset.
  *
- * Return value: whether we clipped the range.
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
+ *
+ * Returns: whether we clipped the range.
  **/
 gboolean
 range_transpose (GnmRange *range, Sheet const *sheet, GnmCellPos const *origin)
@@ -959,9 +1009,12 @@ gnm_sheet_range_dup (GnmSheetRange const *sr)
 /**
  * gnm_sheet_range_from_value:
  * @r: #GnmSheetRange to change
- * @v: (out): #GnmValue containing a cell range.
+ * @v: #GnmValue containing a cell range.
  *
  * Convert @v into a GnmSheetRange.
+ *
+ * The range should be treated as an instance variable, not an inout
+ * parameter.
  *
  * Returns: %TRUE
  **/
@@ -1046,10 +1099,10 @@ global_range_name (Sheet const *sheet, GnmRange const *r)
 
 /**
  * undo_cell_pos_name:
- * @sheet:
- * @pos:
+ * @sheet: (nullable): the sheet containing @pos, or %NULL
+ * @pos: the cell position
  *
- * Returns: the range name depending on the preference setting.
+ * Returns: (transfer full): the range name depending on the preference setting.
  **/
 char *
 undo_cell_pos_name (Sheet const *sheet, GnmCellPos const *pos)
@@ -1061,10 +1114,10 @@ undo_cell_pos_name (Sheet const *sheet, GnmCellPos const *pos)
 
 /**
  * undo_range_name:
- * @sheet:
- * @r:
+ * @sheet: (nullable): the sheet containing @r, or %NULL
+ * @r: the range
  *
- * Returns: the range name depending on the preference setting.
+ * Returns: (transfer full): the range name depending on the preference setting.
  **/
 char *
 undo_range_name (Sheet const *sheet, GnmRange const *r)
@@ -1137,10 +1190,11 @@ range_list_name_try (GString *names, char const *sheet, GSList const *ranges)
 
 /**
  * undo_range_list_name:
- * @sheet:
+ * @sheet: (nullable): #Sheet whose name may prefix the range list, or %NULL
  * @ranges: (element-type GnmRange): list of ranges
  *
- * Returns: the range list name depending on the preference setting.
+ * Returns: (transfer full): the range list name depending on the preference
+ * setting.
  * (The result will be something like: "A1:C3, D4:E5"). The string will be
  * truncated to max_descriptor_width.
  **/
@@ -1192,7 +1246,8 @@ undo_range_list_name (Sheet const *sheet, GSList const *ranges)
  * Parses a list of ranges, relative to the @sheet and returns a list with the
  * results.
  *
- * Returns: (element-type GnmValue) (transfer full): a #GSList of #GnmValue.
+ * Returns: (element-type GnmValue) (transfer full) (nullable): a #GSList of
+ * #GnmValue.
  **/
 GSList *
 global_range_list_parse (Sheet *sheet, char const *str)
@@ -1238,13 +1293,13 @@ global_range_list_parse (Sheet *sheet, char const *str)
 
 /**
  * global_range_list_foreach:
- * @gr_list: (element-type GnmRange): list of ranges.
- * @ep:
- * @flags:
- * @handler: (scope call):
+ * @gr_list: (element-type GnmValue) (nullable): list of ranges.
+ * @ep: evaluation position
+ * @flags: #CellIterFlags flags controlling which cells are visited
+ * @handler: (scope call): callback invoked for each cell visited
  * @closure: user data.
  *
- * Returns: (transfer none):
+ * Returns: (transfer none) (nullable):
  **/
 GnmValue *
 global_range_list_foreach (GSList *gr_list, GnmEvalPos const *ep,

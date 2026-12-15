@@ -239,7 +239,6 @@ stf_dialog_editables_enter (StfDialogData *pagedata)
  * @data_len: length of @data
  *
  * This will start the import.
- * (NOTE: you have to free the DialogStfResult_t that this function returns)
  *
  * Returns: (transfer full) (nullable): A DialogStfResult_t struct on success, %NULL otherwise.
  **/
@@ -365,7 +364,7 @@ stf_dialog (WBCGtk *wbcg,
 
 /**
  * stf_dialog_result_free
- * @dialogresult: a dialog result struct
+ * @dialogresult: (transfer full): a dialog result struct
  *
  * This routine will properly free the members of @dialogresult and
  * @dialogresult itself

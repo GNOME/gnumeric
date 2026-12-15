@@ -227,7 +227,7 @@ gnm_dao_setup_signals (GnmDao *gdao)
  * @wbcg: #WBCGtk
  * @inplace_str: (nullable): label for in-place button
  *
- * Returns: (transfer full): a new #GnmDao.
+ * Returns: (transfer floating): a new #GnmDao.
  **/
 GtkWidget *
 gnm_dao_new (WBCGtk *wbcg, const char *inplace_str)

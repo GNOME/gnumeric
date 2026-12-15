@@ -68,7 +68,7 @@ gnm_complex_to_string (gnm_complex const *src, char imunit)
 
 /**
  * gnm_complex_from_string:
- * @dst: return location
+ * @dst: (out): return location
  * @src: string to parse
  * @imunit: (out): return location of imaginary unit.
  *

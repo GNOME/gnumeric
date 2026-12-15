@@ -101,7 +101,7 @@ gnm_stf_parsed_lines_init (GnmStfParsedLines *pl)
 /**
  * gnm_stf_parsed_lines_new:
  *
- * Returns: (transfer full): a new GnmStfParseOptions struct.
+ * Returns: (transfer full): a new GnmStfParsedLines struct.
  **/
 static GnmStfParsedLines *
 gnm_stf_parsed_lines_new (void)
@@ -608,10 +608,10 @@ trim_spaces_inplace (char *field, GnmStfParseOptions const *parseoptions)
  * stf_parse_csv_is_separator:
  * @character: head of string
  * @chr: (nullable):
- * @str: (element-type utf8): 
+ * @str: (element-type utf8) (nullable):
  *
- * Returns: %NULL if @character is not a separator, a pointer to the character
- * after the separator otherwise.
+ * Returns: (transfer none): %NULL if @character is not a separator, a pointer
+ * to the character after the separator otherwise.
  **/
 static char const *
 stf_parse_csv_is_separator (char const *character, char const *chr, GSList const *str)
@@ -786,7 +786,7 @@ stf_parse_csv_cell (GString *text, Source_t *src, GnmStfParseOptions *parseoptio
  *
  * This will parse one line from the current @src->position.
  *
- * Returns: (transfer full) (element-type utf8): split line
+ * Returns: (transfer container) (element-type utf8): split line
  **/
 static GPtrArray *
 stf_parse_csv_line (Source_t *src, GnmStfParseOptions *parseoptions)
@@ -838,7 +838,7 @@ stf_parse_csv_line (Source_t *src, GnmStfParseOptions *parseoptions)
  * @src: parsing source
  * @parseoptions: #GnmStfParseOptions
  *
- * Returns: (transfer full): parsed cell text
+ * Returns: (transfer none): parsed cell text
  **/
 static char *
 stf_parse_fixed_cell (Source_t *src, GnmStfParseOptions *parseoptions)
@@ -879,7 +879,7 @@ stf_parse_fixed_cell (Source_t *src, GnmStfParseOptions *parseoptions)
  * This will parse one line from the current @src->position.
  * It will return a GPtrArray with the cell contents as strings.
  *
- * Returns: (transfer full) (element-type utf8): split line
+ * Returns: (transfer container) (element-type utf8): split line
  **/
 static GPtrArray *
 stf_parse_fixed_line (Source_t *src, GnmStfParseOptions *parseoptions)
@@ -994,8 +994,8 @@ stf_parse_general (GnmStfParseOptions *parseoptions,
  * stf_parse_lines:
  * @parseoptions: #GnmStfParseOptions
  * @data: text to parse
- * @maxlines:
- * @with_lineno:
+ * @maxlines: maximum number of lines to parse
+ * @with_lineno: if %TRUE, prepend line numbers to each line
  *
  * Returns: (transfer full): a #GnmStfParsedLines structure.
  **/

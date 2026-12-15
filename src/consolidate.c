@@ -44,12 +44,12 @@
 /**
  * get_bounding_box:
  * @granges: A list with globalranges
- * @box: A reference to a range, this parameter
+ * @box: (out): A reference to a range, this parameter
  *       must be set and will be modified to reflect
  *       the bounding box
  *
  * calculate the bounding box of all the global ranges
- * combined and put this into the extent parameter.
+ * combined and put this into @box.
  * The origin is always (0,0). The result specifies the
  * size of the region not the exact placement.
  **/
@@ -122,12 +122,11 @@ gnm_consolidate_new (void)
 /**
  * gnm_consolidate_free:
  * @cs: (transfer full): #GnmConsolidate
- * @content_only: if %TRUE, only free the contents of @cs, not @cs itself.
  *
- * Frees a #GnmConsolidate.
+ * Frees a #GnmConsolidate and its contents.
  **/
 void
-gnm_consolidate_free (GnmConsolidate *cs, gboolean content_only)
+gnm_consolidate_free (GnmConsolidate *cs)
 {
 	GSList *l;
 
@@ -147,8 +146,7 @@ gnm_consolidate_free (GnmConsolidate *cs, gboolean content_only)
 	g_slist_free (cs->src);
 	cs->src = NULL;
 
-	if (!content_only)
-		g_free (cs);
+	g_free (cs);
 }
 
 static GnmConsolidate *
@@ -163,7 +161,7 @@ gnm_consolidate_unref (GnmConsolidate *cs)
 {
 	cs->ref_count--;
 	if (cs->ref_count == 0)
-		gnm_consolidate_free (cs, FALSE);
+		gnm_consolidate_free (cs);
 }
 
 /**
@@ -336,6 +334,7 @@ tree_free (GTree *tree)
 
 /**
  * retrieve_row_tree:
+ * @cs: #GnmConsolidate with the source ranges
  *
  * This routine traverses the whole source list
  * of regions and puts all rows in regions which
@@ -351,11 +350,14 @@ tree_free (GTree *tree)
  * A  2
  * B  1
  *
- * This routine can also be called with "with_ranges" set to false,
+ * This routine can also be called with "with_ranges" set to %FALSE,
  * in that case the ranges will not be stored, but only the unique
  * row keys.
  *
  * The tree will be sorted automatically.
+ *
+ * Returns: (transfer full): a newly created #GTree mapping row keys to
+ * #TreeItem.
  **/
 static GTree *
 retrieve_row_tree (GnmConsolidate *cs)
@@ -405,8 +407,12 @@ retrieve_row_tree (GnmConsolidate *cs)
 
 /**
  * retrieve_col_tree:
+ * @cs: #GnmConsolidate with the source ranges
  *
  * Same as retrieve_row_tree, but for cols
+ *
+ * Returns: (transfer full): a newly created #GTree mapping column keys
+ * to #TreeItem.
  **/
 static GTree *
 retrieve_col_tree (GnmConsolidate *cs)
@@ -486,7 +492,8 @@ cb_key_find (GnmValue const *current, GnmValue const *wanted)
  * @cs: #GnmConsolidate
  * @is_cols: %TRUE for columns.
  *
- * Returns: (transfer full) (element-type GnmValue): list of unique keys.
+ * Returns: (transfer container) (nullable) (element-type GnmValue): list
+ * of unique keys.
  **/
 static GSList *
 key_list_get (GnmConsolidate *cs, gboolean is_cols)
@@ -535,6 +542,10 @@ key_list_get (GnmConsolidate *cs, gboolean is_cols)
 
 /**
  * simple_consolidate:
+ * @fd: #GnmFunc to apply to the overlapping cells
+ * @src: (element-type GnmSheetRange): list of source ranges
+ * @is_col_or_row: %TRUE if adjacent single-cell ranges may be merged
+ * @dao: #data_analysis_output_t for the result
  *
  * This routine consolidates all the ranges in source into
  * the region dst using the function "fd" on all the overlapping
@@ -748,7 +759,7 @@ col_consolidate (GnmConsolidate *cs, data_analysis_output_t *dao)
  * @col_name: #GnmValue
  * @granges: (element-type GnmSheetRange): sources.
  *
- * Returns: (transfer full): list of expressions for consolidation.
+ * Returns: (transfer full) (nullable): list of expressions for consolidation.
  **/
 static GnmExprList *
 colrow_formula_args_build (GnmValue const *row_name, GnmValue const *col_name, GSList *granges)
@@ -903,7 +914,7 @@ gnm_consolidate_tool_finalize (GObject *obj)
 {
 	GnmConsolidateTool *tool = GNM_CONSOLIDATE_TOOL (obj);
 	if (tool->cs) {
-		gnm_consolidate_free (tool->cs, FALSE);
+		gnm_consolidate_free (tool->cs);
 		tool->cs = NULL;
 	}
 	G_OBJECT_CLASS (gnm_consolidate_tool_parent_class)->finalize (obj);
@@ -985,7 +996,7 @@ gnm_consolidate_tool_class_init (GnmConsolidateToolClass *klass)
 
 /**
  * gnm_consolidate_tool_new:
- * @cs: #GnmConsolidate
+ * @cs: (transfer full): #GnmConsolidate
  *
  * Returns: (transfer full): a newly allocated #GnmAnalysisTool.
  **/

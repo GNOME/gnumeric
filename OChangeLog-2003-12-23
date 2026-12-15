@@ -5030,7 +5030,7 @@
 	  up and I don't feel like tracing it.
 
 	* src/expr.c (do_referenced_sheets) : fix nasty typo.
-	(gnm_expr_containts_subtotal) : new.
+	(gnm_expr_contains_subtotal) : new.
 
 	* src/collect.c (collect_floats) : start support for SUBTOTAL
 	* src/sheet.c (sheet_foreach_cell_in_range) : ditto.

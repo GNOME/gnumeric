@@ -1258,7 +1258,7 @@ gnm_pane_drag_dest_init (GnmPane *pane, SheetControlGUI *scg)
  * @row_headers: whether to show row headers
  * @index: the pane index
  *
- * Returns: (transfer full): a new #GnmPane.
+ * Returns: (transfer floating): a new #GnmPane.
  **/
 GnmPane *
 gnm_pane_new (SheetControlGUI *scg,
@@ -1312,9 +1312,9 @@ gnm_pane_new (SheetControlGUI *scg,
 
 /**
  * gnm_pane_find_col:
- * @pane:
+ * @pane: #GnmPane to search
  * @x: In canvas coords
- * @col_origin: optionally return the canvas coord of the col
+ * @col_origin: (out) (optional): the canvas coord of the col
  *
  * Returns: the column containing canvas coord @x
  **/
@@ -1362,11 +1362,11 @@ gnm_pane_find_col (GnmPane const *pane, gint64 x, gint64 *col_origin)
 
 /**
  * gnm_pane_find_row:
- * @pane:
+ * @pane: #GnmPane to search
  * @y: In canvas coords
- * @row_origin: optionally return the canvas coord of the row
+ * @row_origin: (out) (optional): the canvas coord of the row
  *
- * Returns: the column containing canvas coord @y
+ * Returns: the row containing canvas coord @y
  **/
 int
 gnm_pane_find_row (GnmPane const *pane, gint64 y, gint64 *row_origin)
@@ -1784,6 +1784,9 @@ cb_pane_sliding (GnmPane *pane)
  * depending on how far outside the bounds of @pane the @event is.
  * Usually @canvas == @pane however as long as the canvases share a basis
  * space they can be different.
+ *
+ * Returns: %TRUE if the motion is inside the visible region and handled
+ * directly, %FALSE if scrolling of the pane has been initiated.
  **/
 gboolean
 gnm_pane_handle_motion (GnmPane *pane,
@@ -3069,6 +3072,8 @@ static GSF_CLASS (ItemAcetate, item_acetate,
  *     8 == a clear overlay that extends slightly beyond the region
  *     9 == an optional stippled rectangle for moving/resizing expensive
  *         objects
+ *
+ * Returns: (transfer none): a new #GocItem representing the control point.
  **/
 static GocItem *
 new_control_point (GnmPane *pane, SheetObject *so, int idx, double x, double y)
@@ -3107,6 +3112,14 @@ new_control_point (GnmPane *pane, SheetObject *so, int idx, double x, double y)
 
 /**
  * set_item_x_y:
+ * @pane: #GnmPane containing the control point
+ * @so: #SheetObject owning the control point
+ * @ctrl_pts: array of #GocItem control points
+ * @idx: index of the control point to update
+ * @x: new x coordinate
+ * @y: new y coordinate
+ * @visible: %TRUE to show the control point, %FALSE to hide it
+ *
  * Changes the x and y position of the idx-th control point,
  * creating the control point if necessary.
  **/

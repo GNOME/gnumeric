@@ -178,7 +178,7 @@ cb_dialog_close_clicked (G_GNUC_UNUSED GtkWidget *button,
  * @button:
  * @state:
  *
- * Close (destroy) the dialog
+ * Run the goal seek and display the result.
  **/
 static void
 cb_dialog_apply_clicked (G_GNUC_UNUSED GtkWidget *button,
@@ -375,6 +375,7 @@ dialog_preload_selection (GoalSeekState *state, GnmExprEntry *entry)
  *
  * Create the dialog (guru).
  *
+ * Returns: %TRUE if the dialog widget could not be obtained, %FALSE on success
  **/
 static gboolean
 dialog_init (GoalSeekState *state)
@@ -523,8 +524,8 @@ dialog_goal_seek_test (Sheet *sheet, const GnmRange *range)
 
 /**
  * dialog_goal_seek:
- * @wbcg:
- * @sheet:
+ * @wbcg: (nullable): #WBCGtk
+ * @sheet: the #Sheet on which to run goal seek
  *
  * Create the dialog (guru).
  *

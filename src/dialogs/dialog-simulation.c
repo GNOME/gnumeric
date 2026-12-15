@@ -402,15 +402,15 @@ simulation_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 
 
 /**
- * cb_tool_close_clicked:
+ * simulation_cancel_clicked_cb:
  * @button:
  * @state:
  *
  * Close (destroy) the dialog
  **/
 static void
-cb_tool_cancel_clicked (G_GNUC_UNUSED GtkWidget *button,
-			GnmGenericToolState *state)
+simulation_cancel_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
+			      GnmGenericToolState *state)
 {
 	SimulationToolData *data = sim_data (state);
 
@@ -439,8 +439,8 @@ init_results_view (SimulationState *state)
 
 /**
  * dialog_simulation:
- * @wbcg:
- * @sheet:
+ * @wbcg: the #WBCGtk for the workbook whose dialog to show
+ * @sheet: the #Sheet (unused; the workbook's current sheet is used)
  *
  * Show the dialog (guru).
  *
@@ -467,7 +467,7 @@ dialog_simulation (WBCGtk *wbcg, G_GNUC_UNUSED Sheet *sheet)
 			      _("Could not create the Simulation dialog."),
 			      SIMULATION_KEY,
 			      G_CALLBACK (simulation_ok_clicked_cb),
-			      G_CALLBACK (cb_tool_cancel_clicked),
+			      G_CALLBACK (simulation_cancel_clicked_cb),
 			      G_CALLBACK (simulation_update_sensitivity_cb),
 			      0))
 		return;

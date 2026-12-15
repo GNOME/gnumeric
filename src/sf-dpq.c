@@ -19,17 +19,19 @@
 
 /**
  * pfuncinverter:
- * @p:
- * @shape:
- * @lower_tail:
- * @log_p:
- * @xlow:
- * @xhigh:
- * @x0:
- * @pfunc: (scope call):
- * @dpfunc_dx: (scope call):
+ * @p: probability
+ * @shape: distribution shape parameters passed to @pfunc
+ * @lower_tail: if %TRUE, the lower tail of the distribution is considered.
+ * @log_p: if %TRUE, @p is given as log probability
+ * @xlow: lower bound of the search interval (may be infinite)
+ * @xhigh: upper bound of the search interval (may be infinite)
+ * @x0: initial guess for the observation
+ * @pfunc: (scope call): cumulative distribution function to invert
+ * @dpfunc_dx: (scope call) (nullable): derivative of @pfunc, or %NULL if
+ *   unavailable
  *
- * Returns:
+ * Returns: the observation @x at which pfunc(@x, ...) has cumulative
+ * probability @p, or NaN on invalid input.
  **/
 gnm_float
 pfuncinverter (gnm_float p, const gnm_float shape[],
@@ -204,17 +206,19 @@ pfuncinverter (gnm_float p, const gnm_float shape[],
 
 /**
  * discpfuncinverter:
- * @p:
- * @shape:
- * @lower_tail:
- * @log_p:
- * @xlow:
- * @xhigh:
- * @x0:
+ * @p: probability
+ * @shape: distribution shape parameters passed to @pfunc
+ * @lower_tail: if %TRUE, the lower tail of the distribution is considered.
+ * @log_p: if %TRUE, @p is given as log probability
+ * @xlow: lower bound of the search interval (may be infinite)
+ * @xhigh: upper bound of the search interval (may be infinite)
+ * @x0: initial guess for the observation
  * @pfunc: (scope call):
  *
  * Discrete pfuncs only.  (Specifically: only integer x are allowed).
- * Returns:
+ *
+ * Returns: the integer observation @x at which pfunc(@x, ...) has cumulative
+ * probability @p, or NaN on invalid input.
  */
 gnm_float
 discpfuncinverter (gnm_float p, const gnm_float shape[],

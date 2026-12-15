@@ -268,9 +268,9 @@ typedef struct {
 
 /**
  * error_in_entry:
- * @state:
- * @entry:
- * @err_str:
+ * @state: #GnmGenericToolState the tool dialog state
+ * @entry: #GtkWidget the entry to focus
+ * @err_str: the error message to display
  *
  * Show an error dialog and select corresponding entry
  */
@@ -691,11 +691,13 @@ corr_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 
 /**
  * dialog_correlation_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_correlation_tool (WBCGtk *wbcg, Sheet *sheet)
@@ -808,11 +810,13 @@ cov_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 
 /**
  * dialog_covariance_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_covariance_tool (WBCGtk *wbcg, Sheet *sheet)
@@ -900,11 +904,13 @@ rank_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 
 /**
  * dialog_ranking_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_ranking_tool (WBCGtk *wbcg, Sheet *sheet)
@@ -993,11 +999,13 @@ fourier_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 
 /**
  * dialog_fourier_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_fourier_tool (WBCGtk *wbcg, Sheet *sheet)
@@ -1208,11 +1216,13 @@ desc_stat_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
 
 /**
  * dialog_descriptive_stat_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_descriptive_stat_tool (WBCGtk *wbcg, Sheet *sheet)
@@ -1570,12 +1580,14 @@ dialog_ttest_realized (G_GNUC_UNUSED GtkWidget *widget,
 
 /**
  * dialog_ttest_tool:
- * @wbcg:
- * @sheet:
- * @test:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
+ * @test: #ttest_type the test variant to select
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_ttest_tool (WBCGtk *wbcg, Sheet *sheet, ttest_type test)
@@ -1770,11 +1782,13 @@ ftest_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
 
 /**
  * dialog_ftest_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_ftest_tool (WBCGtk *wbcg, Sheet *sheet)
@@ -1829,7 +1843,7 @@ dialog_ftest_tool (WBCGtk *wbcg, Sheet *sheet)
 /**********************************************/
 
 /**
- * sampling_tool_update_sensitivity:
+ * sampling_tool_update_sensitivity_cb:
  * @dummy:
  * @state:
  *
@@ -2021,11 +2035,13 @@ dialog_sampling_realized (G_GNUC_UNUSED GtkWidget *widget,
 
 /**
  * dialog_sampling_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_sampling_tool (WBCGtk *wbcg, Sheet *sheet)
@@ -2377,11 +2393,13 @@ regression_tool_regression_check_toggled_cb (G_GNUC_UNUSED
 
 /**
  * dialog_regression_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_regression_tool (WBCGtk *wbcg, Sheet *sheet)
@@ -2686,11 +2704,13 @@ exp_smoothing_tes_cb (GtkToggleButton *togglebutton, gpointer user_data)
 
 /**
  * dialog_exp_smoothing_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_exp_smoothing_tool (WBCGtk *wbcg, Sheet *sheet)
@@ -3063,11 +3083,13 @@ average_tool_spencer_cb (GtkToggleButton *togglebutton, gpointer user_data)
 
 /**
  * dialog_average_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_average_tool (WBCGtk *wbcg, Sheet *sheet)
@@ -3300,11 +3322,12 @@ histogram_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 /**
  * histogram_tool_set_predetermined:
  * @widget:
- * @focus_widget:
+ * @event:
  * @state:
  *
  * Output range entry was focused. Switch to output range.
  *
+ * Returns: %FALSE to allow the event to propagate.
  **/
 static gboolean
 histogram_tool_set_predetermined (G_GNUC_UNUSED GtkWidget *widget,
@@ -3321,6 +3344,7 @@ histogram_tool_set_predetermined (G_GNUC_UNUSED GtkWidget *widget,
  * @event:
  * @state:
  *
+ * Returns: %FALSE to allow the event to propagate.
  **/
 static gboolean
 histogram_tool_set_calculated (G_GNUC_UNUSED GtkWidget *widget,
@@ -3333,11 +3357,13 @@ histogram_tool_set_calculated (G_GNUC_UNUSED GtkWidget *widget,
 
 /**
  * dialog_histogram_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_histogram_tool (WBCGtk *wbcg, Sheet *sheet)
@@ -3521,12 +3547,14 @@ anova_single_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
 
 
 /**
- * dialog_anova_single_tool:
- * @wbcg:
- * @sheet:
+ * dialog_anova_single_factor_tool:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_anova_single_factor_tool (WBCGtk *wbcg, Sheet *sheet)
@@ -3750,11 +3778,13 @@ anova_two_factor_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
 
 /**
  * dialog_anova_two_factor_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ *   0 otherwise.
  **/
 int
 dialog_anova_two_factor_tool (WBCGtk *wbcg, Sheet *sheet)

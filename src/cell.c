@@ -214,7 +214,7 @@ gnm_cell_set_expr_and_value (GnmCell *cell, GnmExprTop const *texpr,
 /**
  * cell_set_expr_internal: (skip)
  * @cell: the cell to set the expr for
- * @expr: an expression
+ * @texpr: an expression
  *
  * A private internal utility to store an expression.
  * Does NOT
@@ -369,8 +369,8 @@ gnm_cell_set_array_formula_cb (GnmSheetRange const *sr, GnmExprTop const *texpr)
 
 /**
  * gnm_cell_set_array_formula_undo:
- * @sr:
- * @texpr:
+ * @sr: (transfer full): the range over which to set the array formula
+ * @texpr: the array formula expression to set
  *
  * Returns: (transfer full): the newly allocated #GOUndo.
  **/
@@ -459,8 +459,7 @@ gnm_cell_is_blank (GnmCell const * cell)
  * gnm_cell_is_error:
  * @cell: #GnmCell
  *
- * Returns: (nullable) (transfer none): @cell's value if it is an error,
- * or %NULL.
+ * Returns: (nullable) (transfer none): @cell's value if it is an error.
  **/
 GnmValue *
 gnm_cell_is_error (GnmCell const *cell)
@@ -570,7 +569,7 @@ gnm_cell_is_array (GnmCell const *cell)
 
 /**
  * gnm_cell_is_nonsingleton_array:
- * @cell: #GnmCell
+ * @cell: (nullable): #GnmCell
  *
  * Returns: %TRUE if @cell is part of an array larger than 1x1
  **/
@@ -1205,7 +1204,7 @@ gnm_cell_convert_expr_to_value (GnmCell *cell)
 
 /**
  * gnm_cell_queue_recalc:
- * @cell:
+ * @cell: the #GnmCell to queue for recalculation
  *
  * Queue the cell and everything that depends on it for recalculation.
  * If a dependency is already queued ignore it.

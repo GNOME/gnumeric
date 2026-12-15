@@ -720,9 +720,14 @@ find_in_table (GdkAtom *targets, int n, GdkAtom a)
 
 /**
  * x_targets_received:
+ * @clipboard: #GtkClipboard
+ * @targets: (array length=n_targets) (nullable): array of offered
+ *   #GdkAtom targets, or %NULL if the clipboard is empty
+ * @n_targets: number of atoms in @targets
+ * @closure: the #GnmGtkClipboardCtxt for the paste
  *
  * Invoked when the selection has been received by our application.
- * This is triggered by a call we do to gtk_clipboard_request_contents.
+ * This is triggered by a call we do to gtk_clipboard_request_targets.
  *
  * We try to import a spreadsheet/table, next an image, and finally fall back
  * to a string format if the others fail, e.g. for html which does not
@@ -1153,6 +1158,8 @@ x_clipboard_get_cb (GtkClipboard *gclipboard,
 
 /**
  * x_clipboard_clear_cb:
+ * @clipboard: the #GtkClipboard that lost ownership
+ * @app_: the application #GObject (unused)
  *
  * Callback for the "we lost the X selection" signal.
  */

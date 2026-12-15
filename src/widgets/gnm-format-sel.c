@@ -56,7 +56,7 @@ cb_generate_preview (GOFormatSel *gfs, PangoAttrList **attrs)
 /**
  * gnm_format_sel_new:
  *
- * Returns: (transfer full): a new format selector
+ * Returns: (transfer floating): a new format selector
  */
 GtkWidget *
 gnm_format_sel_new (void)

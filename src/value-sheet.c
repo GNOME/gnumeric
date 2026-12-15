@@ -127,7 +127,7 @@ value_area_get_height (GnmValue const *v, GnmEvalPos const *ep)
  * An internal routine to get a cell from an array or range.
  * Ensures that elements of CELLRANGE are evaluated
  *
- * Returns: (nullable): the element if it exists and is non-empty.
+ * Returns: (transfer none): the element if it exists and is non-empty.
  **/
 GnmValue const *
 value_area_fetch_x_y (GnmValue const *v, int x, int y, GnmEvalPos const *ep)
@@ -149,7 +149,8 @@ value_area_fetch_x_y (GnmValue const *v, int x, int y, GnmEvalPos const *ep)
  * An internal routine to get a cell from an array or range.
  * Ensures that elements of CELLRANGE are evaluated
  *
- * If any problems occur a %NULL is returned.
+ * Returns: (transfer none) (nullable): the element at (@x, @y), or %NULL
+ * if any problems occur.
  **/
 GnmValue const *
 value_area_get_x_y (GnmValue const *v, int x, int y, GnmEvalPos const *ep)
@@ -265,12 +266,12 @@ cb_wrapper_foreach_cell_in_area (GnmCellIter const *iter, WrapperClosure *wrap)
  * @ep: const #GnmEvalPos
  * @flags: #CellIterFlags
  * @func: (scope call): #GnmValueIterFunc
- * @user_data:
+ * @user_data: data passed to @func
  *
  * For each existing element in an array or range, invoke the
  * callback routine.
  *
- * Returns:
+ * Returns: (transfer none) (nullable):
  *    non-%NULL on error, or VALUE_TERMINATE if the handler requested
  *    to stop (by returning non-%NULL).
  **/

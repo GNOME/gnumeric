@@ -45,7 +45,7 @@ static GOOptionMenuClass *gnm_workbook_sel_parent_class;
 /**
  * gnm_workbook_sel_set_workbook:
  * @wbs: #GnmWorkbookSel
- * @wb: (transfer none): #Workbook
+ * @wb: (transfer none) (nullable): #Workbook
  */
 void
 gnm_workbook_sel_set_workbook (GnmWorkbookSel *wbs, Workbook *wb)
@@ -84,7 +84,7 @@ gnm_workbook_sel_set_workbook (GnmWorkbookSel *wbs, Workbook *wb)
  * gnm_workbook_sel_get_workbook:
  * @wbs: #GnmWorkbookSel
  *
- * Returns: (transfer none): Selected workbook
+ * Returns: (transfer none) (nullable): Selected workbook
  */
 Workbook *
 gnm_workbook_sel_get_workbook (GnmWorkbookSel *wbs)
@@ -231,7 +231,7 @@ GSF_CLASS (GnmWorkbookSel, gnm_workbook_sel,
 /**
  * gnm_workbook_sel_new:
  *
- * Returns: (transfer full): a new workbook selector
+ * Returns: (transfer floating): a new workbook selector
  **/
 GtkWidget *
 gnm_workbook_sel_new (void)

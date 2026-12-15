@@ -546,7 +546,7 @@ command_repeat (WorkbookControl *wbc)
 
 /**
  * command_setup_combos:
- * @wbc:
+ * @wbc: #WorkbookControl
  *
  * Initialize the combos to correspond to the current undo/redo state.
  */
@@ -683,7 +683,7 @@ truncate_undo_info (Workbook *wb)
 /**
  * command_register_undo:
  * @wbc: The workbook control that issued the command.
- * @cmd: The new command to add.
+ * @obj: (transfer full): The new command to add.
  *
  * An internal utility to tack a new command
  *    onto the undo list.
@@ -722,7 +722,7 @@ command_register_undo (WorkbookControl *wbc, GObject *obj)
 /**
  * gnm_command_push_undo:
  * @wbc: The workbook control that issued the command.
- * @obj: The new command to add.
+ * @obj: (transfer full): The new command to add.
  *
  *  An internal utility to tack a new command
  *    onto the undo list.
@@ -2410,6 +2410,8 @@ MAKE_GNM_COMMAND (CmdColRowHide, cmd_colrow_hide, cmd_colrow_hide_repeat)
 
 /**
  * cmd_colrow_hide_correct_selection:
+ * @me: the #CmdColRowHide command
+ * @wbc: #WorkbookControl
  *
  * Try to ensure that the selection/cursor is set to a visible row/col
  *
@@ -2873,6 +2875,8 @@ typedef struct {
 
 /**
  * move_range_update:
+ * @info: #GnmExprRelocateInfo describing the move
+ * @wbc: #WorkbookControl
  *
  * Utility routine to update things when we are transfering between sheets and
  * workbooks.
@@ -3568,8 +3572,8 @@ paste_copy_prepare (PasteCopy *me, WorkbookControl *wbc,
 /**
  * cmd_paste_copy:
  * @wbc: #WorkbookControl
- * @pt:
- * @content: (transfer none):
+ * @pt: the #GnmPasteTarget to paste into
+ * @content: (transfer none): the #GnmCellRegion to paste
  *
  * Returns: %TRUE if there was a problem, %FALSE otherwise.
  */
@@ -4475,7 +4479,7 @@ cmd_merge_cells_finalize (GObject *cmd)
  * @wbc: the context.
  * @sheet: #Sheet
  * @selection: (element-type GnmRange): selection.
- * @center:
+ * @center: %TRUE to center the merged cell contents
  *
  * Returns: %TRUE if there was a problem, %FALSE otherwise.
  **/
@@ -5117,8 +5121,9 @@ cmd_zoom_finalize (GObject *cmd)
 /**
  * cmd_zoom:
  * @wbc: #WorkbookControl
- * @sheets: (element-type Sheet) (transfer container):
- * @factor:
+ * @sheets: (element-type Sheet) (transfer container): list of #Sheet
+ *   objects to change the zoom factor for
+ * @factor: the new zoom factor, where 1.0 is 100%
  *
  * Returns: %TRUE if there was a problem, %FALSE otherwise.
  **/
@@ -5237,7 +5242,7 @@ cmd_objects_store_location (SheetObject *so, GArray *location)
  * @wbc: #WorkbookControl
  * @objects: (element-type SheetObject) (transfer container): the objects to
  * delete.
- * @name:
+ * @name: the command description, or %NULL to use a default
  *
  * Returns: %TRUE if there was a problem, %FALSE otherwise.
  **/
@@ -5273,8 +5278,9 @@ cmd_objects_delete (WorkbookControl *wbc, GSList *objects,
  * @wbc: #WorkbookControl
  * @objects: (element-type SheetObject) (transfer container): the objects to move.
  * @anchors: (element-type SheetObjectAnchor) (transfer full): the anchors for the objects.
- * @objects_created:
- * @name:
+ * @objects_created: %TRUE if the objects were newly created, %FALSE if they
+ *                   were only moved
+ * @name: the command description
  *
  * Returns: %TRUE if there was a problem, %FALSE otherwise.
  **/
@@ -5919,8 +5925,9 @@ cmd_analysis_tool_finalize (GObject *cmd)
  * cmd_analysis_tool:
  * @wbc: #WorkbookControl
  * @sheet: #Sheet
- * @dao: (transfer full):
- * @tool: (transfer none):
+ * @dao: (transfer full): #data_analysis_output_t describing where to write
+ *   the output
+ * @tool: (transfer none): #GnmAnalysisTool to run
  *
  * Returns: %TRUE if there was a problem, %FALSE otherwise.
  **/
@@ -6117,8 +6124,10 @@ cmd_merge_data_finalize (GObject *cmd)
  * @wbc: #WorkbookControl
  * @sheet: #Sheet
  * @merge_zone: (transfer full): #GnmValue
- * @merge_fields: (element-type GnmRange) (transfer full):
- * @merge_data: (element-type GnmRange) (transfer full):
+ * @merge_fields: (element-type GnmValue) (transfer full): list of #GnmValue
+ *   ranges for merge key fields
+ * @merge_data: (element-type GnmValue) (transfer full): list of #GnmValue
+ *   ranges providing data to merge
  *
  * Returns: %TRUE if there was a problem, %FALSE otherwise.
  **/
@@ -6227,8 +6236,8 @@ cmd_change_summary_finalize (GObject *cmd)
 /**
  * cmd_change_meta_data:
  * @wbc: #WorkbookControl
- * @changes: (element-type GsfDocMetaData) (transfer full): the changed metadata.
- * @removed: (element-type GsfDocMetaData) (transfer full): the removed metadata.
+ * @changes: (element-type GsfDocProp) (transfer full): the changed metadata.
+ * @removed: (element-type utf8) (transfer full): the removed metadata.
  *
  * Returns: %TRUE if there was a problem, %FALSE otherwise.
  **/
@@ -6586,9 +6595,9 @@ cmd_define_name_finalize (GObject *cmd)
 
 /**
  * cmd_define_name:
- * @wbc:
- * @name:
- * @pp:
+ * @wbc: #WorkbookControl
+ * @name: the name to define
+ * @pp: the parse position giving the context and scope of the name
  * @texpr: (transfer full): #GnmExprTop
  * @descriptor: (nullable): Descriptor.
  *
@@ -6741,7 +6750,7 @@ cmd_remove_name_finalize (GObject *cmd)
 
 /**
  * cmd_remove_name:
- * @wbc:
+ * @wbc: #WorkbookControl
  * @nexpr: name to remove.
  *
  * Returns: %TRUE on error
@@ -6818,9 +6827,9 @@ cmd_rescope_name_finalize (GObject *cmd)
 
 /**
  * cmd_rescope_name:
- * @wbc:
+ * @wbc: #WorkbookControl
  * @nexpr: name to rescope.
- * @scope:
+ * @scope: the new scope #Sheet, or %NULL for workbook scope
  *
  * Returns: %TRUE if there was a problem, %FALSE otherwise.
  **/
@@ -7635,8 +7644,8 @@ cmd_freeze_panes_finalize (GObject *cmd)
  * cmd_freeze_panes:
  * @wbc: where to report errors
  * @sv: the view to freeze
- * @frozen:
- * @unfrozen:
+ * @frozen: top left corner of the frozen region
+ * @unfrozen: top left corner of the unfrozen region
  *
  * Returns: %TRUE if there was a problem, %FALSE otherwise.
  **/

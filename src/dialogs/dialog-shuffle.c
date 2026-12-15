@@ -125,7 +125,7 @@ shuffle_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button, ShuffleState *state)
 
 /**
  * dialog_shuffle:
- * @wbcg:
+ * @wbcg: the #WBCGtk for the workbook whose data to shuffle
  *
  * Show the dialog (guru).
  **/

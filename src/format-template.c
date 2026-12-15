@@ -90,7 +90,7 @@ gnm_ft_member_class_init (GnmFTMemberClass *klass)
  *
  * Create a new GnmFTMember
  *
- * Return value: the new GnmFTMember
+ * Returns: (transfer full): the new GnmFTMember
  **/
 static GnmFTMember *
 gnm_ft_member_new (void)
@@ -100,10 +100,11 @@ gnm_ft_member_new (void)
 
 /**
  * gnm_ft_member_clone:
+ * @member: #GnmFTMember to clone
  *
  * Clone a template member
  *
- * Return value: a copy of @member
+ * Returns: (transfer full): a copy of @member
  **/
 static GnmFTMember *
 gnm_ft_member_clone (GnmFTMember *member)
@@ -133,7 +134,7 @@ gnm_ft_member_clone (GnmFTMember *member)
  * NOTE : This simply calculates the rectangle, it does not calculate repetitions
  *        or anything. That you'll have to do yourself :-)
  *
- * Return value: a GnmRange containing the effective rectangle of @member
+ * Returns: a GnmRange containing the effective rectangle of @member
  **/
 static GnmRange
 gnm_ft_member_get_rect (GnmFTMember const *member, GnmRange const *r)
@@ -263,7 +264,7 @@ gnm_ft_class_init (GnmFTClass *klass)
  *
  * Create a new 'empty' GnmFT
  *
- * Return value: the new GnmFT
+ * Returns: (transfer full): the new GnmFT
  **/
 static GnmFT *
 gnm_ft_new (void)
@@ -516,12 +517,12 @@ GSF_XML_IN_NODE (START, TEMPLATE, GMR, "FormatTemplate", GSF_XML_NO_CONTENT, NUL
 /**
  * gnm_ft_new_from_file:
  * @filename: The filename to load from
- * @context:
+ * @context: command context for reporting errors
  *
  * Create a new GnmFT and load a template file
  * into it.
  *
- * Return value: (transfer full) (nullable): a new GnmFT or %NULL on error
+ * Returns: (transfer full) (nullable): a new GnmFT or %NULL on error
  **/
 GnmFT *
 gnm_ft_new_from_file (char const *filename, GOCmdContext *cc)
@@ -572,6 +573,8 @@ gnm_ft_new_from_file (char const *filename, GOCmdContext *cc)
  * @a: First GnmFT
  * @b: Second GnmFT
  *
+ * Returns: an integer less than, equal to, or greater than zero depending on
+ * the collation order of the names of @a and @b.
  **/
 gint
 gnm_ft_compare_name (gconstpointer a, gconstpointer b)
@@ -700,7 +703,7 @@ typedef void (* PCalcCallback) (GnmFT *ft, GnmRange *r, GnmStyle *mstyle, gpoint
  *
  * Check whether range @r is big enough to apply format template @ft to it.
  *
- * Returns: %TRUE if @s is big enough, %FALSE if not.
+ * Returns: %TRUE if @r is big enough, %FALSE if not.
  **/
 static gboolean
 format_template_range_check (GnmFT *ft, GnmRange const *r, GOCmdContext *optional_cc)
@@ -839,11 +842,11 @@ gnm_auto_fmt_filter_edges (GnmFT const *origft)
 /**
  * gnm_ft_calculate:
  * @origft: GnmFT
- * @s: Target range
+ * @r: Target range
  * @pc: (scope call): Callback function
  * @cb_data: Data to pass to the callback function
  *
- * Calculate all styles for a range of @s. This routine will invoke the callback function
+ * Calculate all styles for a range of @r. This routine will invoke the callback function
  * and pass all styles and ranges for those styles to the callback function.
  * The callback function should UNREF the mstyle passed!
  *
@@ -973,9 +976,9 @@ format_template_recalc_hash (GnmFT *ft)
 
 /**
  * gnm_ft_get_style:
- * @ft:
- * @row:
- * @col:
+ * @ft: #GnmFT to query
+ * @row: row index
+ * @col: column index
  *
  * Returns: (transfer none): the GnmStyle associated with coordinates row, col.
  * This routine uses the hash to do this.
@@ -1025,14 +1028,13 @@ cb_format_sheet_style (GnmFT *ft, GnmRange *r, GnmStyle *mstyle, gpointer user)
 
 /**
  * gnm_ft_check_valid:
- * @ft:
- * @regions: (element-type GnmRange):
- * @cc: (nullable): where to report errors
+ * @ft: #GnmFT template to validate
+ * @regions: (element-type GnmRange): list of #GnmRange areas to check
+ * @cc: where to report errors
  *
  * check to see if the @regions are able to contain the support template @ft.
  *
- * Returns: %TRUE if ok, else %FALSE.  Will report an error to @cc if it is
- * supplied.
+ * Returns: %TRUE if ok, else %FALSE.  Will report an error to @cc.
  */
 gboolean
 gnm_ft_check_valid (GnmFT *ft, GSList *regions, GOCmdContext *cc)

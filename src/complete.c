@@ -72,7 +72,7 @@ complete_idle (gpointer data)
 /**
  * gnm_complete_start:
  * @complete: #GnmComplete
- * @text: (transfer none): search text
+ * @text: search text
  *
  * Starts the completion process.
  **/

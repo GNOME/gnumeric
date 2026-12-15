@@ -155,7 +155,7 @@ sv_init_sc (SheetView const *sv, SheetControl *sc)
 /**
  * gnm_sheet_view_attach_control:
  * @sv: #SheetView
- * @sc: #SheetControl
+ * @sc: (transfer full): #SheetControl
  *
  * Attaches @sc to @sv.
  **/
@@ -199,8 +199,8 @@ sv_weakref_notify (SheetView **ptr, GObject *sv)
 
 /**
  * gnm_sheet_view_weak_ref:
- * @sv: #SheetView
- * @ptr: location of the pointer to @sv
+ * @sv: (nullable): #SheetView
+ * @ptr: (out) (nullable) (transfer none): location of the pointer to @sv
  *
  * Adds a weak reference to @sv at @ptr.
  **/
@@ -218,7 +218,8 @@ gnm_sheet_view_weak_ref (SheetView *sv, SheetView **ptr)
 
 /**
  * gnm_sheet_view_weak_unref:
- * @ptr: location of the pointer to a #SheetView
+ * @ptr: (inout) (nullable) (transfer none): location of the pointer
+ * to a #SheetView
  *
  * Removes a weak reference.
  **/
@@ -398,7 +399,7 @@ gnm_sheet_view_unant (SheetView *sv)
 
 /**
  * gnm_sheet_view_ant:
- * @sv:
+ * @sv: #SheetView
  * @ranges: (element-type GnmRange) (transfer none): The ranges to ant.
  */
 void
@@ -552,11 +553,11 @@ gnm_sheet_view_selection_cut (SheetView *sv, WorkbookControl *wbc)
 /**
  * gnm_sheet_view_cursor_set:
  * @sv: The sheet
- * @edit:
- * @base_col:
- * @base_row:
- * @move_col:
- * @move_row:
+ * @edit: #GnmCellPos for the edit cursor
+ * @base_col: column of the base corner
+ * @base_row: row of the base corner
+ * @move_col: column of the move corner
+ * @move_row: row of the move corner
  * @bound: (nullable): A range that should contain all the supplied points
  **/
 void
@@ -653,8 +654,8 @@ gnm_sheet_view_set_edit_pos (SheetView *sv, GnmCellPos const *pos)
 
 /**
  * gnm_sheet_view_flag_status_update_pos:
- * @sv:
- * @pos:
+ * @sv: #SheetView
+ * @pos: #GnmCellPos of the cell that changed
  *
  *    flag the view as requiring an update to the status display
  *    if the supplied cell location is the edit cursor, or part of the
@@ -685,7 +686,7 @@ gnm_sheet_view_flag_status_update_pos (SheetView *sv, GnmCellPos const *pos)
 
 /**
  * gnm_sheet_view_flag_status_update_range:
- * @sv:
+ * @sv: #SheetView
  * @range: (nullable): If %NULL then force an update.
  *
  * flag the sheet as requiring an update to the status display if the supplied
@@ -739,7 +740,7 @@ gnm_sheet_view_flag_style_update_range (SheetView *sv, GnmRange const *range)
 
 /**
  * gnm_sheet_view_flag_selection_change:
- * @sv:
+ * @sv: #SheetView
  *
  * flag the sheet as requiring an update to the status display
  *
@@ -827,7 +828,8 @@ gnm_sheet_view_update (SheetView *sv)
  * gnm_sheet_view_editpos_in_filter:
  * @sv: #SheetView
  *
- * Returns: (nullable): #GnmFilter that overlaps the sv::edit_pos
+ * Returns: (transfer none) (nullable): #GnmFilter that overlaps
+ *          the sv::edit_pos
  **/
 GnmFilter *
 gnm_sheet_view_editpos_in_filter (SheetView const *sv)
@@ -840,8 +842,8 @@ gnm_sheet_view_editpos_in_filter (SheetView const *sv)
  * gnm_sheet_view_selection_intersects_filter_rows:
  * @sv: #SheetView
  *
- * Returns: (nullable): #GnmFilter whose rows intersect the rows
- *          of the current selection.
+ * Returns: (transfer none) (nullable): #GnmFilter whose rows
+ *          intersect the rows of the current selection.
  **/
 GnmFilter *
 gnm_sheet_view_selection_intersects_filter_rows (SheetView const *sv)
@@ -859,7 +861,7 @@ gnm_sheet_view_selection_intersects_filter_rows (SheetView const *sv)
  * @sv: #SheetView
  * @f: #GnmFilter
  *
- * Returns: (nullable): #GnmRange whose rows intersect the rows
+ * Returns: (transfer full) (nullable): #GnmRange whose rows intersect the rows
  *          of the current selection range to which the filter can be
  *          extended.
  **/
@@ -1035,10 +1037,10 @@ gnm_sheet_view_is_frozen (SheetView const *sv)
 }
 
 /**
-  gnm_sheet_view_set_initial_top_left:
+ * gnm_sheet_view_set_initial_top_left:
  * @sv: the sheet view.
- * @col:
- * @row:
+ * @col: column index
+ * @row: row index
  *
  * Sets the top left cell that a newly created sheet control should display.
  * This corresponds to the top left cell visible in pane 0 (frozen or not).

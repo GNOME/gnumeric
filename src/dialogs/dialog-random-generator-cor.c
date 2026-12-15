@@ -200,10 +200,12 @@ dialog_random_cor_tool_init (RandomCorToolState *state)
 
 /**
  * dialog_random_cor_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: (nullable): #WBCGtk
+ * @sheet: the #Sheet in which to generate the correlated random values
  *
  * Show the dialog (guru).
+ *
+ * Returns: 1 if @wbcg is %NULL, 0 otherwise.
  *
  **/
 int

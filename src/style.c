@@ -130,7 +130,7 @@ find_font (const char *font_name)
 
 /**
  * gnm_font_override_codepage:
- * @font_name: The win32 font name
+ * @font_name: (nullable): The win32 font name
  *
  * Returns: a codepage for the named Win32 font, or -1 if no such codepage
  * is known.
@@ -242,7 +242,8 @@ cb_map_attr_family (PangoAttribute *attr, G_GNUC_UNUSED gpointer user)
 
 /**
  * gnm_font_map_attr_list:
- * @attrs: a #PangoAttrList that is not shared with anyone else
+ * @attrs: (transfer none): a #PangoAttrList that is not shared with anyone
+ * else
  *
  * Changes, in place, any font family in @attrs to the family that should
  * be used for rendering sheet cells.  See gnm_font_render_family.
@@ -403,7 +404,7 @@ gnm_font_new (PangoContext *context,
  * @v: first #GnmFont
  * @v2: second #GnmFont
  *
- * Returns: TRUE if @v and @v2 are equal.
+ * Returns: %TRUE if @v and @v2 are equal.
  **/
 gint
 gnm_font_equal (gconstpointer v, gconstpointer v2)
@@ -725,6 +726,8 @@ gnm_font_shutdown (void)
  * @style: the style
  *
  * What changes are required after applying the supplied style.
+ *
+ * Returns: the #GnmSpanCalcFlags required after applying @style.
  **/
 GnmSpanCalcFlags
 gnm_style_required_spanflags (GnmStyle const *style)
@@ -765,11 +768,13 @@ gnm_style_required_spanflags (GnmStyle const *style)
 
 /**
  * gnm_style_default_halign:
- * @style:
- * @c:
+ * @style: the #GnmStyle providing the explicit alignment
+ * @c: the #GnmCell whose value determines general alignment
  *
  * Select the appropriate horizontal alignment depending on the style and cell
  * value.
+ *
+ * Returns: the #GnmHAlign to use for @c.
  */
 GnmHAlign
 gnm_style_default_halign (GnmStyle const *style, GnmCell const *c)

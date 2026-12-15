@@ -201,7 +201,7 @@ combo_get_distribution (GtkWidget *combo)
 }
 
 /**
- * random_tool_update_sensitivity:
+ * random_tool_update_sensitivity_cb:
  * @dummy:
  * @state:
  *
@@ -819,11 +819,12 @@ dialog_random_tool_init (RandomToolState *state)
 
 /**
  * dialog_random_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: the #WBCGtk for the workbook whose dialog to show
+ * @sheet: the #Sheet in which to generate the random values
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL, 0 otherwise
  **/
 int
 dialog_random_tool (WBCGtk *wbcg, Sheet *sheet)

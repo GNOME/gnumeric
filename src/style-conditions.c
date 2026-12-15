@@ -236,7 +236,8 @@ gnm_style_cond_get_sheet (GnmStyleCond const *cond)
  * @cond: #GnmStyleCond
  * @idx: index
  *
- * Returns: (transfer none): the #GnmExprTop for the @idx'th condition.
+ * Returns: (transfer none) (nullable): the #GnmExprTop for the @idx'th
+ * condition.
  **/
 GnmExprTop const *
 gnm_style_cond_get_expr (GnmStyleCond const *cond, unsigned idx)
@@ -1019,7 +1020,8 @@ gnm_style_conditions_get_sheet (GnmStyleConditions const *sc)
  * gnm_style_conditions_details:
  * @sc: #GnmStyleConditions
  *
- * Returns: (element-type GnmStyleCond) (transfer none): style details.
+ * Returns: (element-type GnmStyleCond) (transfer none) (nullable): style
+ * details.
  **/
 GPtrArray const *
 gnm_style_conditions_details (GnmStyleConditions const *sc)

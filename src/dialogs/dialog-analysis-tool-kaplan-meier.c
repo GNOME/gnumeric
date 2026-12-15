@@ -297,11 +297,11 @@ kaplan_meier_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 }
 
 /**
- * kaplan_meier_tool_set_graph:
- * @widget:
- * @focus_widget:
+ * kaplan_meier_tool_set_graph_cb:
+ * @dummy:
  * @state:
  *
+ * Returns: %FALSE to continue signal emission.
  *
  **/
 static gboolean
@@ -314,10 +314,12 @@ kaplan_meier_tool_set_graph_cb (G_GNUC_UNUSED GtkWidget *dummy,
 }
 
 /**
- * kaplan_meier_tool_set_censorship:
+ * kaplan_meier_tool_set_censorship_cb:
  * @widget:
  * @event:
  * @state:
+ *
+ * Returns: %FALSE to continue signal emission.
  *
  **/
 static gboolean
@@ -590,10 +592,12 @@ kaplan_meier_tool_remove_group_cb (G_GNUC_UNUSED GtkWidget *dummy,
 
 /**
  * dialog_kaplan_meier_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: #WBCGtk the workbook control GUI
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
+ *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing, 0 otherwise.
  *
  **/
 int

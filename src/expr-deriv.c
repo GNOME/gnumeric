@@ -425,8 +425,8 @@ cb_arg_collect (GnmCellIter const *iter, gpointer user_)
  * @ep: evaluation position
  * @info: extra information, not currently used
  *
- * Returns: (type GSList) (transfer full) (element-type GnmExpr): list of
- * expressions expanded from @expr
+ * Returns: (type GSList) (transfer full) (nullable) (element-type GnmExpr):
+ * list of expressions expanded from @expr
  */
 GnmExprList *
 gnm_expr_deriv_collect (GnmExpr const *expr,

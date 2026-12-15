@@ -73,6 +73,9 @@ typedef struct {
  * @state: #SignTestToolState
  *
  * Update the dialog widgets sensitivity
+ *
+ * Returns: %TRUE if the median, alpha, and output specification are valid,
+ * %FALSE otherwise.
  **/
 static gboolean
 sign_test_tool_update_common_sensitivity_cb (SignTestToolState *state)
@@ -231,7 +234,11 @@ sign_test_two_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 
 /**
  * dialog_sign_test_two_tool:
+ * @wbcg: #WBCGtk
+ * @sheet: #Sheet
+ * @type: #signtest_type
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing, 0 otherwise.
  **/
 int
 dialog_sign_test_two_tool (WBCGtk *wbcg, Sheet *sheet, signtest_type type)
@@ -382,7 +389,11 @@ sign_test_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
 
 /**
  * dialog_sign_test_tool:
+ * @wbcg: #WBCGtk
+ * @sheet: #Sheet
+ * @type: #signtest_type
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing, 0 otherwise.
  **/
 int
 dialog_sign_test_tool (WBCGtk *wbcg, Sheet *sheet, signtest_type type)

@@ -35,8 +35,8 @@
 
 
 /**
- * dialog__tool_preset_to_range:
- * @state:
+ * dialog_tool_preset_to_range:
+ * @state: the #GnmGenericToolState for the tool dialog
  *
  * Load selection into range and switch to output range
  *
@@ -65,8 +65,8 @@ dialog_tool_preset_to_range (GnmGenericToolState *state)
 
 /**
  * dialog_tool_init_outputs: (skip)
- * @state:
- * @sensitivity_cb:
+ * @state: #GnmGenericToolState
+ * @sensitivity_cb: callback for the output widget's readiness-changed signal
  *
  * Setup the standard output information
  *
@@ -100,7 +100,7 @@ dialog_tool_init_outputs (GnmGenericToolState *state, GCallback sensitivity_cb)
 
 /**
  * dao_parse_output: (skip)
- * @state: #GnmGenericToolState
+ * @state: (nullable): #GnmGenericToolState
  *
  * Create a dao filled with information from the standard output section
  * of a dialog

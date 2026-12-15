@@ -126,9 +126,7 @@ GSF_CLASS (GODataSlicer, go_data_slicer,
  * go_data_slicer_get_cache:
  * @ds: #GODataSlicer
  *
- * Does not add a reference.
- *
- * Returns : the #GODataCache associated with @ds
+ * Returns: (transfer none) (nullable): the #GODataCache associated with @ds
  **/
 GODataCache *
 go_data_slicer_get_cache (GODataSlicer const *ds)
@@ -140,9 +138,9 @@ go_data_slicer_get_cache (GODataSlicer const *ds)
 /**
  * go_data_slicer_set_cache:
  * @ds: #GODataSlicer
- * @cache: #GODataCache
+ * @cache: (transfer none) (nullable): #GODataCache
  *
- * Assign @cache to @ds, and adds a reference to @cache
+ * Assign @cache to @ds.
  **/
 void
 go_data_slicer_set_cache (GODataSlicer *ds, GODataCache *cache)

@@ -214,7 +214,8 @@ sheet_conditions_uninit (Sheet *sheet)
 
 /**
  * sheet_conditions_share_conditions_add:
- * @conds: (transfer none):
+ * @conds: (transfer none): #GnmStyleConditions to add to the sheet's
+ *   sharing table
  *
  * Returns: (transfer none) (nullable): Conditions equivalent to @conds, or
  * %NULL if @conds had not been seen before.

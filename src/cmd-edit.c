@@ -284,6 +284,8 @@ sv_select_cur_inputs (SheetView *sv)
 
 /**
  * cmd_paste:
+ * @wbc: workbook control
+ * @pt: the paste target
  *
  * Pastes the current cut buffer, copy buffer, or X selection to
  * the destination sheet range.

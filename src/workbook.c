@@ -497,8 +497,8 @@ workbook_new (void)
 
 /**
  * workbook_sheet_name_strip_number:
- * @name: name to strip number from
- * @number: returns the number stripped off, or 1 if no number.
+ * @name: (inout): name to strip number from
+ * @number: (out): returns the number stripped off, or 1 if no number.
  *
  * Gets a name in the form of "Sheet (10)", "Stuff" or "Dummy ((((,"
  * and returns the real name of the sheet "Sheet ", "Stuff", "Dummy ((((,"
@@ -619,7 +619,7 @@ workbook_set_saveinfo (Workbook *wb, GOFileFormatLevel level, GOFileSaver *fs)
  * workbook_get_file_saver:
  * @wb: #Workbook
  *
- * Returns: (transfer none): the saver for the Workbook.
+ * Returns: (transfer none) (nullable): the saver for the Workbook.
  **/
 GOFileSaver *
 workbook_get_file_saver (Workbook *wb)
@@ -633,7 +633,7 @@ workbook_get_file_saver (Workbook *wb)
  * workbook_get_file_exporter:
  * @wb: #Workbook
  *
- * Returns: (transfer none): the exporter for the Workbook.
+ * Returns: (transfer none) (nullable): the exporter for the Workbook.
  **/
 GOFileSaver *
 workbook_get_file_exporter (Workbook *wb)
@@ -647,7 +647,7 @@ workbook_get_file_exporter (Workbook *wb)
  * workbook_get_last_export_uri:
  * @wb: #Workbook
  *
- * Returns: (transfer none): the URI for export.
+ * Returns: (transfer none) (nullable): the URI for export.
  **/
 gchar const *
 workbook_get_last_export_uri (Workbook *wb)
@@ -739,7 +739,7 @@ workbook_set_last_export_uri (Workbook *wb, const gchar *uri)
  *
  * Note: this function does not honour the CELL_ITER_IGNORE_SUBTOTAL flag.
  *
- * Returns:
+ * Returns: (transfer none) (nullable):
  *    non-%NULL on error, or VALUE_TERMINATE if the handler requested
  *    to stop (by returning non-%NULL).
  */
@@ -786,13 +786,13 @@ workbook_foreach_cell_in_range (GnmEvalPos const *pos,
 /**
  * workbook_cells:
  * @wb: The workbook to find cells in.
- * @comments: If true, include cells with only comments also.
+ * @comments: If %TRUE, include cells with only comments also.
  * @vis: How visible a sheet needs to be in order to be considered.
  *
  * Collects a GPtrArray of GnmEvalPos pointers for all cells in a workbook.
  * No particular order should be assumed.
  *
- * Returns: (element-type GnmEvalPos) (transfer container): the cells array
+ * Returns: (element-type GnmEvalPos) (transfer full): the cells array
  */
 GPtrArray *
 workbook_cells (Workbook *wb, gboolean comments, GnmSheetVisibility vis)
@@ -1157,7 +1157,7 @@ workbook_sheet_index_update (Workbook *wb, int start)
  * @wb: workbook to look up the sheet in
  * @i: the sheet index we are looking for.
  *
- * Return value: (transfer none) (nullable): A #Sheet
+ * Returns: (transfer none) (nullable): A #Sheet
  */
 Sheet *
 workbook_sheet_by_index (Workbook const *wb, int i)
@@ -1177,7 +1177,7 @@ workbook_sheet_by_index (Workbook const *wb, int i)
  * @wb: workbook to look up the sheet in
  * @sheet_name: the sheet name we are looking for.  This is case insensitive.
  *
- * Return value: (transfer none) (nullable): A #Sheet
+ * Returns: (transfer none) (nullable): A #Sheet
  */
 Sheet *
 workbook_sheet_by_name (Workbook const *wb, char const *name)
@@ -1302,8 +1302,7 @@ workbook_sheet_attach_at_pos (Workbook *wb, Sheet *new_sheet, int pos)
  * @wb: A #Workbook
  * @new_sheet: (transfer full): A #Sheet to attach
  *
- * Add @new_sheet to @wb, placing it at the end.  SURPRISE: This assumes
- * a ref to the sheet.
+ * Add @new_sheet to @wb, placing it at the end.
  */
 void
 workbook_sheet_attach (Workbook *wb, Sheet *new_sheet)
@@ -1320,10 +1319,9 @@ workbook_sheet_attach (Workbook *wb, Sheet *new_sheet)
  * @columns: the sheet columns number.
  * @rows: the sheet rows number.
  *
- * Create and name a new sheet, putting it at position @pos.  The sheet
- * returned is not ref'd.  (The ref belongs to the workbook.)
+ * Create and name a new sheet, putting it at position @pos.
  *
- * Return value: (transfer none): the new sheet.
+ * Returns: (transfer none): the new sheet.
  */
 Sheet *
 workbook_sheet_add (Workbook *wb, int pos, int columns, int rows)
@@ -1350,10 +1348,9 @@ workbook_sheet_add (Workbook *wb, int pos, int columns, int rows)
  * @columns: the sheet columns number.
  * @rows: the sheet rows number.
  *
- * Create and name a new sheet, putting it at position @pos.  The sheet
- * returned is not ref'd.  (The ref belongs to the workbook.)
+ * Create and name a new sheet, putting it at position @pos.
  *
- * Return value: (transfer none): the new sheet.
+ * Returns: (transfer none): the new sheet.
  */
 Sheet *
 workbook_sheet_add_with_type (Workbook *wb, GnmSheetType sheet_type, int pos, int columns, int rows)
@@ -1478,7 +1475,7 @@ workbook_sheet_move (Sheet *sheet, int direction)
  * workbook_sheet_get_free_name:
  * @wb: #Workbook for which the new name can be used
  * @base: base for the name, e. g. "Sheet"
- * @always_suffix: if true, add suffix even if the name "base" is not in use.
+ * @always_suffix: if %TRUE, add suffix even if the name "base" is not in use.
  * @handle_counter: strip counter if necessary
  *
  * Gets a new unquoted name for a sheet such that it does not exist on the

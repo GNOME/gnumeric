@@ -97,6 +97,8 @@ cmd_slicer_refresh_finalize (GObject *cmd)
 /**
  * cmd_slicer_refresh:
  * @wbc: the workbook control.
+ *
+ * Returns: %TRUE if refreshing the slicer failed, %FALSE otherwise.
  **/
 gboolean
 cmd_slicer_refresh (WorkbookControl *wbc)

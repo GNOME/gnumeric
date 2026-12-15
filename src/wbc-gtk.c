@@ -131,7 +131,7 @@ set_uifilename (char const *name, GnmActionEntry const *actions, int nb)
  * @wbcg: the workbook control gui
  * @name: name of action
  *
- * Returns: (transfer none): The action with the given name
+ * Returns: (transfer none) (nullable): The action with the given name
  **/
 GtkAction *
 wbcg_find_action (WBCGtk *wbcg, const char *name)
@@ -645,9 +645,15 @@ sheet_menu_label_run (SheetControlGUI *scg, GdkEvent *event)
 
 /**
  * cb_sheet_label_button_press:
+ * @widget: the sheet label widget
+ * @event: #GdkEvent button press event
+ * @scg: #SheetControlGUI owning the label
  *
  * Invoked when the user has clicked on the sheet name widget.
  * This takes care of switching to the notebook that contains the label
+ *
+ * Returns: %TRUE if the click was consumed by the label context menu,
+ * %FALSE otherwise.
  */
 static gboolean
 cb_sheet_label_button_press (GtkWidget *widget, GdkEvent *event,
@@ -5465,9 +5471,13 @@ wbc_gtk_markup_changer (WBCGtk *wbcg)
 /**
  * wbc_gtk_new:
  * @optional_view: (nullable): #WorkbookView
- * @optional_wb: (nullable) (transfer full): #Workbook
+ * @optional_wb: (nullable): #Workbook
  * @optional_screen: (nullable): #GdkScreen.
  * @optional_geometry: (nullable): string.
+ *
+ * Creates a new #WBCGtk for @optional_view, or a new view for @optional_wb
+ * if @optional_view is %NULL.  Both @optional_view and @optional_wb are
+ * borrowed; @optional_wb is ignored when @optional_view is given.
  *
  * Returns: (transfer none): the new #WBCGtk.
  **/
@@ -5568,10 +5578,10 @@ wbcg_get_n_scg (WBCGtk const *wbcg)
 /**
  * wbcg_get_nth_scg:
  * @wbcg: #WBCGtk
- * @i:
+ * @i: zero-based index of the notebook page
  *
- * Returns: (transfer none):  the scg associated with the @i-th tab in
- * @wbcg's notebook.
+ * Returns: (transfer none) (nullable): the scg associated with the
+ * @i-th tab in @wbcg's notebook.
  * NOTE : @i != scg->sv->sheet->index_in_wb
  **/
 SheetControlGUI *
@@ -5603,7 +5613,7 @@ wbcg_get_nth_scg (WBCGtk *wbcg, int i)
  * edits a combo-box or and entry-line which grab focus.
  *
  * It is called for zoom, font name/size, and accept/cancel for the editline.
- * Returns: (transfer none): the sheet.
+ * Returns: (transfer none) (nullable): the sheet.
  **/
 Sheet *
 wbcg_focus_cur_scg (WBCGtk *wbcg)
@@ -5628,7 +5638,7 @@ wbcg_focus_cur_scg (WBCGtk *wbcg)
  * wbcg_cur_scg:
  * @wbcg: #WBCGtk
  *
- * Returns: (transfer none): the current #SheetControlGUI.
+ * Returns: (transfer none) (nullable): the current #SheetControlGUI.
  **/
 SheetControlGUI *
 wbcg_cur_scg (WBCGtk *wbcg)
@@ -5640,7 +5650,7 @@ wbcg_cur_scg (WBCGtk *wbcg)
  * wbcg_cur_sheet:
  * @wbcg: #WBCGtk
  *
- * Returns: (transfer none): the current #Sheet.
+ * Returns: (transfer none) (nullable): the current #Sheet.
  **/
 Sheet *
 wbcg_cur_sheet (WBCGtk *wbcg)
@@ -5651,11 +5661,11 @@ wbcg_cur_sheet (WBCGtk *wbcg)
 /**
  * wbcg_find_for_workbook:
  * @wb: #Workbook
- * @candidate: a candidate #WBCGtk
- * @pref_screen: the preferred screen.
- * @pref_display: the preferred display.
+ * @candidate: (nullable): a candidate #WBCGtk
+ * @pref_screen: (nullable): the preferred screen.
+ * @pref_display: (nullable): the preferred display.
  *
- * Returns: (transfer none): the found #WBCGtk or %NULL.
+ * Returns: (transfer none) (nullable): the found #WBCGtk.
  **/
 WBCGtk *
 wbcg_find_for_workbook (Workbook *wb,

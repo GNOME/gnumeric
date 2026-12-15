@@ -685,8 +685,8 @@ gnm_range_mode (gnm_float const *xs, int n, gnm_float *res)
  * gnm_range_adtest:
  * @xs: (array length=n): data set
  * @n: number of elements
- * @p: (out): location to store p-value
- * @statistics: (out): location to store statistics
+ * @p: (out) (optional): location to store p-value
+ * @statistics: (out) (optional): location to store statistics
  *
  * Returns: 0 on success.
  **/

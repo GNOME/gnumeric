@@ -78,7 +78,7 @@ make_format_chooser (GList *list, GtkComboBox *combo)
 /**
  * gui_wb_view_show:
  * @wbcg: #WBCGtk
- * @wbv: #WorkbookView
+ * @wbv: (transfer full): #WorkbookView
  *
  * Show @wbv in a #WBCGtk. Use current or new #WBCGtk according to policy.
  **/
@@ -113,7 +113,8 @@ gui_wb_view_show (WBCGtk *wbcg, WorkbookView *wbv)
  * @optional_format: (nullable): #GOFileOpener
  * @optional_encoding: (nullable): encoding
  *
- * Returns: (transfer none): the new #WorkbookView for the file read.
+ * Returns: (transfer none) (nullable): the new #WorkbookView for the
+ * file read.
  **/
 WorkbookView *
 gui_file_read (WBCGtk *wbcg, char const *uri,
@@ -154,7 +155,8 @@ gui_file_read (WBCGtk *wbcg, char const *uri,
  * @optional_encoding: (nullable): encoding
  * @is_read_only: whether to open read-only
  *
- * Returns: (transfer none): the new #WorkbookView for the file read.
+ * Returns: (transfer none) (nullable): the new #WorkbookView for the
+ * file read.
  **/
 WorkbookView *
 gui_file_read_read_only (WBCGtk *wbcg, char const *uri,

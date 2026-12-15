@@ -132,7 +132,7 @@ gnm_scenario_item_set_value (GnmScenarioItem *sci, const GnmValue *v)
 
 /**
  * gnm_scenario_item_valid:
- * @sci: #GnmScenarioItem
+ * @sci: (nullable): #GnmScenarioItem
  * @sr: (out) (optional): #GnmSheetRange
  *
  * Returns: %TRUE if the scenario item is valid.

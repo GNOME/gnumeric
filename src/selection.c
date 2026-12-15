@@ -40,7 +40,7 @@
  *
  * Create the simplified selection list if necessary
  *
- * Returns: the simplified version
+ * Returns: (element-type GnmRange) (transfer none): the simplified version
  **/
 
 static GSList *
@@ -110,9 +110,9 @@ sv_is_singleton_selected (SheetView const *sv)
 
 /**
  * sv_is_pos_selected:
- * @sv:
- * @col:
- * @row:
+ * @sv: #SheetView
+ * @col: column index
+ * @row: row index
  *
  * Returns: %TRUE if the supplied position is selected in view @sv.
  **/
@@ -133,8 +133,8 @@ sv_is_pos_selected (SheetView const *sv, int col, int row)
 
 /**
  * sv_is_range_selected:
- * @sv:
- * @r:
+ * @sv: #SheetView
+ * @r: #GnmRange
  *
  * Returns: %TRUE If @r overlaps with any part of the selection in @sv.
  **/
@@ -155,8 +155,8 @@ sv_is_range_selected (SheetView const *sv, GnmRange const *r)
 
 /**
  * sv_is_full_range_selected:
- * @sv:
- * @r:
+ * @sv: #SheetView
+ * @r: #GnmRange
  *
  * Returns: %TRUE if all of @r is contained by the selection in @sv.
  **/
@@ -219,7 +219,7 @@ sv_is_colrow_selected (SheetView const *sv, int colrow, gboolean is_col)
 
 /**
  * sv_is_full_colrow_selected:
- * @sv:
+ * @sv: #SheetView
  * @is_cols: %TRUE for columns, %FALSE for rows.
  * @index: index of column or row, -1 for any.
  *
@@ -255,8 +255,8 @@ sv_is_full_colrow_selected (SheetView const *sv, gboolean is_cols, int index)
 
 /**
  * sv_selection_col_type:
- * @sv:
- * @col:
+ * @sv: #SheetView
+ * @col: column index
  *
  * Returns: How much of column @col is selected in @sv.
  **/
@@ -291,10 +291,10 @@ sv_selection_col_type (SheetView const *sv, int col)
 
 /**
  * sv_selection_row_type:
- * @sv:
- * @row:
+ * @sv: #SheetView
+ * @row: row index
  *
- * Returns: How much of column @col is selected in @sv.
+ * Returns: How much of row @row is selected in @sv.
  **/
 ColRowSelectionType
 sv_selection_row_type (SheetView const *sv, int row)
@@ -395,11 +395,12 @@ sv_menu_enable_insert (SheetView *sv, gboolean col, gboolean row)
 /**
  * selection_first_range:
  * @sv: The #SheetView whose selection we are testing.
- * @cc: The command context to report errors to
- * @cmd_name: A string naming the operation requiring a single range.
+ * @cc: (nullable): The command context to report errors to
+ * @cmd_name: (nullable): A string naming the operation requiring a single
+ * range.
  *
- * Returns: (transfer none): the first range, if a control is supplied it
- * displays an error if there is more than one range.
+ * Returns: (transfer none) (nullable): the first range, if a control is
+ * supplied it displays an error if there is more than one range.
  **/
 GnmRange const *
 selection_first_range (SheetView const *sv,
@@ -827,7 +828,6 @@ sv_selection_reset (SheetView *sv)
  * @sv: #SheetView
  * @allow_intersection: Divide the selection into non-overlapping subranges.
  *
- * Caller is responsible for freeing the list and the content.
  * Returns: (element-type GnmRange) (transfer full):
  **/
 GSList *
@@ -1232,11 +1232,14 @@ selection_to_string (SheetView *sv, gboolean include_sheet_name_prefix)
  * sv_selection_foreach:
  * @sv: The whose selection is being iterated.
  * @handler: (scope call): A function to call for each selected range.
- * @user_data:
+ * @user_data: data passed to the callback function
  *
  * Iterate through the ranges in a selection.
  * NOTE : The function assumes that the callback routine does NOT change the
  * selection list.  This can be changed in the future if it is a requirement.
+ *
+ * Returns: %TRUE if the callback returned %TRUE for every range, %FALSE if
+ *          any callback invocation returned %FALSE.
  */
 gboolean
 sv_selection_foreach (SheetView *sv,
@@ -1373,8 +1376,8 @@ loop:
 /**
  * sv_selection_walk_step:
  * @sv: #SheetView
- * @forward:
- * @horizontal:
+ * @forward: whether to move forward rather than backward
+ * @horizontal: whether to move horizontally rather than vertically
  *
  * Move the edit_pos of @sv 1 step according to @forward and @horizontal.  The
  * behavior depends on several factors
@@ -1527,7 +1530,7 @@ characterize_vec (Sheet *sheet, GnmRange *vector,
  * @sv: #SheetView
  * @plot: #GogPlot
  *
- * Adds the selection to @go_plot.
+ * Adds the selection to @plot.
  **/
 void
 sv_selection_to_plot (SheetView *sv, GogPlot *go_plot)

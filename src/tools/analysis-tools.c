@@ -210,8 +210,8 @@ gnm_analysis_tool_update_descriptor (GnmAnalysisTool *tool, data_analysis_output
 
 /**
  * gnm_analysis_tool_prepare_output_range:
- * @wbc: control
  * @tool: #GnmAnalysisTool
+ * @wbc: control
  * @dao: #data_analysis_output_t
  *
  * Initialize the output sheet or workbook if necessary.
@@ -2799,7 +2799,7 @@ make_rangeref (int dx0, int dy0, int dx1, int dy1)
 
 /**
  * analysis_tools_adjust_areas:
- * @range:
+ * @range: (inout):
  *
  * In-place updates a cell range to be absolute.  This is needed so it can
  * be used in expressions without changing meaning.
@@ -2845,7 +2845,7 @@ analysis_tools_remove_label (GnmValue *val,
 /**
  * analysis_tools_write_label:
  * @gtool: #GnmGenericAnalysisTool
- * @val: range to extract label from
+ * @val: (inout): range to extract label from
  * @dao: data_analysis_output_t, where to write to
  * @x: output col number
  * @y: output row number
@@ -3000,8 +3000,9 @@ cb_cut_into_rows (gpointer data, gpointer user_data)
 
 /**
  *  analysis_tool_prepare_input_range_full:
- *  @input_range: (inout) (element-type GnmRange) (transfer full):
- *  @group_by:
+ *  @input_range: (inout) (element-type GnmValue) (transfer full): list of
+ *    input #GnmValue ranges, replaced by ranges grouped into units
+ *  @group_by: how the input values are grouped into units
  */
 void
 analysis_tool_prepare_input_range_full (GSList **input_range, gnm_tool_group_by_t group_by)
@@ -3176,7 +3177,7 @@ int analysis_tool_calc_length (GnmGenericAnalysisTool *gtool)
  * @functionname: name of the function
  * @full_table: boolean
  *
- * Returns: %TRUE if there is an error.
+ * Returns: %FALSE.
  **/
 gboolean
 analysis_tool_table (GnmGenericAnalysisTool *gtool, data_analysis_output_t *dao,

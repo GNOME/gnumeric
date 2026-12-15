@@ -225,8 +225,8 @@ go_data_cache_get_source (GODataCache const *cache)
 
 /**
  * go_data_cache_set_source:
- * @cache: #GODataCache
- * @src: (transfer full): #GODataCacheSource
+ * @dc: #GODataCache
+ * @src: (transfer full) (nullable): #GODataCacheSource
  **/
 void
 go_data_cache_set_source (GODataCache *cache, GODataCacheSource *src)
@@ -255,8 +255,8 @@ go_data_cache_add_field (GODataCache *cache, GODataCacheField *field)
 
 /**
  * go_data_cache_import_start:
- * @cache:#GODataCache
- * @n: num records
+ * @dc: #GODataCache
+ * @expected_records: num records
  *
  * Validate the field setup and initialize the storage.
  **/
@@ -404,7 +404,7 @@ go_data_cache_set_index (GODataCache *cache,
 
 /**
  * go_data_cache_import_done:
- * @cache: #GODataCache
+ * @dc: #GODataCache
  * @actual_records: count
  *
  * Tidy up after an import, and tighten up the amount of memory used to store
@@ -518,9 +518,10 @@ cb_go_data_cache_cmp (int const *a, int const * b,
 
 /**
  * go_data_cache_permute:
- * @cache: #GODataCache
- * @field_order: #GArray of unsigned int
- * @permutation: #GArray of unsigned int that will be re-ordered according to the fields.
+ * @dc: #GODataCache
+ * @field_order: (element-type guint): #GArray of unsigned int
+ * @permutation: (element-type guint) (inout): #GArray of unsigned int that
+ * will be re-ordered according to the fields.
  *
  **/
 void

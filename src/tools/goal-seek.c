@@ -165,13 +165,15 @@ goal_seek_initialize (GnmGoalSeekData *data)
 /**
  * goal_seek_point:
  * @f: (scope call): object function
- * @data: #GnmGoalSeekData state
+ * @data: (inout): #GnmGoalSeekData state
  * @user_data: user data for @f
  * @x0: root guess
  *
  * Seek a goal using a single point.
  *
- * Returns:
+ * Returns: GOAL_SEEK_OK if a root was found, GOAL_SEEK_ERROR if @x0 is
+ * outside the search bounds or does not yield a root, or the error status
+ * returned by @f.
  */
 GnmGoalSeekStatus
 goal_seek_point (GnmGoalSeekFunction f, GnmGoalSeekData *data,
@@ -300,7 +302,7 @@ goal_seek_newton_polish (GnmGoalSeekFunction f, GnmGoalSeekFunction df,
  * goal_seek_newton:
  * @f: (scope call): object function
  * @df: (scope call) (nullable): object function derivative
- * @data: #GnmGoalSeekData state
+ * @data: (inout): #GnmGoalSeekData state
  * @user_data: user data for @f and @df
  * @x0: root guess
  *
@@ -314,6 +316,10 @@ goal_seek_newton_polish (GnmGoalSeekFunction f, GnmGoalSeekFunction df,
  * is sufficiently close to the root.  (The number of significant digits
  * (asymptotically) goes like i^2 unless the root is a multiple root in
  * which case it is only like c*i.)
+ *
+ * Returns: GOAL_SEEK_OK if a root was found, GOAL_SEEK_ERROR if the
+ * interval was left or the iteration limit was reached, or the error
+ * status returned by @f or @df.
  */
 GnmGoalSeekStatus
 goal_seek_newton (GnmGoalSeekFunction f, GnmGoalSeekFunction df,
@@ -437,7 +443,7 @@ goal_seek_newton (GnmGoalSeekFunction f, GnmGoalSeekFunction df,
 /**
  * goal_seek_bisection:
  * @f: (scope call): object function
- * @data: #GnmGoalSeekData state.
+ * @data: (inout): #GnmGoalSeekData state.
  * @user_data: user data for @f.
  *
  * Seek a goal (root) using bisection methods.
@@ -453,6 +459,9 @@ goal_seek_newton (GnmGoalSeekFunction f, GnmGoalSeekFunction df,
  * progress), secant-bisection (usually quite fast, but sometimes gets
  * nowhere), and Ridder's Method (usually fast, harder to fool than
  * the secant method).
+ *
+ * Returns: GOAL_SEEK_OK if a root was found, or GOAL_SEEK_ERROR if no
+ * bracket was available or the iteration limit was reached.
  */
 GnmGoalSeekStatus
 goal_seek_bisection (GnmGoalSeekFunction f, GnmGoalSeekData *data,
@@ -620,11 +629,14 @@ goal_seek_bisection (GnmGoalSeekFunction f, GnmGoalSeekData *data,
 /**
  * goal_seek_trawl_uniformly:
  * @f: (scope call): object function
- * @data: #GnmGoalSeekData state
+ * @data: (inout): #GnmGoalSeekData state
  * @user_data: user data for @f
  * @xmin: lower search bound
  * @xmax: upper search bound
  * @points: number of points to try.
+ *
+ * Returns: GOAL_SEEK_OK if a root was hit, or GOAL_SEEK_ERROR if the
+ * bounds are invalid or no root was hit.
  */
 GnmGoalSeekStatus
 goal_seek_trawl_uniformly (GnmGoalSeekFunction f,
@@ -674,11 +686,14 @@ goal_seek_trawl_uniformly (GnmGoalSeekFunction f,
 /**
  * goal_seek_trawl_normally:
  * @f: (scope call): object function
- * @data: #GnmGoalSeekData state
+ * @data: (inout): #GnmGoalSeekData state
  * @user_data: user data for @f
  * @mu: search mean
  * @sigma: search standard deviation
  * @points: number of points to try.
+ *
+ * Returns: GOAL_SEEK_OK if a root was hit, or GOAL_SEEK_ERROR if the
+ * parameters are invalid or no root was hit.
  */
 GnmGoalSeekStatus
 goal_seek_trawl_normally (GnmGoalSeekFunction f,

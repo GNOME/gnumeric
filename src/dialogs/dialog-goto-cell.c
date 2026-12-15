@@ -340,6 +340,8 @@ dialog_goto_load_selection (GotoState *state)
  * @state:
  *
  * Create the dialog (guru).
+ *
+ * Returns: %TRUE if the dialog could not be created, %FALSE on success
  **/
 static gboolean
 dialog_goto_init (GotoState *state)

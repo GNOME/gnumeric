@@ -1838,13 +1838,11 @@ font_component (char const *fontname, int idx)
 
 /**
  * style_font_read_from_x11:
- * @mstyle: the style to setup to this font.
+ * @mstyle: (inout): the style to setup to this font.
  * @fontname: an X11-like font name.
  *
  * Tries to guess the fontname, the weight and italization parameters
  * and setup mstyle
- *
- * Returns: A valid style font.
  */
 static void
 style_font_read_from_x11 (GnmStyle *mstyle, char const *fontname)
@@ -4156,9 +4154,10 @@ style_parser_done (GsfXMLIn *xin, XMLSaxParseState *old_state)
 
 /**
  * gnm_xml_prep_style_parser:
- * @xin:
- * @attrs:
- * @handler: (scope async):
+ * @xin: #GsfXMLIn
+ * @attrs: XML attributes of the style element as name/value pairs
+ * @handler: (scope async): callback invoked for style elements during
+ *   parsing
  * @user: user data.
  *
  **/

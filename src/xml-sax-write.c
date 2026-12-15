@@ -1716,7 +1716,7 @@ by_row_col (GnmCellCopy const *cc_a, gpointer val_a,
  * gnm_cellregion_to_xml:
  * @cr: the content to store.
  *
- * Returns: (transfer full): %NULL on error
+ * Returns: (transfer full) (nullable): %NULL on error
  **/
 GsfOutputMemory *
 gnm_cellregion_to_xml (GnmCellRegion const *cr)

@@ -74,7 +74,7 @@ gnm_hlink_activate (GnmHLink *lnk, WBCGtk *wbcg)
 /**
  * gnm_sheet_hlink_find:
  * @sheet: #Sheet
- * @pos: #GcmCellPos
+ * @pos: #GnmCellPos
  *
  * Returns: (transfer none) (nullable): the found #GnmHLink.
  **/
@@ -168,7 +168,7 @@ GSF_CLASS_ABSTRACT (GnmHLink, gnm_hlink,
  * gnm_hlink_get_target:
  * @lnk: #GnmHLink
  *
- * Returns: (transfer none): @lnk's target.
+ * Returns: (transfer none) (nullable): @lnk's target.
  */
 const char *
 gnm_hlink_get_target (GnmHLink const *lnk)
@@ -181,7 +181,7 @@ gnm_hlink_get_target (GnmHLink const *lnk)
 /**
  * gnm_hlink_set_target:
  * @lnk: #GnmHLink
- * @target: new target url
+ * @target: (nullable): new target url
  *
  * Sets @lnk's target url to @target.
  */
@@ -197,7 +197,7 @@ gnm_hlink_set_target (GnmHLink *lnk, gchar const *target)
  * gnm_hlink_get_tip:
  * @lnk: #GnmHLink
  *
- * Returns: (transfer none): @lnk's tooltip.
+ * Returns: (transfer none) (nullable): @lnk's tooltip.
  */
 const char *
 gnm_hlink_get_tip (GnmHLink const *lnk)
@@ -209,7 +209,7 @@ gnm_hlink_get_tip (GnmHLink const *lnk)
 /**
  * gnm_hlink_set_tip:
  * @lnk: #GnmHLink
- * @tip: new tooltip
+ * @tip: (nullable): new tooltip
  *
  * Sets @lnk's tooltip to @tip.
  */

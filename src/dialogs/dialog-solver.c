@@ -914,6 +914,7 @@ do {									\
  *
  * Create the dialog (guru).
  *
+ * Returns: %TRUE if the dialog could not be created, %FALSE on success.
  **/
 static gboolean
 dialog_solver_init (SolverState *state)
@@ -1213,8 +1214,8 @@ dialog_solver_init (SolverState *state)
 
 /**
  * dialog_solver:
- * @wbcg:
- * @sheet:
+ * @wbcg: the #WBCGtk for the workbook whose dialog to show
+ * @sheet: the #Sheet whose solver parameters to edit
  *
  * Create the dialog (guru).
  *

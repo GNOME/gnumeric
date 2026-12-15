@@ -376,7 +376,7 @@ cb_col_key_press (GtkWidget *button,
 }
 
 /**
- * fixed_page_update_preview
+ * fixed_page_update_preview:
  * @pagedata: mother struct
  *
  * Will simply update the preview
@@ -460,7 +460,7 @@ fixed_page_auto_clicked (G_GNUC_UNUSED GtkButton *button,
 }
 
 /**
- * stf_dialog_fixed_page_prepare
+ * stf_dialog_fixed_page_prepare:
  * @pagedata: mother struct
  *
  * Will prepare the fixed page
@@ -593,7 +593,7 @@ cb_treeview_draw (GtkWidget *widget,
  *************************************************************************************************/
 
 /**
- * stf_dialog_fixed_page_cleanup
+ * stf_dialog_fixed_page_cleanup:
  * @pagedata: mother struct
  *
  * Will cleanup fixed page run-time data

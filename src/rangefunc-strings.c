@@ -13,8 +13,9 @@
 
 /**
  * range_concatenate:
- * @data: (element-type utf8) (transfer none):
- * @res: (out) (transfer full):
+ * @data: (element-type utf8) (transfer none): array of strings to concatenate
+ * @res: (out) (transfer full) (nullable): return location for the newly
+ *   allocated concatenated string
  * @user: (nullable): ignored.
  *
  * Returns: non-zero on error.

@@ -139,11 +139,13 @@ principal_components_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 
 /**
  * dialog_principal_components_tool:
- * @wbcg:
- * @sheet:
+ * @wbcg: (nullable): #WBCGtk
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
  *
+ * Returns: 1 if @wbcg is %NULL or required plugins are missing,
+ * 0 otherwise.
  **/
 int
 dialog_principal_components_tool (WBCGtk *wbcg, Sheet *sheet)

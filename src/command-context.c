@@ -38,7 +38,7 @@ format_message (GQuark id, char const *message)
 /**
  * gnm_cmd_context_error_calc:
  * @cc: #GOCmdContext
- * @msg: (transfer none): error message
+ * @msg: (nullable): error message
  *
  * Reports a calculation error to the command context.
  **/
@@ -53,8 +53,8 @@ gnm_cmd_context_error_calc (GOCmdContext *cc, char const *msg)
 /**
  * gnm_cmd_context_error_splits_array:
  * @cc: #GOCmdContext
- * @cmd: (transfer none): command name
- * @array: (transfer none) (nullable): array range
+ * @cmd: (nullable): command name
+ * @array: (nullable): array range
  *
  * Reports an error when an operation would split an array.
  **/
@@ -78,7 +78,7 @@ gnm_cmd_context_error_splits_array (GOCmdContext *cc,
 /**
  * gnm_cmd_context_error_splits_merge:
  * @cc: #GOCmdContext
- * @merge: (transfer none): merged range
+ * @merge: merged range
  *
  * Reports an error when an operation would split a merged range.
  **/

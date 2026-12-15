@@ -192,11 +192,19 @@ print_cell_background_gtk (cairo_t *context,
 
 
 /**
- * print_merged_range:
+ * print_merged_range_gtk:
+ * @pcontext: #PangoContext
+ * @context: #cairo_t
+ * @sheet: #Sheet
+ * @start_x: starting x coordinate
+ * @start_y: starting y coordinate
+ * @view: the visible range
+ * @range: the merged range
+ * @pinfo: #GnmPrintInformation
  *
  * Handle the special drawing requirements for a 'merged cell'.
- * First draw the entire range (clipped to the visible region) then redraw any
- * segments that are selected.
+ * Draw the background clipped to the visible region, then the cell
+ * contents and borders over the full range.
  */
 static void
 print_merged_range_gtk (PangoContext *pcontext,

@@ -1297,6 +1297,8 @@ gnm_style_cmp (GnmStyle const *a, GnmStyle const *b)
  *
  * Check to see if @a is different enough from @b to make us think that @a is
  * from a header.
+ *
+ * Returns: %TRUE if @a and @b match on the elements that identify a header
  **/
 gboolean
 gnm_style_equal_header (GnmStyle const *a, GnmStyle const *b, gboolean top)
@@ -1901,7 +1903,7 @@ gnm_style_set_format (GnmStyle *style, GOFormat const *fmt)
  * @style: #GnmStyle to change
  * @fmt: an *untranslated* format string
  *
- * Sets the format of @style from @format, an untranslated Microsoft Excel
+ * Sets the format of @style from @fmt, an untranslated Microsoft Excel
  * format string.
  **/
 void
@@ -2213,7 +2215,7 @@ gnm_style_set_contents_hidden (GnmStyle *style, gboolean f)
  * gnm_style_get_contents_hidden:
  * @style: #GnmStyle to query
  *
- * Return: %TRUE for hidden, %FALSE for not
+ * Returns: %TRUE for hidden, %FALSE for not
  **/
 gboolean
 gnm_style_get_contents_hidden (GnmStyle const *style)

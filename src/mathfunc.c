@@ -5503,7 +5503,7 @@ gnm_matrix_is_empty (GnmMatrix const *m)
 /**
  * gnm_matrix_from_value:
  * @v: #GnmValue
- * @perr: (out) (transfer full): #GnmValue with error value
+ * @perr: (out) (transfer full) (nullable): #GnmValue with error value
  * @ep: Evaluation location
  *
  * Returns: (transfer full) (nullable): A new #GnmMatrix, %NULL on error.
@@ -5561,6 +5561,9 @@ gnm_matrix_to_value (GnmMatrix const *m)
  *
  * Computes @A * @B and stores the result in @C.  The matrices must have
  * suitable sizes.
+ *
+ * The matrix should be treated as an instance variable, not an inout
+ * parameter.
  */
 void
 gnm_matrix_multiply (GnmMatrix *C, const GnmMatrix *A, const GnmMatrix *B)
@@ -5655,6 +5658,9 @@ gnm_matrix_eigen_update (guint k, gnm_float t, gnm_float *eigenvalues, gboolean 
  * This is the Jacobi iterative process in which we use a sequence of
  * Jacobi rotations (two-sided Givens rotations) in order to reduce the
  * magnitude of off-diagonal elements while preserving eigenvalues.
+ *
+ * Returns: %TRUE on success, %FALSE if the matrices are invalid or the
+ * iteration limit is exceeded.
  */
 gboolean
 gnm_matrix_eigen (GnmMatrix const *m, GnmMatrix *EIG, gnm_float *eigenvalues)
@@ -6454,7 +6460,7 @@ uint128_divmod10 (guint64 *pu, guint64 *pl)
 /**
  * gnm_uint128_to_gnm_float:
  * @h: high 64 bits
- * @l: high 64 bits
+ * @l: low 64 bits
  *
  * Returns: correctly rounded h::l converted to gnm_float.  (I.e., what a cast
  * from uint128_t to gnm_float would produce, were those types defined and

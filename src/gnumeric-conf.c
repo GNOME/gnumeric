@@ -787,7 +787,7 @@ static struct cb_watch_string_list watch_autocorrect_first_letter_list = {
 /**
  * gnm_conf_get_autocorrect_first_letter_list:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_autocorrect_first_letter_list (void)
@@ -799,7 +799,7 @@ gnm_conf_get_autocorrect_first_letter_list (void)
 
 /**
  * gnm_conf_set_autocorrect_first_letter_list:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -864,7 +864,7 @@ static struct cb_watch_string_list watch_autocorrect_init_caps_list = {
 /**
  * gnm_conf_get_autocorrect_init_caps_list:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_autocorrect_init_caps_list (void)
@@ -876,7 +876,7 @@ gnm_conf_get_autocorrect_init_caps_list (void)
 
 /**
  * gnm_conf_set_autocorrect_init_caps_list:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -975,7 +975,7 @@ static struct cb_watch_string_list watch_autoformat_extra_dirs = {
 /**
  * gnm_conf_get_autoformat_extra_dirs:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_autoformat_extra_dirs (void)
@@ -987,7 +987,7 @@ gnm_conf_get_autoformat_extra_dirs (void)
 
 /**
  * gnm_conf_set_autoformat_extra_dirs:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -1259,7 +1259,7 @@ static struct cb_watch_string_list watch_core_file_save_extension_check_disabled
 /**
  * gnm_conf_get_core_file_save_extension_check_disabled:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_core_file_save_extension_check_disabled (void)
@@ -1271,7 +1271,7 @@ gnm_conf_get_core_file_save_extension_check_disabled (void)
 
 /**
  * gnm_conf_set_core_file_save_extension_check_disabled:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -2424,7 +2424,7 @@ static struct cb_watch_string_list watch_functionselector_recentfunctions = {
 /**
  * gnm_conf_get_functionselector_recentfunctions:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_functionselector_recentfunctions (void)
@@ -2436,7 +2436,7 @@ gnm_conf_get_functionselector_recentfunctions (void)
 
 /**
  * gnm_conf_set_functionselector_recentfunctions:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -2605,7 +2605,7 @@ static struct cb_watch_string_list watch_plugins_active = {
 /**
  * gnm_conf_get_plugins_active:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_plugins_active (void)
@@ -2617,7 +2617,7 @@ gnm_conf_get_plugins_active (void)
 
 /**
  * gnm_conf_set_plugins_active:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -2648,7 +2648,7 @@ static struct cb_watch_string_list watch_plugins_extra_dirs = {
 /**
  * gnm_conf_get_plugins_extra_dirs:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_plugins_extra_dirs (void)
@@ -2660,7 +2660,7 @@ gnm_conf_get_plugins_extra_dirs (void)
 
 /**
  * gnm_conf_set_plugins_extra_dirs:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -2691,7 +2691,7 @@ static struct cb_watch_string_list watch_plugins_file_states = {
 /**
  * gnm_conf_get_plugins_file_states:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_plugins_file_states (void)
@@ -2703,7 +2703,7 @@ gnm_conf_get_plugins_file_states (void)
 
 /**
  * gnm_conf_set_plugins_file_states:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -2734,7 +2734,7 @@ static struct cb_watch_string_list watch_plugins_known = {
 /**
  * gnm_conf_get_plugins_known:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_plugins_known (void)
@@ -2746,7 +2746,7 @@ gnm_conf_get_plugins_known (void)
 
 /**
  * gnm_conf_set_plugins_known:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -2913,7 +2913,7 @@ static struct cb_watch_string_list watch_printsetup_footer = {
 /**
  * gnm_conf_get_printsetup_footer:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_printsetup_footer (void)
@@ -2925,7 +2925,7 @@ gnm_conf_get_printsetup_footer (void)
 
 /**
  * gnm_conf_set_printsetup_footer:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -2956,7 +2956,7 @@ static struct cb_watch_string_list watch_printsetup_gtk_setting = {
 /**
  * gnm_conf_get_printsetup_gtk_setting:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_printsetup_gtk_setting (void)
@@ -2968,7 +2968,7 @@ gnm_conf_get_printsetup_gtk_setting (void)
 
 /**
  * gnm_conf_set_printsetup_gtk_setting:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -2999,7 +2999,7 @@ static struct cb_watch_string_list watch_printsetup_header = {
 /**
  * gnm_conf_get_printsetup_header:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_printsetup_header (void)
@@ -3011,7 +3011,7 @@ gnm_conf_get_printsetup_header (void)
 
 /**
  * gnm_conf_set_printsetup_header:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -3179,7 +3179,7 @@ static struct cb_watch_string_list watch_printsetup_hf_left = {
 /**
  * gnm_conf_get_printsetup_hf_left:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_printsetup_hf_left (void)
@@ -3191,7 +3191,7 @@ gnm_conf_get_printsetup_hf_left (void)
 
 /**
  * gnm_conf_set_printsetup_hf_left:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -3222,7 +3222,7 @@ static struct cb_watch_string_list watch_printsetup_hf_middle = {
 /**
  * gnm_conf_get_printsetup_hf_middle:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_printsetup_hf_middle (void)
@@ -3234,7 +3234,7 @@ gnm_conf_get_printsetup_hf_middle (void)
 
 /**
  * gnm_conf_set_printsetup_hf_middle:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void
@@ -3265,7 +3265,7 @@ static struct cb_watch_string_list watch_printsetup_hf_right = {
 /**
  * gnm_conf_get_printsetup_hf_right:
  *
- * Returns: (element-type utf8) (transfer none):
+ * Returns: (element-type utf8) (transfer none) (nullable):
  **/
 GSList *
 gnm_conf_get_printsetup_hf_right (void)
@@ -3277,7 +3277,7 @@ gnm_conf_get_printsetup_hf_right (void)
 
 /**
  * gnm_conf_set_printsetup_hf_right:
- * @x: (element-type utf8): list of strings
+ * @x: (element-type utf8) (nullable): list of strings
  *
  **/
 void

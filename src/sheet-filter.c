@@ -92,7 +92,7 @@ gnm_filter_condition_new_single (GnmFilterOp op, GnmValue *v)
  * gnm_filter_condition_new_double:
  * @op0: #GnmFilterOp
  * @v0: (transfer full) (nullable): #GnmValue
- * @join_with_and:
+ * @join_with_and: if %TRUE, combine the conditions with AND, else OR
  * @op1: #GnmFilterOp
  * @v1: (transfer full) (nullable): #GnmValue
  *
@@ -180,7 +180,7 @@ gnm_filter_condition_dup (GnmFilterCondition const *src)
 
 /**
  * gnm_filter_condition_free:
- * @cond: (nullable): #GnmFilterCondition
+ * @cond: (transfer full) (nullable): #GnmFilterCondition
  *
  * Free a #GnmFilterCondition.
  **/
@@ -447,7 +447,7 @@ gnm_filter_combo_index (GnmFilterCombo *fcombo)
 /**
  * gnm_filter_combo_apply:
  * @fcombo: #GnmFilterCombo
- * @target_sheet: @Sheet
+ * @target_sheet: #Sheet
  *
  **/
 void
@@ -904,10 +904,10 @@ gnm_filter_update_active (GnmFilter *filter)
 
 /**
  * gnm_filter_set_condition:
- * @filter:
- * @i:
+ * @filter: #GnmFilter
+ * @i: zero-based index of the condition
  * @cond: (transfer full) (nullable): #GnmFilterCondition
- * @apply:
+ * @apply: if %TRUE, apply the condition to the filter's sheet
  *
  * Change the @i-th condition of @filter to @cond.  If @apply is
  * %TRUE, @filter is used to set the visibility of the rows in @filter::sheet
@@ -952,12 +952,12 @@ gnm_filter_set_condition (GnmFilter *filter, unsigned i,
 
 /**
  * gnm_filter_set_condition_checked:
- * @filter: (nullable):
- * @i:
+ * @filter: (nullable): #GnmFilter to modify, or %NULL
+ * @i: zero-based index of the condition
  * @cond: (transfer full) (nullable): #GnmFilterCondition
- * @apply:
+ * @apply: if %TRUE, apply the condition to the filter's sheet
  *
- * Like gnm_filter_set_condition, but null @filter or out-of-range @i is
+ * Like gnm_filter_set_condition, but %NULL @filter or out-of-range @i is
  * allowed.  The ownership of @cond is consumed regardless.
  *
  * Returns: %TRUE if the condition was set.
@@ -1136,7 +1136,7 @@ gnm_filter_set_range (GnmFilter *filter, GnmRange *r)
  * @is_insert: %TRUE for insert, %FALSE for delete.
  * @start: Starting column or row.
  * @count: Number of columns or rows.
- * @pundo: (out) (optional): location to store undo closures.
+ * @pundo: (out) (optional) (nullable): location to store undo closures.
  *
  * Adjust filters as necessary to handle col/row insertions and deletions
  **/

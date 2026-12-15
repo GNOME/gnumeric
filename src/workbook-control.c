@@ -61,12 +61,17 @@ void wb_control_ ## func arglist				\
 
 /**
  * workbook_control_new_wrapper:
- * @wbc: #WorkbookControl
- * @wbv: #WorkbookView
- * @wb: #Workbook
- * @extra: (nullable):
+ * @wbc: #WorkbookControl; its class creates the new control
+ * @wbv: (nullable): #WorkbookView to attach the new control to
+ * @wb: (nullable): #Workbook to create a new view for; ignored when
+ *      @wbv is given
+ * @extra: (nullable): class-specific data
  *
- * Returns: (transfer none): the new #WorkbookControl.
+ * Creates a new control of the same kind as @wbc and attaches it to a
+ * view.  @wbv and @wb are borrowed; @wb is ignored when @wbv is given.
+ *
+ * Returns: (transfer none) (nullable): the new #WorkbookControl, owned by
+ * the view it is attached to.
  **/
 WorkbookControl *
 workbook_control_new_wrapper (WorkbookControl *wbc, WorkbookView *wbv, Workbook *wb,
@@ -201,7 +206,7 @@ wb_control_validation_msg (WorkbookControl *wbc, ValidationStyle v,
  * wb_control_view:
  * @wbc: #WorkbookControl
  *
- * Returns: (transfer none): the current workbook view.
+ * Returns: (transfer none) (nullable): the current workbook view.
  **/
 WorkbookView *
 wb_control_view (WorkbookControl const *wbc)
@@ -214,7 +219,7 @@ wb_control_view (WorkbookControl const *wbc)
  * wb_control_get_doc:
  * @wbc: #WorkbookControl
  *
- * Returns: (transfer none): the workbook as a #GODoc.
+ * Returns: (transfer none) (nullable): the workbook as a #GODoc.
  **/
 GODoc *
 wb_control_get_doc (WorkbookControl const *wbc)
@@ -226,7 +231,7 @@ wb_control_get_doc (WorkbookControl const *wbc)
  * wb_control_get_workbook:
  * @wbc: #WorkbookControl
  *
- * Returns: (transfer none): the workbook.
+ * Returns: (transfer none) (nullable): the workbook.
  **/
 Workbook *
 wb_control_get_workbook (WorkbookControl const *wbc)
@@ -239,7 +244,7 @@ wb_control_get_workbook (WorkbookControl const *wbc)
  * wb_control_cur_sheet:
  * @wbc: #WorkbookControl
  *
- * Returns: (transfer none): the current sheet.
+ * Returns: (transfer none) (nullable): the current sheet.
  **/
 Sheet *
 wb_control_cur_sheet (WorkbookControl const *wbc)
@@ -252,7 +257,7 @@ wb_control_cur_sheet (WorkbookControl const *wbc)
  * wb_control_cur_sheet_view:
  * @wbc: #WorkbookControl
  *
- * Returns: (transfer none): the current sheet view.
+ * Returns: (transfer none) (nullable): the current sheet view.
  **/
 SheetView *
 wb_control_cur_sheet_view (WorkbookControl const *wbc)
@@ -331,7 +336,7 @@ wb_control_jump (WorkbookControl *wbc, Sheet *sheet, const GnmRangeRef *r)
 /**
  * wb_control_parse_and_jump:
  * @wbc: #WorkbookControl
- * @text: location text
+ * @text: (nullable): location text
  *
  * Parses @text as a location and jumps to it. If @text is not a location,
  * it tries to define a name for the current selection.
@@ -591,7 +596,7 @@ GSF_CLASS_FULL (WorkbookControl, workbook_control, NULL, NULL,
  *
  * Sets the view for @wbc to @optional_view.  If @optional_view is %NULL, a
  * new view is created for @optional_wb (or for a fresh workbook if that is
- * %NULL too).
+ * %NULL too).  Both are borrowed.
  **/
 void
 wb_control_set_view (WorkbookControl *wbc,
@@ -602,7 +607,8 @@ wb_control_set_view (WorkbookControl *wbc,
 	g_return_if_fail (GNM_IS_WBC (wbc));
 	g_return_if_fail (wbc->wb_view == NULL);
 
-	wbv = (opt_view != NULL) ? opt_view : workbook_view_new (opt_wb);
+	wbv = (opt_view != NULL) ? opt_view
+		: workbook_view_new (opt_wb ? g_object_ref (opt_wb) : NULL);
 	wb_view_attach_control (wbv, wbc);
 	go_doc_control_set_doc (GO_DOC_CONTROL (wbc), GO_DOC (wb_view_get_workbook (wbv)));
 }

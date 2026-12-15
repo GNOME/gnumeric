@@ -146,7 +146,8 @@ gnm_app_workbook_list_remove (Workbook *wb)
 /**
  * gnm_app_workbook_list:
  *
- * Returns: (element-type Workbook) (transfer none): the workbook list.
+ * Returns: (element-type Workbook) (transfer none) (nullable): the workbook
+ * list.
  **/
 GList *
 gnm_app_workbook_list (void)
@@ -174,6 +175,7 @@ gnm_app_sanity_check (void)
 
 /**
  * gnm_app_clipboard_clear:
+ * @drop_selection: whether to release the X selection.
  *
  * Clear and free the contents of the clipboard if it is
  * not empty.
@@ -221,7 +223,7 @@ gnm_app_clipboard_unant (void)
 
 /**
  * gnm_app_clipboard_cut_copy:
- * @wbc: the workbook control that requested the operation.
+ * @wbc: (nullable): the workbook control that requested the operation.
  * @is_cut: is this a cut or a copy.
  * @sv: The source sheet for the copy.
  * @area: A single rectangular range to be copied.
@@ -391,10 +393,11 @@ gnm_app_clipboard_area_get (void)
 
 /**
  * gnm_app_workbook_get_by_name:
- * @name: the workbook name.
- * @ref_uri:
+ * @name: (nullable): the workbook name.
+ * @ref_uri: (nullable): URI of the referencing document used to resolve
+ *   relative @name, or %NULL
  *
- * Returns: (transfer none): the #Workbook or %NULL.
+ * Returns: (transfer none) (nullable): the #Workbook.
  **/
 Workbook *
 gnm_app_workbook_get_by_name (char const *name,
@@ -498,7 +501,7 @@ gnm_app_workbook_foreach (GnmWbIterFunc cback, gpointer data)
  * @i: index
  *
  * Get nth workbook.  Index is zero-based.
- * Return value: (nullable) (transfer none): the nth workbook, if any.
+ * Returns: (nullable) (transfer none): the nth workbook, if any.
  */
 Workbook *
 gnm_app_workbook_get_by_index (int i)
@@ -524,7 +527,7 @@ gnm_app_dpi_to_pixels (void)
 /* GtkFileFilter */
 /**
  * gnm_app_create_opener_filter:
- * @openers: (element-type GOFileOpener): a list of file openers.
+ * @openers: (element-type GOFileOpener) (nullable): a list of file openers.
  *
  * Creates a #GtkFileFilter from the list of file types supported by the
  * openers in the list.
@@ -640,11 +643,12 @@ gnm_app_file_exists (const char *filename)
 
 /**
  * gnm_app_history_get_list:
+ * @max_elements: maximum number of elements to return.
  *
  * creating it if necessary.
  *
- * Return value: (element-type utf8) (transfer full): the list, which must be
- * freed along with the strings in it.
+ * Returns: (element-type utf8) (transfer full) (nullable): the list of
+ * recently used files.
  **/
 GSList *
 gnm_app_history_get_list (int max_elements)
@@ -705,11 +709,11 @@ gnm_app_history_get_list (int max_elements)
 }
 
 /**
- * application_history_update_list:
- * @uri:
- * @mimetype: (nullable): the mime type for @uri
+ * gnm_app_history_add:
+ * @filename: the URI of the file to add to the history
+ * @mimetype: (nullable): the mime type for @filename
  *
- * Adds @uri to the application's history of files.
+ * Adds @filename to the application's history of files.
  **/
 void
 gnm_app_history_add (char const *uri, const char *mimetype)
@@ -939,12 +943,12 @@ static GSList *extra_uis = NULL;
 /**
  * gnm_action_new:
  * @name: action ID.
- * @label: label.
- * @icon: icon name.
+ * @label: (nullable): label.
+ * @icon: (nullable): icon name.
  * @always_available: whether the action should always be available.
  * @handler: (scope notified): the handler.
  * @data: user data for @handler
- * @notify: destroy notification for @data
+ * @notify: (nullable): destroy notification for @data
  *
  * Returns: (transfer full): the newly allocated #GnmAction.
  **/

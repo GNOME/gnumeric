@@ -16,7 +16,18 @@ struct WorkbookControl_ {
 typedef struct {
 	GODocControlClass base;
 
-	/* Create a new control of the same form */
+	/*
+	 * Create a new control of the same kind as @wbc and attach it to a
+	 * view.  @wbc is borrowed and is only used for class and context.
+	 *
+	 * If @wbv is non-NULL, the new control is attached to that existing
+	 * view and @wb is ignored.  Otherwise a new view is created for @wb
+	 * (or for a fresh workbook when @wb is NULL).  @wbv and @wb are
+	 * borrowed; the implementation must not consume the caller's
+	 * reference.  @extra is class-specific, for example a #GdkScreen.
+	 *
+	 * The result is owned by the view it is attached to.
+	 */
 	WorkbookControl *(*control_new) (WorkbookControl *wbc, WorkbookView *wbv, Workbook *wb,
 					 void *extra);
 	void (*init_state) (WorkbookControl *wbc);

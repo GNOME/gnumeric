@@ -14735,7 +14735,7 @@
 	(gnm_expr_rewrite) : ditto.
 	(gnm_expr_first_func) : ditto.
 	(do_referenced_sheets) : ditto.
-	(gnm_expr_containts_subtotal) : ditto.
+	(gnm_expr_contains_subtotal) : ditto.
 	(gnm_expr_get_boundingbox) : ditto.
 	(gnm_expr_is_rangeref) : ditto.
 	(ets_hash) : ditto.

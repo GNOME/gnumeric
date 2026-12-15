@@ -247,7 +247,7 @@ gnm_color_new_auto_pattern (void)
  * gnm_color_ref:
  * @sc: (nullable): #GnmColor
  *
- * Returns: (transfer full): its argument.
+ * Returns: (transfer full) (nullable): its argument.
  **/
 GnmColor *
 gnm_color_ref (GnmColor *sc)

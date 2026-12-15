@@ -505,7 +505,7 @@ GSF_CLASS (SheetObject, sheet_object,
  * @so: #SheetObject
  * @container: #SheetObjectViewContainer
  *
- * Returns: (transfer none) (nullable): the found #SheetObjectView or %NULL.
+ * Returns: (transfer none) (nullable): the found #SheetObjectView.
  **/
 SheetObjectView *
 sheet_object_get_view (SheetObject const *so, SheetObjectViewContainer *container)
@@ -592,7 +592,7 @@ sheet_object_update_bounds (SheetObject *so, GnmCellPos const *pos)
  * @so: #SheetObject
  *
  * A small utility to help keep the implementation of SheetObjects modular.
- * Returns: (transfer none): the #Sheet owning the object.
+ * Returns: (transfer none) (nullable): the #Sheet owning the object.
  **/
 Sheet *
 sheet_object_get_sheet (SheetObject const *so)
@@ -643,8 +643,8 @@ cb_create_views (void)
 
 /**
  * sheet_object_set_sheet:
- * @so:
- * @sheet:
+ * @so: #SheetObject
+ * @sheet: the #Sheet to attach @so to
  *
  * Adds a reference to the object.
  **/
@@ -807,11 +807,11 @@ sheet_object_foreach_dep (SheetObject *so,
 
 /**
  * sheet_object_new_view:
- * @so:
- * @container:
+ * @so: #SheetObject
+ * @container: #SheetObjectViewContainer
  *
  * Asks @so to create a view for @container.
- * Returns: (transfer none): the new #SheetObjectView.
+ * Returns: (transfer none) (nullable): the new #SheetObjectView.
  **/
 SheetObjectView *
 sheet_object_new_view (SheetObject *so, SheetObjectViewContainer *container)
@@ -843,6 +843,9 @@ sheet_object_new_view (SheetObject *so, SheetObjectViewContainer *container)
 
 /**
  * sheet_object_draw_cairo:
+ * @so: #SheetObject to draw
+ * @cr: #cairo_t to draw into
+ * @rtl: %TRUE if the sheet is right-to-left
  *
  * Draw a sheet object using cairo.
  *
@@ -1335,7 +1338,7 @@ sheet_objects_get (Sheet const *sheet, GnmRange const *r, GType t)
  * @sheet: the sheet.
  * @r: (nullable): #GnmRange to look in
  * @t: #GType
- * @pundo: (out) (nullable): #GOUndo
+ * @pundo: (out) (optional) (nullable): #GOUndo
  *
  * Removes the objects in the region.
  **/
@@ -1473,7 +1476,7 @@ sheet_object_direction_set (SheetObject *so, gdouble const *coords)
 
 /**
  * sheet_object_rubber_band_directly:
- * @so:
+ * @so: the #SheetObject (unused)
  *
  * Returns: %TRUE if we should draw the object as we are laying it out on
  * an sheet. If %FALSE we draw a rectangle where the object is going to go
@@ -1488,7 +1491,8 @@ sheet_object_rubber_band_directly (G_GNUC_UNUSED SheetObject const *so)
  * sheet_object_anchor_init:
  * @anchor: #SheetObjectAnchor
  * @r: (nullable): #GnmRange to look in
- * @offsets: (in) (array fixed-size=4) (nullable):
+ * @offsets: (in) (array fixed-size=4) (nullable): L,T,R,B offsets, or %NULL
+ *   for zeros
  * @direction: #GODrawingAnchorDir
  * @mode: #GnmSOAnchorMode
  *
@@ -1543,7 +1547,7 @@ sheet_object_get_stacking (SheetObject *so)
  * @so: #SheetObject
  * @positions: number of positions to move @so; positive moves it forward
  *
- * Moves @so by up to @offset positions in its sheet's stacking order,
+ * Moves @so by up to @positions positions in its sheet's stacking order,
  * raising or lowering its realized views accordingly.
  *
  * Returns: the number of positions actually moved.
@@ -1666,7 +1670,7 @@ sheet_object_view_get_item (SheetObjectView *sov)
  * sheet_object_view_get_so:
  * @sov: #SheetObjectView
  *
- * Returns: (transfer none): the #SheetObject owning @view.
+ * Returns: (transfer none): the #SheetObject owning @sov.
  **/
 SheetObject *
 sheet_object_view_get_so (SheetObjectView *view)
@@ -1720,10 +1724,10 @@ gnm_menu_item_new_with_icon (char const *label, char const *icon)
  * sheet_object_build_menu:
  * @view: #SheetObjectView
  * @actions: (element-type SheetObjectAction): array of actions.
- * @i: index of first action to add in the array.
+ * @i: (inout): index of first action to add in the array.
  *
  * Builds the contextual menu for @view.
- * Returns: (transfer full): the newly constructed #GtkMenu.
+ * Returns: (transfer floating): the newly constructed #GtkMenu.
  **/
 GtkWidget *
 sheet_object_build_menu (SheetObjectView *view,
@@ -2029,8 +2033,9 @@ sheet_object_write_object (SheetObject const *so, char const *format,
 
 /**
  * sheet_object_move_undo:
- * @objects: (element-type SheetObject):
- * @objects_created:
+ * @objects: (element-type SheetObject): list of #SheetObject objects being
+ *   moved or created
+ * @objects_created: %TRUE if the objects were newly created, %FALSE if moved
  *
  * Returns: (transfer full): the newly allocated #GOUndo.
  **/
@@ -2069,9 +2074,11 @@ sheet_object_move_undo (GSList *objects, gboolean objects_created)
 
 /**
  * sheet_object_move_do:
- * @objects: (element-type SheetObject):
- * @anchors: (element-type SheetObjectAnchor):
- * @objects_created:
+ * @objects: (element-type SheetObject): list of #SheetObject objects being
+ *   moved or created
+ * @anchors: (element-type SheetObjectAnchor): list of original
+ *   #SheetObjectAnchor anchors matching @objects
+ * @objects_created: %TRUE if the objects were newly created, %FALSE if moved
  *
  * Returns: (transfer full): the newly allocated #GOUndo.
  **/

@@ -517,7 +517,7 @@ GSF_CLASS (GnmTextView, gnm_text_view,
 /**
  * gnm_text_view_new:
  *
- * Returns: (transfer full): a new #GnmTextView.
+ * Returns: (transfer floating): a new #GnmTextView.
  **/
 GnmTextView *
 gnm_text_view_new (void)

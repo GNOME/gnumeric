@@ -65,7 +65,7 @@ gnm_datetime_allow_negative (void)
 /**
  * datetime_value_to_serial_raw:
  * @v: #GnmValue
- * @conv: #GODateConventions
+ * @conv: (nullable): #GODateConventions
  *
  * Returns: the serial value of @v.
  **/
@@ -98,7 +98,7 @@ datetime_value_to_serial_raw (GnmValue const *v, GODateConventions const *conv)
 /**
  * datetime_value_to_serial:
  * @v: #GnmValue
- * @conv: #GODateConventions
+ * @conv: (nullable): #GODateConventions
  *
  * Returns: the serial value of @v.
  **/
@@ -117,7 +117,7 @@ datetime_value_to_serial (GnmValue const *v, GODateConventions const *conv)
  * datetime_value_to_g:
  * @res: (out): #GDate
  * @v: #GnmValue
- * @conv: #GODateConventions
+ * @conv: (nullable): #GODateConventions
  *
  * Returns: %TRUE on success.
  **/
@@ -139,7 +139,7 @@ datetime_value_to_g (GDate *res, GnmValue const *v, GODateConventions const *con
  * annual_year_basis:
  * @value_date: #GnmValue
  * @basis: #GOBasisType
- * @date_conv: #GODateConventions
+ * @date_conv: (nullable): #GODateConventions
  *
  * Returns the number of days in the year for the given date according to
  * the day counting system specified by @basis argument.  @basis may have
@@ -255,7 +255,7 @@ yearfrac (GDate const *from, GDate const *to, GOBasisType basis)
 
 /**
  * gnm_date_add_days:
- * @d: #GDate
+ * @d: (inout): #GDate
  * @n: number of days to add
  *
  * Adds @n days to @d.
@@ -295,7 +295,7 @@ gnm_date_add_days (GDate *d, int n)
 
 /**
  * gnm_date_add_months:
- * @d: #GDate
+ * @d: (inout): #GDate
  * @n: number of months to add
  *
  * Adds @n months to @d.
@@ -336,7 +336,7 @@ gnm_date_add_months (GDate *d, int n)
 
 /**
  * gnm_date_add_years:
- * @d: #GDate
+ * @d: (inout): #GDate
  * @n: number of years to add
  *
  * Adds @n years to @d.
@@ -376,7 +376,7 @@ gnm_date_add_years (GDate *d, int n)
 /**
  * datetime_value_to_seconds:
  * @v: #GnmValue
- * @conv: #GODateConventions
+ * @conv: (nullable): #GODateConventions
  *
  * Returns: the number of seconds into the day.
  **/

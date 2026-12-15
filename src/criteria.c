@@ -316,7 +316,7 @@ gnm_criteria_get_type (void)
 
 /**
  * gnm_criteria_list_free:
- * @criterias: (element-type GnmCriteria) (transfer full): the criteria to be
+ * @criterias: (element-type GnmDBCriteria) (transfer full): the criteria to be
  * freed.
  * Frees the allocated memory.
  */
@@ -342,7 +342,7 @@ gnm_criteria_list_free (GSList *criterias)
  * @anchor_end: if %TRUE, pattern matches are required to match the whole
  *   contents, not just a prefix.
  *
- * Returns: (transfer full): GnmCriteria which caller must free.
+ * Returns: (transfer full): GnmCriteria.
  *
  * ">=value"
  * "<=value"
@@ -465,7 +465,7 @@ parse_criteria_range (Sheet *sheet, int b_col, int b_row, int e_col, int e_row,
  * @criteria: #GnmValue
  *
  * Parses the criteria cell range.
- * Returns: (element-type GnmDBCriteria) (transfer full):
+ * Returns: (element-type GnmDBCriteria) (transfer full) (nullable):
  */
 GSList *
 gnm_criteria_parse_database (GnmEvalPos const *ep, GnmValue const *database, GnmValue const *criteria)
@@ -524,10 +524,11 @@ gnm_criteria_parse_database (GnmEvalPos const *ep, GnmValue const *database, Gnm
  * @last_col: last column.
  * @last_row: last row.
  * @criterias: (element-type GnmDBCriteria): the criteria to use.
- * @unique_only:
+ * @unique_only: if %TRUE, skip rows duplicating an earlier matching row
  *
  * Finds the rows from the given database that match the criteria.
- * Returns: (element-type int) (transfer full): the list of matching rows.
+ * Returns: (element-type int) (transfer full) (nullable): the list of
+ * matching rows.
  **/
 GSList *
 gnm_criteria_match (Sheet *sheet, int first_col, int first_row,
@@ -617,9 +618,9 @@ is_3d_range (GnmValue const *v)
 
 /**
  * gnm_criteria_ifs_func:
- * @data: (element-type GnmValue):
- * @crits: (element-type GnmCriteria): criteria
- * @vals:
+ * @data: (element-type GnmValue): data ranges to filter
+ * @crits: (element-type GnmCriteria): criteria, one for each range in @data
+ * @vals: range providing the values passed to @fun for matching cells
  * @fun: (scope call): function to evaluate on filtered data
  * @err: error value in case @fun fails.
  * @ep: evaluation position

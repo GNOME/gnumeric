@@ -98,6 +98,7 @@ static GNM_ACTION_DEF (cb_file_new)
 	Workbook *wb = workbook_new_with_sheets
 		(gnm_conf_get_core_workbook_n_sheet ());
 	WBCGtk *new_wbcg = wbc_gtk_new (NULL, wb, screen, NULL);
+	g_object_unref (wb);
 	wbcg_copy_toolbar_visibility (new_wbcg, wbcg);
 }
 

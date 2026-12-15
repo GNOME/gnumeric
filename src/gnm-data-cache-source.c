@@ -191,9 +191,9 @@ GSF_CLASS_FULL (GnmDataCacheSource, gnm_data_cache_source, NULL, NULL,
 
 /**
  * gnm_data_cache_source_new:
- * @src_sheet: #Sheet
+ * @src_sheet: (transfer none): #Sheet
  * @src_range: #GnmRange
- * @src_name: char *, optionally %NULL
+ * @src_name: (nullable): char *
  *
  * Allocates a new #GnmDataCacheSource
  *
@@ -220,7 +220,7 @@ gnm_data_cache_source_new (Sheet *src_sheet,
  * gnm_data_cache_source_get_sheet:
  * @src: #GnmDataCacheSource
  *
- * Returns: (transfer none): the #Sheet for @src.
+ * Returns: (transfer none) (nullable): the #Sheet for @src.
  **/
 Sheet *
 gnm_data_cache_source_get_sheet (GnmDataCacheSource const *src)

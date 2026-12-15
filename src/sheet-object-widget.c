@@ -80,7 +80,7 @@ cb_so_get_ref (GnmDependent *dep, G_GNUC_UNUSED SheetObject *so, gpointer user)
  * so_get_ref:
  * @so: #SheetObject
  * @res: (out): resulting cell reference
- * @force_sheet: whether to fill @res->sheet if it's NULL
+ * @force_sheet: whether to fill @res->sheet if it is %NULL
  *
  * Retrieves the cell reference linked to @so.
  * Returns: (transfer none) (nullable): @res if a reference was found, else %NULL.
@@ -239,7 +239,7 @@ static GObjectClass *sheet_object_widget_class = NULL;
  *
  * Internal wrapper to create the GtkWidget for @sow and apply standard
  * style classes.
- * Returns: (transfer full): the newly created widget.
+ * Returns: (transfer floating): the newly created widget.
  **/
 static GtkWidget *
 sow_create_widget (SheetObjectWidget *sow)
@@ -1275,7 +1275,7 @@ sheet_widget_button_prep_sax_parser (SheetObject *so, GsfXMLIn *xin,
  * @so: #SheetObject
  * @result_link: (nullable) (transfer none): new expression
  *
- * Sets the link for @so to @texpr.
+ * Sets the link for @so to @result_link.
  **/
 void
 sheet_widget_button_set_link (SheetObject *so, GnmExprTop const *texpr)
@@ -1539,7 +1539,7 @@ sheet_widget_adjustment_get_horizontal (SheetObject *so)
  * @so: #SheetObject
  * @result_link: (nullable) (transfer none): new expression
  *
- * Sets the link for @so to @texpr.
+ * Sets the link for @so to @result_link.
  **/
 void
 sheet_widget_adjustment_set_link (SheetObject *so, GnmExprTop const *texpr)
@@ -2827,7 +2827,7 @@ sheet_widget_checkbox_prep_sax_parser (SheetObject *so, GsfXMLIn *xin,
  * @so: #SheetObject
  * @result_link: (nullable) (transfer none): new link expression
  *
- * Sets the link for the checkbox @so to @texpr.
+ * Sets the link for the checkbox @so to @result_link.
  **/
 void
 sheet_widget_checkbox_set_link (SheetObject *so, GnmExprTop const *texpr)
@@ -3328,7 +3328,7 @@ sheet_widget_radio_button_prep_sax_parser (SheetObject *so, GsfXMLIn *xin,
  * @so: #SheetObject
  * @result_link: (nullable) (transfer none): new link expression
  *
- * Sets the link for the radio button @so to @texpr.
+ * Sets the link for the radio button @so to @result_link.
  **/
 void
 sheet_widget_radio_button_set_link (SheetObject *so, GnmExprTop const *texpr)
@@ -4069,7 +4069,6 @@ sheet_widget_list_base_set_result_type (SheetObject *so, gboolean as_index)
  * sheet_widget_list_base_get_adjustment:
  * @so: #SheetObject
  *
- * Note: allocates a new adjustment.
  * Returns: (transfer full): the newly created #GtkAdjustment.
  **/
 GtkAdjustment *

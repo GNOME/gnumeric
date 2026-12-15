@@ -785,14 +785,16 @@ item_bar_distance (GocItem *item, double x, double y,
  * @ib: #GnmItemBar
  * @x: in world coords
  * @y: in world coords
- * @the_total:
- * @the_element:
- * @minor_pos:
+ * @the_total: (out) (optional): the coordinate of the division
+ * @the_element: (out) (optional): the index of the column or row at the
+ * pointer, or -1 if there is none
+ * @minor_pos: (out) (optional): the pointer position along the minor axis
  *
  * NOTE : this could easily be optimized.  We need not start at 0 every time.
  *        We could potentially use the routines in gnm-pane.
  *
- * Returns: non-%NULL if point (@x,@y) is on a division
+ * Returns: (transfer none) (nullable): non-%NULL if point (@x,@y) is on a
+ * division
  **/
 static ColRowInfo const *
 is_pointer_on_division (GnmItemBar const *ib, gint64 x, gint64 y,

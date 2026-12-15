@@ -300,7 +300,7 @@ gnm_go_data_set_sheet (GOData *dat, Sheet *sheet)
  * gnm_go_data_get_sheet:
  * @dat: #GOData
  *
- * Returns: (transfer none): the sheet.
+ * Returns: (transfer none) (nullable): the sheet.
  **/
 Sheet *
 gnm_go_data_get_sheet (GOData const *dat)
@@ -329,7 +329,7 @@ gnm_go_data_get_expr (GOData const *dat)
  * gnm_go_data_foreach_dep:
  * @dat: #GOData
  * @so: #SheetObject
- * @func: (scope call):
+ * @func: (scope call): callback invoked with the dependent, @so, and @user
  * @user: user data.
  *
  **/
@@ -505,6 +505,8 @@ GSF_CLASS (GnmGODataScalar, gnm_go_data_scalar,
  * gnm_go_data_scalar_new_expr:
  * @sheet: Sheet
  * @texpr: (transfer full): expression
+ *
+ * Returns: (transfer full): the newly created #GOData.
  */
 GOData *
 gnm_go_data_scalar_new_expr (Sheet *sheet, GnmExprTop const *texpr)
@@ -1190,6 +1192,8 @@ GSF_CLASS (GnmGODataVector, gnm_go_data_vector,
  * gnm_go_data_vector_new_expr:
  * @sheet: Sheet
  * @texpr: (transfer full): expression
+ *
+ * Returns: (transfer full): the newly created #GOData.
  */
 GOData *
 gnm_go_data_vector_new_expr (Sheet *sheet, GnmExprTop const *texpr)
@@ -1577,6 +1581,8 @@ GSF_CLASS (GnmGODataMatrix, gnm_go_data_matrix,
  * gnm_go_data_matrix_new_expr:
  * @sheet: Sheet
  * @texpr: (transfer full): expression
+ *
+ * Returns: (transfer full): the newly created #GOData.
  */
 GOData *
 gnm_go_data_matrix_new_expr (Sheet *sheet, GnmExprTop const *texpr)

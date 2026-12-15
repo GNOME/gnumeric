@@ -713,9 +713,9 @@ debug_rvc (void)
 /**
  * gnm_rvc_new: (skip)
  * @context:   The context
- * @size:
+ * @size: maximum number of cached values before the cache is cleared
  *
- * Returns: a new GnmRenderedValueCollection
+ * Returns: (transfer full): a new GnmRenderedValueCollection
  **/
 GnmRenderedValueCollection *
 gnm_rvc_new (PangoContext *context, gsize size)
@@ -761,7 +761,7 @@ gnm_rvc_free (GnmRenderedValueCollection *rvc)
  * @rvc:   The rendered value collection
  * @cell: #GnmCell
  *
- * Returns: the rendered value for @cell.
+ * Returns: (transfer none) (nullable): the rendered value for @cell.
  **/
 GnmRenderedValue *
 gnm_rvc_query (GnmRenderedValueCollection *rvc, GnmCell const *cell)

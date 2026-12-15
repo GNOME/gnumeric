@@ -135,7 +135,7 @@ eval_pos_init_pos (GnmEvalPos *ep, Sheet *sheet, GnmCellPos const *pos)
 /**
  * eval_pos_init_dep:
  * @ep: (out): The position to init.
- * @dep:
+ * @dep: #GnmDependent providing the position
  *
  * Returns: (type void): the initialized #GnmEvalPos (@ep).
  **/
@@ -156,7 +156,7 @@ eval_pos_init_dep (GnmEvalPos *ep, GnmDependent const *dep)
 /**
  * eval_pos_init_editpos:
  * @ep: (out): The position to init.
- * @sv: @Sheetview
+ * @sv: #SheetView
  *
  * The function initializes an evalpos with the edit position from the
  * given sheetview.
@@ -259,13 +259,14 @@ gnm_parse_pos_get_type (void)
 /**
  * parse_pos_init:
  * @pp: (out): The position to init.
- * @sheet: The sheet being selected
- * @wb: The workbook being selected.
- * @row:
- * @col:
+ * @sheet: (nullable): The sheet being selected
+ * @wb: (nullable): The workbook being selected.
+ * @row: row index
+ * @col: column index
  *
  * Use either a sheet (preferred) or a workbook to initialize the supplied
  * ParsePosition.
+ *
  * Returns: (type void): the initialized #GnmParsePos (@pp).
  */
 GnmParsePos *
@@ -481,7 +482,7 @@ gnm_cellref_get_col (GnmCellRef const *ref, GnmEvalPos const *ep)
  * @ref: #GnmCellRef
  * @ep: #GnmEvalPos
  *
- * Resolves column in @ref to an absolute column number.
+ * Resolves row in @ref to an absolute row number.
  *
  * Returns: the effective row of @ref at @ep.
  **/
@@ -551,7 +552,7 @@ gnm_cellpos_init_cellref_ss (GnmCellPos *res, GnmCellRef const *cell_ref,
  * @pos: #GnmCellPos
  * @base_sheet: #Sheet
  *
- * Initializes @res from @cell_ref at @pos in @base_sheet.
+ * Initializes @res from @cr at @pos in @base_sheet.
  **/
 void
 gnm_cellpos_init_cellref (GnmCellPos *res, GnmCellRef const *cell_ref,
@@ -697,8 +698,8 @@ gnm_rangeref_get_type (void)
  * gnm_rangeref_normalize_pp:
  * @ref: #GnmRangeRef
  * @pp: #GnmParsePos
- * @start_sheet: (out) (transfer none): starting sheet
- * @end_sheet: (out) (transfer none): ending sheet
+ * @start_sheet: (out) (transfer none) (nullable): starting sheet
+ * @end_sheet: (out) (transfer none) (nullable): ending sheet
  * @dest: (out): range
  *
  * Normalizes @ref at @pp.
@@ -731,8 +732,8 @@ gnm_rangeref_normalize_pp (GnmRangeRef const *ref, GnmParsePos const *pp,
  * gnm_rangeref_normalize:
  * @rr: reference
  * @ep: evaluation position
- * @start_sheet: (out) (transfer none): starting sheet
- * @end_sheet: (out) (transfer none): ending sheet
+ * @start_sheet: (out) (transfer none) (nullable): starting sheet
+ * @end_sheet: (out) (transfer none) (nullable): ending sheet
  * @dest: (out): range
  *
  * Take a range_ref and normalize it by converting to absolute coords and

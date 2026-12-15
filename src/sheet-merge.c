@@ -53,9 +53,10 @@ range_row_cmp (GnmRange const *a, GnmRange const *b)
  *          style from the corner applied.
  * @cc: (nullable): the calling context
  *
- * Add a range to the list of merge targets.  Checks for array splitting returns
- * %TRUE if there was an error.  Queues a respan.  Only queues a redraw if @clear
- * is %TRUE.
+ * Add a range to the list of merge targets.  Checks for array splitting.
+ * Queues a respan.  Only queues a redraw if @clear is %TRUE.
+ *
+ * Returns: %TRUE if there was an error.
  */
 gboolean
 gnm_sheet_merge_add (Sheet *sheet, GnmRange const *r, gboolean clear,
@@ -199,6 +200,8 @@ gnm_sheet_merge_remove (Sheet *sheet, GnmRange const *r)
 
 /**
  * gnm_sheet_merge_get_overlap:
+ * @sheet: #Sheet
+ * @r: #GnmRange
  *
  * Returns: (element-type GnmRange) (transfer container): a list of the merged
  * regions that overlap the target region.
@@ -288,8 +291,8 @@ gnm_sheet_merge_get_adjacent (Sheet const *sheet, GnmCellPos const *pos,
  * @sheet: #Sheet to query
  * @pos: cellpos if top left corner
  *
- * Returns: (transfer none): a merged #GnmRange covering @pos if it is the
- * top-left corner of a merged region.
+ * Returns: (transfer none) (nullable): a merged #GnmRange covering @pos if it
+ * is the top-left corner of a merged region.
  */
 GnmRange const *
 gnm_sheet_merge_is_corner (Sheet const *sheet, GnmCellPos const *pos)
@@ -425,7 +428,7 @@ gnm_sheet_merge_relocate (GnmExprRelocateInfo const *ri, GOUndo **pundo)
 /**
  * gnm_sheet_merge_find_bounding_box:
  * @sheet: sheet
- * @r: the range to extend
+ * @r: (inout): the range to extend
  *
  * Extends @r such that no merged range is split by its boundary.
  */

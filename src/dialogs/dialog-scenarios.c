@@ -648,6 +648,7 @@ scenarios_sheet_alive (ScenariosState *state)
 
 /**
  * scenarios_state_destroy:
+ * @state: #ScenariosState
  *
  * Cleanup hook run when the dialog is destroyed.  The OK and Cancel
  * buttons already perform their own cleanup (and clear the fields);

@@ -100,7 +100,7 @@ enum {
  * wb_view_get_workbook:
  * @wbv: #WorkbookView
  *
- * Returns: (transfer none): the #Workbook associated with @wbv
+ * Returns: (transfer none) (nullable): the #Workbook associated with @wbv
  **/
 Workbook *
 wb_view_get_workbook (WorkbookView const *wbv)
@@ -113,7 +113,8 @@ wb_view_get_workbook (WorkbookView const *wbv)
  * wb_view_get_doc:
  * @wbv: #WorkbookView
  *
- * Returns: (transfer none): the #Workbook associated with @wbv cast to a #GODoc
+ * Returns: (transfer none) (nullable): the #Workbook associated with @wbv
+ * cast to a #GODoc
  **/
 GODoc *
 wb_view_get_doc (WorkbookView const *wbv)
@@ -145,7 +146,7 @@ wb_view_get_index_in_wb (WorkbookView const *wbv)
  * wb_view_cur_sheet:
  * @wbv: #WorkbookView
  *
- * Returns: (transfer none): the current sheet.
+ * Returns: (transfer none) (nullable): the current sheet.
  **/
 Sheet *
 wb_view_cur_sheet (WorkbookView const *wbv)
@@ -158,7 +159,7 @@ wb_view_cur_sheet (WorkbookView const *wbv)
  * wb_view_cur_sheet_view:
  * @wbv: #WorkbookView
  *
- * Returns: (transfer none): the current sheet view.
+ * Returns: (transfer none) (nullable): the current sheet view.
  **/
 SheetView *
 wb_view_cur_sheet_view (WorkbookView const *wbv)
@@ -634,7 +635,7 @@ wb_view_init_control (G_GNUC_UNUSED WorkbookControl *wbc)
 /**
  * wb_view_attach_control:
  * @wbv: #WorkbookView
- * @wbc: #WorkbookControl
+ * @wbc: (transfer full): #WorkbookControl
  *
  * Attaches @wbc to @wbv.
  **/
@@ -1260,7 +1261,7 @@ get_uri_modtime (GsfInput *input, const char *uri)
  * @fs file saver.  If the format sufficiently advanced make it the saver
  * and update the uri.
  *
- * Return value: %TRUE if file was successfully saved and %FALSE otherwise.
+ * Returns: %TRUE if file was successfully saved and %FALSE otherwise.
  */
 gboolean
 workbook_view_save_as (WorkbookView *wbv, GOFileSaver *fs, char const *uri,
@@ -1326,7 +1327,7 @@ workbook_view_save_as (WorkbookView *wbv, GOFileSaver *fs, char const *uri,
  * workbook using workbook's file saver. If the workbook has no file
  * saver assigned to it, default file saver is used instead.
  *
- * Return value: %TRUE if file was successfully saved and %FALSE otherwise.
+ * Returns: %TRUE if file was successfully saved and %FALSE otherwise.
  */
 gboolean
 workbook_view_save (WorkbookView *wbv, GOCmdContext *context)
@@ -1393,7 +1394,7 @@ workbook_view_save (WorkbookView *wbv, GOCmdContext *context)
  * Reads @uri file using given file opener @file_opener, or probes for a valid
  * possibility if @file_opener is %NULL.  Reports problems to @io_context.
  *
- * Return value: (transfer full) (nullable): the newly allocated WorkbookView
+ * Returns: (transfer full) (nullable): the newly allocated WorkbookView
  * or %NULL on error.
  **/
 WorkbookView *
@@ -1524,7 +1525,7 @@ workbook_view_new_from_input (GsfInput *input,
  * Reads @uri file using given file opener @file_opener, or probes for a valid
  * possibility if @file_opener is %NULL.  Reports problems to @io_context.
  *
- * Return value: (transfer full) (nullable): the newly allocated WorkbookView
+ * Returns: (transfer full) (nullable): the newly allocated WorkbookView
  * or %NULL on error.
  **/
 WorkbookView *

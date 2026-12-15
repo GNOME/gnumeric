@@ -323,9 +323,10 @@ main (int argc, char const **argv)
 
 		if (!opened_workbook) {
 			gint n_of_sheets = gnm_conf_get_core_workbook_n_sheet ();
-			wbc_gtk_new (NULL,
-				workbook_new_with_sheets (n_of_sheets),
-				NULL, geometry);
+			Workbook *wb = workbook_new_with_sheets (n_of_sheets);
+
+			wbc_gtk_new (NULL, wb, NULL, geometry);
+			g_object_unref (wb);
 		}
 
 		if (immediate_exit_flag) {

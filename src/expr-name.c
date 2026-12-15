@@ -410,7 +410,7 @@ cb_list_names (G_GNUC_UNUSED gpointer key,
 
 /**
  * gnm_named_expr_collection_list:
- * @scope: #GnmNamedExprCollection
+ * @scope: (nullable): #GnmNamedExprCollection
  *
  * Returns: (element-type GnmNamedExpr) (transfer container):
  **/
@@ -501,7 +501,7 @@ gnm_named_expr_collection_check (GnmNamedExprCollection *scope,
 /**
  * gnm_named_expr_collection_foreach:
  * @names: #GnmNamedExprCollection
- * @func: (scope call):
+ * @func: (scope call): callback invoked for each name in the collection
  * @data: user data.
  *
  * Iterate over all names, including placeholders.
@@ -518,6 +518,8 @@ gnm_named_expr_collection_foreach (GnmNamedExprCollection *names,
 
 /**
  * expr_name_handle_references:
+ * @nexpr: #GnmNamedExpr
+ * @add: %TRUE to register the references, %FALSE to unregister them
  *
  * Register or unregister a name with
  * all of the sheets it explicitly references.  This is necessary
@@ -564,10 +566,10 @@ expr_name_handle_references (GnmNamedExpr *nexpr, gboolean add)
 
 /**
  * expr_name_lookup:
- * @pos: #GnmParsePos identifying a #Sheet or a #Workbook.
+ * @pos: (nullable): #GnmParsePos identifying a #Sheet or a #Workbook.
  * @name: name of #GnmNamedExpr to look up.
  *
- * Return: (transfer none) (nullable): #GnmNamedExpr named @name in the scope
+ * Returns: (transfer none) (nullable): #GnmNamedExpr named @name in the scope
  * given by @pos; %NULL if no such #GnmNamedExpr exists.
  */
 GnmNamedExpr *
@@ -594,9 +596,11 @@ expr_name_lookup (GnmParsePos const *pp, char const *name)
 
 /**
  * expr_name_new:
- * @name:
+ * @name: name for the new #GnmNamedExpr
  *
  * Creates a new name without linking it into any container.
+ *
+ * Returns: (transfer full): the newly created #GnmNamedExpr.
  **/
 GnmNamedExpr *
 expr_name_new (char const *name)
@@ -698,7 +702,8 @@ expr_name_queue_deps (GnmNamedExpr *nexpr)
  * @pp: parse position
  * @name: the name to be created
  * @texpr: (transfer full) (nullable): if texpr is %NULL then create a placeholder with value #NAME?
- * @error_msg: (out) (optional) (nullable):
+ * @error_msg: (out) (optional) (nullable): return location for an error
+ *   message, or %NULL
  * @stub: (transfer none) (nullable): existing placeholder to reuse
  *
  * Adds a new defined name without linking it to any container.
@@ -785,7 +790,8 @@ expr_name_add_unlinked (GnmParsePos const *pp, char const *name,
  * @pp: parse position
  * @name: the name to be created
  * @texpr: (transfer full) (nullable): if texpr is %NULL then create a placeholder with value #NAME?
- * @error_msg: (out) (optional) (nullable):
+ * @error_msg: (out) (optional) (nullable): return location for an error
+ *   message, or %NULL
  * @stub: (transfer none) (nullable): existing placeholder to reuse
  *
  * Adds a new defined name and link it to the container.
@@ -833,7 +839,7 @@ expr_name_ref (GnmNamedExpr *nexpr)
 
 /**
  * expr_name_unref:
- * @nexpr: #GnmNamedExpr
+ * @nexpr: (transfer full): #GnmNamedExpr
  *
  * Decrements the reference count of @nexpr and frees it when the count
  * reaches zero.  @nexpr must not be linked into a container at that point.
@@ -886,7 +892,7 @@ gnm_named_expr_get_type (void)
 
 /**
  * expr_name_remove:
- * @nexpr:
+ * @nexpr: #GnmNamedExpr to remove
  *
  * Remove a @nexpr from its container and deactivate it.
  * NOTE : @nexpr may continue to exist if things still have references to it,
@@ -910,8 +916,7 @@ expr_name_remove (GnmNamedExpr *nexpr)
  * expr_name_name:
  * @nexpr: #GnmNamedExpr
  *
- * Returns: (transfer none): the name of @nexpr.  The string is owned by
- * @nexpr and is valid as long as @nexpr is alive.
+ * Returns: (transfer none): the name of @nexpr.
  **/
 const char *
 expr_name_name (GnmNamedExpr const *nexpr)
@@ -925,7 +930,7 @@ expr_name_name (GnmNamedExpr const *nexpr)
  * @nexpr: the named expression
  * @new_name: the new name of the expression
  *
- * returns: %TRUE on error.
+ * Returns: %TRUE on error.
  */
 gboolean
 expr_name_set_name (GnmNamedExpr *nexpr,
@@ -990,7 +995,7 @@ expr_name_as_string (GnmNamedExpr const *nexpr, GnmParsePos const *pp,
 
 /**
  * expr_name_eval:
- * @nexpr: A #GnmNamedExpr
+ * @nexpr: (nullable): A #GnmNamedExpr
  * @pos: Position where evaluation takes place
  * @flags: #GnmExprEvalFlags flags describing context.
  *
@@ -1010,7 +1015,7 @@ expr_name_eval (GnmNamedExpr const *nexpr, GnmEvalPos const *pos,
 
 /**
  * expr_name_downgrade_to_placeholder:
- * @nexpr:
+ * @nexpr: #GnmNamedExpr to convert to a placeholder
  *
  * Takes a real non-placeholder name and converts it to being a placeholder.
  * unrefing its expression
@@ -1176,7 +1181,7 @@ expr_name_remove_dep (GnmNamedExpr *nexpr, GnmDependent *dep)
 
 /**
  * expr_name_is_placeholder:
- * @ne:
+ * @ne: #GnmNamedExpr to check
  *
  * Returns: %TRUE if @ne is a placeholder for an unknown name
  **/
@@ -1227,7 +1232,7 @@ cb_expr_name_in_use (G_GNUC_UNUSED gconstpointer key,
  * expr_name_in_use:
  * @nexpr: A named expression.
  *
- * Returns: TRUE, if the named expression appears to be in use.  This is an
+ * Returns: %TRUE, if the named expression appears to be in use.  This is an
  * approximation only, as we only look at the workbook in which the name is
  * defined.
  */
@@ -1326,7 +1331,7 @@ sheet_names_check (Sheet const *sheet, GnmRange const *r)
  * expr_name_perm_add:
  * @sheet: #Sheet
  * @name: name
- * @texpr: value of the name
+ * @texpr: (transfer full): value of the name
  * @is_editable: whether this is a predefined action
  *
  * This is a wrapper around expr_name_add to set this as permanent name.

@@ -113,7 +113,12 @@ gnm_ft_category_get_templates_list (GnmFTCategory *category,
 
 /**
  * gnm_ft_xml_read_category:
+ * @dir_name: a directory to read from.
+ *
  * Open an XML file and read a GnmFTCategory
+ *
+ * Returns: (transfer full) (nullable): a new #GnmFTCategory, or %NULL
+ * when the category file is missing or invalid.
  */
 static GnmFTCategory *
 gnm_ft_xml_read_category (char const *dir_name)
@@ -239,7 +244,7 @@ gnm_ft_category_group_cmp (gconstpointer a, gconstpointer b)
 /**
  * gnm_ft_category_group_list_get:
  *
- * Returns: (element-type GnmFTCategoryGroup) (transfer full):
+ * Returns: (element-type GnmFTCategoryGroup) (transfer full) (nullable):
  * the list of #GnmFTCategoryGroup which should be freed using
  * gnm_ft_category_group_list_free.
  **/
@@ -297,7 +302,7 @@ gnm_ft_category_group_list_get (void)
 
 /**
  * gnm_ft_category_group_list_free:
- * @groups: (element-type GnmFTCategoryGroup): the list to free.
+ * @groups: (element-type GnmFTCategoryGroup) (transfer full): the list to free.
  *
  **/
 void
@@ -311,7 +316,7 @@ gnm_ft_category_group_list_free (GList *groups)
  * @category_group: #GnmFTCategoryGroup
  * @context: #GOCmdContext
  *
- * Returns: (element-type GnmFT) (transfer full):
+ * Returns: (element-type GnmFT) (transfer full) (nullable):
  **/
 GSList *
 gnm_ft_category_group_get_templates_list (GnmFTCategoryGroup *category_group,

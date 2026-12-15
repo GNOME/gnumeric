@@ -68,7 +68,7 @@ tabulation_eval (int dims, gnm_float const *x,
  * @tab: (transfer none): tabulation object
  * @wbc: control
  *
- * Returns: (transfer full) (element-type int):
+ * Returns: (transfer container) (element-type int):
  */
 GSList *
 gnm_tabulate (GnmTabulate *tab, WorkbookControl *wbc)

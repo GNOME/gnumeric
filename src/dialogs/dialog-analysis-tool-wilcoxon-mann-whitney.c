@@ -156,11 +156,13 @@ wilcoxon_mann_whitney_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
 
 
 /**
- * dialog_wilcoxon_mann_whitney_tool:
- * @wbcg:
- * @sheet:
+ * dialog_wilcoxon_m_w_tool:
+ * @wbcg: (nullable): #WBCGtk
+ * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
+ *
+ * Returns: 1 if @wbcg is %NULL or a required plugin is missing, 0 otherwise.
  *
  **/
 int

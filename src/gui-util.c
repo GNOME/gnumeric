@@ -61,7 +61,7 @@ insert_error_info (GtkTextBuffer* text, GOErrorInfo *error, gint level)
 
 /**
  * gnumeric_go_error_info_list_dialog_create:
- * @errs: (element-type GOErrorInfo):
+ * @errs: (transfer none) (element-type GOErrorInfo):
  *
  * SHOULD BE IN GOFFICE
  * Returns: (transfer full): the newly allocated dialog.
@@ -373,7 +373,7 @@ gnm_keyed_dialog (WBCGtk *wbcg, GtkWindow *dialog, char const *key)
  *
  * Raise the dialog identified by key if it is registered on the wbcg.
  *
- * Returns: %TRUE if the dialog already existed and was raised.
+ * Returns: (transfer none) (nullable): the existing dialog, after raising it.
  **/
 gpointer
 gnm_dialog_raise_if_exists (WBCGtk *wbcg, char const *key)
@@ -438,7 +438,8 @@ gnm_editable_enters (GtkWindow *window, GtkWidget *w)
 
 /**
  * gnm_gtk_radio_group_get_selected:
- * @radio_group: (element-type GtkRadioButton): list of radio buttons.
+ * @radio_group: (transfer none) (element-type GtkRadioButton): list of
+ * radio buttons.
  *
  * Returns: the index of the selected radio button starting from list end.
  **/
@@ -618,10 +619,10 @@ gnm_position_tooltip (GtkWidget *tip, int px, int py, gboolean horizontal)
  * gnm_gtk_builder_load:
  * @uifile: file to load
  * @domain: (nullable): translation domain
- * @cc: #GOCmdContext
+ * @cc: (nullable): #GOCmdContext
  *
  * Simple utility to open ui files
- * Returns: (transfer full): the newly allocated #GtkBuilder.
+ * Returns: (transfer full) (nullable): the newly allocated #GtkBuilder.
  **/
 GtkBuilder *
 gnm_gtk_builder_load (char const *uifile, char const *domain, GOCmdContext *cc)
@@ -675,13 +676,14 @@ popup_item_activate (GtkWidget *item, GnmPopupMenuElement const *elem)
 
 /**
  * gnm_create_popup_menu:
- * @elements:
- * @handler: (scope notified):
+ * @elements: (array zero-terminated=1): %NULL-terminated array of
+ *   #GnmPopupMenuElement menu entries
+ * @handler: (scope notified): callback invoked when a menu item is activated
  * @user_data: user data to pass to @handler.
  * @notify: destroy notification for @user_data
- * @display_filter:
- * @sensitive_filter:
- * @event:
+ * @display_filter: bit mask controlling which elements are displayed
+ * @sensitive_filter: bit mask controlling which elements are made insensitive
+ * @event: (nullable): #GdkEvent that triggered the popup menu, or %NULL
  **/
 void
 gnm_create_popup_menu (GnmPopupMenuElement const *elements,
@@ -1039,9 +1041,9 @@ entry_to_float_with_format (GtkEntry *entry, gnm_float *the_float,
 
 /**
  * entry_to_int:
- * @entry:
- * @the_int:
- * @update:
+ * @entry: #GtkEntry
+ * @the_int: (out): resulting int
+ * @update: if %TRUE, update @entry with the parsed value
  *
  * Retrieve an int from an entry field parsing all reasonable formats
  *
@@ -1075,8 +1077,8 @@ entry_to_int (GtkEntry *entry, gint *the_int, gboolean update)
 
 /**
  * float_to_entry:
- * @entry:
- * @the_float:
+ * @entry: #GtkEntry
+ * @the_float: the floating-point value to render
  *
  * Renders @the_float appropriately for editing and places that text
  * into @entry.
@@ -1095,8 +1097,8 @@ float_to_entry (GtkEntry *entry, gnm_float the_float)
 
 /**
  * int_to_entry:
- * @entry:
- * @the_int:
+ * @entry: #GtkEntry
+ * @the_int: the integer value to render
  *
  * Renders @the_int appropriately for editing and places that text
  * into @entry.
@@ -1182,14 +1184,13 @@ gnm_widget_set_cursor_type (GtkWidget *w, GdkCursorType ct)
 
 /**
  * gnm_message_dialog_create:
+ * @parent: (nullable): transient parent, or %NULL for none.
+ * @flags: #GtkDialogFlags
+ * @type: #GtkMessageType
+ * @primary_message: message displayed in bold
+ * @secondary_message: message displayed below
  *
  * A convenience function to build HIG compliant message dialogs.
- *
- *   parent : transient parent, or %NULL for none.
- *   flags
- *   type : type of dialog
- *   primary_message : message displayed in bold
- *   secondary_message : message displayed below
  *
  * Returns: (transfer full): a GtkDialog, without buttons.
  **/

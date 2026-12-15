@@ -501,7 +501,7 @@ GSF_CLASS_FULL (SheetObjectComponent, sheet_object_component,
 
 /**
  * sheet_object_component_new:
- * @component: #GOComponent
+ * @component: (transfer full) (nullable): #GOComponent
  *
  * Returns: (transfer full): the newly allocated #SheetObject.
  **/
@@ -519,7 +519,8 @@ sheet_object_component_new (GOComponent *component)
  * sheet_object_component_get_component:
  * @soc: #SheetObject
  *
- * Returns: (transfer none): the embedded #GOComponent or %NULL on error.
+ * Returns: (transfer none) (nullable): the embedded #GOComponent
+ * or %NULL on error.
  **/
 GOComponent*
 sheet_object_component_get_component (SheetObject *soc)

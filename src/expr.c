@@ -273,7 +273,7 @@ gnm_expr_new_unary (GnmExprOp op, GnmExpr const *e)
 /**
  * gnm_expr_new_binary:
  * @l: (transfer full): left operand.
- * @op: Unary operator
+ * @op: Binary operator
  * @r: (transfer full): right operand.
  *
  * Returns: (transfer full): Binary expression
@@ -852,10 +852,9 @@ handle_empty (GnmValue *res, GnmExprEvalFlags flags)
  *
  * NOTE: This should match link_unlink_constant.
  *
- * Returns: (transfer full): If the intersection succeeded return a
- * duplicate of the value at the intersection point.  Returns %NULL if
- * there is no intersection.  If the @v is and array, return the upper
- * left value.
+ * Returns: (transfer full): If the intersection succeeded, a duplicate
+ * of the value at the intersection point; otherwise a #VALUE! error
+ * value.  If @v is an array, the upper left value.
  **/
 static GnmValue *
 value_intersection (GnmValue *v, GnmEvalPos const *pos)
@@ -1343,7 +1342,7 @@ gnm_expr_range_op (GnmExpr const *expr, GnmEvalPos const *ep,
  * then return zero if the expression instead of the empty value, or the value
  * of an unused cell.
  *
- * Returns: (transfer full): result.
+ * Returns: (transfer full) (nullable): result.
  **/
 GnmValue *
 gnm_expr_eval (GnmExpr const *expr, GnmEvalPos const *pos,
@@ -2531,7 +2530,7 @@ cb_contains_subtotal (GnmExpr const *expr, GnmExprWalk *data)
 }
 
 /**
- * gnm_expr_containts_subtotal:
+ * gnm_expr_contains_subtotal:
  * @expr: #GnmExpr
  *
  * Returns: %TRUE if the expression calls the SUBTOTAL function
@@ -3019,7 +3018,7 @@ gnm_expr_sharer_new (void)
 
 /**
  * gnm_expr_sharer_unref:
- * @es: (nullable): #GnmExprSharer
+ * @es: (transfer full) (nullable): #GnmExprSharer
  *
  * Decrements the reference count of @es and destroys it when the count
  * reaches zero.
@@ -3109,9 +3108,9 @@ gnm_expr_sharer_report (GnmExprSharer *es)
 
 /**
  * gnm_expr_top_new:
- * @e: (transfer full): expression.
+ * @e: (transfer full) (nullable): expression.
  *
- * Returns: (transfer full): new (top-level) expression.
+ * Returns: (transfer full) (nullable): new (top-level) expression.
  */
 GnmExprTop const *
 gnm_expr_top_new (GnmExpr const *expr)
@@ -3173,7 +3172,8 @@ gnm_expr_top_new_array_elem  (int x, int y)
  * gnm_expr_top_ref:
  * @texpr: (transfer none) (nullable): #GnmExprTop
  *
- * Returns: (transfer full): the top expression itself with an increased reference count.
+ * Returns: (transfer full) (nullable): the top expression itself with an
+ * increased reference count.
  **/
 GnmExprTop const *
 gnm_expr_top_ref (GnmExprTop const *texpr)
@@ -3262,8 +3262,8 @@ cb_get_ranges (GnmExpr const *expr, GnmExprWalk *data)
  *
  * A collect the set of GnmRanges in @texpr.
  *
- * Returns: (element-type GnmRange) (transfer full): a list of the unique
- * references.  Caller is responsible for releasing the list and the content.
+ * Returns: (element-type GnmValue) (transfer full) (nullable): a list of
+ * the unique references.
  **/
 GSList *
 gnm_expr_top_get_ranges (GnmExprTop const *texpr)
@@ -3416,7 +3416,7 @@ gnm_expr_top_equal (GnmExprTop const *te1, GnmExprTop const *te2)
  * @texpr: #GnmExprTop to fixup
  * @rinfo: #GnmExprRelocateInfo details of relocation
  * @ignore_rel: Do not adjust relative refs (for internal use when
- *		  relocating named expressions.   Most callers will want FALSE.
+ *		  relocating named expressions.   Most callers will want %FALSE.
  *
  * GNM_EXPR_RELOCATE_INVALIDATE_SHEET:
  *	Convert any references to  sheets marked being_invalidated into #REF!
@@ -3632,7 +3632,7 @@ gnm_expr_top_eval_array_elem (GnmExprTop const *texpr,
  * @pos: evaluation positions
  * @flags: evaluation flags
  *
- * Returns: (transfer full): Evaluate the expression relative to
+ * Returns: (transfer full) (nullable): Evaluate the expression relative to
  * position @pos and return the value.
  */
 GnmValue *
@@ -3719,10 +3719,11 @@ cb_referenced_sheets (GnmExpr const *expr, GnmExprWalk *data)
  * @texpr: #GnmExprTop
  *
  * Generates a list of the sheets referenced by the supplied expression.
- * Caller must free the list.  Note, that %NULL may occur in the result
- * if the expression has a range or cellref without a sheet.
+ * Note, that %NULL may occur in the result if the expression has a range
+ * or cellref without a sheet.
  *
- * Returns: (element-type Sheet) (transfer container): the created list.
+ * Returns: (element-type Sheet) (transfer container) (nullable): the
+ * created list.
  */
 GSList *
 gnm_expr_top_referenced_sheets (GnmExprTop const *texpr)
@@ -3913,7 +3914,8 @@ gnm_expr_top_get_array_size (GnmExprTop const *texpr, int *cols, int *rows)
  * gnm_expr_top_get_array_value:
  * @texpr: #GnmExprTop for an array corner expression
  *
- * Returns: (transfer none): the last computed value for the array expression.
+ * Returns: (transfer none) (nullable): the last computed value for the
+ * array expression.
  */
 GnmValue *
 gnm_expr_top_get_array_value (GnmExprTop const *texpr)
@@ -3978,7 +3980,7 @@ gnm_expr_top_is_array (GnmExprTop const *texpr)
  * gnm_expr_top_transpose:
  * @texpr: #GnmExprTop
  *
- * Returns: (transfer full) (nullable): A transposed array expression if @expr
+ * Returns: (transfer full) (nullable): A transposed array expression if @texpr
  * is an array expression, %NULL otherwise.
  */
 GnmExprTop const *

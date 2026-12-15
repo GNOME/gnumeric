@@ -2632,8 +2632,13 @@ dialog_cell_format (WBCGtk *wbcg, FormatDialogPosition_t pageno, gint pages)
 
 /**
  * dialog_cell_format_select_style:
+ * @wbcg: #WBCGtk
+ * @pages: bitmask of format pages to display; 0 shows all pages
+ * @w: parent #GtkWindow
+ * @style: (transfer full) (nullable): initial #GnmStyle to edit, or %NULL
+ * @closure: closure data for the style selection callback
  *
- * Returns: (transfer floating): a #GtkDialog.
+ * Returns: (transfer none) (nullable): a #GtkDialog, or %NULL on failure.
  */
 GtkDialog *
 dialog_cell_format_select_style (WBCGtk *wbcg, gint pages,

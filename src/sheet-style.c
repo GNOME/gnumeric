@@ -849,6 +849,9 @@ sheet_style_get_auto_pattern_color (Sheet const *sheet)
 
 /**
  * sheet_style_update_grid_color:
+ * @sheet: #Sheet whose grid color is to be used
+ * @context: (nullable): #GtkStyleContext for the grid color, or %NULL to
+ *   use the default gray
  *
  * This function updates the color of gnm_style_border_none when the sheet to be
  * rendered is known. gnm_style_border_none tells how to render the
@@ -1318,7 +1321,7 @@ sheet_style_apply_col (Sheet *sheet, int col, GnmStyle *pstyle)
  * NOTE: This is a simple wrapper for now.  When we support col/row styles it
  *	will make life easier.
  *
- * Apply a partial style to a full col.
+ * Apply a partial style to a full row.
  **/
 void
 sheet_style_apply_row (Sheet  *sheet, int row, GnmStyle *pstyle)
@@ -1550,7 +1553,7 @@ get_style_row (CellTile const *tile, GnmStyleRow *sr)
 /**
  * sheet_style_get_row:
  * @sheet: #Sheet
- * @sr: #GnmStyleRow
+ * @sr: (inout): #GnmStyleRow
  *
  * A utility routine which efficiently retrieves a range of styles within a row.
  * It also merges adjacent borders as necessary.
@@ -1603,6 +1606,14 @@ sheet_style_get_row2 (Sheet const *sheet, int row)
 
 /**
  * style_row_init:
+ * @prev_vert: (out) (transfer none): pointer to receive the previous row's
+ *   vertical border array
+ * @sr: (out): #GnmStyleRow for the current row
+ * @next_sr: (out): #GnmStyleRow for the next row
+ * @start_col: first column index
+ * @end_col: last column index
+ * @mem: caller-allocated storage for the border and style arrays
+ * @hide_grid: %TRUE if the grid should be hidden
  *
  * A small utility routine to initialize the grid drawing GnmStyleRow data
  * structure.
@@ -1704,7 +1715,7 @@ apply_border (Sheet *sheet, GnmRange const *r,
  * sheet_style_apply_border:
  * @sheet: #Sheet to change
  * @range: #GnmRange around which to place borders
- * @borders: (array fixed-size=8): Border styles to set.
+ * @borders: (array fixed-size=8) (nullable): Border styles to set.
  *
  * When a user applies a border to a region we attempt to remove the border
  * from the opposing side to avoid overlapping border specifications.
@@ -1908,8 +1919,10 @@ border_mask_vec (gboolean known[GNM_STYLE_BORDER_EDGE_MAX],
  * sheet_style_find_conflicts:
  * @sheet: #Sheet to query
  * @r: #GnmRange to query
- * @style: (inout):
- * @borders: (out) (array fixed-size=8):
+ * @style: (inout): accumulated #GnmStyle, initialized from the top-left
+ *   cell when *@style is %NULL
+ * @borders: (out) (array fixed-size=8): return location for the per-edge
+ *   #GnmBorder values
  *
  * Returns: bitmask of conflicts
  */
@@ -2035,7 +2048,7 @@ sheet_style_find_conflicts (Sheet const *sheet, GnmRange const *r,
 
 /**
  * sheet_style_relocate:
- * @rinfo:
+ * @rinfo: #GnmExprRelocateInfo describing the move
  *
  * Slide the styles from the origin region to the new position.
  */
@@ -2059,9 +2072,9 @@ sheet_style_relocate (GnmExprRelocateInfo const *rinfo)
 
 /**
  * sheet_style_insdel_colrow:
- * @rinfo:
+ * @rinfo: #GnmExprRelocateInfo describing the insertion or deletion
  *
- * Insert of delete style columns/rows.
+ * Insert or delete style columns/rows.
  *
  * For the insert case, we stretch the preceding column/row into there space
  * we open.
@@ -2880,11 +2893,12 @@ internal_style_list (Sheet const *sheet, GnmRange const *r,
  * @sheet: #Sheet in which to find styles
  * @r: (nullable): Range to scan
  *
- * Get a list of rectangles and their associated styles.
  * Note that when a range is given, the resulting ranges are relative
  * to the input range.
  *
- * Returns: (transfer full):
+ * Returns: (type GSList) (transfer full) (nullable)
+ * (element-type GnmStyleRegion): a list of rectangles and their associated
+ * styles, or %NULL if @r is invalid.
  */
 GnmStyleList *
 sheet_style_get_range (Sheet const *sheet, GnmRange const *r)
@@ -2911,7 +2925,9 @@ style_conditions_filter (GnmStyle const *style)
  * @sheet: #Sheet
  * @r: (nullable): Range to scan
  *
- * Returns: (transfer full): a list of areas with conditionals.
+ * Returns: (type GSList) (transfer full) (nullable)
+ * (element-type GnmStyleRegion): a list of areas with conditionals, or
+ * %NULL if there are none or @r is invalid.
  * Note that when a range is given, the resulting ranges are relative
  * to the input range.
  **/
@@ -2941,7 +2957,9 @@ style_hlink_filter (GnmStyle const *style)
  * @sheet: #Sheet
  * @r: (nullable): Range to scan
  *
- * Returns: (transfer full): a list of areas with hyperlinks.
+ * Returns: (type GSList) (transfer full) (nullable)
+ * (element-type GnmStyleRegion): a list of areas with hyperlinks, or
+ * %NULL if there are none or @r is invalid.
  * Note that when a range is given, the resulting ranges are relative
  * to the input range.
  **/
@@ -2973,8 +2991,9 @@ style_validation_filter (GnmStyle const *style)
  * @sheet: the sheet to trawl
  * @r: (nullable): Range to scan
  *
- * Returns: (transfer full): a list of areas with validation or input
- * message.
+ * Returns: (type GSList) (transfer full) (nullable)
+ * (element-type GnmStyleRegion): a list of areas with validation or input
+ * message, or %NULL if there are none or @r is invalid.
  * Note that when a range is given, the resulting ranges are relative
  * to the input range.
  **/
@@ -2990,12 +3009,16 @@ sheet_style_collect_validations (Sheet const *sheet, GnmRange const *r)
  * sheet_style_set_list:
  * @sheet: #Sheet
  * @corner: The top-left corner (in LTR mode)
- * @l: #GnmStyleList
- * @range_modify: (scope call):
+ * @l: (type GSList) (element-type GnmStyleRegion) (nullable): #GnmStyleList
+ * @range_modify: (scope call) (nullable): callback to adjust each range
+ *   before applying the style, or %NULL
  * @data: user data
  *
  * Overwrites the styles of the ranges given by @corner with the content of
- * @list. Optionally transposing the ranges
+ * @l. Optionally transposing the ranges
+ *
+ * Returns: the combined #GnmSpanCalcFlags required after applying the
+ * styles.
  **/
 GnmSpanCalcFlags
 sheet_style_set_list (Sheet *sheet, GnmCellPos const *corner,
@@ -3026,7 +3049,8 @@ sheet_style_set_list (Sheet *sheet, GnmCellPos const *corner,
 
 /**
  * sheet_style_list_free:
- * @l: (transfer full): the list to free
+ * @l: (type GSList) (transfer full) (element-type GnmStyleRegion)
+ * (nullable): the list to free
  *
  * Free up the resources in the style list.  This includes unreferencing the
  * styles.
@@ -3039,11 +3063,11 @@ sheet_style_list_free (GnmStyleList *list)
 
 /**
  * sheet_style_list_get_style:
- * @l: A style list.
+ * @l: (type GSList) (element-type GnmStyleRegion): A style list.
  * @col: Column number
  * @row: Row number
  *
- * Attempts to find the style associated with the @pos offset within the 0,0
+ * Attempts to find the style associated with (@col,@row) within the 0,0
  * based style list.
  *
  * Returns: (transfer none) (nullable): The style found.
@@ -3078,10 +3102,10 @@ cb_find_link (GnmStyle *style,
  * @sheet: #Sheet
  * @r: #GnmRange to search for links
  *
- * Utility routine that checks to see if a region contains at least ones
+ * Utility routine that checks to see if a region contains at least one
  * hyperlink and returns the first one it finds.
  *
- * Returns: (transfer none) (nullable): the found #GmHLink if any.
+ * Returns: (transfer none) (nullable): the found #GnmHLink if any.
  **/
 GnmHLink *
 sheet_style_region_contains_link (Sheet const *sheet, GnmRange const *r)

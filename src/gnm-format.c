@@ -210,11 +210,11 @@ gnm_format_layout (PangoLayout *layout,
 
 /**
  * format_value_gstring:
- * @str: append the result here.
+ * @str: (inout): append the result here.
  * @format: (nullable): #GOFormat.
  * @value: #GnmValue to convert
  * @col_width: maximum width in characters, -1 for unlimited
- * @date_conv: #GODateConventions.
+ * @date_conv: (nullable): #GODateConventions.
  *
  * Returns: A #GOFormatNumberError code indicating success or error
  **/
@@ -250,7 +250,7 @@ format_value_gstring (GString *str,
  * @format: (nullable): #GOFormat.
  * @value: #GnmValue to convert
  * @col_width: optional limit on width, -1 for unlimited
- * @date_conv: #GODateConventions.
+ * @date_conv: (nullable): #GODateConventions.
  *
  * Returns: A #GOFormatNumberError code indicating success or error
  **/
@@ -367,7 +367,8 @@ gnm_format_is_time_for_value (GOFormat const *fmt,
  *
  * Checks if @fmt specialized for @value has month before day.
  *
- * Returns: negative if unknown, 0 if day before month, 1 if month before day.
+ * Returns: negative if unknown, 0 if day before month, 1 if month before day,
+ * or 2 if year comes before month.
  **/
 int
 gnm_format_month_before_day (GOFormat const *fmt,

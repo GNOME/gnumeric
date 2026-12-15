@@ -52,7 +52,7 @@ GSF_CLASS (GnmSimpleCanvas, gnm_simple_canvas,
  * gnm_simple_canvas_new:
  * @scg: #SheetControlGUI
  *
- * Returns: (transfer full): a new #GocCanvas.
+ * Returns: (transfer floating): a new #GocCanvas.
  **/
 GocCanvas *
 gnm_simple_canvas_new (SheetControlGUI *scg)

@@ -799,7 +799,7 @@ gnm_solver_param_set_target (GnmSolverParameters *sp, GnmCellRef const *cr)
  * gnm_solver_param_get_target:
  * @sp: a parameters object
  *
- * Returns: (transfer none) (nullable): the target cell reference, or %NULL
+ * Returns: (transfer none) (nullable): the target cell reference
  */
 const GnmCellRef *
 gnm_solver_param_get_target (GnmSolverParameters const *sp)
@@ -830,7 +830,7 @@ gnm_solver_param_get_target_cell (GnmSolverParameters const *sp)
 /**
  * gnm_solver_param_set_algorithm:
  * @sp: the parameters to modify
- * @algo: (nullable): the solver factory to use, or %NULL
+ * @algo: (nullable): the solver factory to use
  */
 void
 gnm_solver_param_set_algorithm (GnmSolverParameters *sp,
@@ -842,7 +842,7 @@ gnm_solver_param_set_algorithm (GnmSolverParameters *sp,
 /**
  * gnm_solver_param_valid:
  * @sp: the parameters to check
- * @err: (out) (nullable) (optional): location to store an error, or %NULL
+ * @err: (out) (nullable) (optional): location to store an error
  *
  * Checks that @sp has a valid target, input range, and constraints.
  *
@@ -1386,7 +1386,7 @@ gnm_solver_store_result (GnmSolver *sol)
  * gnm_solver_finished:
  * @solver: a solver
  *
- * Returns: %TRUE if @sol has finished, failed, or been cancelled
+ * Returns: %TRUE if @solver has finished, failed, or been cancelled
  */
 gboolean
 gnm_solver_finished (GnmSolver *sol)
@@ -1445,7 +1445,7 @@ gnm_solver_set_status (GnmSolver *solver, GnmSolverStatus status)
 /**
  * gnm_solver_set_reason:
  * @solver: the solver to modify
- * @reason: (nullable): the new reason, or %NULL
+ * @reason: (nullable): the new reason
  *
  * Sets the human-readable reason for the current status of @solver.
  */
@@ -1597,7 +1597,7 @@ gnm_solver_check_constraints (GnmSolver *solver)
  * @fs: the file saver to use
  * @templ: (nullable): template for the temporary file name
  * @filename: (out) (transfer full): location to store the created file name
- * @err: (out) (nullable) (optional): location to store an error, or %NULL
+ * @err: (out) (nullable) (optional): location to store an error
  *
  * Saves the current workbook as a temporary file using @fs.  The name of the
  * file is returned in @filename.
@@ -2383,7 +2383,7 @@ gnm_solver_compute_gradient_analytically (GnmSolver *sol, gnm_float const *xs)
  * @sol: Solver
  * @xs: Point to compute gradient at
  *
- * Returns: xxx(transfer full): A vector containing the gradient.  This
+ * Returns: disable(transfer full): A vector containing the gradient.  This
  * function takes the flip-sign property into account.  This will use
  * analytic gradient, if possible, and a numerical approximation otherwise.
  */
@@ -2508,7 +2508,7 @@ gnm_solver_has_analytic_hessian (GnmSolver *sol)
  * @sol: Solver
  * @xs: Point to compute Hessian at
  *
- * Returns: (transfer full): A matrix containing the Hessian.  This
+ * Returns: (transfer full) (nullable): A matrix containing the Hessian.  This
  * function takes the flip-sign property into account.
  */
 GnmMatrix *
@@ -2782,7 +2782,7 @@ gnm_solver_pick_lp_coords (GnmSolver *sol,
  * @x2: second coordinate value
  * @err: (out) (nullable) (optional): location to store error
  *
- * Returns: xxx(transfer full) (nullable): coordinates, or %NULL in case of error.
+ * Returns: disable(transfer full) (nullable): coordinates, or %NULL in case of error.
  * Note: this function is not affected by the flip-sign property, even
  * if @ycell happens to coincide with the solver target cell.
  */
@@ -3424,7 +3424,7 @@ gnm_sub_solver_name_cell (GnmSubSolver *subsol, GnmCell const *cell,
  * @subsol: a subprocess solver
  * @name: the name to look up
  *
- * Returns: (transfer none) (nullable): the cell named @name, or %NULL
+ * Returns: (transfer none) (nullable): the cell named @name
  */
 GnmCell *
 gnm_sub_solver_find_cell (GnmSubSolver *subsol, const char *name)
@@ -3437,7 +3437,7 @@ gnm_sub_solver_find_cell (GnmSubSolver *subsol, const char *name)
  * @subsol: a subprocess solver
  * @cell: the cell to look up
  *
- * Returns: (transfer none) (nullable): the name of @cell, or %NULL
+ * Returns: (transfer none) (nullable): the name of @cell
  */
 const char *
 gnm_sub_solver_get_cell_name (GnmSubSolver *subsol,
@@ -3508,7 +3508,7 @@ gnm_sub_solver_find_constraint (GnmSubSolver *subsol, const char *name)
  * @binary: the name of the program to locate
  * @solver: the name of the solver that needs it
  * @url: a URL with more information
- * @wbcg: (nullable): the controlling window, or %NULL
+ * @wbcg: (nullable): the controlling window
  *
  * Asks the user to locate @binary.
  *
@@ -3936,7 +3936,7 @@ static GObjectClass *gnm_iter_solver_parent_class;
 /**
  * gnm_iter_solver_set_iterator:
  * @isol: an iterative solver
- * @iterator: (nullable): the new iterator, or %NULL
+ * @iterator: (nullable): the new iterator
  *
  * Sets the iterator used by @isol, releasing the previous one.
  */
@@ -3956,7 +3956,7 @@ gnm_iter_solver_set_iterator (GnmIterSolver *isol, GnmSolverIterator *iterator)
 /**
  * gnm_iter_solver_get_initial_solution:
  * @isol: an iterative solver
- * @err: (out) (nullable) (optional): location to store an error, or %NULL
+ * @err: (out) (nullable) (optional): location to store an error
  *
  * Loads the current values of the input cells into @isol and verifies that
  * they satisfy the constraints.
@@ -4230,7 +4230,7 @@ gnm_solver_factory_new (const char *id,
  * @factory: #GnmSolverFactory
  * @param: #GnmSolverParameters
  *
- * Returns: (transfer full): a new #GnmSolver
+ * Returns: (transfer full) (nullable): a new #GnmSolver
  */
 GnmSolver *
 gnm_solver_factory_create (GnmSolverFactory *factory,
@@ -4246,8 +4246,8 @@ gnm_solver_factory_create (GnmSolverFactory *factory,
 
 /**
  * gnm_solver_factory_functional:
- * @factory: (nullable): a solver factory, or %NULL
- * @wbcg: (nullable): the controlling window, or %NULL
+ * @factory: (nullable): a solver factory
+ * @wbcg: (nullable): the controlling window
  *
  * Checks whether @factory is usable in the current environment.  A %NULL
  * factory is never functional.

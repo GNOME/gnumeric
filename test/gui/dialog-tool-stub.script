@@ -7,6 +7,11 @@
 # cannot get past them.
 
 # --- Tools ---
+Action DataConsolidate
+ExpectDialog yes
+Pages
+Click Widget cancelbutton
+
 Action ToolsAutoCorrect
 ExpectDialog yes
 Pages

@@ -760,7 +760,7 @@ gnm_font_button_get_property (GObject    *object,
  *
  * Creates a new font picker widget.
  *
- * Returns: (transfer full): a new font picker widget.
+ * Returns: (transfer floating): a new font picker widget.
  *
  * Since: 2.4
  */
@@ -776,7 +776,7 @@ gnm_font_button_new (void)
  *
  * Creates a new font picker widget.
  *
- * Returns: (transfer full): a new font picker widget.
+ * Returns: (transfer floating): a new font picker widget.
  *
  * Since: 2.4
  */
@@ -819,7 +819,7 @@ gnm_font_button_set_title (GnmFontButton *font_button,
  *
  * Retrieves the title of the font chooser dialog.
  *
- * Returns: an internal copy of the title string which must not be freed.
+ * Returns: (transfer none): an internal copy of the title string.
  *
  * Since: 2.4
  */
@@ -921,7 +921,7 @@ gnm_font_button_set_use_size (GnmFontButton *font_button,
  * gnm_font_button_get_show_style:
  * @font_button: a #GnmFontButton
  *
- * Return value: whether the font style will be shown in the label.
+ * Returns: whether the font style will be shown in the label.
  *
  * Since: 2.4
  **/
@@ -964,7 +964,7 @@ gnm_font_button_set_show_style (GnmFontButton *font_button,
  * gnm_font_button_get_show_size:
  * @font_button: a #GnmFontButton
  *
- * Return value: whether the font size will be shown in the label.
+ * Returns: whether the font size will be shown in the label.
  *
  * Since: 2.4
  **/
@@ -1019,7 +1019,7 @@ gnm_font_button_set_show_size (GnmFontButton *font_button,
  * style, size, weight) just query these properties from the
  * #PangoFontDescription object.
  *
- * Returns: an internal copy of the font name which must not be freed.
+ * Returns: (transfer none): an internal copy of the font name.
  *
  * Since: 2.4
  */

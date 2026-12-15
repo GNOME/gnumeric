@@ -117,7 +117,7 @@ gnm_func_shutdown_ (void)
 /**
  * gnm_func_enumerate:
  *
- * Return value: (element-type GnmFunc) (transfer container):
+ * Returns: (element-type GnmFunc) (transfer container):
  */
 GPtrArray *
 gnm_func_enumerate (void)
@@ -279,7 +279,7 @@ gnm_func_group_fetch (char const *name, char const *translation)
  * gnm_func_group_get_nth:
  * @n: index
  *
- * Returns: (transfer none): the @n-th function group.
+ * Returns: (transfer none) (nullable): the @n-th function group.
  **/
 GnmFuncGroup *
 gnm_func_group_get_nth (int n)
@@ -593,7 +593,7 @@ gnm_func_get_in_use (GnmFunc *func)
  * gnm_func_get_and_use:
  * @name: name of function
  *
- * Returns: (transfer full): the function named @name or a placeholder.
+ * Returns: (transfer none): the function named @name or a placeholder.
  * The usage count of the function is incremented.
  */
 GnmFunc *
@@ -660,11 +660,12 @@ gnm_func_lookup_localized (char const *name, Workbook *scope)
 /**
  * gnm_func_lookup_prefix:
  * @prefix: prefix to search for
- * @scope:
+ * @scope: currently ignored; only global functions are searched
  * @trans: whether to search translated function names
  *
- * Returns: (element-type GnmFunc*) (transfer full): A list of functions
- * whose names start with @prefix.
+ * Returns: (element-type GnmFunc*) (transfer container): A list of functions
+ * whose names start with @prefix.  The usage count of each function is
+ * incremented.
  **/
 GSList *
 gnm_func_lookup_prefix (char const *prefix, Workbook *scope, gboolean trans)
@@ -876,9 +877,10 @@ gnm_func_set_from_desc (GnmFunc *func, GnmFuncDescriptor const *desc)
 
 /**
  * gnm_func_add:
- * @group:
- * @descriptor:
- * @tdomain: (nullable):
+ * @group: #GnmFuncGroup to add the function to
+ * @descriptor: #GnmFuncDescriptor describing the function
+ * @tdomain: (nullable): translation domain for the function's help text, or
+ *   %NULL
  *
  * Returns: (transfer full): a new #GnmFunc.
  */
@@ -1024,7 +1026,7 @@ gnm_func_add_placeholder_full (Workbook *scope,
  * gnm_func_add_placeholder:
  * @scope: (nullable): scope to defined placeholder, %NULL for global
  * @name: (nullable): function name
- * @type:
+ * @type: source of the unknown function, for diagnostics
  *
  * Returns: (transfer none): a placeholder with the given name.
  */
@@ -1191,7 +1193,7 @@ gnm_func_get_arg_type (GnmFunc const *func, int arg_idx)
  * @func: the fn definition
  * @arg_idx: zero-based argument offset
  *
- * Return value: (transfer none): the type of the argument as a string
+ * Returns: (transfer none): the type of the argument as a string
  **/
 char const *
 gnm_func_get_arg_type_string (GnmFunc const *func, int arg_idx)
@@ -1281,8 +1283,8 @@ gnm_func_get_arg_description (GnmFunc const *func, guint arg_idx)
  * @desc: the fn or arg description string
  * @target: target widget for the markup.
  *
- * Return value: the escaped string with @{} markup converted to
- *               pango markup
+ * Returns: (transfer full): the escaped string with @{} markup
+ *               converted to pango markup
  **/
 char *
 gnm_func_convert_markup_to_pango (char const *desc, GtkWidget *target)

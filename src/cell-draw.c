@@ -300,7 +300,7 @@ cell_calc_layout (G_GNUC_UNUSED GnmCell const *cell, GnmRenderedValue *rv, int y
 /**
  * cell_finish_layout:
  * @cell: #GnmCell
- * @rv: (nullable): rendered value for @cell, or %NULL
+ * @rv: (nullable): rendered value for @cell
  * @col_width: column width in pixels
  * @inhibit_overflow: do not let numeric overflow produce "#####"
  *

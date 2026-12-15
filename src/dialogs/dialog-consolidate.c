@@ -78,7 +78,8 @@ static void dialog_set_button_sensitivity (G_GNUC_UNUSED GtkWidget *dummy,
 					   ConsolidateState *state);
 
 /**
- * adjust_source_areas
+ * adjust_source_areas:
+ * @state: #ConsolidateState
  *
  * ensures that we have exactly 2 empty rows
  *
@@ -122,8 +123,9 @@ adjust_source_areas (ConsolidateState *state)
 
 /**
  * count_source_areas:
+ * @state: #ConsolidateState
  *
- * Count the non-empty entries in the source-area list.
+ * Returns: the number of non-empty entries in the source-area list.
  **/
 static int
 count_source_areas (ConsolidateState *state)
@@ -147,10 +149,15 @@ count_source_areas (ConsolidateState *state)
 
 /**
  * construct_consolidate:
+ * @state: #ConsolidateState
+ * @dao: #data_analysis_output_t
  *
  * Builts a new Consolidate structure from the
  * state of all the widgets in the dialog, this can
  * be used to actually "execute" a consolidation
+ *
+ * Returns: (transfer full) (nullable): a new #GnmConsolidate, or %NULL
+ * if a source specification is invalid.
  **/
 static GnmConsolidate *
 construct_consolidate (ConsolidateState *state, data_analysis_output_t  *dao)
@@ -213,7 +220,7 @@ construct_consolidate (ConsolidateState *state, data_analysis_output_t  *dao)
 					  "does not define a region"),
 					source);
 				g_free (source);
-				gnm_consolidate_free (cs, FALSE);
+				gnm_consolidate_free (cs);
 				return NULL;
 			}
 			if (!gnm_consolidate_add_source (cs, range_value)) {
@@ -222,7 +229,7 @@ construct_consolidate (ConsolidateState *state, data_analysis_output_t  *dao)
 					  "with the destination region"),
 					source);
 				g_free (source);
-				gnm_consolidate_free (cs, FALSE);
+				gnm_consolidate_free (cs);
 				return NULL;
 			}
 		}
@@ -345,7 +352,7 @@ cb_consolidate_ok_clicked (GtkWidget *button, ConsolidateState *state)
 					  _("The output range overlaps "
 					    "with the input ranges."));
 		dao_free (dao);
-		gnm_consolidate_free (cs, FALSE);
+		gnm_consolidate_free (cs);
 	}
 }
 

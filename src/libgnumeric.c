@@ -117,12 +117,12 @@ cb_gnm_option_group_post_parse (GOptionContext *context,
 }
 
 /**
- * gnm_get_option_group: (skip)
+ * gnm_get_option_group:
  *
- * Returns: a #GOptionGroup for the commandline arguments recognized
- * by libspreadsheet. You should add this group to your #GOptionContext with
- * g_option_context_add_group, if you are using g_option_context_parse to
- * parse your commandline arguments.
+ * Returns: (transfer full): a #GOptionGroup for the commandline arguments
+ * recognized by libspreadsheet. You should add this group to your
+ * #GOptionContext with g_option_context_add_group, if you are using
+ * g_option_context_parse to parse your commandline arguments.
  *
  * Since: 1.8
  **/
@@ -179,8 +179,8 @@ gnm_get_argv0 (void)
 
 /**
  * gnm_pre_parse_init:
- * @argc:
- * @argv:
+ * @argc: number of command line arguments
+ * @argv: command line arguments
  *
  * Initialization to be done before cmd line arguments are handled.
  * Needs to be called first, before any other initialization.

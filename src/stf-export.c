@@ -227,7 +227,7 @@ try_auto_date (GnmValue *value, const GOFormat *format,
 /**
  * stf_export_cell:
  * @stfe: an export options struct
- * @cell: the cell to write to the file
+ * @cell: (nullable): the cell to write to the file
  *
  * Returns: %TRUE on success, %FALSE otherwise.
  **/
@@ -321,7 +321,7 @@ stf_export_sheet (GnmStfExport *stfe, Sheet *sheet)
  * gnm_stf_export:
  * @export_options: an export options struct
  *
- * Exports the sheets given in @stfe
+ * Exports the sheets given in @export_options
  *
  * Returns: %TRUE on success, %FALSE otherwise
  **/
@@ -396,7 +396,7 @@ gnm_stf_export (GnmStfExport *stfe)
 /**
  * gnm_stf_export_can_transliterate:
  *
- * Return value: %TRUE iff //TRANSLIT is supported
+ * Returns: %TRUE iff //TRANSLIT is supported
  **/
 gboolean
 gnm_stf_export_can_transliterate (void)
@@ -839,7 +839,7 @@ gnm_stf_fs_set_export_options (GOFileSaver *fs,
 
 /**
  * gnm_stf_file_saver_create:
- * @id:
+ * @id: (nullable): unique identifier for the file saver, or %NULL
  *
  * Returns: (transfer full): the newly allocated #GOFileSaver.
  **/
