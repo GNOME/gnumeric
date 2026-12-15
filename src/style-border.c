@@ -106,7 +106,7 @@ struct {
 static GHashTable *border_hash = NULL;
 static GnmBorder *border_none = NULL;
 
-static gint
+static gboolean
 style_border_equal (gconstpointer v1, gconstpointer v2)
 {
 	GnmBorder const *k1 = (GnmBorder const *) v1;

@@ -75,7 +75,7 @@ watcher_hash (Watcher const *w)
 {
 	return (GPOINTER_TO_INT(w->node) << 16) + GPOINTER_TO_INT(w->dep);
 }
-static gint
+static gboolean
 watcher_equal (Watcher const *w1, Watcher const *w2)
 {
 	return w1->node == w2->node && w1->dep == w2->dep;

@@ -928,11 +928,11 @@ excel_sheet_new (GnmXLImporter *importer, char const *sheet_name, GnmSheetType t
 	esheet->active_pane  = 3; /* The default */
 	esheet->shared_formulae	= g_hash_table_new_full
 		((GHashFunc)&gnm_cellpos_hash,
-		 (GCompareFunc)&gnm_cellpos_equal,
+		 (GEqualFunc)&gnm_cellpos_equal,
 		 NULL, (GDestroyNotify) &excel_shared_formula_free);
 	esheet->tables = g_hash_table_new_full
 		((GHashFunc)&gnm_cellpos_hash,
-		 (GCompareFunc)&gnm_cellpos_equal,
+		 (GEqualFunc)&gnm_cellpos_equal,
 		 NULL, (GDestroyNotify) g_free);
 	esheet->biff2_prev_xf_index = -1;
 

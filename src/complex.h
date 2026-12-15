@@ -39,7 +39,7 @@ char *gnm_complex_to_string (gnm_complex const *src, char imunit);
 
 int gnm_complex_from_string (gnm_complex *dst, char const *src, char *imunit);
 
-int gnm_complex_invalid_p (gnm_complex const *src);
+gboolean gnm_complex_invalid_p (gnm_complex const *src);
 
 /* ------------------------------------------------------------------------- */
 // Value interface

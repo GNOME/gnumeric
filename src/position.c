@@ -771,7 +771,7 @@ gnm_cellpos_hash (GnmCellPos const *key)
  *
  * Returns: %TRUE if @a and @b are equal.
  **/
-gint
+gboolean
 gnm_cellpos_equal (GnmCellPos const *a, GnmCellPos const *b)
 {
 	return (a->row == b->row && a->col == b->col);

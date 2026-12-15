@@ -43,7 +43,7 @@ sheet_pair_hash (ExcelSheetPair const *sp)
 	return ((GPOINTER_TO_UINT(sp->a) >> 2) & 0xffff) | ((GPOINTER_TO_UINT(sp->b) << 14) & 0xffff0000);
 }
 
-static gint
+static gboolean
 sheet_pair_cmp (ExcelSheetPair const *a, ExcelSheetPair const *b)
 {
 	return a->a == b->a && a->b == b->b;

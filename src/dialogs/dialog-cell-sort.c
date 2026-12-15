@@ -847,7 +847,7 @@ cb_add_clicked (SortFlowState *state)
 	gnm_expr_entry_load_from_text (GNM_EXPR_ENTRY (state->add_entry), "");
 }
 
-static gint
+static gboolean
 cb_treeview_button_press (G_GNUC_UNUSED GtkWidget *w, GdkEvent *event, SortFlowState *state)
 {
 	if ((event->type == GDK_BUTTON_PRESS) &&
@@ -860,7 +860,7 @@ cb_treeview_button_press (G_GNUC_UNUSED GtkWidget *w, GdkEvent *event, SortFlowS
 	return FALSE;
 }
 
-static gint
+static gboolean
 cb_treeview_keypress (G_GNUC_UNUSED GtkWidget *w, GdkEventKey *event,
 		      SortFlowState *state)
 {

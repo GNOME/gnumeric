@@ -799,7 +799,7 @@ cb_sheet_target_changed (GtkToggleButton *btn, GnmGraphDataClosure *data)
  * sheet_object_graph_guru:
  * @wbcg: #WBCGtk
  * @graph: (nullable): #GogGraph
- * @closure: (nullable): #GClosure
+ * @closure: (transfer none): #GClosure
  *
  * Pop up the graph guru.
  **/

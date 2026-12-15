@@ -2674,7 +2674,7 @@ wbcg_get_screen (WBCGtk *wbcg)
 
 /* ------------------------------------------------------------------------- */
 
-static int
+static gboolean
 show_gui (WBCGtk *wbcg)
 {
 	SheetControlGUI *scg;
@@ -3375,7 +3375,7 @@ wbc_gtk_style_feedback_real (WorkbookControl *wbc, GnmStyle const *changes)
 	wbcg_ui_update_end (WBC_GTK (wbc));
 }
 
-static gint
+static gboolean
 cb_wbc_gtk_style_feedback (WBCGtk *gtk)
 {
 	wbc_gtk_style_feedback_real ((WorkbookControl *)gtk, NULL);

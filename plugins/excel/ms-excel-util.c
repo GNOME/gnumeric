@@ -968,7 +968,7 @@ vip_hash (XLValInputPair const *vip)
 	return GPOINTER_TO_UINT (vip->v) ^ GPOINTER_TO_UINT (vip->msg);
 }
 
-static gint
+static gboolean
 vip_equal (XLValInputPair const *a, XLValInputPair const *b)
 {
 	return a->v == b->v && a->msg == b->msg;
@@ -988,7 +988,7 @@ xls_collect_validations (GnmStyleList *ptr, int max_col, int max_row)
 {
 	GHashTable *group = g_hash_table_new_full
 		((GHashFunc)vip_hash,
-		 (GCompareFunc)vip_equal,
+		 (GEqualFunc)vip_equal,
 		 (GDestroyNotify)vip_free,
 		 NULL);
 	GHashTableIter iter;

@@ -152,7 +152,7 @@ gnm_complex_from_string (gnm_complex *dst, char const *src, char *imunit)
 
 /* ------------------------------------------------------------------------- */
 
-int
+gboolean
 gnm_complex_invalid_p (gnm_complex const *src)
 {
 	return !(gnm_finite (src->re) && gnm_finite (src->im));

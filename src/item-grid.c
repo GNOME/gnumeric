@@ -174,7 +174,7 @@ item_grid_finalize (GObject *object)
 	(*G_OBJECT_CLASS (parent_class)->finalize) (object);
 }
 
-static gint
+static gboolean
 cb_cursor_motion (GnmItemGrid *ig)
 {
 	Sheet const *sheet = scg_sheet (ig->scg);
@@ -1094,7 +1094,7 @@ cb_extend_expr_range (GnmPane *pane, GnmPaneSlideInfo const *info)
 	return TRUE;
 }
 
-static gint
+static gboolean
 cb_cursor_come_to_rest (GnmItemGrid *ig)
 {
 	Sheet const *sheet = scg_sheet (ig->scg);

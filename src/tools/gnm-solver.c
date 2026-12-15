@@ -4063,7 +4063,7 @@ gnm_iter_solver_init (GnmIterSolver *isol)
 {
 }
 
-static gint
+static gboolean
 gnm_iter_solver_idle (gpointer data)
 {
 	GnmIterSolver *isol = data;

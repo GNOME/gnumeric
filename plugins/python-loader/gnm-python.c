@@ -44,7 +44,7 @@ static GObjectClass *parent_class = NULL;
 
 static GnmPython *gnm_python_obj = NULL;
 
-static int
+static gboolean
 cb_test_signals (void)
 {
 	if (PyErr_CheckSignals () < 0)

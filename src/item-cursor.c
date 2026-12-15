@@ -152,7 +152,7 @@ ic_reload_style (GnmItemCursor *ic)
 	ic->ant_color.alpha = ic->ant_background_color.alpha = 1.;
 }
 
-static int
+static gboolean
 cb_item_cursor_animation (GnmItemCursor *ic)
 {
 	GocItem *item = GOC_ITEM (ic);

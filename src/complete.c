@@ -54,7 +54,7 @@ complete_finalize (GObject *object)
 	parent_class->finalize (object);
 }
 
-static gint
+static gboolean
 complete_idle (gpointer data)
 {
 	GnmComplete *complete = data;

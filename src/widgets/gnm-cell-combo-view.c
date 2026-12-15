@@ -150,7 +150,7 @@ ccombo_popup_destroy (GtkWidget *list)
 	gtk_widget_destroy (gtk_widget_get_toplevel (list));
 }
 
-static gint
+static gboolean
 cb_ccombo_key_press (G_GNUC_UNUSED GtkWidget *popup, GdkEventKey *event, GtkWidget *list)
 {
 	switch (event->keyval) {
@@ -218,7 +218,7 @@ cb_ccombo_list_motion (GtkWidget *widget, GdkEventMotion *event,
 	return FALSE;
 }
 
-static gint
+static gboolean
 cb_ccombo_list_button_press (GtkWidget *list,
 			     G_GNUC_UNUSED GdkEventButton *event,
 			     GtkWidget *popup)
@@ -229,7 +229,7 @@ cb_ccombo_list_button_press (GtkWidget *list,
 	return FALSE;
 }
 
-static gint
+static gboolean
 cb_ccombo_button_press (GtkWidget *popup, GdkEventButton *event,
 			GtkWidget *list)
 {

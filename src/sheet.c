@@ -791,7 +791,7 @@ cell_set_hash (GnmCell const *key)
 	return h;
 }
 
-static gint
+static gboolean
 cell_set_equal (GnmCell const *a, GnmCell const *b)
 {
 	return (a->pos.row == b->pos.row && a->pos.col == b->pos.col);
@@ -863,10 +863,10 @@ gnm_sheet_init (Sheet *sheet)
 	sheet->sort_setups = NULL;
 	sheet->list_merged = NULL;
 	sheet->hash_merged = g_hash_table_new ((GHashFunc)&gnm_cellpos_hash,
-					       (GCompareFunc)&gnm_cellpos_equal);
+					       (GEqualFunc)&gnm_cellpos_equal);
 
 	sheet->cell_hash = g_hash_table_new ((GHashFunc)&cell_set_hash,
-					     (GCompareFunc)&cell_set_equal);
+					     (GEqualFunc)&cell_set_equal);
 
 	/* Init preferences */
 	sheet->convs = g_object_ref ((gpointer)gnm_conventions_default);

@@ -41,7 +41,7 @@ typedef struct {
 static App *app = NULL;
 
 
-static gint
+static gboolean
 cb_delete_app (GtkWidget *caller, GdkEvent *event, gpointer data)
 {
 	app = NULL;
@@ -50,7 +50,7 @@ cb_delete_app (GtkWidget *caller, GdkEvent *event, gpointer data)
 }
 
 /* Close window on Ctrl+W */
-static gint
+static gboolean
 cb_key_event (GtkWidget *widget, GdkEventKey *event, gpointer user_data)
 {
 	if (event->keyval == GDK_KEY_w && (event->state & GDK_CONTROL_MASK)) {

@@ -930,7 +930,7 @@ cb_extend_selection (GnmPane *pane, GnmPaneSlideInfo const *info)
 	return TRUE;
 }
 
-static gint
+static gboolean
 outline_button_press (GnmItemBar const *ib, int element, int pixel)
 {
 	SheetControlGUI *scg = ib->pane->simple.scg;

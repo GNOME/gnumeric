@@ -270,7 +270,7 @@ item_edit_enter_notify (GocItem *item, G_GNUC_UNUSED double x, G_GNUC_UNUSED dou
 	return TRUE;
 }
 
-static int
+static gboolean
 item_edit_button_pressed (GocItem *item, int button, double x, double y)
 {
 	if (button == 1) {
@@ -539,25 +539,23 @@ item_edit_update_bounds (GocItem *item)
 	}
 }
 
-static int
+static gboolean
 cb_entry_key_press (GocItem *item)
 {
 	goc_item_bounds_changed (item);
 	return TRUE;
 }
 
-static int
+static void
 cb_entry_cursor_event (GocItem *item)
 {
 	/* ensure we draw a cursor when moving quickly no matter what the
 	 * current state is */
 	GNM_ITEM_EDIT (item)->cursor_visible = TRUE;
 	goc_item_invalidate (item);
-
-	return TRUE;
 }
 
-static int
+static gboolean
 cb_item_edit_cursor_blink (GnmItemEdit *ie)
 {
 	GocItem *item = GOC_ITEM (ie);

@@ -31,7 +31,7 @@ GnmColor *gnm_color_new_white (void);
 GnmColor *gnm_color_new_grid  (GtkStyleContext *context);
 GnmColor *gnm_color_ref     (GnmColor *sc);
 void      gnm_color_unref   (GnmColor *sc);
-gint      gnm_color_equal     (GnmColor const *a, GnmColor const *b);
+gboolean  gnm_color_equal     (GnmColor const *a, GnmColor const *b);
 
 /****************************************************************/
 /* Internal */

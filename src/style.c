@@ -406,7 +406,7 @@ gnm_font_new (PangoContext *context,
  *
  * Returns: %TRUE if @v and @v2 are equal.
  **/
-gint
+gboolean
 gnm_font_equal (gconstpointer v, gconstpointer v2)
 {
 	GnmFont const *k1 = (GnmFont const *) v;

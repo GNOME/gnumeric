@@ -428,7 +428,7 @@ dependent_changed (GnmDependent *dep)
 /**
  * dependent_set_expr:
  * @dep: The dependent we are interested in.
- * @new_texpr: new expression.
+ * @new_texpr: (nullable): new expression, or %NULL to clear the expression
  *
  * When the expression associated with @dep needs to change this routine
  * dispatches to the virtual handler, unlinking @dep if necessary beforehand.
@@ -881,7 +881,7 @@ deprange_hash (DependencyRange const *r)
 	return (((((a << 8) + b) << 8) + c) << 8) + d;
 }
 
-static gint
+static gboolean
 deprange_equal (DependencyRange const *r1, DependencyRange const *r2)
 {
 	return range_equal (&(r1->range), &(r2->range));
@@ -893,7 +893,7 @@ depsingle_hash (DependencySingle const *depsingle)
 	return ((guint)depsingle->pos.row << 8) ^ (guint)depsingle->pos.col;
 }
 
-static gint
+static gboolean
 depsingle_equal (DependencySingle const *a, DependencySingle const *b)
 {
 	return (a->pos.row == b->pos.row && a->pos.col == b->pos.col);
@@ -1337,11 +1337,20 @@ cell_dep_eval (GnmDependent *dep)
 static void
 cell_dep_set_expr (GnmDependent *dep, GnmExprTop const *new_texpr)
 {
+	GnmCell *cell = GNM_DEP_TO_CELL (dep);
+
+	if (new_texpr == NULL) {
+		gnm_cell_cleanout (cell);
+		cell->value = value_new_empty ();
+		cell->base.flags &= ~GNM_CELL_HAS_NEW_EXPR;
+		return;
+	}
+
 	/*
 	 * Explicitly do not check for array subdivision, we may be
 	 * replacing the corner of an array.
 	 */
-	gnm_cell_set_expr_unsafe (GNM_DEP_TO_CELL (dep), new_texpr);
+	gnm_cell_set_expr_unsafe (cell, new_texpr);
 }
 
 static void

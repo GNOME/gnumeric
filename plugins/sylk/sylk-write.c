@@ -45,7 +45,7 @@
 
 #define CC2U(s) ((guint8 const *)(s))
 
-static int
+static gboolean
 font_equal (gconstpointer a_, gconstpointer b_)
 {
 	GnmStyle const *a = a_;

@@ -10,7 +10,7 @@
 static gboolean debug_canvas_grab;
 
 static GtkWidgetClass const *parent;
-static gint
+static gboolean
 gnm_simple_canvas_key_press (GtkWidget *widget, GdkEventKey *event)
 {
 	GnmSimpleCanvas *gcanvas = GNM_SIMPLE_CANVAS (widget);
@@ -20,7 +20,7 @@ gnm_simple_canvas_key_press (GtkWidget *widget, GdkEventKey *event)
 	return parent->key_press_event (widget, event);
 }
 
-static gint
+static gboolean
 gnm_simple_canvas_key_release (GtkWidget *widget, GdkEventKey *event)
 {
 	GnmSimpleCanvas *gcanvas = GNM_SIMPLE_CANVAS (widget);

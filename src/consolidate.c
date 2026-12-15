@@ -294,7 +294,7 @@ typedef struct {
 	GSList      *val;
 } TreeItem;
 
-static int
+static gboolean
 cb_tree_free (GnmValue const *key, TreeItem *ti,
 	      G_GNUC_UNUSED gpointer user_data)
 {
@@ -479,12 +479,12 @@ retrieve_col_tree (GnmConsolidate *cs)
  *
  * Helper for finding a key in a list.
  *
- * Returns: %TRUE if not equal.
+ * Returns: 0 if equal, non-zero otherwise.
  **/
-static gboolean
+static gint
 cb_key_find (GnmValue const *current, GnmValue const *wanted)
 {
-	return !(value_compare (current, wanted, TRUE) == IS_EQUAL);
+	return value_compare (current, wanted, TRUE) == IS_EQUAL ? 0 : 1;
 }
 
 /**
@@ -653,7 +653,7 @@ typedef struct {
  *
  * Returns: %FALSE.
  **/
-static int
+static gboolean
 cb_row_tree (GnmValue const *key, TreeItem *ti, ConsolidateContext *cc)
 {
 	GnmConsolidate *cs = cc->cs;

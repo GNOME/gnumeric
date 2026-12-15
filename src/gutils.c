@@ -931,7 +931,7 @@ gnm_object_has_readable_prop (gconstpointer obj, const char *property,
  *
  * Returns: %TRUE if the values pointed to by @a and @b are equal.
  **/
-gint
+gboolean
 gnm_float_equal (gnm_float const *a, const gnm_float *b)
 {
 	return (*a == *b);

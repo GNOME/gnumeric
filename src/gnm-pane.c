@@ -568,7 +568,7 @@ gnm_pane_colrow_key_press (SheetControlGUI *scg, GdkEventKey *event,
 	return TRUE;
 }
 
-static gint
+static gboolean
 gnm_pane_key_press (GtkWidget *widget, GdkEventKey *event)
 {
 	GnmPane	*pane = GNM_PANE (widget);
@@ -617,7 +617,7 @@ gnm_pane_key_press (GtkWidget *widget, GdkEventKey *event)
 	return (*GTK_WIDGET_CLASS (parent_klass)->key_press_event) (widget, event);
 }
 
-static gint
+static gboolean
 gnm_pane_key_release (GtkWidget *widget, GdkEventKey *event)
 {
 	GnmPane *pane = GNM_PANE (widget);
@@ -642,7 +642,7 @@ gnm_pane_key_release (GtkWidget *widget, GdkEventKey *event)
 	return (*GTK_WIDGET_CLASS (parent_klass)->key_release_event) (widget, event);
 }
 
-static gint
+static gboolean
 gnm_pane_focus_in (GtkWidget *widget, GdkEventFocus *event)
 {
 	GnmPane *pane = GNM_PANE (widget);
@@ -650,7 +650,7 @@ gnm_pane_focus_in (GtkWidget *widget, GdkEventFocus *event)
 	return (*GTK_WIDGET_CLASS (parent_klass)->focus_in_event) (widget, event);
 }
 
-static gint
+static gboolean
 gnm_pane_focus_out (GtkWidget *widget, GdkEventFocus *event)
 {
 	gnm_pane_clear_obj_size_tip (GNM_PANE (widget));
@@ -1610,7 +1610,7 @@ row_scroll_step (int dy, Sheet *sheet)
 	return (int) (CLAMP (step, 1.0, gnm_sheet_get_max_rows (sheet) / 15.0));
 }
 
-static gint
+static gboolean
 cb_pane_sliding (GnmPane *pane)
 {
 	int const pane_index = pane->index;

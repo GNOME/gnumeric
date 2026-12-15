@@ -177,7 +177,7 @@ gnm_sheet_sel_new (void)
 /**
  * gnm_sheet_sel_set_sheets:
  * @ss: #GnmSheetSel
- * @sheets: (element-type Sheet) (transfer none): sheets
+ * @sheets: (element-type Sheet) (transfer none) (nullable): sheets
  */
 void
 gnm_sheet_sel_set_sheets (GnmSheetSel *ss, GPtrArray *sheets)
@@ -189,22 +189,26 @@ gnm_sheet_sel_set_sheets (GnmSheetSel *ss, GPtrArray *sheets)
 
         menu = GTK_MENU (gtk_menu_new ());
 
-	for (ui = 0; ui < sheets->len; ui++) {
-		Sheet *sheet = g_ptr_array_index (sheets, ui);
-		GtkWidget *item =
-			gtk_check_menu_item_new_with_label
-			(sheet->name_unquoted);
-		gtk_check_menu_item_set_draw_as_radio (GTK_CHECK_MENU_ITEM (item), TRUE);
-		gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM (item), FALSE);
-		g_object_set_data (G_OBJECT (item), SHEET_KEY, sheet);
-		gtk_menu_shell_append (GTK_MENU_SHELL (menu), item);
+	if (sheets != NULL) {
+		for (ui = 0; ui < sheets->len; ui++) {
+			Sheet *sheet = g_ptr_array_index (sheets, ui);
+			GtkWidget *item =
+				gtk_check_menu_item_new_with_label
+				(sheet->name_unquoted);
+			gtk_check_menu_item_set_draw_as_radio (GTK_CHECK_MENU_ITEM (item), TRUE);
+			gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM (item), FALSE);
+			g_object_set_data (G_OBJECT (item), SHEET_KEY, sheet);
+			gtk_menu_shell_append (GTK_MENU_SHELL (menu), item);
+		}
 	}
 
 	gtk_widget_show_all (GTK_WIDGET (menu));
 	go_option_menu_set_menu (&ss->parent, GTK_WIDGET (menu));
 
-	if (sheets->len > 0)
+	if (sheets != NULL && sheets->len > 0)
 		gnm_sheet_sel_set_sheet (ss, g_ptr_array_index (sheets, 0));
+	else
+		gnm_sheet_sel_set_sheet (ss, NULL);
 }
 
 static void
@@ -216,7 +220,8 @@ cb_wb_changed (GnmWorkbookSel *wbs,
 	GPtrArray *sheets = wb ? workbook_sheets (wb) : NULL;
 	// FIXME: sort?
 	gnm_sheet_sel_set_sheets (ss, sheets);
-	g_ptr_array_unref (sheets);
+	if (sheets != NULL)
+		g_ptr_array_unref (sheets);
 }
 
 /**

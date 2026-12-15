@@ -2391,7 +2391,7 @@ excel_font_hash (gconstpointer f)
 
 	return res;
 }
-static gint
+static gboolean
 excel_font_equal (gconstpointer a, gconstpointer b)
 {
 	gint res;

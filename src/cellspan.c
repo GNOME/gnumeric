@@ -35,12 +35,10 @@ col_hash (gconstpointer key)
 	return GPOINTER_TO_INT(key);
 }
 
-static gint
+static gboolean
 col_compare (gconstpointer a, gconstpointer b)
 {
-	if (GPOINTER_TO_INT(a) == GPOINTER_TO_INT(b))
-		return 1;
-	return 0;
+	return GPOINTER_TO_INT(a) == GPOINTER_TO_INT(b);
 }
 
 /**

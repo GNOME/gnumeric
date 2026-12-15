@@ -700,7 +700,7 @@ gnumeric_mode_mult (GnmFuncEvalInfo *ei, int argc, GnmExprConstPtr const *argv)
 		int dups = 0;
 
 		h = g_hash_table_new_full ((GHashFunc)gnm_float_hash,
-					   (GCompareFunc)gnm_float_equal,
+					   (GEqualFunc)gnm_float_equal,
 					   NULL,
 					   (GDestroyNotify)g_free);
 		for (i = 0; i < n; i++) {

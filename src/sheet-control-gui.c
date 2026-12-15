@@ -3333,7 +3333,7 @@ scg_comment_display (SheetControlGUI *scg, GnmComment *cc,
 	}
 }
 
-static gint
+static gboolean
 cb_cell_comment_timer (SheetControlGUI *scg)
 {
 	g_return_val_if_fail (GNM_IS_SCG (scg), FALSE);
@@ -4003,7 +4003,7 @@ scg_class_init (GObjectClass *object_class)
 GSF_CLASS (SheetControlGUI, sheet_control_gui,
 	   scg_class_init, scg_init, GNM_SHEET_CONTROL_TYPE)
 
-static gint
+static gboolean
 cb_scg_queued_movement (SheetControlGUI *scg)
 {
 	Sheet const *sheet = scg_sheet (scg);

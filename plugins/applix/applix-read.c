@@ -944,7 +944,7 @@ applix_read_attributes (ApplixReadState *state)
 			return FALSE;
 
 		if (ptr[0] != '<')
-			return applix_parse_error (state, "Invalid attribute");
+			return applix_parse_error (state, "Invalid attribute") != 0;
 
 		/* TODO : The first style seems to be a different format */
 		if (count++) {
@@ -953,7 +953,7 @@ applix_read_attributes (ApplixReadState *state)
 			if (style == NULL || *tmp != '>') {
 				if (style)
 					gnm_style_unref (style);
-				return applix_parse_error (state, "Invalid attribute");
+				return applix_parse_error (state, "Invalid attribute") != 0;
 			}
 			g_ptr_array_add	(state->attrs, style);
 		}

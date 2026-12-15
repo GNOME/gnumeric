@@ -55,7 +55,7 @@ gboolean   gnm_object_has_readable_prop (gconstpointer obj,
 					 const char *property,
 					 GType typ, gpointer pres);
 
-gint gnm_float_equal (gnm_float const *a, const gnm_float *b);
+gboolean gnm_float_equal (gnm_float const *a, const gnm_float *b);
 guint gnm_float_hash (gnm_float const *d);
 
 typedef int (*GnmHashTableOrder) (gpointer key_a, gpointer val_a,

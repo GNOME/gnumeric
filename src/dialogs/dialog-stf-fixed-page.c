@@ -272,7 +272,7 @@ fixed_context_menu (StfDialogData *pagedata, GdkEventButton *event,
 			       (GdkEvent*)event);
 }
 
-static gint
+static gboolean
 cb_treeview_button_press (GtkWidget *treeview,
 			  GdkEventButton *event,
 			  StfDialogData *pagedata)
@@ -295,7 +295,7 @@ cb_treeview_button_press (GtkWidget *treeview,
 }
 
 
-static gint
+static gboolean
 cb_col_button_press (GtkWidget *button,
 		     GdkEventButton *event,
 		     gpointer   _col)
@@ -335,7 +335,7 @@ cb_col_button_press (GtkWidget *button,
 	return FALSE;
 }
 
-static gint
+static gboolean
 cb_col_key_press (GtkWidget *button,
 		  GdkEventKey *event,
 		  gpointer   _col)

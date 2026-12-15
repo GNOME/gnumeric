@@ -33,7 +33,7 @@ GnmFont *gnm_font_new   (PangoContext *context,
 			 char const *font_name,
 			 double size_pts, gboolean bold, gboolean italic);
 guint    gnm_font_hash  (gconstpointer v);
-gint     gnm_font_equal (gconstpointer v, gconstpointer v2);
+gboolean gnm_font_equal (gconstpointer v, gconstpointer v2);
 
 GNM_VAR_DECL double gnm_font_default_width;
 

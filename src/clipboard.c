@@ -1300,7 +1300,7 @@ gnm_cell_copy_new (GnmCellRegion *cr, int col_offset, int row_offset)
 	if (NULL == cr->cell_content)
 		cr->cell_content = g_hash_table_new_full (
 			(GHashFunc)&gnm_cellpos_hash,
-			(GCompareFunc)&gnm_cellpos_equal,
+			(GEqualFunc)&gnm_cellpos_equal,
 			(GDestroyNotify) gnm_cell_copy_free,
 			NULL);
 

@@ -609,12 +609,14 @@ gnm_app_create_opener_filter (GList *openers)
 }
 
 static gint
-compare_mru (GtkRecentInfo *a, GtkRecentInfo *b)
+compare_mru (gconstpointer a_, gconstpointer b_)
 {
+	GtkRecentInfo *a = a_;
+	GtkRecentInfo *b = b_;
 	time_t ta = MAX (gtk_recent_info_get_visited (a), gtk_recent_info_get_modified (a));
 	time_t tb = MAX (gtk_recent_info_get_visited (b), gtk_recent_info_get_modified (b));
 
-	return ta < tb;
+	return (ta < tb) - (ta > tb);
 }
 
 
@@ -662,7 +664,7 @@ gnm_app_history_get_list (int max_elements)
 		return NULL;
 
 	items = gtk_recent_manager_get_items (app->recent);
-	items = g_list_sort (items, (GCompareFunc)compare_mru);
+	items = g_list_sort (items, compare_mru);
 
 	filter = gnm_app_create_opener_filter (NULL);
 

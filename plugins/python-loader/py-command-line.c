@@ -46,7 +46,7 @@ gnm_py_command_line_changed (GnmPyCommandLine *cline)
 	cline->editing = TRUE;
 }
 
-static gint
+static gboolean
 gnm_py_command_line_keypress (GnmPyCommandLine *cline, GdkEventKey *event, gpointer user_data)
 {
 	switch (event->keyval) {

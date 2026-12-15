@@ -304,7 +304,7 @@ gnm_color_get_type (void)
  *
  * Returns: %TRUE if @a and @b are the same.
  **/
-gint
+gboolean
 gnm_color_equal (GnmColor const *a, GnmColor const *b)
 {
 	return (a->go_color == b->go_color &&

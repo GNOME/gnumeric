@@ -1539,6 +1539,7 @@ workbook_view_new_from_uri (char const *uri,
 	GsfInput *input;
 
 	g_return_val_if_fail (uri != NULL, NULL);
+	g_return_val_if_fail (io_context != NULL, NULL);
 
 	input = go_file_open (uri, &err);
 	if (input != NULL) {
@@ -1561,8 +1562,7 @@ workbook_view_new_from_uri (char const *uri,
 		msg = g_strdup_printf (_("An unexplained error happened while opening %s"),
 				       uri);
 
-	if (io_context)
-		go_cmd_context_error_import (GO_CMD_CONTEXT (io_context), msg);
+	go_cmd_context_error_import (GO_CMD_CONTEXT (io_context), msg);
 	g_free (msg);
 
 	return NULL;

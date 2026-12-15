@@ -309,7 +309,7 @@ cb_ms_obj_attr_hash (gconstpointer key)
 	return ((MSObjAttr const *)key)->id;
 }
 
-static gint
+static gboolean
 cb_ms_obj_attr_cmp (gconstpointer a, gconstpointer b)
 {
 	return ((MSObjAttr const *)a)->id == ((MSObjAttr const *)b)->id;

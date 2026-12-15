@@ -237,7 +237,7 @@ cb_keyed_dialog_destroy (GtkDialog *dialog, KeyedDialogContext *ctxt)
 	}
 }
 
-static gint
+static gboolean
 cb_keyed_dialog_keypress (GtkWidget *dialog, GdkEventKey *event,
 			  G_GNUC_UNUSED gpointer user)
 {
