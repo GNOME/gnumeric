@@ -596,11 +596,8 @@ kaplan_meier_tool_remove_group_cb (G_GNUC_UNUSED GtkWidget *dummy,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing, 0 otherwise.
- *
  **/
-int
+void
 dialog_kaplan_meier_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         KaplanMeierToolState *state;
@@ -614,11 +611,11 @@ dialog_kaplan_meier_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, KAPLAN_MEIER_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (KaplanMeierToolState, 1);
 
@@ -631,7 +628,7 @@ dialog_kaplan_meier_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (kaplan_meier_tool_update_sensitivity_cb),
 			      0))
 	{
-		return 0;
+		return;
 	}
 
 
@@ -743,5 +740,5 @@ dialog_kaplan_meier_tool (WBCGtk *wbcg, Sheet *sheet)
 	/* And to hide the in-place button again */
 	gnm_dao_set_inplace ( GNM_DAO (state->base.gdao), NULL);
 
-        return 0;
+        return;
 }

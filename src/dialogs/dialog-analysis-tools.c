@@ -695,11 +695,8 @@ corr_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_correlation_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         GnmGenericToolState *state;
@@ -708,11 +705,11 @@ dialog_correlation_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, CORRELATION_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (GnmGenericToolState, 1);
 
@@ -724,13 +721,13 @@ dialog_correlation_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (corr_tool_ok_clicked_cb), NULL,
 			      G_CALLBACK (tool_update_sensitivity_cb),
 			      0))
-		return 0;
+		return;
 
 	gnm_dao_set_put (GNM_DAO (state->gdao), TRUE, TRUE);
 	tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }
 
 /**********************************************/
@@ -814,11 +811,8 @@ cov_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_covariance_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         GnmGenericToolState *state;
@@ -827,11 +821,11 @@ dialog_covariance_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, COVARIANCE_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (GnmGenericToolState, 1);
 
@@ -843,13 +837,13 @@ dialog_covariance_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (cov_tool_ok_clicked_cb), NULL,
 			      G_CALLBACK (tool_update_sensitivity_cb),
 			      0))
-		return 0;
+		return;
 
 	gnm_dao_set_put (GNM_DAO (state->gdao), TRUE, TRUE);
 	tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }
 
 /**********************************************/
@@ -908,11 +902,8 @@ rank_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_ranking_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         GnmGenericToolState *state;
@@ -922,11 +913,11 @@ dialog_ranking_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, RANK_PERCENTILE_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (GnmGenericToolState, 1);
 
@@ -939,13 +930,13 @@ dialog_ranking_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (rank_tool_ok_clicked_cb), NULL,
 			      G_CALLBACK (tool_update_sensitivity_cb),
 			      0))
-		return 0;
+		return;
 
 	gnm_dao_set_put (GNM_DAO (state->gdao), TRUE, TRUE);
 	tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }
 
 /**********************************************/
@@ -1003,11 +994,8 @@ fourier_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_fourier_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         GnmGenericToolState *state;
@@ -1017,11 +1005,11 @@ dialog_fourier_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, FOURIER_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (GnmGenericToolState, 1);
 
@@ -1034,13 +1022,13 @@ dialog_fourier_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (fourier_tool_ok_clicked_cb), NULL,
 			      G_CALLBACK (tool_update_sensitivity_cb),
 			      0))
-		return 0;
+		return;
 
 	gnm_dao_set_put (GNM_DAO (state->gdao), TRUE, TRUE);
 	tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }
 
 /**********************************************/
@@ -1220,11 +1208,8 @@ desc_stat_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_descriptive_stat_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         DescriptiveStatState *state;
@@ -1234,11 +1219,11 @@ dialog_descriptive_stat_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, DESCRIPTIVE_STATS_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (DescriptiveStatState, 1);
 
@@ -1252,7 +1237,7 @@ dialog_descriptive_stat_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (desc_stat_tool_update_sensitivity_cb),
 			      0))
 	{
-		return 0;
+		return;
 	}
 
 	state->summary_stats_button  = go_gtk_builder_get_widget
@@ -1305,7 +1290,7 @@ dialog_descriptive_stat_tool (WBCGtk *wbcg, Sheet *sheet)
 	desc_stat_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }
 
 
@@ -1585,11 +1570,8 @@ dialog_ttest_realized (G_GNUC_UNUSED GtkWidget *widget,
  * @test: #ttest_type the test variant to select
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_ttest_tool (WBCGtk *wbcg, Sheet *sheet, ttest_type test)
 {
         TTestState *state;
@@ -1602,7 +1584,7 @@ dialog_ttest_tool (WBCGtk *wbcg, Sheet *sheet, ttest_type test)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	dialog = gnm_dialog_raise_if_exists (wbcg, TTEST_KEY);
@@ -1610,7 +1592,7 @@ dialog_ttest_tool (WBCGtk *wbcg, Sheet *sheet, ttest_type test)
 		state = g_object_get_data (G_OBJECT (dialog), "state");
                 state->invocation = test;
 		dialog_ttest_adjust_to_invocation (state);
-		return 0;
+		return;
 	}
 
 	state = g_new0 (TTestState, 1);
@@ -1625,7 +1607,7 @@ dialog_ttest_tool (WBCGtk *wbcg, Sheet *sheet, ttest_type test)
 			      G_CALLBACK (ttest_update_sensitivity_cb),
 			      GNM_EE_SINGLE_RANGE))
 	{
-		return 0;
+		return;
 	}
 
 	state->paired_button  = go_gtk_builder_get_widget (state->base.gui, "paired-button");
@@ -1681,7 +1663,7 @@ dialog_ttest_tool (WBCGtk *wbcg, Sheet *sheet, ttest_type test)
 	ttest_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, FALSE);
 
-        return 0;
+        return;
 }
 
 /**********************************************/
@@ -1786,11 +1768,8 @@ ftest_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_ftest_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         FTestToolState *state;
@@ -1799,11 +1778,11 @@ dialog_ftest_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, FTEST_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (FTestToolState, 1);
 
@@ -1816,7 +1795,7 @@ dialog_ftest_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (ftest_update_sensitivity_cb),
 			      GNM_EE_SINGLE_RANGE))
 	{
-		return 0;
+		return;
 	}
 
 	state->alpha_entry = go_gtk_builder_get_widget (state->base.gui, "one_alpha");
@@ -1831,7 +1810,7 @@ dialog_ftest_tool (WBCGtk *wbcg, Sheet *sheet)
 	ftest_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, FALSE);
 
-        return 0;
+        return;
 }
 
 /**********************************************/
@@ -2039,11 +2018,8 @@ dialog_sampling_realized (G_GNUC_UNUSED GtkWidget *widget,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_sampling_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         SamplingState *state;
@@ -2053,11 +2029,11 @@ dialog_sampling_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, SAMPLING_KEY)) {
-		return 0;
+		return;
 	}
 
 	state = g_new0 (SamplingState, 1);
@@ -2071,7 +2047,7 @@ dialog_sampling_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (sampling_tool_update_sensitivity_cb),
 			      0))
 	{
-		return 0;
+		return;
 	}
 
 	state->periodic_button  = go_gtk_builder_get_widget (state->base.gui, "periodic-button");
@@ -2120,7 +2096,7 @@ dialog_sampling_tool (WBCGtk *wbcg, Sheet *sheet)
 	sampling_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }
 /**********************************************/
 /*  End of sampling tool code */
@@ -2397,11 +2373,8 @@ regression_tool_regression_check_toggled_cb (G_GNUC_UNUSED
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_regression_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         RegressionToolState *state;
@@ -2414,11 +2387,11 @@ dialog_regression_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, REGRESSION_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (RegressionToolState, 1);
 
@@ -2431,7 +2404,7 @@ dialog_regression_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (regression_tool_update_sensitivity_cb),
 			      GNM_EE_SINGLE_RANGE))
 	{
-		return 0;
+		return;
 	}
 
 	state->confidence_entry = go_gtk_builder_get_widget (state->base.gui, "confidence-entry");
@@ -2477,7 +2450,7 @@ dialog_regression_tool (WBCGtk *wbcg, Sheet *sheet)
 	regression_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }
 
 /**********************************************/
@@ -2708,11 +2681,8 @@ exp_smoothing_tes_cb (GtkToggleButton *togglebutton, gpointer user_data)
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_exp_smoothing_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         ExpSmoothToolState *state;
@@ -2724,11 +2694,11 @@ dialog_exp_smoothing_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, EXP_SMOOTHING_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (ExpSmoothToolState, 1);
 
@@ -2744,7 +2714,7 @@ dialog_exp_smoothing_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (exp_smoothing_tool_update_sensitivity_cb),
 			      0))
 	{
-		return 0;
+		return;
 	}
 
 	state->damping_fact_entry = go_gtk_builder_get_widget (state->base.gui,
@@ -2821,7 +2791,7 @@ dialog_exp_smoothing_tool (WBCGtk *wbcg, Sheet *sheet)
 	exp_smoothing_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }
 
 /**********************************************/
@@ -3087,11 +3057,8 @@ average_tool_spencer_cb (GtkToggleButton *togglebutton, gpointer user_data)
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_average_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         AverageToolState *state;
@@ -3102,11 +3069,11 @@ dialog_average_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, AVERAGE_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (AverageToolState, 1);
 
@@ -3121,7 +3088,7 @@ dialog_average_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (average_tool_update_sensitivity_cb),
 			      0))
 	{
-		return 0;
+		return;
 	}
 
 	state->interval_entry = go_gtk_builder_get_widget (state->base.gui, "interval-entry");
@@ -3189,7 +3156,7 @@ dialog_average_tool (WBCGtk *wbcg, Sheet *sheet)
 	average_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }
 
 /**********************************************/
@@ -3361,11 +3328,8 @@ histogram_tool_set_calculated (G_GNUC_UNUSED GtkWidget *widget,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_histogram_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         HistogramToolState *state;
@@ -3376,11 +3340,11 @@ dialog_histogram_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, HISTOGRAM_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (HistogramToolState, 1);
 
@@ -3393,7 +3357,7 @@ dialog_histogram_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (histogram_tool_update_sensitivity_cb),
 			      0))
 	{
-		return 0;
+		return;
 	}
 
 	state->predetermined_button = GTK_WIDGET (go_gtk_builder_get_widget
@@ -3441,7 +3405,7 @@ dialog_histogram_tool (WBCGtk *wbcg, Sheet *sheet)
 	gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (go_gtk_builder_get_widget (state->base.gui,"histogram-button")), TRUE);
 	gtk_entry_set_text (GTK_ENTRY (state->n_entry), "12");
 
-        return 0;
+        return;
 }
 
 /**********************************************/
@@ -3552,11 +3516,8 @@ anova_single_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_anova_single_factor_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         AnovaSingleToolState *state;
@@ -3565,11 +3526,11 @@ dialog_anova_single_factor_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, ANOVA_SINGLE_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (AnovaSingleToolState, 1);
 
@@ -3584,7 +3545,7 @@ dialog_anova_single_factor_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (anova_single_tool_update_sensitivity_cb),
 			      0))
 	{
-		return 0;
+		return;
 	}
 
 	state->alpha_entry = go_gtk_builder_get_widget (state->base.gui,
@@ -3600,7 +3561,7 @@ dialog_anova_single_factor_tool (WBCGtk *wbcg, Sheet *sheet)
 	anova_single_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }
 
 /**********************************************/
@@ -3782,11 +3743,8 @@ anova_two_factor_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_anova_two_factor_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         AnovaTwoFactorToolState *state;
@@ -3799,11 +3757,11 @@ dialog_anova_two_factor_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, ANOVA_TWO_FACTOR_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (AnovaTwoFactorToolState, 1);
 
@@ -3818,7 +3776,7 @@ dialog_anova_two_factor_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (anova_two_factor_tool_update_sensitivity_cb),
 			      GNM_EE_SINGLE_RANGE))
 	{
-		return 0;
+		return;
 	}
 
 	state->alpha_entry = go_gtk_builder_get_widget (state->base.gui,
@@ -3845,7 +3803,7 @@ dialog_anova_two_factor_tool (WBCGtk *wbcg, Sheet *sheet)
 	anova_two_factor_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, FALSE);
 
-        return 0;
+        return;
 }
 
 /**********************************************/

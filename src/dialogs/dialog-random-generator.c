@@ -823,22 +823,20 @@ dialog_random_tool_init (RandomToolState *state)
  * @sheet: the #Sheet in which to generate the random values
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL, 0 otherwise
  **/
-int
+void
 dialog_random_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         RandomToolState *state;
 
 	if (wbcg == NULL) {
-		return 1;
+		return;
 	}
 
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, RANDOM_KEY)) {
-		return 0;
+		return;
 	}
 
 	state = g_new (RandomToolState, 1);
@@ -851,12 +849,12 @@ dialog_random_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (random_tool_ok_clicked_cb), NULL,
 			      G_CALLBACK (random_tool_update_sensitivity_cb),
 			      0))
-		return 0;
+		return;
 
 
 	gnm_dao_set_put (GNM_DAO (state->base.gdao), FALSE, FALSE);
 	dialog_random_tool_init (state);
 	gtk_widget_show (state->base.dialog);
 
-        return 0;
+        return;
 }

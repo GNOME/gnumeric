@@ -181,11 +181,8 @@ chi_squared_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
  * @independence: %TRUE for a test of independence, %FALSE for homogeneity
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_chi_square_tool (WBCGtk *wbcg, Sheet *sheet, gboolean independence)
 {
         ChiSquaredIToolState *state;
@@ -197,11 +194,11 @@ dialog_chi_square_tool (WBCGtk *wbcg, Sheet *sheet, gboolean independence)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, CHI_SQUARED_I_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (ChiSquaredIToolState, 1);
 
@@ -216,7 +213,7 @@ dialog_chi_square_tool (WBCGtk *wbcg, Sheet *sheet, gboolean independence)
 			      G_CALLBACK (chi_squared_tool_update_sensitivity_cb),
 			      GNM_EE_SINGLE_RANGE))
 	{
-		return 0;
+		return;
 	}
 
 	if (independence)
@@ -243,5 +240,5 @@ dialog_chi_square_tool (WBCGtk *wbcg, Sheet *sheet, gboolean independence)
 	chi_squared_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }

@@ -200,11 +200,8 @@ one_mean_test_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
  * dialog_one_mean_test_tool:
  * @wbcg: (nullable): #WBCGtk
  * @sheet: #Sheet
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_one_mean_test_tool (WBCGtk *wbcg, Sheet *sheet)
 {
 	char const * plugins[] = { "Gnumeric_fnstat",
@@ -215,11 +212,11 @@ dialog_one_mean_test_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, ONE_MEAN_TEST_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (OneeMeanTestToolState, 1);
 
@@ -233,7 +230,7 @@ dialog_one_mean_test_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (one_mean_test_tool_update_sensitivity_cb),
 			      0))
 	{
-		return 0;
+		return;
 	}
 
 
@@ -245,8 +242,8 @@ dialog_one_mean_test_tool (WBCGtk *wbcg, Sheet *sheet)
 		(&state->base, "mean-entry",
 		 G_CALLBACK (one_mean_test_tool_update_sensitivity_cb),
 		 state);
-	g_return_val_if_fail (state->alpha_entry != NULL, 1);
-	g_return_val_if_fail (state->mean_entry != NULL, 1);
+	g_return_if_fail (state->alpha_entry != NULL);
+	g_return_if_fail (state->mean_entry != NULL);
 
 	int_to_entry (GTK_ENTRY (state->mean_entry), 0);
 	float_to_entry (GTK_ENTRY (state->alpha_entry), 0.05);
@@ -255,6 +252,6 @@ dialog_one_mean_test_tool (WBCGtk *wbcg, Sheet *sheet)
 	one_mean_test_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-	return 0;
+	return;
 
 }

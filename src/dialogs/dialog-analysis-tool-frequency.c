@@ -229,11 +229,8 @@ frequency_tool_set_calculated (G_GNUC_UNUSED GtkWidget *widget,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing,
- *   0 otherwise.
  **/
-int
+void
 dialog_frequency_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         FrequencyToolState *state;
@@ -245,11 +242,11 @@ dialog_frequency_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, FREQUENCY_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (FrequencyToolState, 1);
 
@@ -262,7 +259,7 @@ dialog_frequency_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (frequency_tool_update_sensitivity_cb),
 			      0))
 	{
-		return 0;
+		return;
 	}
 
 	state->predetermined_button = tool_setup_update
@@ -296,5 +293,5 @@ dialog_frequency_tool (WBCGtk *wbcg, Sheet *sheet)
 	gtk_widget_set_sensitive (GTK_WIDGET (state->n_entry), FALSE);
 	gtk_widget_set_sensitive (state->calculated_button, FALSE);
 
-        return 0;
+        return;
 }

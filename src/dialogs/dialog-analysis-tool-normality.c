@@ -174,12 +174,8 @@ normality_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 0 normally or if an existing dialog was raised; 1 if @wbcg is
- * %NULL, required plugins are missing, or the alpha entry is missing.
- *
  **/
-int
+void
 dialog_normality_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         NormalityTestsToolState *state;
@@ -189,11 +185,11 @@ dialog_normality_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, NORMALITY_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (NormalityTestsToolState, 1);
 
@@ -206,7 +202,7 @@ dialog_normality_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (normality_tool_update_sensitivity_cb),
 			      0))
 	{
-		return 0;
+		return;
 	}
 
 
@@ -214,7 +210,7 @@ dialog_normality_tool (WBCGtk *wbcg, Sheet *sheet)
 		(&state->base, "alpha-entry",
 		 G_CALLBACK (normality_tool_update_sensitivity_cb),
 		 state);
-	g_return_val_if_fail (state->alpha_entry != NULL, 1);
+	g_return_if_fail (state->alpha_entry != NULL);
 
 	float_to_entry (GTK_ENTRY (state->alpha_entry), 0.05);
 
@@ -222,5 +218,5 @@ dialog_normality_tool (WBCGtk *wbcg, Sheet *sheet)
 	normality_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }

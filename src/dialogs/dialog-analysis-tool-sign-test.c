@@ -237,10 +237,8 @@ sign_test_two_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
  * @wbcg: #WBCGtk
  * @sheet: #Sheet
  * @type: #signtest_type
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing, 0 otherwise.
  **/
-int
+void
 dialog_sign_test_two_tool (WBCGtk *wbcg, Sheet *sheet, signtest_type type)
 {
 	char const * plugins[] = { "Gnumeric_fnstat",
@@ -253,11 +251,11 @@ dialog_sign_test_two_tool (WBCGtk *wbcg, Sheet *sheet, signtest_type type)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, SIGN_TEST_KEY_TWO))
-		return 0;
+		return;
 
 	state = g_new0 (SignTestToolState, 1);
 
@@ -271,7 +269,7 @@ dialog_sign_test_two_tool (WBCGtk *wbcg, Sheet *sheet, signtest_type type)
 			      G_CALLBACK (sign_test_two_tool_update_sensitivity_cb),
 			      GNM_EE_SINGLE_RANGE))
 	{
-		return 0;
+		return;
 	}
 
 
@@ -296,7 +294,7 @@ dialog_sign_test_two_tool (WBCGtk *wbcg, Sheet *sheet, signtest_type type)
 	sign_test_two_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-	return 0;
+	return;
 
 }
 
@@ -392,10 +390,8 @@ sign_test_tool_update_sensitivity_cb (G_GNUC_UNUSED GtkWidget *dummy,
  * @wbcg: #WBCGtk
  * @sheet: #Sheet
  * @type: #signtest_type
- *
- * Returns: 1 if @wbcg is %NULL or required plugins are missing, 0 otherwise.
  **/
-int
+void
 dialog_sign_test_tool (WBCGtk *wbcg, Sheet *sheet, signtest_type type)
 {
 	char const * plugins[] = { "Gnumeric_fnstat",
@@ -408,11 +404,11 @@ dialog_sign_test_tool (WBCGtk *wbcg, Sheet *sheet, signtest_type type)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, SIGN_TEST_KEY_ONE))
-		return 0;
+		return;
 
 	state = g_new0 (SignTestToolState, 1);
 
@@ -426,7 +422,7 @@ dialog_sign_test_tool (WBCGtk *wbcg, Sheet *sheet, signtest_type type)
 			      G_CALLBACK (sign_test_tool_update_sensitivity_cb),
 			      0))
 	{
-		return 0;
+		return;
 	}
 
 
@@ -451,6 +447,6 @@ dialog_sign_test_tool (WBCGtk *wbcg, Sheet *sheet, signtest_type type)
 	sign_test_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-	return 0;
+	return;
 
 }

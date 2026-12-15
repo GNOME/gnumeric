@@ -204,23 +204,20 @@ dialog_random_cor_tool_init (RandomCorToolState *state)
  * @sheet: the #Sheet in which to generate the correlated random values
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL, 0 otherwise.
- *
  **/
-int
+void
 dialog_random_cor_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         RandomCorToolState *state;
 
 	if (wbcg == NULL) {
-		return 1;
+		return;
 	}
 
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, RANDOM_COR_KEY)) {
-		return 0;
+		return;
 	}
 
 	state = g_new (RandomCorToolState, 1);
@@ -233,7 +230,7 @@ dialog_random_cor_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (random_cor_tool_ok_clicked_cb), NULL,
 			      G_CALLBACK (random_cor_tool_update_sensitivity_cb),
 			      0))
-		return 0;
+		return;
 
 
 	gnm_dao_set_put (GNM_DAO (state->base.gdao), TRUE, TRUE);
@@ -243,5 +240,5 @@ dialog_random_cor_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	gtk_widget_show_all (state->base.dialog);
 
-        return 0;
+        return;
 }

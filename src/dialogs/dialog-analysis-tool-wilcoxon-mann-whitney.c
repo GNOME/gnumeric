@@ -161,11 +161,8 @@ wilcoxon_mann_whitney_tool_ok_clicked_cb (G_GNUC_UNUSED GtkWidget *button,
  * @sheet: #Sheet the sheet to operate on
  *
  * Show the dialog (guru).
- *
- * Returns: 1 if @wbcg is %NULL or a required plugin is missing, 0 otherwise.
- *
  **/
-int
+void
 dialog_wilcoxon_m_w_tool (WBCGtk *wbcg, Sheet *sheet)
 {
         GnmGenericToolState *state;
@@ -176,11 +173,11 @@ dialog_wilcoxon_m_w_tool (WBCGtk *wbcg, Sheet *sheet)
 
 	if ((wbcg == NULL) ||
 	    gnm_check_for_plugins_missing (plugins, wbcg_toplevel (wbcg)))
-		return 1;
+		return;
 
 	/* Only pop up one copy per workbook */
 	if (gnm_dialog_raise_if_exists (wbcg, WILCOXON_MANN_WHITNEY_KEY))
-		return 0;
+		return;
 
 	state = g_new0 (GnmGenericToolState, 1);
 
@@ -192,11 +189,11 @@ dialog_wilcoxon_m_w_tool (WBCGtk *wbcg, Sheet *sheet)
 			      G_CALLBACK (wilcoxon_mann_whitney_tool_ok_clicked_cb), NULL,
 			      G_CALLBACK (wilcoxon_mann_whitney_tool_update_sensitivity_cb),
 			      GNM_EE_SINGLE_RANGE))
-		return 0;
+		return;
 
 	gnm_dao_set_put (GNM_DAO (state->gdao), TRUE, TRUE);
 	wilcoxon_mann_whitney_tool_update_sensitivity_cb (NULL, state);
 	tool_load_selection ((GnmGenericToolState *)state, TRUE);
 
-        return 0;
+        return;
 }

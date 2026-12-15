@@ -85,37 +85,37 @@ void dialog_function_select	 (WBCGtk *wbcg, char const *key);
 void dialog_function_select_help	 (WBCGtk *wbcg);
 void dialog_function_select_paste	 (WBCGtk *wbcg, gint from, gint to);
 
-int dialog_correlation_tool	 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_covariance_tool	 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_descriptive_stat_tool (WBCGtk *wbcg, Sheet *sheet);
-int dialog_sampling_tool	 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_ftest_tool		 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_regression_tool	 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_random_tool		 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_random_cor_tool	 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_average_tool		 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_exp_smoothing_tool	 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_fourier_tool		 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_ranking_tool		 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_anova_single_factor_tool (WBCGtk *wbcg, Sheet *sheet);
-int dialog_anova_two_factor_tool (WBCGtk *wbcg, Sheet *sheet);
-int dialog_histogram_tool	 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_frequency_tool	 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_kaplan_meier_tool	 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_normality_tool	 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_one_mean_test_tool    (WBCGtk *wbcg, Sheet *sheet);
-int dialog_chi_square_tool       (WBCGtk *wbcg, Sheet *sheet, gboolean independence);
-int dialog_principal_components_tool	 (WBCGtk *wbcg, Sheet *sheet);
-int dialog_wilcoxon_m_w_tool	 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_correlation_tool	 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_covariance_tool	 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_descriptive_stat_tool (WBCGtk *wbcg, Sheet *sheet);
+void dialog_sampling_tool	 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_ftest_tool		 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_regression_tool	 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_random_tool		 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_random_cor_tool	 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_average_tool		 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_exp_smoothing_tool	 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_fourier_tool		 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_ranking_tool		 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_anova_single_factor_tool (WBCGtk *wbcg, Sheet *sheet);
+void dialog_anova_two_factor_tool (WBCGtk *wbcg, Sheet *sheet);
+void dialog_histogram_tool	 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_frequency_tool	 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_kaplan_meier_tool	 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_normality_tool	 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_one_mean_test_tool    (WBCGtk *wbcg, Sheet *sheet);
+void dialog_chi_square_tool       (WBCGtk *wbcg, Sheet *sheet, gboolean independence);
+void dialog_principal_components_tool	 (WBCGtk *wbcg, Sheet *sheet);
+void dialog_wilcoxon_m_w_tool	 (WBCGtk *wbcg, Sheet *sheet);
 
 typedef enum {
 	SIGNTEST,
 	SIGNTEST_WILCOXON
 } signtest_type;
 
-int dialog_sign_test_tool        (WBCGtk *wbcg, Sheet *sheet,
+void dialog_sign_test_tool        (WBCGtk *wbcg, Sheet *sheet,
 				  signtest_type type);
-int dialog_sign_test_two_tool    (WBCGtk *wbcg, Sheet *sheet,
+void dialog_sign_test_two_tool    (WBCGtk *wbcg, Sheet *sheet,
 				  signtest_type type);
 
 typedef enum {
@@ -125,7 +125,7 @@ typedef enum {
 	TTEST_ZTEST = 4
 } ttest_type;
 
-int dialog_ttest_tool    (WBCGtk *wbcg, Sheet *sheet, ttest_type test);
+void dialog_ttest_tool    (WBCGtk *wbcg, Sheet *sheet, ttest_type test);
 char *dialog_get_password (GtkWindow *parent, char const *filename);
 
 /* Modeless dialogs */
