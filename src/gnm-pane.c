@@ -98,7 +98,7 @@ gnm_pane_object_key_press (GnmPane *pane, GdkEventKey *ev)
 	case GDK_KEY_BackSpace: /* Ick! */
 	case GDK_KEY_KP_Delete:
 	case GDK_KEY_Delete:
-		if (scg->selected_objects != NULL) {
+		if (scg_object_selected (scg)) {
 			cmd_objects_delete (sc->wbc,
 					    go_hash_keys (scg->selected_objects), NULL);
 			return TRUE;
@@ -583,7 +583,7 @@ gnm_pane_key_press (GtkWidget *widget, GdkEventKey *event)
 	}
 
 	/* Object manipulation */
-	if (scg->selected_objects != NULL ||
+	if (scg_object_selected (scg) ||
 	     scg->wbcg->new_object != NULL) {
 		if (wbcg_get_guru (scg->wbcg) == NULL &&
 		    gnm_pane_object_key_press (pane, event))
@@ -635,7 +635,7 @@ gnm_pane_key_release (GtkWidget *widget, GdkEventKey *event)
 	 * is released, or the mouse button is release we need to reset
 	 * to displaying the edit pos.
 	 */
-	if (pane->simple.scg->selected_objects == NULL &&
+	if (!scg_object_selected (pane->simple.scg) &&
 	    (event->keyval == GDK_KEY_Shift_L || event->keyval == GDK_KEY_Shift_R))
 		wb_view_selection_desc (wb_control_view (sc->wbc), TRUE, NULL);
 

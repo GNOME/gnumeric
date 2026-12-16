@@ -408,7 +408,7 @@ wbcg_update_action_sensitivity (WorkbookControl *wbc)
 	WBCGtk *wbcg = WBC_GTK (wbc);
 	SheetControlGUI	   *scg = wbcg_cur_scg (wbcg);
 	gboolean edit_object = scg != NULL &&
-		(scg->selected_objects != NULL || wbcg->new_object != NULL ||
+		(scg_object_selected (scg) || wbcg->new_object != NULL ||
 		 scg_sheet (scg)->sheet_type == GNM_SHEET_OBJECT);
 	gboolean enable_actions = TRUE;
 	gboolean enable_edit_ok_cancel = FALSE;
@@ -1602,7 +1602,7 @@ wbcg_menu_state_update (WorkbookControl *wbc, int flags)
 	Sheet const *sheet = wb_control_cur_sheet (wbc);
 	gboolean const has_guru = wbcg_get_guru (wbcg) != NULL;
 	gboolean edit_object = scg != NULL &&
-		(scg->selected_objects != NULL || wbcg->new_object != NULL);
+		(scg_object_selected (scg) || wbcg->new_object != NULL);
 	gboolean has_print_area;
 
 	if (MS_INSERT_COLS & flags)

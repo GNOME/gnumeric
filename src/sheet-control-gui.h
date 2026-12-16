@@ -40,6 +40,7 @@ void scg_objects_nudge		(SheetControlGUI *scg, GnmPane *gcanvas,
 void scg_object_select		(SheetControlGUI *scg, SheetObject *so);
 void scg_object_unselect	(SheetControlGUI *scg, SheetObject *so);
 void scg_object_select_next	(SheetControlGUI *scg, gboolean reverse);
+gboolean scg_object_selected    (SheetControlGUI const *scg);
 
 void scg_comment_select		(SheetControlGUI *scg, GnmComment *cc,
 				 int x, int y);

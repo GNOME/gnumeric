@@ -28,7 +28,7 @@
 #include <sheet.h>
 #include <sheet-view.h>
 #include <sheet-merge.h>
-#include <sheet-control-gui-priv.h>
+#include <sheet-control-gui.h>
 #include <dialogs/dialogs.h>
 #include <gui-util.h>
 #include <goffice/goffice.h>
@@ -190,7 +190,7 @@ comment_view_button2_pressed (GocItem *item, int button, double x, double y)
 	scg = GNM_PANE (item->canvas)->simple.scg;
 	so = sheet_object_view_get_so (GNM_SO_VIEW (item));
 	r = sheet_object_get_range (so);
-	dialog_cell_comment (scg->wbcg, so->sheet, &r->start);
+	dialog_cell_comment (scg_wbcg (scg), so->sheet, &r->start);
 	return TRUE;
 }
 

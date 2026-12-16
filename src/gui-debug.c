@@ -1296,7 +1296,7 @@ gt_object_handle_target (WBCGtk *wbcg, const char *dir, GtTarget *t)
 		return gt_fail ("Unknown object handle \"%s\"", dir);
 	if (scg == NULL)
 		return gt_fail ("No sheet");
-	if (scg->selected_objects == NULL ||
+	if (!scg_object_selected (scg) ||
 	    g_hash_table_size (scg->selected_objects) == 0)
 		return gt_fail ("No object is selected");
 

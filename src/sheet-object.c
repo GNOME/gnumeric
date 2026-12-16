@@ -15,7 +15,6 @@
 #include <dependent.h>
 #include <sheet-view.h>
 #include <sheet-control.h>
-#include <sheet-control-gui.h>
 #include <sheet-private.h>
 #include <dialogs/dialogs.h>
 #include <sheet-object-impl.h>

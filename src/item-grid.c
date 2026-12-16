@@ -488,7 +488,7 @@ item_grid_draw_region (GocItem const *item, cairo_t *cr,
 	int *colwidths = NULL;
 
 	gboolean const draw_selection =
-		ig->scg->selected_objects == NULL &&
+		!scg_object_selected (ig->scg) &&
 		wbcg->new_object == NULL;
 
 	start_col = gnm_pane_find_col (pane, x0-2, &start_x);
@@ -909,7 +909,7 @@ ig_obj_create_begin (GnmItemGrid *ig, int button, gint64 x, gint64 y)
 	SheetObjectAnchor anchor;
 	double coords[4];
 
-	g_return_val_if_fail (ig->scg->selected_objects == NULL, TRUE);
+	g_return_val_if_fail (!scg_object_selected (ig->scg), TRUE);
 	g_return_val_if_fail (so != NULL, TRUE);
 
 	coords[0] = coords[2] = x;
@@ -960,7 +960,7 @@ item_grid_button_pressed (GocItem *item, int button, double x_, double y_)
 
 	/* If we are not configuring an object then clicking on the sheet
 	 * ends the edit.  */
-	if (scg->selected_objects == NULL)
+	if (!scg_object_selected (scg))
 		wbcg_focus_cur_scg (wbcg);
 	else if (wbcg_get_guru (wbcg) == NULL)
 		scg_mode_edit (scg);

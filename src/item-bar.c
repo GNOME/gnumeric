@@ -425,7 +425,7 @@ item_bar_draw_region (GocItem const *item, cairo_t *cr,
 	int prev_level;
 	GocRect rect;
 	GocPoint points[3];
-	gboolean const has_object = scg->wbcg->new_object != NULL || scg->selected_objects != NULL;
+	gboolean const has_object = scg_wbcg (scg)->new_object != NULL || scg_object_selected (scg);
 	gboolean const rtl = sheet->text_is_rtl != FALSE;
 	int shadow;
 	int first_line_offset = 1;

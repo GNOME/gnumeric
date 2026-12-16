@@ -2692,7 +2692,7 @@ scg_object_select (SheetControlGUI *scg, SheetObject *so)
 {
 	double *coords;
 
-	if (scg->selected_objects == NULL) {
+	if (!scg_object_selected (scg)) {
 		if (wb_view_is_protected (sv_wbv (scg_view (scg)), TRUE) ||
 		    !wbcg_edit_finish (scg->wbcg, WBC_EDIT_ACCEPT, NULL))
 			return;
@@ -2722,6 +2722,22 @@ scg_object_select (SheetControlGUI *scg, SheetObject *so)
 		gnm_pane_object_update_bbox (pane, so););
 }
 
+/**
+ * scg_object_selected:
+ * @scg: The #SheetControl to query.
+ *
+ * Returns: %TRUE if one or more objects have been selected.
+ **/
+gboolean
+scg_object_selected (SheetControlGUI const *scg)
+{
+	g_return_val_if_fail (GNM_IS_SCG (scg), FALSE);
+
+	return scg->selected_objects != NULL &&
+		g_hash_table_size (scg->selected_objects) > 0;
+}
+
+
 static void
 cb_scg_object_unselect (SheetObject *so, G_GNUC_UNUSED double *coords, SheetControlGUI *scg)
 {
@@ -2744,7 +2760,7 @@ scg_object_unselect (SheetControlGUI *scg, SheetObject *so)
 	WorkbookControl *wbc = scg_wbc (scg);
 
 	/* cheesy cycle avoidance */
-	if (scg->selected_objects == NULL)
+	if (!scg_object_selected (scg))
 		return;
 
 	if (so != NULL) {
@@ -2773,8 +2789,7 @@ scg_object_select_next	(SheetControlGUI *scg, gboolean reverse)
 
 	g_return_if_fail (ptr != NULL);
 
-	if ((scg->selected_objects == NULL) ||
-	    (g_hash_table_size (scg->selected_objects) == 0)) {
+	if (!scg_object_selected (scg)) {
 		scg_object_select (scg, ptr->data);
 		return;
 	} else {

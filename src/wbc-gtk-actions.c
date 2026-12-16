@@ -423,7 +423,7 @@ static GNM_ACTION_DEF (cb_edit_cut)
 		SheetControlGUI *scg = wbcg_cur_scg (wbcg);
 		WorkbookControl *wbc = GNM_WBC (wbcg);
 		SheetView *sv = wb_control_cur_sheet_view (wbc);
-		if (scg != NULL && scg->selected_objects != NULL)
+		if (scg != NULL && scg_object_selected (scg))
 			gnm_app_clipboard_cut_copy_obj (wbc, TRUE, sv,
 				go_hash_keys (scg->selected_objects));
 		else
@@ -438,7 +438,7 @@ static GNM_ACTION_DEF (cb_edit_copy)
 		SheetControlGUI *scg = wbcg_cur_scg (wbcg);
 		WorkbookControl *wbc = GNM_WBC (wbcg);
 		SheetView *sv = wb_control_cur_sheet_view (wbc);
-		if (scg != NULL && scg->selected_objects != NULL)
+		if (scg != NULL && scg_object_selected (scg))
 			gnm_app_clipboard_cut_copy_obj (wbc, FALSE, sv,
 				go_hash_keys (scg->selected_objects));
 		else

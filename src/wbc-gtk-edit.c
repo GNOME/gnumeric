@@ -34,7 +34,8 @@
 #include <gnumeric-conf.h>
 #include <mstyle.h>
 #include <style-color.h>
-#include <sheet-control-gui-priv.h>
+#include <sheet-object.h>
+#include <sheet-control-gui.h>
 #include <sheet-style.h>
 #include <sheet-view.h>
 #include <sheet.h>
