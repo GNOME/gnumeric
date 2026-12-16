@@ -23,8 +23,8 @@
 #include <gnumeric.h>
 #include <workbook-view.h>
 
-#include <workbook-control-priv.h>
-#include <workbook-priv.h>
+#include <workbook.h>
+#include <workbook-control.h>
 #include <application.h>
 #include <sheet.h>
 #include <sheet-view.h>
@@ -134,10 +134,17 @@ wb_view_get_index_in_wb (WorkbookView const *wbv)
 {
 	g_return_val_if_fail (GNM_IS_WORKBOOK_VIEW (wbv), -1);
 	if (NULL != wbv->wb) {
-		unsigned i = wbv->wb->wb_views->len;
-		while (i-- > 0)
-			if (g_ptr_array_index (wbv->wb->wb_views, i) == wbv)
-				return i;
+		GPtrArray *views = workbook_get_views (wbv->wb);
+		unsigned i = views->len;
+		int res = -1;
+		while (i-- > 0) {
+			if (g_ptr_array_index (views, i) == wbv) {
+				res = (int)i;
+				break;
+			}
+		}
+		g_ptr_array_unref (views);
+		return res;
 	}
 	return -1;
 }
@@ -664,13 +671,16 @@ wb_view_attach_control (WorkbookView *wbv, WorkbookControl *wbc)
 void
 wb_view_detach_control (WorkbookControl *wbc)
 {
-	g_return_if_fail (GNM_IS_WBC (wbc));
-	g_return_if_fail (GNM_IS_WORKBOOK_VIEW (wb_control_view (wbc)));
+	WorkbookView *wbv;
 
-	g_ptr_array_remove (wbc->wb_view->wb_controls, wbc);
-	if (wbc->wb_view->wb_controls->len == 0) {
-		g_ptr_array_free (wbc->wb_view->wb_controls, TRUE);
-		wbc->wb_view->wb_controls = NULL;
+	g_return_if_fail (GNM_IS_WBC (wbc));
+	wbv = wb_control_view (wbc);
+	g_return_if_fail (GNM_IS_WORKBOOK_VIEW (wbv));
+
+	g_ptr_array_remove (wbv->wb_controls, wbc);
+	if (wbv->wb_controls->len == 0) {
+		g_ptr_array_free (wbv->wb_controls, TRUE);
+		wbv->wb_controls = NULL;
 	}
 	g_object_set (G_OBJECT (wbc), "view", NULL, NULL);
 }

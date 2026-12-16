@@ -28,7 +28,6 @@
 #include <wbc-gtk.h>
 #include <workbook-view.h>
 #include <workbook.h>
-#include <workbook-priv.h>
 #include <sheet.h>
 #include <ranges.h>
 #include <cell.h>
@@ -779,24 +778,31 @@ find_and_focus (GnmRangeRef const *loc, SheetView *avoid)
 	extract_range (loc, &r, &loc_sheet);
 	wb = loc_sheet->workbook;
 
-	WORKBOOK_FOREACH_VIEW(wb, view, {
-		SheetView *sv;
-		int col = r.start.col;
-		int row = r.start.row;
+	{
+		GPtrArray *views = workbook_get_views (wb);
+		unsigned ui;
+		for (ui = views->len; ui-- > 0; ) {
+			WorkbookView *view = g_ptr_array_index (views, ui);
+			SheetView *sv;
+			int col = r.start.col;
+			int row = r.start.row;
 
-		sv = wb_view_cur_sheet_view (view);
+			sv = wb_view_cur_sheet_view (view);
 
-		if (sv == avoid)
-			continue;
-		if (wb_view_cur_sheet (view) != loc_sheet)
-			continue;
+			if (sv == avoid)
+				continue;
+			if (wb_view_cur_sheet (view) != loc_sheet)
+				continue;
 
-		gnm_sheet_view_set_edit_pos (sv, &r.start);
-		sv_selection_set (sv, &r.start, col, row, col, row);
-		gnm_sheet_view_make_cell_visible (sv, col, row, FALSE);
-		gnm_sheet_view_update (sv);
-		return sv;
-		});
+			gnm_sheet_view_set_edit_pos (sv, &r.start);
+			sv_selection_set (sv, &r.start, col, row, col, row);
+			gnm_sheet_view_make_cell_visible (sv, col, row, FALSE);
+			gnm_sheet_view_update (sv);
+			g_ptr_array_unref (views);
+			return sv;
+		}
+		g_ptr_array_unref (views);
+	}
 	return NULL;
 }
 

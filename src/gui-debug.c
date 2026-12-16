@@ -335,12 +335,7 @@ gt_wbcg (void)
 
 	for (l = gnm_app_workbook_list (); l; l = l->next) {
 		Workbook *wb = l->data;
-		WBCGtk *res = NULL;
-
-		WORKBOOK_FOREACH_CONTROL (wb, wbv, wbc, {
-			if (!res && GNM_IS_WBC_GTK (wbc))
-				res = WBC_GTK (wbc);
-		});
+		WBCGtk *res = wbcg_find_for_workbook (wb, NULL, NULL, NULL);
 		if (res)
 			return res;
 	}
@@ -1296,8 +1291,7 @@ gt_object_handle_target (WBCGtk *wbcg, const char *dir, GtTarget *t)
 		return gt_fail ("Unknown object handle \"%s\"", dir);
 	if (scg == NULL)
 		return gt_fail ("No sheet");
-	if (!scg_object_selected (scg) ||
-	    g_hash_table_size (scg->selected_objects) == 0)
+	if (!scg_object_selected (scg))
 		return gt_fail ("No object is selected");
 
 	g_hash_table_iter_init (&iter, scg->selected_objects);

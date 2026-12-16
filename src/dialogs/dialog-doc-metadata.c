@@ -29,7 +29,6 @@
 #include <workbook-control.h>
 #include <wbc-gtk.h>
 #include <workbook-view.h>
-#include <workbook-priv.h>
 #include <gui-util.h>
 #include <parse-util.h>
 #include <value.h>
@@ -1992,7 +1991,7 @@ cb_dialog_doc_metadata_recalc_tolerance_changed (GtkEntry          *entry,
 	gnm_float val;
 	if (!entry_to_float (entry, &val, TRUE))
 		/* FIXME: make undoable */
-		workbook_iteration_tolerance (state->wb, val);
+		workbook_iteration_set_tolerance (state->wb, val);
 	return FALSE;
 }
 
@@ -2006,9 +2005,11 @@ cb_dialog_doc_metadata_recalc_auto_changed (GtkWidget *widget, DialogDocMetaData
 static void
 cb_dialog_doc_metadata_recalc_iteration_changed (G_GNUC_UNUSED GtkWidget *widget, DialogDocMetaData *state)
 {
+	gboolean enabled;
 	/* FIXME: make undoable */
-	workbook_iteration_enabled (state->wb, gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (widget)));
-	gtk_widget_set_sensitive (state->recalc_iteration_grid, state->wb->iteration.enabled);
+	enabled = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (widget));
+	workbook_iteration_enabled (state->wb, enabled);
+	gtk_widget_set_sensitive (state->recalc_iteration_grid, enabled);
 }
 
 /**
@@ -2022,20 +2023,28 @@ static void
 dialog_doc_metadata_init_calculations_page (DialogDocMetaData *state)
 {
 	char *buf;
+	gboolean iter_enabled = FALSE;
+	gint iter_max = 0;
+	gnm_float iter_tol = workbook_iteration_get_tolerance (state->wb);
+
+	g_object_get (G_OBJECT (state->wb),
+		      "iteration-enabled", &iter_enabled,
+		      "iteration-max-number", &iter_max,
+		      NULL);
 
 	gtk_toggle_button_set_active
 		(GTK_TOGGLE_BUTTON ( workbook_get_recalcmode (state->wb) ? state->recalc_auto : state->recalc_manual),
 		 TRUE);
 	gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (state->recalc_iteration),
-				      state->wb->iteration.enabled);
-	gtk_widget_set_sensitive (state->recalc_iteration_grid, state->wb->iteration.enabled);
+				      iter_enabled);
+	gtk_widget_set_sensitive (state->recalc_iteration_grid, iter_enabled);
 
-	buf = g_strdup_printf ("%d", state->wb->iteration.max_number);
+	buf = g_strdup_printf ("%d", iter_max);
 	gtk_entry_set_text (state->recalc_max, buf);
 	g_free (buf);
 
 	{
-		GnmValue *v = value_new_float (state->wb->iteration.tolerance);
+		GnmValue *v = value_new_float (iter_tol);
 		buf = value_get_as_string (v);
 		value_release (v);
 		gtk_entry_set_text (state->recalc_tolerance, buf);

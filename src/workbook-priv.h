@@ -64,11 +64,11 @@ typedef struct {
 do {										\
 	int InD;								\
 	GPtrArray *wb_views = (wb)->wb_views;					\
-	if (wb_views != NULL) /* Reverse is important during destruction */	\
-		for (InD = wb_views->len; InD-- > 0; ) {			\
-			WorkbookView *view = g_ptr_array_index (wb_views, InD);	\
-			code							\
-		}								\
+	/* Reverse is important during destruction. */			\
+	for (InD = wb_views->len; InD-- > 0; ) {				\
+		WorkbookView *view = g_ptr_array_index (wb_views, InD);	\
+		code								\
+	}									\
 } while (0)
 
 #define WORKBOOK_FOREACH_CONTROL(wb, view, control, code)		\

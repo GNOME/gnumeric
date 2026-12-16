@@ -28,7 +28,6 @@
 #include <workbook-view.h>
 #include <workbook.h>
 #include <wbc-gtk.h>
-#include <workbook-priv.h>
 
 #define WORKBOOK_ATTRIBUTE_KEY "workbook-attribute-dialog"
 

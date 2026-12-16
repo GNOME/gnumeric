@@ -33,7 +33,6 @@
 #include <goffice/goffice.h>
 #include <gnm-format.h>
 #include <workbook.h>
-#include <workbook-priv.h> /* Workbook::names */
 #include <cell.h>
 #include <cellspan.h>
 #include <sheet.h>
@@ -5018,13 +5017,22 @@ odf_print_spreadsheet_content_prelude (GnmOOExport *state)
 		gsf_xml_out_add_cstr_unchecked (state->xml, TABLE "date-value", "1904-01-01");
 	gsf_xml_out_add_cstr_unchecked (state->xml, TABLE "value-type", "date");
 	gsf_xml_out_end_element (state->xml); /* </table:null-date> */
-	gsf_xml_out_start_element (state->xml, TABLE "iteration");
-	gnm_xml_out_add_gnm_float (state->xml, TABLE "maximum-difference",
-				   state->wb->iteration.tolerance);
-	gsf_xml_out_add_cstr_unchecked (state->xml, TABLE "status",
-					state->wb->iteration.enabled ?  "enable" : "disable");
-	gsf_xml_out_add_int (state->xml, TABLE "steps", state->wb->iteration.max_number);
-	gsf_xml_out_end_element (state->xml); /* </table:iteration> */
+	{
+		gboolean iter_enabled = FALSE;
+		gint iter_max = 0;
+		gnm_float iter_tol = workbook_iteration_get_tolerance (state->wb);
+		g_object_get (G_OBJECT (state->wb),
+			      "iteration-enabled", &iter_enabled,
+			      "iteration-max-number", &iter_max,
+			      NULL);
+		gsf_xml_out_start_element (state->xml, TABLE "iteration");
+		gnm_xml_out_add_gnm_float (state->xml, TABLE "maximum-difference",
+					   iter_tol);
+		gsf_xml_out_add_cstr_unchecked (state->xml, TABLE "status",
+						iter_enabled ?  "enable" : "disable");
+		gsf_xml_out_add_int (state->xml, TABLE "steps", iter_max);
+		gsf_xml_out_end_element (state->xml); /* </table:iteration> */
+	}
 	gsf_xml_out_end_element (state->xml); /* </table:calculation-settings> */
 
 	odf_print_spreadsheet_content_validations (state);

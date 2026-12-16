@@ -5092,7 +5092,7 @@ excel_read_DELTA (BiffQuery *q, GnmXLImporter *importer)
 	tolerance = gsf_le_get_double (q->data);
 	XL_CHECK_CONDITION (tolerance >= 0);
 
-	workbook_iteration_tolerance (importer->wb, tolerance);
+	workbook_iteration_set_tolerance (importer->wb, tolerance);
 }
 
 static void

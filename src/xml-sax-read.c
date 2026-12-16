@@ -722,7 +722,7 @@ xml_sax_calculation (GsfXMLIn *xin, xmlChar const **attrs)
 		else if (gnm_xml_attr_int  (attrs, "MaxIterations", &i))
 			workbook_iteration_max_number (state->wb, i);
 		else if (gnm_xml_attr_float (attrs, "IterationTolerance", &tol))
-			workbook_iteration_tolerance (state->wb, tol);
+			workbook_iteration_set_tolerance (state->wb, tol);
 		else if (attr_eq (attrs[0], "DateConvention")) {
 			GODateConventions const *date_conv =
 				go_date_conv_from_str (CXML2C (attrs[1]));

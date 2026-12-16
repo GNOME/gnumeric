@@ -30,7 +30,6 @@
 
 #include <parse-util.h>
 #include <workbook.h>
-#include <workbook-priv.h>
 #include <workbook-view.h>
 #include <sheet.h>
 #include <sheet-style.h>
@@ -3157,18 +3156,26 @@ static void
 xlsx_write_calcPR (XLSXWriteState *state, GsfXMLOut *xml)
 {
 	Workbook const *wb = state->base.wb;
+	gboolean recalc_auto = TRUE;
+	gboolean iter_enabled = FALSE;
+	gint iter_max = 0;
+	gnm_float iter_tol = workbook_iteration_get_tolerance (wb);
+
+	g_object_get (G_OBJECT (wb),
+		      "recalc-mode", &recalc_auto,
+		      "iteration-enabled", &iter_enabled,
+		      "iteration-max-number", &iter_max,
+		      NULL);
 
 #warning Filter by defaults
 	gsf_xml_out_start_element (xml, "calcPr");
 
 	gsf_xml_out_add_cstr_unchecked (xml, "calcMode",
-		wb->recalc_auto ? "auto" : "manual");
+		recalc_auto ? "auto" : "manual");
 
-	xlsx_add_bool (xml, "iterate", wb->iteration.enabled);
-	gsf_xml_out_add_int (xml, "iterateCount",
-		wb->iteration.max_number);
-	go_xml_out_add_double (xml, "iterateDelta",
-		wb->iteration.tolerance);
+	xlsx_add_bool (xml, "iterate", iter_enabled);
+	gsf_xml_out_add_int (xml, "iterateCount", iter_max);
+	gnm_xml_out_add_gnm_float (xml, "iterateDelta", iter_tol);
 
 	gsf_xml_out_end_element (xml);
 }
@@ -3260,17 +3267,23 @@ xlsx_write_workbook (XLSXWriteState *state, GsfOutfile *root_part)
 	gsf_xml_out_end_element (xml);
 
 	gsf_xml_out_start_element (xml, "bookViews");
-	WORKBOOK_FOREACH_VIEW (state->base.wb, view, {
-		int scale = 10;  /* Guess */
-		gsf_xml_out_start_element (xml, "workbookView");
-		gsf_xml_out_add_int (xml, "activeTab",
-			view->current_sheet->index_in_wb);
-		if (view->preferred_width > 0)
-			gsf_xml_out_add_int (xml, "windowWidth", view->preferred_width * scale);
-		if (view->preferred_height > 0)
-			gsf_xml_out_add_int (xml, "windowHeight", view->preferred_height * scale);
-		gsf_xml_out_end_element (xml);
-	});
+	{
+		GPtrArray *views = workbook_get_views (state->base.wb);
+		unsigned ui;
+		for (ui = views->len; ui-- > 0; ) {
+			WorkbookView *view = g_ptr_array_index (views, ui);
+			int scale = 10;  /* Guess */
+			gsf_xml_out_start_element (xml, "workbookView");
+			gsf_xml_out_add_int (xml, "activeTab",
+				view->current_sheet->index_in_wb);
+			if (view->preferred_width > 0)
+				gsf_xml_out_add_int (xml, "windowWidth", view->preferred_width * scale);
+			if (view->preferred_height > 0)
+				gsf_xml_out_add_int (xml, "windowHeight", view->preferred_height * scale);
+			gsf_xml_out_end_element (xml);
+		}
+		g_ptr_array_unref (views);
+	}
 	gsf_xml_out_end_element (xml);
 
 	gsf_xml_out_start_element (xml, "sheets");

@@ -1521,15 +1521,26 @@ xml_write_number_system (GnmOutputXML *state)
 static void
 xml_write_calculation (GnmOutputXML *state)
 {
+	gboolean recalc_auto = TRUE;
+	gboolean iter_enabled = FALSE;
+	gint iter_max = 0;
+	gnm_float iter_tol = workbook_iteration_get_tolerance (state->wb);
+
+	g_object_get (G_OBJECT (state->wb),
+		      "recalc-mode", &recalc_auto,
+		      "iteration-enabled", &iter_enabled,
+		      "iteration-max-number", &iter_max,
+		      NULL);
+
 	gsf_xml_out_start_element (state->output, GNM "Calculation");
 	gsf_xml_out_add_bool (state->output,
-		"ManualRecalc",		!state->wb->recalc_auto);
+		"ManualRecalc",		!recalc_auto);
 	gsf_xml_out_add_bool (state->output,
-		"EnableIteration",	state->wb->iteration.enabled);
+		"EnableIteration",	iter_enabled);
 	gsf_xml_out_add_int (state->output,
-		"MaxIterations",	state->wb->iteration.max_number);
+		"MaxIterations",	iter_max);
 	gnm_xml_out_add_gnm_float (state->output,
-		"IterationTolerance",	state->wb->iteration.tolerance);
+		"IterationTolerance",	iter_tol);
 	xml_write_date_conventions_as_attr (state,
 					    workbook_date_conv (state->wb));
 	xml_write_number_system (state);

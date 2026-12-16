@@ -30,7 +30,6 @@
 #include <sheet-merge.h>
 #include <sheet-filter.h>
 #include <gnm-sheet-slicer.h>
-#include <sheet-private.h>
 #include <sheet-control.h>
 #include <sheet-control-priv.h>
 #include <workbook-view.h>

@@ -26,7 +26,7 @@
 #include <gnm-pane-impl.h>
 #include <gnm-so-line.h>
 #include <gnm-so-filled.h>
-#include <sheet-control-gui-priv.h>
+#include <sheet-control-gui.h>
 #include <sheet-object-cell-comment.h>
 #include <sheet-object-widget.h>
 #include <sheet-object-graph.h>

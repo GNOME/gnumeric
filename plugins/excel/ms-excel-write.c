@@ -64,7 +64,6 @@
 #include <goffice/goffice.h>
 #include <command-context.h>
 #include <expr.h>
-#include <expr-impl.h>
 #include <expr-name.h>
 #include <mathfunc.h>
 
@@ -5172,14 +5171,27 @@ write_sheet_head (BiffPut *bp, ExcelWriteSheet *esheet)
 	pi = sheet->print_info;
 	g_return_if_fail (pi != NULL);
 
-	ms_biff_put_2byte (bp, BIFF_CALCMODE, wb->recalc_auto ? 1 : 0);
-	ms_biff_put_2byte (bp, BIFF_CALCCOUNT, wb->iteration.max_number);
-	ms_biff_put_2byte (bp, BIFF_REFMODE, sheet->convs->r1c1_addresses ? 0 : 1);
-	ms_biff_put_2byte (bp, BIFF_ITERATION, wb->iteration.enabled ? 1 : 0);
+	{
+		gboolean recalc_auto = TRUE;
+		gboolean iter_enabled = FALSE;
+		gint iter_max = 0;
+		gnm_float iter_tol = workbook_iteration_get_tolerance (wb);
 
-	data = ms_biff_put_len_next (bp, BIFF_DELTA, 8);
-	gsf_le_set_double (data, wb->iteration.tolerance);
-	ms_biff_put_commit (bp);
+		g_object_get (G_OBJECT (wb),
+			      "recalc-mode", &recalc_auto,
+			      "iteration-enabled", &iter_enabled,
+			      "iteration-max-number", &iter_max,
+			      NULL);
+
+		ms_biff_put_2byte (bp, BIFF_CALCMODE, recalc_auto ? 1 : 0);
+		ms_biff_put_2byte (bp, BIFF_CALCCOUNT, iter_max);
+		ms_biff_put_2byte (bp, BIFF_REFMODE, sheet->convs->r1c1_addresses ? 0 : 1);
+		ms_biff_put_2byte (bp, BIFF_ITERATION, iter_enabled ? 1 : 0);
+
+		data = ms_biff_put_len_next (bp, BIFF_DELTA, 8);
+		gsf_le_set_double (data, (double) iter_tol);
+		ms_biff_put_commit (bp);
+	}
 
 	ms_biff_put_2byte (bp, BIFF_SAVERECALC,	0x0001);
 	ms_biff_put_2byte (bp, BIFF_PRINTHEADERS,   pi->print_titles ? 1 : 0);
@@ -6437,8 +6449,15 @@ excel_write_workbook (ExcelWriteState *ewb)
 		ms_biff_put_2byte (ewb->bp, BIFF_PROT4REVPASS, 0);
 	}
 
-	WORKBOOK_FOREACH_VIEW (ewb->base.wb, view,
-		excel_write_WINDOW1 (bp, view););
+	{
+		GPtrArray *views = workbook_get_views (ewb->base.wb);
+		unsigned ui;
+		for (ui = views->len; ui-- > 0; ) {
+			WorkbookView *view = g_ptr_array_index (views, ui);
+			excel_write_WINDOW1 (bp, view);
+		}
+		g_ptr_array_unref (views);
+	}
 
 	ms_biff_put_2byte (ewb->bp, BIFF_BACKUP, 0);
 	ms_biff_put_2byte (ewb->bp, BIFF_HIDEOBJ, 0);

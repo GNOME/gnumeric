@@ -2467,7 +2467,7 @@ oo_iteration (GsfXMLIn *xin, xmlChar const **attrs)
 			workbook_iteration_enabled (state->pos.wb,
 						    attr_eq (attrs[1], "enable"));
 		else if (oo_attr_float (xin, attrs, OO_NS_TABLE, "maximum-difference", &tol))
-			workbook_iteration_tolerance (state->pos.wb, tol);
+			workbook_iteration_set_tolerance (state->pos.wb, tol);
 	}
 }
 

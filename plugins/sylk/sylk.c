@@ -465,7 +465,7 @@ sylk_rtd_o_parse (SylkReader *state, char *str)
 			int   count;
 			double tolerance;
 			if (2 == sscanf (str+1, "%d %lf", &count, &tolerance)) {
-				workbook_iteration_tolerance (state->pp.wb, tolerance);
+				workbook_iteration_set_tolerance (state->pp.wb, tolerance);
 				workbook_iteration_max_number (state->pp.wb, count);
 				workbook_iteration_enabled (state->pp.wb, *str == 'A');
 			}

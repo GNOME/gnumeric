@@ -3796,7 +3796,7 @@ xlsx_CT_CalcPr (GsfXMLIn *xin, xmlChar const **attrs)
 		else if (attr_int (xin, attrs, "iterateCount", &tmp))
 			workbook_iteration_max_number (state->wb, tmp);
 		else if (attr_float (xin, attrs, "iterateDelta", &delta))
-			workbook_iteration_tolerance (state->wb, delta);
+			workbook_iteration_set_tolerance (state->wb, delta);
 		else if (attr_bool (xin, attrs, "fullPrecision", &tmp))
 			;
 		else if (attr_bool (xin, attrs, "calcCompleted", &tmp))

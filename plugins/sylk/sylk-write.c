@@ -22,7 +22,7 @@
 
 #include <gnumeric-config.h>
 
-#include <workbook-priv.h>
+#include <workbook.h>
 #include <workbook-view.h>
 #include <sheet.h>
 #include <sheet-style.h>
@@ -355,14 +355,27 @@ sylk_write_sheet (SylkWriter *state)
 		extent.end.row,		extent.end.col);
 
 /* Global options */
-	gsf_output_printf (state->output, "O;%c%d %" GNM_FORMAT_f,
-		(state->wb->iteration.enabled ? 'A' : 'G'),
-		state->wb->iteration.max_number,
-		state->wb->iteration.tolerance);
-	if (!sheet->convs->r1c1_addresses)
-		gsf_output_puts (state->output, ";L");
-	if (!state->wb->recalc_auto)
-		gsf_output_puts (state->output, ";M");
+	{
+		gboolean iter_enabled = FALSE;
+		gboolean recalc_auto = TRUE;
+		gint iter_max = 0;
+		gnm_float iter_tol = workbook_iteration_get_tolerance (state->wb);
+
+		g_object_get (G_OBJECT (state->wb),
+			      "iteration-enabled", &iter_enabled,
+			      "iteration-max-number", &iter_max,
+			      "recalc-mode", &recalc_auto,
+			      NULL);
+
+		gsf_output_printf (state->output, "O;%c%d %" GNM_FORMAT_g,
+			(iter_enabled ? 'A' : 'G'),
+			iter_max,
+			iter_tol);
+		if (!sheet->convs->r1c1_addresses)
+			gsf_output_puts (state->output, ";L");
+		if (!recalc_auto)
+			gsf_output_puts (state->output, ";M");
+	}
 	gsf_output_printf (state->output, ";V%d",
 		workbook_date_conv (state->wb)->use_1904 ? 4 : 0);
 	if (sheet->hide_zero)

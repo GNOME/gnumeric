@@ -16,7 +16,6 @@
 #include <application.h>
 #include <workbook-control.h>
 #include <wbc-gtk.h>
-#include <workbook-priv.h>
 #include <workbook.h>
 #include <workbook-view.h>
 #include <ranges.h>
@@ -1424,11 +1423,7 @@ gnm_x_store_clipboard_if_needed (Workbook *wb)
 	g_return_if_fail (GNM_IS_WORKBOOK (wb));
 
 	if (sheet && sheet->workbook == wb) {
-		WORKBOOK_FOREACH_CONTROL (wb, view, control, {
-			if (GNM_IS_WBC_GTK (control)) {
-				wbcg = WBC_GTK (control);
-			}
-		});
+		wbcg = wbcg_find_for_workbook (wb, NULL, NULL, NULL);
 
 		if (wbcg) {
 			GtkClipboard *clip = gtk_clipboard_get_for_display

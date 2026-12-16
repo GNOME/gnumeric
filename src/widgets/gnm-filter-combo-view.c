@@ -38,7 +38,6 @@
 #include <style-color.h>
 #include <sheet-control-gui.h>
 #include <dialogs/dialogs.h>
-#include <wbc-gtk-impl.h>
 #include <undo.h>
 
 #include <goffice/goffice.h>

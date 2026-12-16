@@ -2926,8 +2926,15 @@ workbook_recalc_all (Workbook *wb)
 	/* Recalculate other workbooks when needed.  */
 	gnm_app_recalc ();
 
-	WORKBOOK_FOREACH_VIEW (wb, view,
-		sheet_update (wb_view_cur_sheet (view)););
+	{
+		GPtrArray *views = workbook_get_views (wb);
+		unsigned ui;
+		for (ui = views->len; ui-- > 0; ) {
+			WorkbookView *view = g_ptr_array_index (views, ui);
+			sheet_update (wb_view_cur_sheet (view));
+		}
+		g_ptr_array_unref (views);
+	}
 }
 
 static void

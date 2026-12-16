@@ -1994,12 +1994,16 @@ wbc_gtk_close (WBCGtk *wbcg)
 	/* This is the last control */
 	if (wb_view->wb_controls->len <= 1) {
 		Workbook *wb = wb_view_get_workbook (wb_view);
+		GPtrArray *views;
 
 		g_return_val_if_fail (GNM_IS_WORKBOOK (wb), TRUE);
-		g_return_val_if_fail (wb->wb_views != NULL, TRUE);
+
+		views = workbook_get_views (wb);
+		gboolean is_last = (views->len <= 1);
+		g_ptr_array_unref (views);
 
 		/* This is the last view */
-		if (wb->wb_views->len <= 1) {
+		if (is_last) {
 			if (wbcg_close_if_user_permits (wbcg, wb_view) == 0)
 				return TRUE;
 			return FALSE;

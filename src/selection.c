@@ -17,7 +17,6 @@
 #include <sheet-view.h>
 #include <sheet-merge.h>
 #include <sheet-style.h>
-#include <sheet-private.h>
 #include <sheet-control.h>
 #include <parse-util.h>
 #include <clipboard.h>
@@ -25,8 +24,8 @@
 #include <application.h>
 #include <command-context.h>
 #include <workbook-control.h>
+#include <workbook.h>
 #include <workbook-view.h>
-#include <workbook-priv.h>
 #include <commands.h>
 #include <value.h>
 #include <cell.h>
@@ -467,10 +466,16 @@ sv_selection_extend_to (SheetView *sv, int col, int row)
 	 * level that I want to do this.
 	 */
 	sheet_update (sv->sheet);
-	WORKBOOK_FOREACH_VIEW (sv->sheet->workbook, view, {
-		if (wb_view_cur_sheet (view) == sv->sheet)
-			wb_view_selection_desc (view, FALSE, NULL);
-	});
+	{
+		GPtrArray *views = workbook_get_views (sv->sheet->workbook);
+		unsigned ui;
+		for (ui = views->len; ui-- > 0; ) {
+			WorkbookView *view = g_ptr_array_index (views, ui);
+			if (wb_view_cur_sheet (view) == sv->sheet)
+				wb_view_selection_desc (view, FALSE, NULL);
+		}
+		g_ptr_array_unref (views);
+	}
 }
 
 static void

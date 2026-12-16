@@ -19,7 +19,7 @@
 #include <command-context.h>
 #include <wbc-gtk-impl.h>
 #include <workbook-view.h>
-#include <workbook-priv.h>
+#include <workbook.h>
 #include <gnumeric-conf.h>
 
 #include <goffice/goffice.h>
@@ -899,6 +899,7 @@ gui_file_save (WBCGtk *wbcg, WorkbookView *wb_view)
 	Workbook *wb = wb_view_get_workbook (wb_view);
 	WBCGtk *wbcg2 =
 		wbcg_find_for_workbook (wb, wbcg, NULL, NULL);
+	GOFileFormatLevel file_format_level;
 
 	if (wbcg2) {
 		GtkWidget *nb = GTK_WIDGET (wbcg2->notebook_area);
@@ -907,7 +908,10 @@ gui_file_save (WBCGtk *wbcg, WorkbookView *wb_view)
 		wb_view_preferred_size (wb_view, a.width, a.height);
 	}
 
-	if (workbook_is_read_only (wb) || wb->file_format_level < GO_FILE_FL_AUTO)
+	g_object_get (G_OBJECT (wb),
+		      "file-format-level", &file_format_level,
+		      NULL);
+	if (workbook_is_read_only (wb) || file_format_level < GO_FILE_FL_AUTO)
 		return gui_file_save_as (wbcg, wb_view,
 					 GNM_FILE_SAVE_AS_STYLE_SAVE, NULL,
 					 TRUE);

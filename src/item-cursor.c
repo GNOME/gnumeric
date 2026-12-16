@@ -14,7 +14,7 @@
 #include <gnm-pane-impl.h>
 
 #include <sheet-control-gui.h>
-#include <sheet-control-priv.h>
+#include <sheet-control.h>
 #include <style-color.h>
 #include <cell.h>
 #include <clipboard.h>

@@ -17,7 +17,6 @@
 #include <mathfunc.h>
 #include <workbook-view.h>
 #include <workbook.h>
-#include <workbook-priv.h>
 
 #include <goffice/goffice.h>
 
@@ -1174,9 +1173,13 @@ gnm_file_saver_common_export_option (GOFileSaver const *fs,
 
 		if (key[0] == 'a') {
 			// Not ideal -- we lack a view here
-			WORKBOOK_FOREACH_VIEW (wb, wbv, {
-					sheet = wb_view_cur_sheet (wbv);
-				});
+			GPtrArray *views = workbook_get_views (wb);
+			unsigned ui;
+			for (ui = views->len; ui-- > 0; ) {
+				WorkbookView *wbv = g_ptr_array_index (views, ui);
+				sheet = wb_view_cur_sheet (wbv);
+			}
+			g_ptr_array_unref (views);
 		} else {
 			sheet = workbook_sheet_by_name (wb, value);
 		}

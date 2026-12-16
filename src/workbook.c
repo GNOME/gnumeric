@@ -60,7 +60,9 @@ enum {
 	PROP_ITERATION_ENABLED,
 	PROP_ITERATION_MAX_NUMBER,
 	PROP_ITERATION_TOLERANCE,
-	PROP_RECURSIVE_DIRTY
+	PROP_RECURSIVE_DIRTY,
+	PROP_FILE_FORMAT_LEVEL,
+	PROP_FILE_EXPORT_FORMAT_LEVEL
 };
 enum {
 	SHEET_ORDER_CHANGED,
@@ -166,11 +168,17 @@ workbook_dispose (GObject *wb_object)
 		wb_control_sheet_remove_all (control););
 
 	/* Get rid of all the views */
-	WORKBOOK_FOREACH_VIEW (wb, wbv, {
-		wb_view_detach_from_workbook (wbv);
-		g_object_unref (wbv);
-	});
-	if (wb->wb_views != NULL)
+	{
+		GPtrArray *views = workbook_get_views (wb);
+		unsigned ui;
+		for (ui = views->len; ui-- > 0; ) {
+			WorkbookView *wbv = g_ptr_array_index (views, ui);
+			wb_view_detach_from_workbook (wbv);
+			g_object_unref (wbv);
+		}
+		g_ptr_array_unref (views);
+	}
+	if (wb->wb_views->len != 0)
 		g_warning ("Unexpected left over views");
 
 	command_list_release (wb->undo_commands);
@@ -234,6 +242,9 @@ workbook_finalize (GObject *obj)
 	g_ptr_array_free (wb->sheets, TRUE);
 	wb->sheets = NULL;
 
+	g_ptr_array_free (wb->wb_views, TRUE);
+	wb->wb_views = NULL;
+
 	workbook_parent_class->finalize (obj);
 }
 
@@ -243,7 +254,7 @@ workbook_init (GObject *object)
 	Workbook *wb = WORKBOOK (object);
 
 	wb->is_placeholder = FALSE;
-	wb->wb_views = NULL;
+	wb->wb_views = g_ptr_array_new ();
 	wb->sheets = g_ptr_array_new ();
 	wb->sheet_size_cached = FALSE;
 	wb->sheet_hash_private = g_hash_table_new (g_str_hash, g_str_equal);
@@ -299,10 +310,17 @@ workbook_get_property (GObject *object, guint property_id,
 		g_value_set_int (value, wb->iteration.max_number);
 		break;
 	case PROP_ITERATION_TOLERANCE:
-		g_value_set_double (value, (double)wb->iteration.tolerance);
+		/* GObject properties force this to be a double regardless of gnm_float. */
+		g_value_set_double (value, (double)workbook_iteration_get_tolerance (wb));
 		break;
 	case PROP_RECURSIVE_DIRTY:
 		g_value_set_boolean (value, wb->recursive_dirty_enabled);
+		break;
+	case PROP_FILE_FORMAT_LEVEL:
+		g_value_set_enum (value, wb->file_format_level);
+		break;
+	case PROP_FILE_EXPORT_FORMAT_LEVEL:
+		g_value_set_enum (value, wb->file_export_format_level);
 		break;
 	default:
 		G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -333,10 +351,17 @@ workbook_set_property (GObject *object, guint property_id,
 		workbook_iteration_max_number (wb, g_value_get_int (value));
 		break;
 	case PROP_ITERATION_TOLERANCE:
-		workbook_iteration_tolerance (wb, (gnm_float)g_value_get_double (value));
+		/* GObject properties force this to be a double regardless of gnm_float. */
+		workbook_iteration_set_tolerance (wb, (gnm_float)g_value_get_double (value));
 		break;
 	case PROP_RECURSIVE_DIRTY:
 		workbook_enable_recursive_dirty (wb, g_value_get_boolean (value));
+		break;
+	case PROP_FILE_FORMAT_LEVEL:
+		wb->file_format_level = g_value_get_enum (value);
+		break;
+	case PROP_FILE_EXPORT_FORMAT_LEVEL:
+		wb->file_export_format_level = g_value_get_enum (value);
 		break;
 	default:
 		G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -455,6 +480,24 @@ workbook_class_init (GObjectClass *gobject_class)
 				       TRUE,
 				       GSF_PARAM_STATIC |
 				       G_PARAM_READWRITE));
+
+        g_object_class_install_property (gobject_class, PROP_FILE_FORMAT_LEVEL,
+		 g_param_spec_enum ("file-format-level",
+				    P_("File format level"),
+				    P_("The file format level for saving."),
+				    GO_TYPE_FILE_FORMAT_LEVEL,
+				    GO_FILE_FL_NEW,
+				    GSF_PARAM_STATIC |
+				    G_PARAM_READWRITE));
+
+        g_object_class_install_property (gobject_class, PROP_FILE_EXPORT_FORMAT_LEVEL,
+		 g_param_spec_enum ("file-export-format-level",
+				    P_("File export format level"),
+				    P_("The file format level for exporting."),
+				    GO_TYPE_FILE_FORMAT_LEVEL,
+				    GO_FILE_FL_NEW,
+				    GSF_PARAM_STATIC |
+				    G_PARAM_READWRITE));
 
 	signals[SHEET_ORDER_CHANGED] = g_signal_new ("sheet_order_changed",
 		GNM_WORKBOOK_TYPE,
@@ -608,10 +651,18 @@ workbook_set_saveinfo (Workbook *wb, GOFileFormatLevel level, GOFileSaver *fs)
 	}
 
 	if (level == GO_FILE_FL_WRITE_ONLY) {
-		wb->file_export_format_level = level;
+		if (wb->file_export_format_level != level) {
+			wb->file_export_format_level = level;
+			if (!wb->during_destruction)
+				g_object_notify (G_OBJECT (wb), "file-export-format-level");
+		}
 		return FALSE;
 	}
-	wb->file_format_level = level;
+	if (wb->file_format_level != level) {
+		wb->file_format_level = level;
+		if (!wb->during_destruction)
+			g_object_notify (G_OBJECT (wb), "file-format-level");
+	}
 	return TRUE;
 }
 
@@ -978,14 +1029,14 @@ workbook_iteration_max_number (Workbook *wb, int max_number)
 }
 
 /**
- * workbook_iteration_tolerance:
+ * workbook_iteration_set_tolerance:
  * @wb: #Workbook
  * @tolerance: iterative calculation tolerance
  *
  * Sets the iterative calculation tolerance for @wb.
  **/
 void
-workbook_iteration_tolerance (Workbook *wb, gnm_float tolerance)
+workbook_iteration_set_tolerance (Workbook *wb, gnm_float tolerance)
 {
 	g_return_if_fail (GNM_IS_WORKBOOK (wb));
 	g_return_if_fail (tolerance >= 0);
@@ -995,6 +1046,33 @@ workbook_iteration_tolerance (Workbook *wb, gnm_float tolerance)
 
 	wb->iteration.tolerance = tolerance;
 	g_object_notify (G_OBJECT (wb), "iteration-tolerance");
+}
+
+/**
+ * workbook_iteration_get_tolerance:
+ * @wb: #Workbook
+ *
+ * Returns: the iterative calculation tolerance for @wb.
+ **/
+gnm_float
+workbook_iteration_get_tolerance (Workbook const *wb)
+{
+	g_return_val_if_fail (GNM_IS_WORKBOOK (wb), 0);
+	return wb->iteration.tolerance;
+}
+
+/**
+ * workbook_get_views:
+ * @wb: #Workbook
+ *
+ * Returns: (element-type WorkbookView) (transfer container): a reference to
+ * the list of views for @wb.
+ **/
+GPtrArray *
+workbook_get_views (Workbook const *wb)
+{
+	g_return_val_if_fail (GNM_IS_WORKBOOK (wb), NULL);
+	return g_ptr_array_ref (wb->wb_views);
 }
 
 /**
@@ -1013,8 +1091,6 @@ workbook_attach_view (WorkbookView *wbv)
 	wb = wb_view_get_workbook (wbv);
 	g_return_if_fail (GNM_IS_WORKBOOK (wb));
 
-	if (wb->wb_views == NULL)
-		wb->wb_views = g_ptr_array_new ();
 	g_ptr_array_add (wb->wb_views, wbv);
 }
 
@@ -1036,10 +1112,6 @@ workbook_detach_view (WorkbookView *wbv)
 	});
 
 	g_ptr_array_remove (wbv->wb->wb_views, wbv);
-	if (wbv->wb->wb_views->len == 0) {
-		g_ptr_array_free (wbv->wb->wb_views, TRUE);
-		wbv->wb->wb_views = NULL;
-	}
 }
 
 /*****************************************************************************/
@@ -1217,10 +1289,16 @@ workbook_focus_other_sheet (Workbook *wb, Sheet *sheet)
 			focus = this_sheet;
 	}
 
-	WORKBOOK_FOREACH_VIEW (wb, wbv, {
-		if (sheet == wb_view_cur_sheet (wbv))
-			wb_view_sheet_focus (wbv, focus);
-	});
+	{
+		GPtrArray *views = workbook_get_views (wb);
+		unsigned ui;
+		for (ui = views->len; ui-- > 0; ) {
+			WorkbookView *wbv = g_ptr_array_index (views, ui);
+			if (sheet == wb_view_cur_sheet (wbv))
+				wb_view_sheet_focus (wbv, focus);
+		}
+		g_ptr_array_unref (views);
+	}
 
 	return focus;
 }
@@ -1288,8 +1366,15 @@ workbook_sheet_attach_at_pos (Workbook *wb, Sheet *new_sheet, int pos)
 			     new_sheet);
 	wb->sheet_size_cached = FALSE;
 
-	WORKBOOK_FOREACH_VIEW (wb, view,
-		wb_view_sheet_add (view, new_sheet););
+	{
+		GPtrArray *views = workbook_get_views (wb);
+		unsigned ui;
+		for (ui = views->len; ui-- > 0; ) {
+			WorkbookView *view = g_ptr_array_index (views, ui);
+			wb_view_sheet_add (view, new_sheet);
+		}
+		g_ptr_array_unref (views);
+	}
 
 	/* Do not signal until after adding the views [#314208] */
 	post_sheet_index_change (wb);

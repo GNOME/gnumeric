@@ -6540,9 +6540,15 @@ cmd_define_name_undo (GnmCommand *cmd,
 
 	me->texpr = texpr;
 
-	WORKBOOK_FOREACH_VIEW (wb_control_get_workbook (wbc), each_wbv, {
+	{
+		GPtrArray *views = workbook_get_views (wb_control_get_workbook (wbc));
+		unsigned ui;
+		for (ui = views->len; ui-- > 0; ) {
+			WorkbookView *each_wbv = g_ptr_array_index (views, ui);
 			wb_view_menus_update (each_wbv);
-		});
+		}
+		g_ptr_array_unref (views);
+	}
 	return FALSE;
 }
 
@@ -6572,9 +6578,15 @@ cmd_define_name_redo (GnmCommand *cmd, WorkbookControl *wbc)
 		expr_name_set_expr (nexpr, me->texpr);
 		me->texpr = tmp; /* store the old definition */
 	}
-	WORKBOOK_FOREACH_VIEW (wb_control_get_workbook (wbc), each_wbv, {
+	{
+		GPtrArray *views = workbook_get_views (wb_control_get_workbook (wbc));
+		unsigned ui;
+		for (ui = views->len; ui-- > 0; ) {
+			WorkbookView *each_wbv = g_ptr_array_index (views, ui);
 			wb_view_menus_update (each_wbv);
-		});
+		}
+		g_ptr_array_unref (views);
+	}
 
 	return FALSE;
 }

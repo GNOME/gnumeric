@@ -57,7 +57,6 @@
 #include <gnm-plugin.h>
 #include <mathfunc.h>
 #include <hlink.h>
-#include <wbc-gtk-impl.h>
 #include <gnmresources.h>
 #include <goffice/goffice.h>
 
