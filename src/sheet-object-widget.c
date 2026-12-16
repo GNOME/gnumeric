@@ -3778,7 +3778,7 @@ list_output_eval (GnmDependent *dep)
 
 	if (swl->result_as_index)
 		sheet_widget_list_base_set_selection
-			(swl, floor (value_get_as_float (v)), NULL);
+			(swl, gnm_floor (value_get_as_float (v)), NULL);
 	else
 		sheet_widget_list_base_set_selection_value (swl, v);
 	value_release (v);

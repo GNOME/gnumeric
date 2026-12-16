@@ -148,8 +148,8 @@ xls_read_pivot_cache_value (XLSReadPivot *s, BiffQuery *q)
 			if (gnm_date_set_dmy_valid (&date, d, m, y)) {
 				unsigned d_serial = go_date_g_to_serial (&date,
 					workbook_date_conv (s->imp->wb));
-				double time_frac = h + ((double)mi / 60.) + ((double)se / 3600.);
-				GnmValue *res = value_new_float (d_serial + time_frac / 24.);
+				gnm_float time_frac = h + ((gnm_float)mi / 60) + ((gnm_float)se / 3600);
+				GnmValue *res = value_new_float (d_serial + time_frac / 24);
 				value_set_fmt (res, go_format_default_date_time ());
 				return res;
 			}

@@ -942,12 +942,12 @@ GSF_CLASS (GnmApp, gnm_app,
 static GSList *extra_uis = NULL;
 
 static GObjectClass *gnm_action_parent_class;
-static guint gnm_action_signals[1] = { 0 };
 
 enum {
 	GNM_ACTION_ACTIVATE,
 	GNM_ACTION_LAST_SIGNAL
 };
+static guint gnm_action_signals[GNM_ACTION_LAST_SIGNAL] = { 0 };
 
 static void
 gnm_action_finalize (GObject *obj)

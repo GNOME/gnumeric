@@ -799,7 +799,7 @@ dpois_raw(gnm_float x, gnm_float lambda, gboolean give_log)
 	// x >= 0 ; integer for dpois(), but not e.g. for pgamma()!
         // lambda >= 0
 
-	if (isnan (x) || !(lambda >= 0)) return gnm_nan;
+	if (gnm_isnan (x) || !(lambda >= 0)) return gnm_nan;
 	if (lambda == 0) return( (x == 0) ? R_D__1 : R_D__0 );
 	if (lambda == gnm_pinf) return R_D__0; // including for the case where  x = lambda = +Inf
 	if (x < 0) return R_D__0;

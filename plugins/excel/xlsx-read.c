@@ -773,9 +773,10 @@ static GnmValue *
 attr_datetime (GsfXMLIn *xin, xmlChar const **attrs,
 	       char const *target)
 {
-	unsigned y, m, d, h, mi, n;
+	unsigned y, m, d, h, mi;
+	int n;
 	GnmValue *res = NULL;
-	gnm_float s;
+	gnm_float s = 0;
 
 	g_return_val_if_fail (attrs != NULL, NULL);
 	g_return_val_if_fail (attrs[0] != NULL, NULL);
@@ -784,7 +785,9 @@ attr_datetime (GsfXMLIn *xin, xmlChar const **attrs,
 	if (!attr_eq (attrs[0], target))
 		return NULL;
 
-	n = gnm_sscanf (CXML2C (attrs[1]), "%u-%u-%uT%u:%u:%" GNM_SCANF_g, &y, &m, &d, &h, &mi, &s);
+	n = gnm_sscanf (CXML2C (attrs[1]),
+			"%u-%u-%uT%u:%u:%" GNM_SCANF_g,
+			&y, &m, &d, &h, &mi, &s);
 	if (n >= 3) {
 		GDate date;
 		if (gnm_date_set_dmy_valid (&date, d, m, y)) {
@@ -2574,11 +2577,11 @@ xlsx_CT_Top10 (GsfXMLIn *xin, xmlChar const **attrs)
 	XLSXReadState *state = (XLSXReadState *)xin->user_state;
 	gboolean top = TRUE;
 	gboolean percent = FALSE;
-	gnm_float val = -1.;
+	double val = -1.;
 	GnmFilterCondition *cond;
 
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2) {
-		if (attr_float (xin, attrs, "val", &val))
+		if (attr_double (xin, attrs, "val", &val))
 			;
 		else if (attr_bool (xin, attrs, "top", &top))
 			;

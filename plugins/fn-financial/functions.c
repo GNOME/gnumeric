@@ -247,10 +247,31 @@ days_monthly_basis (GnmValue const *issue_date,
 
 /***************************************************************************/
 
+static gnm_float
+wrap_go_coupdaybs (GDate const *settlement, GDate const *maturity,
+		   GoCouponConvention const *conv)
+{
+	return go_coupdaybs (settlement, maturity, conv);
+}
+
+static gnm_float
+wrap_go_coupdays (GDate const *settlement, GDate const *maturity,
+		  GoCouponConvention const *conv)
+{
+	return go_coupdays (settlement, maturity, conv);
+}
+
+static gnm_float
+wrap_go_coupdaysnc (GDate const *settlement, GDate const *maturity,
+		    GoCouponConvention const *conv)
+{
+	return go_coupdaysnc (settlement, maturity, conv);
+}
+
 /* Returns the number of coupons to be paid between the settlement
  * and maturity dates.
  */
-static double
+static gnm_float
 coupnum (GDate const *settlement, GDate const *maturity,
 	 GoCouponConvention const *conv)
 {
@@ -280,7 +301,7 @@ coupnum (GDate const *settlement, GDate const *maturity,
 	return (1 + months / (12 / conv->freq));
 }
 
-static double
+static gnm_float
 couppcd (GDate const *settlement, GDate const *maturity,
 	 GoCouponConvention const *conv)
 {
@@ -289,7 +310,7 @@ couppcd (GDate const *settlement, GDate const *maturity,
 	return go_date_g_to_serial (&date, conv->date_conv);
 }
 
-static double
+static gnm_float
 coupncd (GDate const *settlement, GDate const *maturity,
 	 GoCouponConvention const *conv)
 {
@@ -336,8 +357,8 @@ price (GDate *settlement, GDate *maturity, gnm_float rate, gnm_float yield,
 
 static GnmValue *
 func_coup (GnmFuncEvalInfo *ei, GnmValue const * const *argv,
-	   double (coup_fn) (GDate const *settle, GDate const *mat,
-			     GoCouponConvention const *conv))
+	   gnm_float (coup_fn) (GDate const *settle, GDate const *mat,
+				GoCouponConvention const *conv))
 {
         GDate   settlement, maturity;
 	GoCouponConvention conv;
@@ -2976,7 +2997,7 @@ static GnmFuncHelp const help_coupdaybs[] = {
 static GnmValue *
 gnumeric_coupdaybs (GnmFuncEvalInfo *ei, GnmValue const * const *argv)
 {
-	return func_coup (ei, argv, go_coupdaybs);
+	return func_coup (ei, argv, wrap_go_coupdaybs);
 }
 
 /***************************************************************************/
@@ -3000,7 +3021,7 @@ static GnmFuncHelp const help_coupdays[] = {
 static GnmValue *
 gnumeric_coupdays (GnmFuncEvalInfo *ei, GnmValue const * const *argv)
 {
-	return func_coup (ei, argv, go_coupdays);
+	return func_coup (ei, argv, wrap_go_coupdays);
 }
 
 /***************************************************************************/
@@ -3024,7 +3045,7 @@ static GnmFuncHelp const help_coupdaysnc[] = {
 static GnmValue *
 gnumeric_coupdaysnc (GnmFuncEvalInfo *ei, GnmValue const * const *argv)
 {
-	return func_coup (ei, argv, go_coupdaysnc);
+	return func_coup (ei, argv, wrap_go_coupdaysnc);
 }
 
 /***************************************************************************/

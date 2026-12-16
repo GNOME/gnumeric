@@ -1220,7 +1220,7 @@ gnm_fact2 (int x)
 			gnm_quad_init (&qi, i);
 			gnm_quad_mul (&p[i & 1], &p[i & 1], &qi);
 			table[i] = gnm_quad_value (&p[i & 1]);
-			if (isnan (table[i]))
+			if (gnm_isnan (table[i]))
 				table[i] = gnm_pinf;
 		}
 

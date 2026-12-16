@@ -552,12 +552,15 @@ xl_xml_data_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 	if (state->val_type == VALUE_FAKE_DATETIME) {
 		GDate date;
 		unsigned y, mo, d, h, mi;
-		double s;
-		if (6 == sscanf (xin->content->str, "%u-%u-%uT%u:%u:%lg", &y, &mo, &d, &h, &mi, &s)) {
+		gnm_float s;
+		if (6 == gnm_sscanf (CXML2C (xin->content->str),
+				     "%u-%u-%uT%u:%u:%" GNM_SCANF_g,
+				     &y, &mo, &d, &h, &mi, &s)) {
 			if (gnm_date_set_dmy_valid (&date, d, mo, y)) {
 				unsigned d_serial = go_date_g_to_serial (&date,
 					workbook_date_conv (state->wb));
-				v = value_new_float (d_serial + h/24. + mi/(24.*60.) + s/(24.*60.*60.));
+				gnm_float time_frac = h + (gnm_float)mi / 60 + s / 3600;
+				v = value_new_float (d_serial + time_frac / 24);
 			} else
 				v = value_new_string (xin->content->str);
 		} else

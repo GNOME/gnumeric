@@ -106,7 +106,7 @@ parse_number (const char *s)
 {
 	if (strcmp (s, ".") == 0)
 		return 0;
-	return g_ascii_strtod (s, NULL);
+	return gnm_ascii_strto (s, NULL);
 }
 
 typedef enum { GLPK_457, GLPK_458, GLPK_UNKNOWN } GlpkFileVersion;

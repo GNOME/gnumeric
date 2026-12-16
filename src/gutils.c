@@ -1393,6 +1393,8 @@ gnm_sscanf (const char *str, const char *fmt, ...)
 			int flag_dec64 = 0;
 #endif
 			int nchars;
+			char *end;
+			const char *token_start;
 
 			if (*fmt == '%') {
 				fmt++;
@@ -1414,6 +1416,7 @@ gnm_sscanf (const char *str, const char *fmt, ...)
 					str++;
 			}
 
+			token_start = str;
 			if (sscanf (str, (*fmt == 'c' ? "%c%n" : "%s%n"), tmp, &nchars) != 1)
 				break;
 			str += nchars;
@@ -1428,33 +1431,56 @@ gnm_sscanf (const char *str, const char *fmt, ...)
 			case 'g': case 'G': case 'a': case 'A':
 #ifdef GNM_WITH_DECIMAL64
 				if (flag_dec64) {
-					*va_arg(args, _Decimal64 *) = go_strtoDd (tmp, NULL);
+					_Decimal64 val = go_strtoDd (tmp, &end);
+					if (end == tmp)
+						goto done;
+					*va_arg(args, _Decimal64 *) = val;
+					str = token_start + (end - tmp);
 					break;
 				}
 #endif
-				if (flag_L)
-					*va_arg(args, long double *) = go_strtold (tmp, NULL);
-				else if (flag_l)
-					*va_arg(args, double *) = go_strtod (tmp, NULL);
+				if (flag_L) {
+					long double val = go_strtold (tmp, &end);
+					if (end == tmp)
+						goto done;
+					*va_arg(args, long double *) = val;
+				} else if (flag_l) {
+					double val = go_strtod (tmp, &end);
+					if (end == tmp)
+						goto done;
+					*va_arg(args, double *) = val;
+				} else {
+					float val = (float) go_strtod (tmp, &end);
+					if (end == tmp)
+						goto done;
+					*va_arg(args, float *) = val;
+				}
+				str = token_start + (end - tmp);
+				break;
+
+			case 'd': {
+				long val = strtol (tmp, &end, 10);
+				if (end == tmp)
+					goto done;
+				if (flag_l)
+					*va_arg(args, long *) = val;
 				else
-					*va_arg(args, float *) = go_strtod (tmp, NULL);
+					*va_arg(args, int *) = (int) val;
+				str = token_start + (end - tmp);
 				break;
+			}
 
-			case 'd':
-				if (flag_l) {
-					*va_arg(args, long *) = strtol (tmp, NULL, 10);
-				} else {
-					*va_arg(args, int *) = strtol (tmp, NULL, 10);
-				}
+			case 'u': {
+				unsigned long val = strtoul (tmp, &end, 10);
+				if (end == tmp)
+					goto done;
+				if (flag_l)
+					*va_arg(args, long *) = val;
+				else
+					*va_arg(args, int *) = (int) val;
+				str = token_start + (end - tmp);
 				break;
-
-			case 'u':
-				if (flag_l) {
-					*va_arg(args, long *) = strtoul (tmp, NULL, 10);
-				} else {
-					*va_arg(args, int *) = strtoul (tmp, NULL, 10);
-				}
-				break;
+			}
 
 			case 'c':
 				*va_arg(args, char *) = tmp[0];
@@ -1474,7 +1500,8 @@ gnm_sscanf (const char *str, const char *fmt, ...)
 			if (*str == c) {
 				str++;
 			} else if (*str == 0) {
-				res = EOF;
+				if (res == 0)
+					res = EOF;
 				break;
 			} else {
 				break;
@@ -1482,6 +1509,7 @@ gnm_sscanf (const char *str, const char *fmt, ...)
 		}
 	}
 
+done:
 	va_end (args);
 	g_free (tmp);
 

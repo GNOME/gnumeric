@@ -463,8 +463,8 @@ sylk_rtd_o_parse (SylkReader *state, char *str)
 		case 'A' :   /* ;A<count> <tolerance>	iteration enabled */
 		case 'G' : { /* ;G<count> <tolerance>	iteration disabled */
 			int   count;
-			double tolerance;
-			if (2 == sscanf (str+1, "%d %lf", &count, &tolerance)) {
+			gnm_float tolerance;
+			if (2 == gnm_sscanf (str+1, "%d %" GNM_SCANF_g, &count, &tolerance)) {
 				workbook_iteration_set_tolerance (state->pp.wb, tolerance);
 				workbook_iteration_max_number (state->pp.wb, count);
 				workbook_iteration_enabled (state->pp.wb, *str == 'A');

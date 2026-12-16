@@ -4086,7 +4086,7 @@ oo_cell_start (GsfXMLIn *xin, xmlChar const **attrs)
 					       "date-value")) {
 			if (val == NULL) {
 				unsigned y, m, d, h, mi;
-				gnm_float s;
+				gnm_float s = 0;
 				int n = gnm_sscanf (CXML2C (attrs[1]),
 						    "%u-%u-%uT%u:%u:%" GNM_SCANF_g,
 						    &y, &m, &d, &h, &mi, &s);
@@ -4115,7 +4115,7 @@ oo_cell_start (GsfXMLIn *xin, xmlChar const **attrs)
 					       "time-value")) {
 			if (val == NULL) {
 				unsigned h, m;
-				gnm_float s;
+				gnm_float s = 0;
 				if (3 == gnm_sscanf (CXML2C (attrs[1]),
 						     "PT%uH%uM%" GNM_SCANF_g "S",
 						     &h, &m, &s) &&
