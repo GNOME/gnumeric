@@ -352,14 +352,14 @@ plugin_service_ui_finalize (GObject *obj)
 
 	g_free (service_ui->file_name);
 	service_ui->file_name = NULL;
-	g_slist_free_full (service_ui->actions, (GDestroyNotify)gnm_action_unref);
+	g_slist_free_full (service_ui->actions, (GDestroyNotify) g_object_unref);
 	service_ui->actions = NULL;
 
 	plugin_service_ui_parent_class->finalize (obj);
 }
 
 static void
-cb_ui_service_activate (GnmAction const *action, WorkbookControl *wbc, GOPluginService *service)
+cb_ui_service_activate (GnmAction *action, WorkbookControl *wbc, GOPluginService *service)
 {
 	GOErrorInfo *load_error = NULL;
 
@@ -431,9 +431,9 @@ plugin_service_ui_read_xml (GOPluginService *service, xmlNode *tree, GOErrorInfo
 			icon  = go_xml_node_get_cstr (ptr, "icon");
 			if (!go_xml_node_get_bool (ptr, "always_available", &always_available))
 				always_available = FALSE;
-			action = gnm_action_new (CXML2C (name), label, CXML2C (icon), always_available,
-						 (GnmActionHandler) cb_ui_service_activate,
-						 service, NULL);
+			action = gnm_action_new (CXML2C (name), label, CXML2C (icon), always_available);
+			g_signal_connect (action, "activate",
+					  G_CALLBACK (cb_ui_service_activate), service);
 			if (NULL != name) xmlFree (name);
 			g_free (label);
 			if (NULL != icon) xmlFree (icon);

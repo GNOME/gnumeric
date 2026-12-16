@@ -14,7 +14,7 @@ typedef struct GnmSolverParameters_	GnmSolverParameters;
 typedef struct ColRowCollection_	ColRowCollection;
 typedef struct ColRowInfo_		ColRowInfo;
 typedef struct ColRowSegment_		ColRowSegment;
-typedef struct GnmAction_		GnmAction;
+typedef struct _GnmAction		GnmAction;
 typedef struct GnmApp_			GnmApp;
 typedef struct GnmBorder_	        GnmBorder;
 typedef struct GnmCell_			GnmCell;

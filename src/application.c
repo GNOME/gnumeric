@@ -611,8 +611,8 @@ gnm_app_create_opener_filter (GList *openers)
 static gint
 compare_mru (gconstpointer a_, gconstpointer b_)
 {
-	GtkRecentInfo *a = a_;
-	GtkRecentInfo *b = b_;
+	GtkRecentInfo *a = (GtkRecentInfo *)a_;
+	GtkRecentInfo *b = (GtkRecentInfo *)b_;
 	time_t ta = MAX (gtk_recent_info_get_visited (a), gtk_recent_info_get_modified (a));
 	time_t tb = MAX (gtk_recent_info_get_visited (b), gtk_recent_info_get_modified (b));
 
@@ -942,80 +942,71 @@ GSF_CLASS (GnmApp, gnm_app,
 /**********************************************************************/
 static GSList *extra_uis = NULL;
 
+static GObjectClass *gnm_action_parent_class;
+static guint gnm_action_signals[1] = { 0 };
+
+enum {
+	GNM_ACTION_ACTIVATE,
+	GNM_ACTION_LAST_SIGNAL
+};
+
+static void
+gnm_action_finalize (GObject *obj)
+{
+	GnmAction *action = GNM_ACTION (obj);
+
+	g_free (action->id);
+	g_free (action->label);
+	g_free (action->icon_name);
+
+	gnm_action_parent_class->finalize (obj);
+}
+
+static void
+gnm_action_class_init (GnmActionClass *klass)
+{
+	GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+
+	gnm_action_parent_class = g_type_class_peek_parent (klass);
+	gobject_class->finalize = gnm_action_finalize;
+
+	gnm_action_signals[GNM_ACTION_ACTIVATE] = g_signal_new ("activate",
+		GNM_ACTION_TYPE,
+		G_SIGNAL_RUN_LAST,
+		0,
+		NULL, NULL,
+		g_cclosure_marshal_VOID__OBJECT,
+		G_TYPE_NONE, 1, GNM_WBC_TYPE);
+}
+
+static void
+gnm_action_init (G_GNUC_UNUSED GnmAction *action)
+{
+}
+
+GSF_CLASS (GnmAction, gnm_action,
+	   gnm_action_class_init, gnm_action_init,
+	   G_TYPE_OBJECT)
+
 /**
  * gnm_action_new:
  * @name: action ID.
  * @label: (nullable): label.
  * @icon: (nullable): icon name.
  * @always_available: whether the action should always be available.
- * @handler: (scope notified): the handler.
- * @data: user data for @handler
- * @notify: (nullable): destroy notification for @data
  *
  * Returns: (transfer full): the newly allocated #GnmAction.
  **/
 GnmAction *
 gnm_action_new (char const *id, char const *label,
-		char const *icon_name, gboolean always_available,
-		GnmActionHandler handler,
-		gpointer data, GDestroyNotify notify)
+		char const *icon_name, gboolean always_available)
 {
-	GnmAction *res = g_new0 (GnmAction, 1);
-	res->ref_count  = 1;
+	GnmAction *res = g_object_new (GNM_ACTION_TYPE, NULL);
 	res->id		= g_strdup (id);
 	res->label	= g_strdup (label);
 	res->icon_name	= g_strdup (icon_name);
 	res->always_available = always_available;
-	res->handler	= handler;
-	res->data       = data;
-	res->notify     = notify;
 	return res;
-}
-
-/**
- * gnm_action_unref:
- * @action: (transfer full) (nullable): #GnmAction
- */
-void
-gnm_action_unref (GnmAction *action)
-{
-	if (!action || action->ref_count-- > 1)
-		return;
-
-	if (action->notify)
-		action->notify (action->data);
-
-	g_free (action->id);
-	g_free (action->label);
-	g_free (action->icon_name);
-	g_free (action);
-}
-
-/**
- * gnm_action_ref:
- * @action: (transfer none) (nullable): #GnmAction
- *
- * Returns: (transfer full) (nullable): a new reference to @action.
- */
-GnmAction *
-gnm_action_ref (GnmAction *action)
-{
-	if (action)
-		action->ref_count++;
-	return action;
-}
-
-GType
-gnm_action_get_type (void)
-{
-	static GType t = 0;
-
-	if (t == 0) {
-		t = g_boxed_type_register_static ("GnmAction",
-			 (GBoxedCopyFunc)gnm_action_ref,
-			 (GBoxedFreeFunc)gnm_action_unref);
-	}
-	return t;
 }
 
 /***************

@@ -54,15 +54,11 @@ SheetView	*gnm_app_clipboard_sheet_view_get (void);
 GnmCellRegion	*gnm_app_clipboard_contents_get	  (void);
 GnmRange const	*gnm_app_clipboard_area_get	  (void);
 
-/**********************************************************************
- * Temporary home for extra actions until we rework this in 1.5
- * with libgoffice
- **/
+/**********************************************************************/
 
-typedef void (*GnmActionHandler) (GnmAction const *action, WorkbookControl *wbc,
-				  gpointer data);
-struct GnmAction_ {
-	unsigned ref_count;
+struct _GnmAction {
+	GObject parent;
+
 	char *id;	 /* id of the function that will handle this */
 	char *label;	 /* untranslated, gettext domain will be passed later */
 	char *icon_name; /* optionally NULL */
@@ -73,11 +69,15 @@ struct GnmAction_ {
 	 * per-sheetobject flags
 	 **/
 	gboolean always_available;
-
-	GnmActionHandler handler;
-	gpointer data;
-	GDestroyNotify notify;
 };
+
+typedef struct {
+	GObjectClass parent_class;
+} GnmActionClass;
+
+#define GNM_ACTION_TYPE (gnm_action_get_type())
+#define GNM_ACTION(obj) (G_TYPE_CHECK_INSTANCE_CAST ((obj), GNM_ACTION_TYPE, GnmAction))
+#define GNM_IS_ACTION(obj) (G_TYPE_CHECK_INSTANCE_TYPE ((obj), GNM_ACTION_TYPE))
 
 typedef struct GnmAppExtraUI_ {
 	GObject     base;
@@ -94,11 +94,7 @@ typedef struct GnmAppExtraUI_ {
 
 GType      gnm_action_get_type (void);
 GnmAction *gnm_action_new  (char const *name, char const *label,
-			    char const *icon, gboolean always_available,
-			    GnmActionHandler handler,
-			    gpointer data, GDestroyNotify notify);
-GnmAction *gnm_action_ref   (GnmAction *action);
-void	   gnm_action_unref (GnmAction *action);
+			    char const *icon, gboolean always_available);
 
 GType      gnm_app_extra_ui_get_type (void);
 GnmAppExtraUI *gnm_app_add_extra_ui (char const *group_name,

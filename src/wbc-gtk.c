@@ -3577,10 +3577,8 @@ cb_custom_ui_handler (GObject *gtk_action, WorkbookControl *wbc)
 {
 	GnmAction *action = g_object_get_data (gtk_action, "GnmAction");
 
-	g_return_if_fail (action != NULL);
-	g_return_if_fail (action->handler != NULL);
-
-	action->handler (action, wbc, action->data);
+	g_return_if_fail (GNM_IS_ACTION (action));
+	g_signal_emit_by_name (action, "activate", wbc);
 }
 
 static void
@@ -3608,7 +3606,9 @@ cb_add_custom_ui (G_GNUC_UNUSED GnmApp *app,
 		entry.callback = G_CALLBACK (cb_custom_ui_handler);
 		gtk_action_group_add_actions (details->actions, &entry, 1, gtk);
 		res = gtk_action_group_get_action (details->actions, action->id);
-		g_object_set_data (G_OBJECT (res), "GnmAction", action);
+		g_object_set_data_full (G_OBJECT (res), "GnmAction",
+					g_object_ref (action),
+					g_object_unref);
 	}
 	gtk_ui_manager_insert_action_group (gtk->ui, details->actions, 0);
 
