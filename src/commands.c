@@ -6515,7 +6515,7 @@ cmd_define_name_lookup (CmdDefineName const *me)
 {
 	GnmNamedExprCollection *scope = me->pp.sheet
 		? me->pp.sheet->names
-		: me->pp.wb->names;
+		: workbook_get_names (me->pp.wb);
 	return gnm_named_expr_collection_lookup (scope, me->name);
 }
 

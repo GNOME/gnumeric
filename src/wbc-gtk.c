@@ -2322,7 +2322,7 @@ cb_workbook_debug_info (WBCGtk *wbcg)
 	}
 
 	if (gnm_debug_flag ("name-collections")) {
-		gnm_named_expr_collection_dump (wb->names, "workbook");
+		gnm_named_expr_collection_dump (workbook_get_names (wb), "workbook");
 		WORKBOOK_FOREACH_SHEET(wb, sheet, {
 			gnm_named_expr_collection_dump (sheet->names,
 							sheet->name_unquoted);

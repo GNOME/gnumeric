@@ -16,7 +16,6 @@
 #include <parse-util.h>
 #include <application.h>
 #include <workbook.h>
-#include <workbook-priv.h>
 #include <workbook-control.h>
 #include <sheet.h>
 #include <sheet-object-graph.h>
@@ -542,7 +541,7 @@ merge_single_names (Workbook *wb, Workbook *wb2, GOCmdContext *cc)
 {
 	/* Move names with workbook scope in wb2 over to wb */
 	GSList *names = g_slist_sort
-		(gnm_named_expr_collection_list (wb2->names),
+		(gnm_named_expr_collection_list (workbook_get_names (wb2)),
 		 (GCompareFunc)expr_name_cmp_by_name);
 	GSList *p;
 

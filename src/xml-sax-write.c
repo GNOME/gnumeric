@@ -30,7 +30,6 @@
 #include <workbook-view.h>
 #include <gnm-format.h>
 #include <workbook.h>
-#include <workbook-priv.h>
 #include <cell.h>
 #include <sheet.h>
 #include <sheet-view.h>
@@ -1647,7 +1646,7 @@ gnm_xml_file_save_full (G_GNUC_UNUSED GOFileSaver const *fs,
 	xml_write_conventions	    (&state);	/* DEPRECATED, moved to Calculation */
 	xml_write_calculation	    (&state);
 	xml_write_sheet_names	    (&state);
-	xml_write_named_expressions (&state, state.wb->names);
+	xml_write_named_expressions (&state, workbook_get_names (state.wb));
 	xml_write_geometry	    (&state);
 	xml_write_sheets	    (&state);
 	xml_write_uidata	    (&state);

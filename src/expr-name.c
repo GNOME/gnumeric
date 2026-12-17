@@ -16,7 +16,7 @@
 
 #include <dependent.h>
 #include <value.h>
-#include <workbook-priv.h>
+#include <workbook.h>
 #include <expr.h>
 #include <sheet.h>
 #include <ranges.h>
@@ -588,8 +588,11 @@ expr_name_lookup (GnmParsePos const *pp, char const *name)
 
 	if (sheet != NULL && sheet->names != NULL)
 		res = gnm_named_expr_collection_lookup (sheet->names, name);
-	if (res == NULL && wb != NULL && wb->names != NULL)
-		res = gnm_named_expr_collection_lookup (wb->names, name);
+	if (res == NULL && wb != NULL) {
+		GnmNamedExprCollection *wnames = workbook_get_names (wb);
+		if (wnames != NULL)
+			res = gnm_named_expr_collection_lookup (wnames, name);
+	}
 	return res;
 }
 
@@ -745,7 +748,7 @@ expr_name_add_unlinked (GnmParsePos const *pp, char const *name,
 		return NULL;
 	}
 
-	scope = (pp->sheet != NULL) ? pp->sheet->names : pp->wb->names;
+	scope = (pp->sheet != NULL) ? pp->sheet->names : workbook_get_names (pp->wb);
 
 	nexpr = g_hash_table_lookup (scope->names, &fake_name);
 	if (nexpr == NULL) {
@@ -806,7 +809,7 @@ expr_name_add (GnmParsePos const *pp, char const *name,
 	GnmNamedExpr *nexpr = expr_name_add_unlinked (pp, name, texpr, error_msg, stub);
 
 	if (nexpr) {
-		GnmNamedExprCollection *scope = pp->sheet ? pp->sheet->names : pp->wb->names;
+		GnmNamedExprCollection *scope = pp->sheet ? pp->sheet->names : workbook_get_names (pp->wb);
 
 		if (nexpr->scope == scope) {
 			expr_name_unref (nexpr);
@@ -1054,7 +1057,7 @@ expr_name_set_pos (GnmNamedExpr *nexpr, GnmParsePos const *pp, char **why)
 	g_return_val_if_fail (pp != NULL, TRUE);
 
 	old_scope = nexpr->scope;
-	new_scope = pp->sheet ? pp->sheet->names : pp->wb->names;
+	new_scope = pp->sheet ? pp->sheet->names : workbook_get_names (pp->wb);
 
 	if (old_scope != new_scope &&
 	    (g_hash_table_lookup (new_scope->names, nexpr->name))) {
@@ -1316,7 +1319,7 @@ sheet_names_check (Sheet const *sheet, GnmRange const *r)
 	range_normalize (&tmp);
 	nexpr = gnm_named_expr_collection_check (sheet->names, sheet, &tmp);
 	if (nexpr == NULL) {
-		nexpr = gnm_named_expr_collection_check (sheet->workbook->names, sheet, &tmp);
+		nexpr = gnm_named_expr_collection_check (workbook_get_names (sheet->workbook), sheet, &tmp);
 		/* The global name is not accessible if there is a local name (#306685) */
 		if (nexpr != NULL &&
 		    gnm_named_expr_collection_lookup (sheet->names, nexpr->name->str) != NULL)

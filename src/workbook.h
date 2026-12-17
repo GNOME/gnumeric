@@ -72,6 +72,7 @@ GPtrArray  *workbook_cells               (Workbook *wb, gboolean comments,
 
 void workbook_foreach_name (Workbook const *wb, gboolean globals_only,
 			    GHFunc func, gpointer data);
+GnmNamedExprCollection *workbook_get_names (Workbook const *wb);
 
 
 /* Calculation */

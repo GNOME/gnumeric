@@ -908,6 +908,19 @@ workbook_optimize_style (Workbook *wb)
 }
 
 /**
+ * workbook_get_names:
+ * @wb: #Workbook
+ *
+ * Returns: (transfer none): the workbook's named expression collection.
+ **/
+GnmNamedExprCollection *
+workbook_get_names (Workbook const *wb)
+{
+	g_return_val_if_fail (GNM_IS_WORKBOOK (wb), NULL);
+	return wb->names;
+}
+
+/**
  * workbook_foreach_name:
  * @wb: #Workbook
  * @globals_only: whether to apply only to global names.

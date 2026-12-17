@@ -22,7 +22,7 @@
 #include <commands.h>
 #include <gui-clipboard.h>
 #include <expr-name.h>
-#include <workbook-priv.h>
+
 
 #include <gnumeric-conf.h>
 #include <goffice/goffice.h>
@@ -163,7 +163,7 @@ gnm_app_sanity_check (void)
 	gboolean err = FALSE;
 	for (l = gnm_app_workbook_list (); l; l = l->next) {
 		Workbook const *wb = l->data;
-		if (gnm_named_expr_collection_sanity_check (wb->names, "workbook"))
+		if (gnm_named_expr_collection_sanity_check (workbook_get_names (wb), "workbook"))
 			err = TRUE;
 	}
 	if (err)

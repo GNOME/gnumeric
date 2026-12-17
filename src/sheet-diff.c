@@ -30,7 +30,6 @@
 #include <ranges.h>
 #include <expr-name.h>
 #include <workbook.h>
-#include <workbook-priv.h>
 #include <string.h>
 
 /* ------------------------------------------------------------------------- */
@@ -428,7 +427,7 @@ real_diff_workbooks (GnmDiffIState *istate,
 		return;
 	}
 
-	diff_names (istate, old_wb->names, new_wb->names);
+	diff_names (istate, workbook_get_names (old_wb), workbook_get_names (new_wb));
 
 	// This doesn't handle sheet renames very well, but simply considers
 	// that a sheet deletion and a sheet insert.
