@@ -24,6 +24,7 @@
 #include <sheet-style.h>
 
 #include <goffice/goffice.h>
+#include <gsf/gsf-impl-utils.h>
 
 
 static gboolean
@@ -188,13 +189,51 @@ fake_go_string_equal (gconstpointer a_, gconstpointer b_)
 }
 
 
-struct GnmNamedExprCollection_ {
+struct _GnmNamedExprCollection {
+	GObject parent;
+
 	/* all the defined names */
 	GHashTable *names;
-
-	/* <private> */
-	unsigned ref_count;     /* boxed type */
 };
+
+typedef struct {
+	GObjectClass parent_class;
+} GnmNamedExprCollectionClass;
+
+static GObjectClass *gnm_named_expr_collection_parent_class;
+
+static void
+gnm_named_expr_collection_finalize (GObject *obj)
+{
+	GnmNamedExprCollection *names = GNM_NAMED_EXPR_COLLECTION (obj);
+
+	g_hash_table_destroy (names->names);
+	names->names = NULL;
+
+	gnm_named_expr_collection_parent_class->finalize (obj);
+}
+
+static void
+gnm_named_expr_collection_class_init (GnmNamedExprCollectionClass *klass)
+{
+	GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
+
+	gnm_named_expr_collection_parent_class = g_type_class_peek_parent (klass);
+	gobject_class->finalize = gnm_named_expr_collection_finalize;
+}
+
+static void
+gnm_named_expr_collection_init (GnmNamedExprCollection *names)
+{
+	names->names = g_hash_table_new_full
+		(fake_go_string_hash, fake_go_string_equal,
+		 NULL, (GDestroyNotify) cb_nexpr_remove);
+}
+
+GSF_CLASS (GnmNamedExprCollection, gnm_named_expr_collection,
+	   gnm_named_expr_collection_class_init,
+	   gnm_named_expr_collection_init,
+	   G_TYPE_OBJECT)
 
 /**
  * gnm_named_expr_collection_new:
@@ -204,41 +243,7 @@ struct GnmNamedExprCollection_ {
 GnmNamedExprCollection *
 gnm_named_expr_collection_new (void)
 {
-	GnmNamedExprCollection *res = g_new (GnmNamedExprCollection, 1);
-
-	res->names = g_hash_table_new_full
-		(fake_go_string_hash, fake_go_string_equal,
-		 NULL, (GDestroyNotify) cb_nexpr_remove);
-	res->ref_count = 1;
-
-	return res;
-}
-
-/**
- * gnm_named_expr_collection_unref:
- * @names: (transfer full) (nullable): The collection of names
- *
- * Frees names defined in the local scope.
- * NOTE : THIS DOES NOT INVALIDATE NAMES THAT REFER
- *        TO THIS SCOPE.
- *        eg
- *           in scope sheet2 we have a name that refers
- *           to sheet1.  That will remain!
- **/
-void
-gnm_named_expr_collection_unref (GnmNamedExprCollection *names)
-{
-	if (names != NULL && names->ref_count-- < 2) {
-		g_hash_table_destroy (names->names);
-		g_free (names);
-	}
-}
-
-static GnmNamedExprCollection *
-gnm_named_expr_collection_ref (GnmNamedExprCollection *names)
-{
-	names->ref_count++;
-	return names;
+	return g_object_new (GNM_NAMED_EXPR_COLLECTION_TYPE, NULL);
 }
 
 /**
@@ -310,19 +315,6 @@ gnm_named_expr_collection_sanity_check (GnmNamedExprCollection *names,
 		}
 	}
 	return err;
-}
-
-GType
-gnm_named_expr_collection_get_type (void)
-{
-	static GType t = 0;
-
-	if (t == 0) {
-		t = g_boxed_type_register_static ("GnmNamedExprCollection",
-			 (GBoxedCopyFunc)gnm_named_expr_collection_ref,
-			 (GBoxedFreeFunc)gnm_named_expr_collection_unref);
-	}
-	return t;
 }
 
 static void

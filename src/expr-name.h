@@ -67,8 +67,13 @@ GOUndo *expr_name_set_expr_undo_new (GnmNamedExpr *nexpr);
 /******************************************************************************/
 
 GType gnm_named_expr_collection_get_type (void);
+#define GNM_NAMED_EXPR_COLLECTION_TYPE (gnm_named_expr_collection_get_type ())
+#define GNM_NAMED_EXPR_COLLECTION(o) \
+	(G_TYPE_CHECK_INSTANCE_CAST ((o), GNM_NAMED_EXPR_COLLECTION_TYPE, GnmNamedExprCollection))
+#define GNM_IS_NAMED_EXPR_COLLECTION(o) \
+	(G_TYPE_CHECK_INSTANCE_TYPE ((o), GNM_NAMED_EXPR_COLLECTION_TYPE))
+
 GnmNamedExprCollection *gnm_named_expr_collection_new (void);
-void gnm_named_expr_collection_unref (GnmNamedExprCollection *names);
 void gnm_named_expr_collection_unlink (GnmNamedExprCollection *names);
 void gnm_named_expr_collection_relink (GnmNamedExprCollection *names);
 void gnm_named_expr_collection_foreach (GnmNamedExprCollection *names,

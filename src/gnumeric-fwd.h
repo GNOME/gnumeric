@@ -56,7 +56,7 @@ typedef struct GnmItemEdit_		GnmItemEdit;
 typedef struct GnmItemGrid_		GnmItemGrid;
 typedef struct GnmMatrix_               GnmMatrix;
 typedef struct GnmNamedExpr_		GnmNamedExpr;
-typedef struct GnmNamedExprCollection_	GnmNamedExprCollection;
+typedef struct _GnmNamedExprCollection	GnmNamedExprCollection;
 typedef struct GnmPane_			GnmPane;
 typedef struct GnmParseError_	        GnmParseError;
 typedef struct GnmParsePos_	        GnmParsePos;

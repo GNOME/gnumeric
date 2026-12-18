@@ -30,7 +30,7 @@ my @free_funcs = qw(g_free
 		    go_format_unref value_release
 		    gnm_criteria_unref gnm_expr_sharer_unref
 		    gnm_expr_deriv_info_unref gnm_matrix_unref
-		    workbook_sheet_state_unref gnm_named_expr_collection_unref
+		    workbook_sheet_state_unref
 		    go_string_unref gnm_color_unref gnm_style_border_unref
 		    gnm_font_unref gnm_validation_unref
 		    gnm_sheet_range_free
