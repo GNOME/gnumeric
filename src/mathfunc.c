@@ -78,7 +78,7 @@ static void pnorm_both (gnm_float x, gnm_float *cum, gnm_float *ccum, int i_tail
 /* MW ---------------------------------------------------------------------- */
 
 void
-mathfunc_init (void)
+gnm_mathfunc_init_ (void)
 {
 	/* Nothing, for the time being.  */
 }

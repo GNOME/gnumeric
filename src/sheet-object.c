@@ -2124,10 +2124,10 @@ sheet_object_move_do (GSList *objects, GSList *anchors,
 /*****************************************************************************/
 
 /**
- * sheet_objects_init: (skip)
+ * gnm_sheet_objects_init_: (skip)
  */
 void
-sheet_objects_init (void)
+gnm_sheet_objects_init_ (void)
 {
 	debug_sheet_objects = gnm_debug_flag ("sheet-objects");
 	so_create_view_sos = g_ptr_array_new ();
@@ -2147,10 +2147,10 @@ sheet_objects_init (void)
 }
 
 /**
- * sheet_objects_shutdown: (skip)
+ * gnm_sheet_objects_shutdown_: (skip)
  */
 void
-sheet_objects_shutdown (void)
+gnm_sheet_objects_shutdown_ (void)
 {
 	if (so_create_view_src != 0) {
 		g_source_remove (so_create_view_src);

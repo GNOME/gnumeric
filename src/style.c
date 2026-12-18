@@ -634,10 +634,10 @@ gnm_legacy_pixels_per_pt (void)
 }
 
 /**
- * gnm_font_init: (skip)
+ * gnm_font_init_: (skip)
  */
 void
-gnm_font_init (void)
+gnm_font_init_ (void)
 {
 	PangoContext *context;
 	GnmFont *gnumeric_default_font = NULL;
@@ -689,12 +689,12 @@ gnm_font_init (void)
 }
 
 /**
- * gnm_font_shutdown: (skip)
+ * gnm_font_shutdown_: (skip)
  *
- * Release all resources allocated by gnm_font_init.
+ * Release all resources allocated by gnm_font_init_.
  **/
 void
-gnm_font_shutdown (void)
+gnm_font_shutdown_ (void)
 {
 	g_free (gnumeric_default_font_name);
 	gnumeric_default_font_name = NULL;

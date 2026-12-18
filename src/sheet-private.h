@@ -23,8 +23,8 @@ struct SheetPrivate_ {
 };
 
 /* for internal use only */
-void gnm_sheet_cell_init (void);
-void gnm_sheet_cell_shutdown (void);
+void gnm_sheet_cell_init_ (void);
+void gnm_sheet_cell_shutdown_ (void);
 
 G_END_DECLS
 

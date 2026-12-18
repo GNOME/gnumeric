@@ -1089,10 +1089,10 @@ pdf_set_export_options (GOFileSaver *fs,
 }
 
 /**
- * print_init: (skip)
+ * gnm_print_init_: (skip)
  */
 void
-print_init (void)
+gnm_print_init_ (void)
 {
 	/* Install a pdf saver.  */
 	GOFileSaver *saver = go_file_saver_new (
@@ -1110,10 +1110,10 @@ print_init (void)
 }
 
 /**
- * print_shutdown: (skip)
+ * gnm_print_shutdown_: (skip)
  */
 void
-print_shutdown (void)
+gnm_print_shutdown_ (void)
 {
 	go_file_saver_unregister (go_file_saver_for_id (PDF_SAVER_ID));
 

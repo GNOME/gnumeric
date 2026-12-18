@@ -181,8 +181,8 @@ int              gnm_style_get_pango_height    (GnmStyle const *style,
 void	    gnm_style_set_from_pango_attribute (GnmStyle *style,
 						PangoAttribute const *attr);
 
-void        gnm_style_init (void);
-void        gnm_style_shutdown (void);
+void        gnm_style_init_ (void);
+void        gnm_style_shutdown_ (void);
 
 /* debug util */
 void gnm_style_dump (GnmStyle const *style);

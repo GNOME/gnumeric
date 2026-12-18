@@ -117,8 +117,8 @@ void	       cellregion_invalidate_sheet (GnmCellRegion *cr, Sheet *sheet);
 GnmCellCopy   *gnm_cell_copy_new (GnmCellRegion *cr,
 				  int col_offset, int row_offset);
 
-void clipboard_init (void);
-void clipboard_shutdown (void);
+void gnm_clipboard_init_ (void);
+void gnm_clipboard_shutdown_ (void);
 
 
 G_END_DECLS

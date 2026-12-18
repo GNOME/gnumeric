@@ -5,8 +5,8 @@
 
 G_BEGIN_DECLS
 
-void gnm_autofill_init  (void);
-void gnm_autofill_shutdown  (void);
+void gnm_autofill_init_  (void);
+void gnm_autofill_shutdown_  (void);
 
 void gnm_autofill_fill (Sheet *sheet, gboolean default_increment,
 			int base_col, int base_row,

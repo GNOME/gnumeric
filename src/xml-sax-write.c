@@ -1836,7 +1836,7 @@ gnm_cellregion_to_xml (GnmCellRegion const *cr)
 #define XML_SAX_ID_0 "Gnumeric_XmlIO:sax:0"
 
 void
-gnm_xml_sax_write_init (void)
+gnm_xml_sax_write_init_ (void)
 {
 	GOFileSaver *saver = go_file_saver_new
 		(XML_SAX_ID,
@@ -1864,7 +1864,7 @@ gnm_xml_sax_write_init (void)
 }
 
 void
-gnm_xml_sax_write_shutdown (void)
+gnm_xml_sax_write_shutdown_ (void)
 {
 	go_file_saver_unregister (go_file_saver_for_id (XML_SAX_ID));
 	go_file_saver_unregister (go_file_saver_for_id (XML_SAX_ID_0));

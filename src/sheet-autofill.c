@@ -38,10 +38,10 @@ static char *quarters[4 + 1];
 static gboolean has_quarters;
 
 /**
- * gnm_autofill_init: (skip)
+ * gnm_autofill_init_: (skip)
  */
 void
-gnm_autofill_init (void)
+gnm_autofill_init_ (void)
 {
 	GDateMonth m;
 	GDateWeekday wd;
@@ -70,10 +70,10 @@ gnm_autofill_init (void)
 }
 
 /**
- * gnm_autofill_shutdown: (skip)
+ * gnm_autofill_shutdown_: (skip)
  */
 void
-gnm_autofill_shutdown (void)
+gnm_autofill_shutdown_ (void)
 {
 	GDateMonth m;
 	GDateWeekday wd;

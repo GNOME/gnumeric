@@ -1005,10 +1005,10 @@ GSF_CLASS_FULL (GnmPluginLoaderModule, gnm_plugin_loader_module,
 /****************************************************************************/
 
 /**
- * gnm_plugins_service_init: (skip)
+ * gnm_plugins_service_init_: (skip)
  */
 void
-gnm_plugins_service_init (void)
+gnm_plugins_service_init_ (void)
 {
 	go_plugin_service_define ("function_group",
 		&gnm_plugin_service_function_group_get_type);

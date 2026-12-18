@@ -163,8 +163,8 @@ void              gnm_print_hf_render_info_free (GnmPrintHFRenderInfo *hfi);
 GtkUnit     unit_name_to_unit    (char const *name);
 char const *unit_to_unit_name (GtkUnit unit);
 
-void        print_init               (void);
-void        print_shutdown           (void);
+void        gnm_print_init_               (void);
+void        gnm_print_shutdown_           (void);
 
 gboolean    page_setup_set_paper (GtkPageSetup *page_setup, char const *paper);
 char	   *page_setup_get_paper (GtkPageSetup *page_setup); /* caller frees result */

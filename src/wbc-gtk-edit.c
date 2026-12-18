@@ -26,7 +26,6 @@
 #include <gnm-pane-impl.h>
 #include <wbc-gtk-impl.h>
 #include <workbook-view.h>
-#include <workbook-priv.h>
 #include <application.h>
 #include <clipboard.h>
 #include <complete-sheet.h>
@@ -252,13 +251,14 @@ wbcg_stop_editing (WBCGtk *wbcg)
 		wbcg->edit_line.cur_fmt = NULL;
 	}
 
-	/* set pos to 0, to ensure that if we start editing by clicking on the
-	 * editline at the last position, we'll get the right style feedback */
-	gtk_editable_set_position ((GtkEditable *) wbcg_get_entry (wbcg), 0);
+	// Skip the following during destruction
+	if (wbcg->snotebook != NULL) {
+		/* set pos to 0, to ensure that if we start editing by clicking on the
+		 * editline at the last position, we'll get the right style feedback */
+		gtk_editable_set_position (GTK_EDITABLE (wbcg_get_entry (wbcg)), 0);
 
-	wb_control_update_action_sensitivity (wbc);
+		wb_control_update_action_sensitivity (wbc);
 
-	if (!sheet->workbook->during_destruction) {
 		/* restore focus to original sheet in case things were being selected
 		 * on a different page.  Do no go through the view, rangesel is
 		 * specific to the control.  */

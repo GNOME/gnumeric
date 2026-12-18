@@ -205,8 +205,8 @@ void value_array_set       (GnmValue *array, int col, int row, GnmValue *v);
 
 
 /* Protected */
-void value_init     (void);
-void value_shutdown (void);
+void gnm_value_init_     (void);
+void gnm_value_shutdown_ (void);
 
 G_END_DECLS
 

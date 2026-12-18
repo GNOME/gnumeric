@@ -63,7 +63,7 @@ struct GnmBorder_ {
 	gint	        ref_count;
 };
 
-void        gnm_border_shutdown (void);
+void        gnm_border_shutdown_ (void);
 GType       gnm_border_get_type    (void);
 void	    gnm_style_border_unref (GnmBorder *border);
 GnmBorder  *gnm_style_border_ref   (GnmBorder *border);

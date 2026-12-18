@@ -1673,7 +1673,7 @@ GnmConventions const *gnm_conventions_default;
 GnmConventions const *gnm_conventions_xls_r1c1;
 
 void
-parse_util_init (void)
+gnm_parse_util_init_ (void)
 {
 	GnmConventions *convs;
 
@@ -1693,7 +1693,7 @@ parse_util_init (void)
 }
 
 void
-parse_util_shutdown (void)
+gnm_parse_util_shutdown_ (void)
 {
 	g_object_unref ((GnmConventions *)gnm_conventions_default);
 	gnm_conventions_default = NULL;

@@ -319,10 +319,10 @@ color_hash (gconstpointer v)
 }
 
 /**
- * gnm_color_init: (skip)
+ * gnm_color_init_: (skip)
  */
 void
-gnm_color_init (void)
+gnm_color_init_ (void)
 {
 	style_color_hash = g_hash_table_new (color_hash,
 					     (GEqualFunc)gnm_color_equal);
@@ -339,10 +339,10 @@ cb_color_leak (gpointer key, gpointer value, gpointer user_data)
 }
 
 /**
- * gnm_color_shutdown: (skip)
+ * gnm_color_shutdown_: (skip)
  */
 void
-gnm_color_shutdown (void)
+gnm_color_shutdown_ (void)
 {
 	gnm_color_unref (sc_black);
 	sc_black = NULL;

@@ -329,7 +329,7 @@ go_plugin_init (GOPlugin *plugin, G_GNUC_UNUSED GOCmdContext *cc)
 	go_gnm_component_register_type (module);
 	gnm_init ();
 	if (!gnm_sys_data_dir ())
-		gutils_init ();
+		gnm_gutils_init_ ();
 	dir_list = go_slist_create (
 		g_build_filename (gnm_sys_lib_dir (), PLUGIN_SUBDIR, NULL),
 		(usr_dir == NULL ? NULL :

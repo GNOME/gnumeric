@@ -97,8 +97,8 @@ struct GnmDepContainer_ {
 typedef void (*GnmDepFunc) (GnmDependent *dep, gpointer user);
 
 guint32	 dependent_type_register   (GnmDependentClass const *klass);
-void	 dependent_types_init	   (void);
-void	 dependent_types_shutdown  (void);
+void	 gnm_dependent_types_init_	   (void);
+void	 gnm_dependent_types_shutdown_  (void);
 
 void	 dependent_set_expr	   (GnmDependent *dep, GnmExprTop const *new_texpr);
 void	 dependent_set_sheet	   (GnmDependent *dep, Sheet *sheet);

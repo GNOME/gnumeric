@@ -149,8 +149,8 @@ void sheet_object_draw_cairo (SheetObject const *so, cairo_t *cr, gboolean rtl);
 void sheet_object_draw_cairo_sized (SheetObject const *so, cairo_t *cr, double width, double height);
 
 /* management routine to register all the builtin object types */
-void sheet_objects_init (void);
-void sheet_objects_shutdown (void);
+void gnm_sheet_objects_init_ (void);
+void gnm_sheet_objects_shutdown_ (void);
 G_END_DECLS
 
 #endif /* GNM_SHEET_OBJECT_H_ */

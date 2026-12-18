@@ -1953,10 +1953,10 @@ static GnmValueFloat const the_value_zero = { VALUE_FLOAT, NULL, 0 };
 GnmValue const *value_zero = (GnmValue const *)&the_value_zero;
 
 /**
- * value_init: (skip)
+ * gnm_value_init_: (skip)
  */
 void
-value_init (void)
+gnm_value_init_ (void)
 {
 	size_t i;
 
@@ -1997,10 +1997,10 @@ value_init (void)
 }
 
 /**
- * value_shutdown: (skip)
+ * gnm_value_shutdown_: (skip)
  */
 void
-value_shutdown (void)
+gnm_value_shutdown_ (void)
 {
 	while (value_string_arg_stack->len)
 		value_string_arg_pop_to_marker ();

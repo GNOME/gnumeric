@@ -86,12 +86,12 @@ running_in_tree (void)
 static gboolean gutils_inited = FALSE;
 
 /**
- * gutils_init: (skip)
+ * gnm_gutils_init_: (skip)
  *
  * Initializes the Gnumeric utility library.
  **/
 void
-gutils_init (void)
+gnm_gutils_init_ (void)
 {
 	char const *home_dir;
 	char *top_builddir;
@@ -144,12 +144,12 @@ gutils_init (void)
 }
 
 /**
- * gutils_shutdown: (skip)
+ * gnm_gutils_shutdown_: (skip)
  *
  * Shuts down the Gnumeric utility library and frees its resources.
  **/
 void
-gutils_shutdown (void)
+gnm_gutils_shutdown_ (void)
 {
 	GSList *l;
 

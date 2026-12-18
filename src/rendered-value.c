@@ -841,10 +841,10 @@ gnm_rvc_remove_range (GnmRenderedValueCollection *rvc,
 /* ------------------------------------------------------------------------- */
 
 /**
- * gnm_rendered_value_init: (skip)
+ * gnm_rendered_value_init_: (skip)
  */
 void
-gnm_rendered_value_init (void)
+gnm_rendered_value_init_ (void)
 {
 	sane_digits = (int)gnm_floor (GNM_MANT_DIG * gnm_log10 (GNM_RADIX));
 
@@ -871,10 +871,10 @@ cb_rendered_value_pool_leak (gpointer data, G_GNUC_UNUSED gpointer user)
 #endif
 
 /**
- * gnm_rendered_value_shutdown: (skip)
+ * gnm_rendered_value_shutdown_: (skip)
  */
 void
-gnm_rendered_value_shutdown (void)
+gnm_rendered_value_shutdown_ (void)
 {
 #if USE_RV_POOLS
 	go_mem_chunk_foreach_leak (rendered_value_pool, cb_rendered_value_pool_leak, NULL);

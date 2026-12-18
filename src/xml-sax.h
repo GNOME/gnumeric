@@ -34,11 +34,11 @@ void      gnm_xml_prep_style_parser (GsfXMLIn *xin,
 				     GnmXmlStyleHandler handler,
 				     gpointer user);
 
-void      gnm_xml_sax_read_init (void);
-void      gnm_xml_sax_read_shutdown (void);
+void      gnm_xml_sax_read_init_ (void);
+void      gnm_xml_sax_read_shutdown_ (void);
 
-void      gnm_xml_sax_write_init (void);
-void      gnm_xml_sax_write_shutdown (void);
+void      gnm_xml_sax_write_init_ (void);
+void      gnm_xml_sax_write_shutdown_ (void);
 
 GnmConventions *gnm_xml_io_conventions (void);
 

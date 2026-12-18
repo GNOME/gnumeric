@@ -4236,7 +4236,7 @@ xml_probe (G_GNUC_UNUSED GOFileOpener const *fo, GsfInput *input, GOFileProbeLev
 #define XML_SAX_ID "Gnumeric_XmlIO:sax"
 
 void
-gnm_xml_sax_read_init (void)
+gnm_xml_sax_read_init_ (void)
 {
 	GOFileOpener *opener;
 	GSList *suffixes = go_slist_create (g_strdup ("gnumeric"),
@@ -4255,7 +4255,7 @@ gnm_xml_sax_read_init (void)
 }
 
 void
-gnm_xml_sax_read_shutdown (void)
+gnm_xml_sax_read_shutdown_ (void)
 {
 	go_file_opener_unregister
 		(go_file_opener_for_id (XML_SAX_ID));

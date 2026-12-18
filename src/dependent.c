@@ -336,7 +336,7 @@ static const GnmDependentClass managed_dep_class = {
 static GPtrArray *dep_classes = NULL;
 
 void
-dependent_types_init (void)
+gnm_dependent_types_init_ (void)
 {
 	g_return_if_fail (dep_classes == NULL);
 
@@ -361,7 +361,7 @@ dependent_types_init (void)
 }
 
 void
-dependent_types_shutdown (void)
+gnm_dependent_types_shutdown_ (void)
 {
 	g_return_if_fail (dep_classes != NULL);
 	g_ptr_array_free (dep_classes, TRUE);

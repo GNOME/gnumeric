@@ -7,8 +7,8 @@
 
 G_BEGIN_DECLS
 
-void     gnm_conf_init (void);
-void     gnm_conf_shutdown (void);
+void     gnm_conf_init_ (void);
+void     gnm_conf_shutdown_ (void);
 void     gnm_conf_set_persistence (gboolean persist);
 
 GOConfNode *gnm_conf_get_root (void);

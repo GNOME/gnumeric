@@ -7,8 +7,8 @@
 
 G_BEGIN_DECLS
 
-void gutils_init (void);
-void gutils_shutdown (void);
+void gnm_gutils_init_ (void);
+void gnm_gutils_shutdown_ (void);
 
 /* System and user paths */
 char const *gnm_sys_lib_dir    (void);

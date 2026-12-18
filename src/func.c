@@ -82,7 +82,7 @@ gnm_func_init_ (void)
 		g_hash_table_new (go_ascii_strcase_hash, go_ascii_strcase_equal);
 	must_update_localization = FALSE;
 
-	gnm_func_builtin_init ();
+	gnm_func_builtin_init_ ();
 
 	fn_if = gnm_func_lookup ("if", NULL);
 }
@@ -105,7 +105,7 @@ gnm_func_shutdown_ (void)
 		}
 		g_object_unref (func);
 	}
-	gnm_func_builtin_shutdown ();
+	gnm_func_builtin_shutdown_ ();
 
 	g_hash_table_destroy (functions_by_name);
 	functions_by_name = NULL;

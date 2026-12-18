@@ -1315,10 +1315,10 @@ gnm_cell_copy_new (GnmCellRegion *cr, int col_offset, int row_offset)
 }
 
 /**
- * clipboard_init: (skip)
+ * gnm_clipboard_init_: (skip)
  */
 void
-clipboard_init (void)
+gnm_clipboard_init_ (void)
 {
 #if USE_CELL_COPY_POOLS
 	cell_copy_pool =
@@ -1338,10 +1338,10 @@ cb_cell_copy_pool_leak (gpointer data, G_GNUC_UNUSED gpointer user)
 #endif
 
 /**
- * clipboard_shutdown: (skip)
+ * gnm_clipboard_shutdown_: (skip)
  */
 void
-clipboard_shutdown (void)
+gnm_clipboard_shutdown_ (void)
 {
 #if USE_CELL_COPY_POOLS
 	go_mem_chunk_foreach_leak (cell_copy_pool, cb_cell_copy_pool_leak, NULL);

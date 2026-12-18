@@ -537,10 +537,10 @@ static GnmFuncDescriptor const builtins[] = {
 };
 
 /**
- * gnm_func_builtin_init: (skip)
+ * gnm_func_builtin_init_: (skip)
  */
 void
-gnm_func_builtin_init (void)
+gnm_func_builtin_init_ (void)
 {
 	const char *gname;
 	const char *tdomain = GETTEXT_PACKAGE;
@@ -573,10 +573,10 @@ gnm_func_builtin_init (void)
 }
 
 /**
- * gnm_func_builtin_shutdown: (skip)
+ * gnm_func_builtin_shutdown_: (skip)
  */
 void
-gnm_func_builtin_shutdown (void)
+gnm_func_builtin_shutdown_ (void)
 {
 	int i;
 

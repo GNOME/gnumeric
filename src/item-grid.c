@@ -905,7 +905,7 @@ static gboolean
 ig_obj_create_begin (GnmItemGrid *ig, int button, gint64 x, gint64 y)
 {
 	GnmPane *pane = GNM_PANE (GOC_ITEM (ig)->canvas);
-	SheetObject *so = ig->scg->wbcg->new_object;
+	SheetObject *so = scg_wbcg (ig->scg)->new_object;
 	SheetObjectAnchor anchor;
 	double coords[4];
 

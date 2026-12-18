@@ -43,8 +43,8 @@ void     gnm_font_map_attr_list (PangoAttrList *attrs);
 
 /****************************************************************/
 /* Internal */
-void     gnm_font_init	   (void);
-void	 gnm_font_shutdown (void);
+void     gnm_font_init_	   (void);
+void	 gnm_font_shutdown_ (void);
 
 /****************************************************************/
 /* Internal : Deprecated : Wrong place */

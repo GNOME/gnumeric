@@ -221,8 +221,8 @@ GNM_VAR_DECL GnmConventions const *gnm_conventions_xls_r1c1;
 
 /**********************************************/
 
-void parse_util_init (void);
-void parse_util_shutdown (void);
+void gnm_parse_util_init_ (void);
+void gnm_parse_util_shutdown_ (void);
 
 GnmExprTop const *gnm_expr_parse_str (char const *str, GnmParsePos const *pp,
 				      GnmExprParseFlags flags,

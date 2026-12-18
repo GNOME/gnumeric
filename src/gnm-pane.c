@@ -99,7 +99,7 @@ gnm_pane_object_key_press (GnmPane *pane, GdkEventKey *ev)
 	case GDK_KEY_KP_Delete:
 	case GDK_KEY_Delete:
 		if (scg_object_selected (scg)) {
-			cmd_objects_delete (sc->wbc,
+			cmd_objects_delete (sc_wbc (sc),
 					    go_hash_keys (scg->selected_objects), NULL);
 			return TRUE;
 		}
@@ -145,9 +145,9 @@ gnm_pane_key_mode_sheet (GnmPane *pane, GdkEventKey *kevent,
 	GdkEvent *event = (GdkEvent *)kevent;
 	SheetControlGUI *scg = pane->simple.scg;
 	SheetControl *sc = (SheetControl *) scg;
-	SheetView *sv = sc->view;
+	SheetView *sv = sc_view (sc);
 	Sheet *sheet = sv->sheet;
-	WBCGtk *wbcg = scg->wbcg;
+	WBCGtk *wbcg = scg_wbcg (scg);
 	WorkbookControl * wbc = scg_wbc (scg);
 	Workbook * wb = wb_control_get_workbook (wbc);
 	gboolean delayed_movement = FALSE;
@@ -432,9 +432,9 @@ gnm_pane_key_mode_sheet (GnmPane *pane, GdkEventKey *kevent,
 			    (event_state & GDK_CONTROL_MASK) &&
 			    !is_enter) {
 				if (event_state & GDK_SHIFT_MASK)
-					workbook_cmd_dec_indent (sc->wbc);
+					workbook_cmd_dec_indent (sc_wbc (sc));
 				else
-					workbook_cmd_inc_indent	(sc->wbc);
+					workbook_cmd_inc_indent	(sc_wbc (sc));
 			} else if (!is_enter || dir != GO_DIRECTION_NONE) {
 				gboolean forward = TRUE;
 				gboolean horizontal = TRUE;
@@ -522,7 +522,7 @@ gnm_pane_colrow_key_press (SheetControlGUI *scg, GdkEventKey *event,
 			   gboolean allow_rangesel)
 {
 	SheetControl *sc = (SheetControl *) scg;
-	SheetView *sv = sc->view;
+	SheetView *sv = sc_view (sc);
 	GnmRange target;
 
 	if (allow_rangesel) {
@@ -558,7 +558,7 @@ gnm_pane_colrow_key_press (SheetControlGUI *scg, GdkEventKey *event,
 				    target.end.col, target.end.row);
 	/* actually want the ctrl/shift space keys handled by the input module
 	 * filters during an edit */
-	else if (!wbcg_is_editing (scg->wbcg))
+	else if (!wbcg_is_editing (scg_wbcg (scg)))
 		sv_selection_set (sv, &sv->edit_pos,
 				  target.start.col, target.start.row,
 				  target.end.col, target.end.row);
@@ -584,8 +584,8 @@ gnm_pane_key_press (GtkWidget *widget, GdkEventKey *event)
 
 	/* Object manipulation */
 	if (scg_object_selected (scg) ||
-	     scg->wbcg->new_object != NULL) {
-		if (wbcg_get_guru (scg->wbcg) == NULL &&
+	     scg_wbcg (scg)->new_object != NULL) {
+		if (wbcg_get_guru (scg_wbcg (scg)) == NULL &&
 		    gnm_pane_object_key_press (pane, event))
 			return TRUE;
 	}
@@ -595,7 +595,7 @@ gnm_pane_key_press (GtkWidget *widget, GdkEventKey *event)
 	if (scg->grab_stack > 0)
 		return TRUE;
 
-	allow_rangesel = wbcg_rangesel_possible (scg->wbcg);
+	allow_rangesel = wbcg_rangesel_possible (scg_wbcg (scg));
 
 	/* handle ctrl/shift space before input-method filter steals it */
 	if (event->keyval == GDK_KEY_space &&
@@ -637,7 +637,7 @@ gnm_pane_key_release (GtkWidget *widget, GdkEventKey *event)
 	 */
 	if (!scg_object_selected (pane->simple.scg) &&
 	    (event->keyval == GDK_KEY_Shift_L || event->keyval == GDK_KEY_Shift_R))
-		wb_view_selection_desc (wb_control_view (sc->wbc), TRUE, NULL);
+		wb_view_selection_desc (wb_control_view (sc_wbc (sc)), TRUE, NULL);
 
 	return (*GTK_WIDGET_CLASS (parent_klass)->key_release_event) (widget, event);
 }
@@ -699,7 +699,7 @@ gnm_pane_size_allocate (GtkWidget *w, GtkAllocation *allocation)
 static GtkEditable *
 gnm_pane_get_editable (GnmPane const *pane)
 {
-	GnmExprEntry *gee = wbcg_get_entry_logical (pane->simple.scg->wbcg);
+	GnmExprEntry *gee = wbcg_get_entry_logical (scg_wbcg (pane->simple.scg));
 	GtkEntry *entry = gnm_expr_entry_get_entry (gee);
 	return GTK_EDITABLE (entry);
 }
@@ -708,7 +708,7 @@ static void
 cb_gnm_pane_commit (GtkIMContext *context, char const *str, GnmPane *pane)
 {
 	gint tmp_pos, length;
-	WBCGtk *wbcg = pane->simple.scg->wbcg;
+	WBCGtk *wbcg = scg_wbcg (pane->simple.scg);
 	GtkEditable *editable = gnm_pane_get_editable (pane);
 
 	if (!wbcg_is_editing (wbcg) && !wbcg_edit_start (wbcg, TRUE, TRUE))
@@ -737,7 +737,7 @@ cb_gnm_pane_commit (GtkIMContext *context, char const *str, GnmPane *pane)
 static void
 cb_gnm_pane_preedit_start (GtkIMContext *context, GnmPane *pane)
 {
-	WBCGtk *wbcg = pane->simple.scg->wbcg;
+	WBCGtk *wbcg = scg_wbcg (pane->simple.scg);
 	pane->im_preedit_started = TRUE;
 	if (!wbcg_is_editing (wbcg))
 		wbcg_edit_start (wbcg, TRUE, TRUE);
@@ -749,7 +749,7 @@ cb_gnm_pane_preedit_changed (GtkIMContext *context, GnmPane *pane)
 	gchar *preedit_string;
 	int tmp_pos;
 	int cursor_pos;
-	WBCGtk *wbcg = pane->simple.scg->wbcg;
+	WBCGtk *wbcg = scg_wbcg (pane->simple.scg);
 	GtkEditable *editable = gnm_pane_get_editable (pane);
 	if (!pane->im_preedit_started)
 		return;

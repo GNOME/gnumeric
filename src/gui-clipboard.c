@@ -1526,12 +1526,12 @@ gui_clipboard_test (const char *fmt)
 
 
 /**
- * gui_clipboard_init: (skip)
+ * gnm_gui_clipboard_init_: (skip)
  *
  * Initializes the clipboard system.
  */
 void
-gui_clipboard_init (void)
+gnm_gui_clipboard_init_ (void)
 {
 	unsigned ui;
 
@@ -1550,12 +1550,12 @@ gui_clipboard_init (void)
 }
 
 /**
- * gui_clipboard_shutdown: (skip)
+ * gnm_gui_clipboard_shutdown_: (skip)
  *
  * Shuts down the clipboard system.
  */
 void
-gui_clipboard_shutdown (void)
+gnm_gui_clipboard_shutdown_ (void)
 {
 	gtk_target_list_unref (generic_text_targets);
 	gtk_target_list_unref (image_targets);

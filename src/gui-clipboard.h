@@ -13,8 +13,8 @@ void gnm_x_disown_clipboard (void);
 
 GBytes *gui_clipboard_test (const char *fmt);
 
-void gui_clipboard_init (void);
-void gui_clipboard_shutdown (void);
+void gnm_gui_clipboard_init_ (void);
+void gnm_gui_clipboard_shutdown_ (void);
 
 G_END_DECLS
 

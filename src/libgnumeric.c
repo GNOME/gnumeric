@@ -246,7 +246,7 @@ gnm_pre_parse_init (int argc, gchar const **argv)
 	/* Make stdout line buffered - we only use it for debug info */
 	setvbuf (stdout, NULL, _IOLBF, 0);
 
-	gutils_init ();
+	gnm_gutils_init_ ();
 
 	bindtextdomain (GETTEXT_PACKAGE, gnm_locale_dir ());
 	bindtextdomain (GETTEXT_PACKAGE "-functions", gnm_locale_dir ());
@@ -277,7 +277,7 @@ gnm_init (void)
 	inited = TRUE;
 
 	// Might be duplicate call, but that's ok
-	gutils_init ();
+	gnm_gutils_init_ ();
 
 	libgoffice_init ();
 	_gnm_register_resource ();
@@ -291,34 +291,34 @@ gnm_init (void)
 	verify_decimal64_printf ();
 #endif
 
-	gnm_plugins_service_init ();
+	gnm_plugins_service_init_ ();
 
 	g_object_new (GNM_APP_TYPE, NULL);
-	mathfunc_init ();
+	gnm_mathfunc_init_ ();
 
-	gnm_style_init ();
-	gnm_conf_init ();
-	gnm_color_init ();
-	gnm_font_init ();	/* requires config */
+	gnm_style_init_ ();
+	gnm_conf_init_ ();
+	gnm_color_init_ ();
+	gnm_font_init_ ();	/* requires config */
 
-	value_init ();
-	parse_util_init ();
+	gnm_value_init_ ();
+	gnm_parse_util_init_ ();
 	gnm_expr_init_ ();
-	gnm_sheet_cell_init ();
-	clipboard_init ();
-	gui_clipboard_init ();
-	dependent_types_init ();
-	gnm_rendered_value_init ();
+	gnm_sheet_cell_init_ ();
+	gnm_clipboard_init_ ();
+	gnm_gui_clipboard_init_ ();
+	gnm_dependent_types_init_ ();
+	gnm_rendered_value_init_ ();
 	gnm_func_init_ ();
-	print_init ();
-	gnm_autofill_init ();
-	sheet_objects_init ();
+	gnm_print_init_ ();
+	gnm_autofill_init_ ();
+	gnm_sheet_objects_init_ ();
 	gnm_hlink_init_ ();
 
-	/* The statically linked in file formats */
-	gnm_xml_sax_read_init ();
-	gnm_xml_sax_write_init ();
-	stf_init ();
+	/* The statically linked-in file formats */
+	gnm_xml_sax_read_init_ ();
+	gnm_xml_sax_write_init_ ();
+	gnm_stf_init_ ();
 
 	/* Make sure that images will be displayed with the correct
 	 resolution, see #628472 */
@@ -339,37 +339,37 @@ gnm_shutdown (void)
 		g_slist_free_full (plugin_states, g_free);
 	}
 
-	stf_shutdown ();
-	gnm_xml_sax_write_shutdown ();
-	gnm_xml_sax_read_shutdown ();
+	gnm_stf_shutdown_ ();
+	gnm_xml_sax_write_shutdown_ ();
+	gnm_xml_sax_read_shutdown_ ();
 
-	sheet_objects_shutdown ();
-	gnm_autofill_shutdown ();
-	print_shutdown ();
+	gnm_sheet_objects_shutdown_ ();
+	gnm_autofill_shutdown_ ();
+	gnm_print_shutdown_ ();
 	gnm_func_shutdown_ ();
 
-	gnm_rendered_value_shutdown ();
-	dependent_types_shutdown ();
-	gui_clipboard_shutdown ();
-	clipboard_shutdown ();
-	gnm_sheet_cell_shutdown ();
+	gnm_rendered_value_shutdown_ ();
+	gnm_dependent_types_shutdown_ ();
+	gnm_gui_clipboard_shutdown_ ();
+	gnm_clipboard_shutdown_ ();
+	gnm_sheet_cell_shutdown_ ();
 	gnm_expr_deriv_shutdown_ ();
 	gnm_expr_shutdown_ ();
-	parse_util_shutdown ();
-	value_shutdown ();
+	gnm_parse_util_shutdown_ ();
+	gnm_value_shutdown_ ();
 
 	// The style leak printer may access font/border/color info so
 	// shut styles down first.
-	gnm_style_shutdown ();
-	gnm_font_shutdown ();
-	gnm_border_shutdown ();
-	gnm_color_shutdown ();
+	gnm_style_shutdown_ ();
+	gnm_font_shutdown_ ();
+	gnm_border_shutdown_ ();
+	gnm_color_shutdown_ ();
 
-	gnm_conf_shutdown ();
+	gnm_conf_shutdown_ ();
 
 	_gnm_unregister_resource ();
 	libgoffice_shutdown ();
 	go_plugin_services_shutdown ();
 	g_object_unref (gnm_app_get_app ());
-	gutils_shutdown ();
+	gnm_gutils_shutdown_ ();
 }

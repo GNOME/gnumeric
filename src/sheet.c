@@ -4885,10 +4885,10 @@ cell_free (GnmCell *cell)
 }
 
 /**
- * gnm_sheet_cell_init: (skip)
+ * gnm_sheet_cell_init_: (skip)
  */
 void
-gnm_sheet_cell_init (void)
+gnm_sheet_cell_init_ (void)
 {
 #ifdef USE_CELL_POOL
 	cell_pool = go_mem_chunk_new ("cell pool",
@@ -4907,10 +4907,10 @@ cb_cell_pool_leak (gpointer data, G_GNUC_UNUSED gpointer user)
 #endif
 
 /**
- * gnm_sheet_cell_shutdown: (skip)
+ * gnm_sheet_cell_shutdown_: (skip)
  */
 void
-gnm_sheet_cell_shutdown (void)
+gnm_sheet_cell_shutdown_ (void)
 {
 #ifdef USE_CELL_POOL
 	go_mem_chunk_foreach_leak (cell_pool, cb_cell_pool_leak, NULL);

@@ -473,16 +473,16 @@ cb_free_string_list (GSList *l)
 }
 
 /**
- * gnm_conf_init: (skip)
+ * gnm_conf_init_: (skip)
  */
 void
-gnm_conf_init (void)
+gnm_conf_init_ (void)
 {
 	debug_getters = gnm_debug_flag ("conf-get");
 	debug_setters = gnm_debug_flag ("conf-set");
 
 	if (debug_getters || debug_setters)
-		g_printerr ("gnm_conf_init\n");
+		g_printerr ("gnm_conf_init_\n");
 
 	string_pool = g_hash_table_new_full
 		(g_str_hash, g_str_equal,
@@ -500,13 +500,13 @@ gnm_conf_init (void)
 }
 
 /**
- * gnm_conf_shutdown: (skip)
+ * gnm_conf_shutdown_: (skip)
  */
 void
-gnm_conf_shutdown (void)
+gnm_conf_shutdown_ (void)
 {
 	if (debug_getters || debug_setters)
-		g_printerr ("gnm_conf_shutdown\n");
+		g_printerr ("gnm_conf_shutdown_\n");
 
 	//go_conf_sync (root);
 	if (sync_handler) {

@@ -78,8 +78,8 @@ void gnm_rvc_remove_range (GnmRenderedValueCollection *rvc,
 
 /* ------------------------------------------------------------------------- */
 
-void gnm_rendered_value_init (void);
-void gnm_rendered_value_shutdown (void);
+void gnm_rendered_value_init_ (void);
+void gnm_rendered_value_shutdown_ (void);
 
 G_END_DECLS
 

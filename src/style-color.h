@@ -35,8 +35,8 @@ gboolean  gnm_color_equal     (GnmColor const *a, GnmColor const *b);
 
 /****************************************************************/
 /* Internal */
-void gnm_color_init     (void);
-void gnm_color_shutdown (void);
+void gnm_color_init_     (void);
+void gnm_color_shutdown_ (void);
 
 G_END_DECLS
 

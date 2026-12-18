@@ -359,10 +359,10 @@ cb_border_leak (gpointer key, gpointer value, gpointer user_data)
 }
 
 /**
- * gnm_border_shutdown: (skip)
+ * gnm_border_shutdown_: (skip)
  */
 void
-gnm_border_shutdown (void)
+gnm_border_shutdown_ (void)
 {
 	if (border_none) {
 		if (border_none->ref_count == 1) {

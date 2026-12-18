@@ -604,10 +604,10 @@ gnm_csv_fs_set_export_options (GOFileSaver *fs,
 }
 
 /**
- * stf_init: (skip)
+ * gnm_stf_init_: (skip)
  */
 void
-stf_init (void)
+gnm_stf_init_ (void)
 {
 	GSList *suffixes = go_slist_create (
 		g_strdup ("csv"),
@@ -668,10 +668,10 @@ stf_init (void)
 }
 
 /**
- * stf_shutdown: (skip)
+ * gnm_stf_shutdown_: (skip)
  */
 void
-stf_shutdown (void)
+gnm_stf_shutdown_ (void)
 {
 	go_file_saver_unregister
 		(go_file_saver_for_id ("Gnumeric_stf:stf_assistant"));
