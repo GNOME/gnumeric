@@ -531,7 +531,6 @@ xls_read_SXStreamID (GnmXLImporter *imp, BiffQuery *q, GsfInfile *container)
 						cache_src = gnm_data_cache_source_new (sheet, &r, NULL);
 					} else {
 						/* TODO : the rest of dcon-file */
-						g_free (source_name);
 					}
 				}
 
