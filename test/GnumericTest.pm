@@ -20,11 +20,11 @@ $| = 1;
                            setup_python_environment
                            make_absolute start_virtual_display
 			   $ssconvert $sstest $ssdiff $ssgrep $gnumeric
-                           $topsrc $top_builddir
+                           $topsrc $top_builddir $q_distcheck
 			   $subtests $samples corpus $PERL $PYTHON);
 @GnumericTest::EXPORT_OK = qw(junkfile);
 
-use vars qw($topsrc $top_builddir $samples $default_subtests $default_corpus $PERL $PYTHON $verbose);
+use vars qw($topsrc $top_builddir $q_distcheck $samples $default_subtests $default_corpus $PERL $PYTHON $verbose);
 use vars qw($ssconvert $ssindex $sstest $ssdiff $ssgrep $gnumeric);
 use vars qw($normalize_gnumeric);
 
@@ -53,6 +53,7 @@ if (-d "../test") {
 }
 
 $samples = "$topsrc/samples"; $samples =~ s{^\./+}{};
+$q_distcheck = (&make_absolute ($top_builddir) =~ m{/_build/});
 $ssconvert = "$top_builddir/src/ssconvert";
 $ssindex = "$top_builddir/src/ssindex";
 $sstest = "$top_builddir/src/sstest";
@@ -791,8 +792,6 @@ sub test_roundtrip {
 
 sub test_valgrind {
     my ($cmd,$uselibtool,$qreturn) = @_;
-
-    my $q_distcheck = (&make_absolute($top_builddir) =~ m{/_build/});
 
     local (%ENV) = %ENV;
     $ENV{'G_DEBUG'} .= ':gc-friendly:resident-modules';

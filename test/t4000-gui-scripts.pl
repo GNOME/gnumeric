@@ -44,6 +44,9 @@ foreach my $arg (@ARGV) {
 
 &message ("GUI scripts on a virtual display.");
 
+&GnumericTest::report_skip ("GUI tests skipped during distcheck")
+    if $q_distcheck;
+
 # -----------------------------------------------------------------------------
 # Virtual display: the backend named by --backend, or Xvfb, or Xephyr when
 # that does not work.  Skips the test when there is no way to get a display.
