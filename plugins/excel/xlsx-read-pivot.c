@@ -1011,6 +1011,9 @@ xlsx_CT_pivotCacheDefinition_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
 	XLSXReadState *state = (XLSXReadState *)xin->user_state;
 
+	if (state->pivot.cache != NULL)
+		go_data_cache_validate_fields (state->pivot.cache);
+
 	if (state->pivot.cache_record_part_id) {
 		xlsx_parse_rel_by_id (xin, state->pivot.cache_record_part_id,
 			xlsx_pivot_cache_records_dtd, xlsx_ns);
@@ -1248,15 +1251,20 @@ static void
 xlsx_CT_FieldGroup (GsfXMLIn *xin, xmlChar const **attrs)
 {
 	XLSXReadState *state = (XLSXReadState *)xin->user_state;
-	int tmp;
+	unsigned int base;
 
 	if (state->pivot.cache_field == NULL)
 		return;
 
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2)
-		if (attr_int (xin, attrs, "base", &tmp))
-			g_object_set (G_OBJECT (state->pivot.cache_field),
-				      "group-parent", tmp, NULL);
+		if (attr_uint (xin, attrs, "base", &base)) {
+			if (base <= G_MAXINT)
+				g_object_set (G_OBJECT (state->pivot.cache_field),
+					      "group-parent", (int) base, NULL);
+			else
+				xlsx_warning (xin, "Ignoring invalid group parent %u",
+					      base);
+		}
 #if 0 /* not clear on the utility of this */
 		else if (attr_int (xin, attrs, "par", &tmp))
 			g_object_set (G_OBJECT (state->pivot.cache_field),

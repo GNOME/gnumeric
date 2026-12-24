@@ -160,7 +160,8 @@ gnm_cell_set_value (GnmCell *cell, GnmValue *v)
 	g_return_if_fail (v != NULL);
 	if (gnm_cell_is_nonsingleton_array (cell)) {
 		value_release (v);
-		g_return_if_fail (!gnm_cell_is_nonsingleton_array (cell));
+		g_critical ("%s: cell is part of an array", G_STRFUNC);
+		return;
 	}
 
 	gnm_cell_cleanout (cell);
@@ -197,7 +198,8 @@ gnm_cell_set_expr_and_value (GnmCell *cell, GnmExprTop const *texpr,
 	}
 	if (gnm_cell_is_nonsingleton_array (cell)) {
 		value_release (v);
-		g_return_if_fail (!gnm_cell_is_nonsingleton_array (cell));
+		g_critical ("%s: cell is part of an array", G_STRFUNC);
+		return;
 	}
 
 	/* Repeat after me.  Ref before unref. */

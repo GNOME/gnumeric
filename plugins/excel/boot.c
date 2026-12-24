@@ -202,8 +202,10 @@ excel_enc_file_open (GOFileOpener const *fo, char const *enc, GOIOContext *conte
 	if (stream != NULL) {
 		GsfInput *macros = gsf_infile_child_by_name (ole, "_VBA_PROJECT_CUR");
 		if (macros != NULL) {
-			GsfInput *vba_child = gsf_infile_child_by_name (GSF_INFILE (macros), "VBA");
-			GsfInfile *vba = vba_child
+			GsfInput *vba_child = GSF_IS_INFILE (macros)
+				? gsf_infile_child_by_name (GSF_INFILE (macros), "VBA")
+				: NULL;
+			GsfInfile *vba = vba_child != NULL && GSF_IS_INFILE (vba_child)
 				? gsf_infile_msvba_new (GSF_INFILE (vba_child), NULL)
 				: NULL;
 			GsfStructuredBlob *blob;
@@ -291,6 +293,12 @@ excel_save (GOIOContext *context, WorkbookView const *wbv, GsfOutput *output,
 
 	wb = wb_view_get_workbook (wbv);
 	outfile = gsf_outfile_msole_new (output);
+	if (outfile == NULL) {
+		go_cmd_context_error_export (GO_CMD_CONTEXT (context),
+			_("Couldn't create OLE output\n"));
+		excel_write_state_free (ewb);
+		return;
+	}
 	ewb->export_macros = (biff8 &&
 		NULL != g_object_get_data (G_OBJECT (wb), "MS_EXCEL_MACROS"));
 
@@ -307,18 +315,22 @@ excel_save (GOIOContext *context, WorkbookView const *wbv, GsfOutput *output,
 	if (meta_data != NULL) {
 		content = gsf_outfile_new_child (outfile,
 			"\05DocumentSummaryInformation", FALSE);
-		gsf_doc_meta_data_write_to_msole (meta_data, content, TRUE);
-		gsf_output_close (content);
-		g_object_unref (content);
+		if (content != NULL) {
+			gsf_doc_meta_data_write_to_msole (meta_data, content, TRUE);
+			gsf_output_close (content);
+			g_object_unref (content);
+		}
 
 		content = gsf_outfile_new_child (outfile,
 			"\05SummaryInformation", FALSE);
-		gsf_doc_meta_data_write_to_msole (meta_data, content, FALSE);
-		gsf_output_close (content);
-		g_object_unref (content);
+		if (content != NULL) {
+			gsf_doc_meta_data_write_to_msole (meta_data, content, FALSE);
+			gsf_output_close (content);
+			g_object_unref (content);
+		}
 	}
 
-	/* restore the macros we loaded */
+	/* restore the OLE container streams */
 	blob = g_object_get_data (G_OBJECT (wb), "MS_EXCEL_COMPOBJ_STREAM");
 	if (blob != NULL)
 		gsf_structured_blob_write (blob, outfile);
@@ -327,9 +339,12 @@ excel_save (GOIOContext *context, WorkbookView const *wbv, GsfOutput *output,
 	if (blob != NULL)
 		gsf_structured_blob_write (blob, outfile);
 
-	blob = g_object_get_data (G_OBJECT (wb), "MS_EXCEL_MACROS");
-	if (blob)
-		gsf_structured_blob_write (blob, outfile);
+	/* VBA projects are BIFF8-only. */
+	if (biff8) {
+		blob = g_object_get_data (G_OBJECT (wb), "MS_EXCEL_MACROS");
+		if (blob)
+			gsf_structured_blob_write (blob, outfile);
+	}
 
 	gsf_output_close (GSF_OUTPUT (outfile));
 	g_object_unref (outfile);

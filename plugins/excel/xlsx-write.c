@@ -453,10 +453,9 @@ xlsx_write_rich_text (GsfXMLOut *xml, char const *text, PangoAttrList *attrs)
 
 		gsf_xml_out_end_element (xml); /* </rPr> */
 		pango_attr_iterator_range (iter, &start, &end);
-		if (end > max)
-		    end = max;
-		xlsx_write_text_element (xml, text + start,
-					 start < end ? end - start : 0);
+		start = CLAMP (start, 0, max);
+		end = CLAMP (end, start, max);
+		xlsx_write_text_element (xml, text + start, end - start);
 		gsf_xml_out_end_element (xml); /* </r> */
 	} while (pango_attr_iterator_next (iter));
 	pango_attr_iterator_destroy (iter);
@@ -1230,8 +1229,19 @@ xlsx_write_style_write_alignment (G_GNUC_UNUSED XLSXWriteState *state, GsfXMLOut
 		int r = gnm_style_get_rotation (style);
 		if (r == -1)
 			r = 0xff;
-		else if (r >= 270)
-			r = (360 - r) + 90;
+		else {
+			r %= 360;
+			if (r < 0)
+				r += 360;
+			if (r <= 90)
+				;
+			else if (r >= 270)
+				r = (360 - r) + 90;
+			else if (r <= 180)
+				r = 90;
+			else
+				r = 180;
+		}
 		gsf_xml_out_add_int (xml, "textRotation", r);
 	}
 	if (gnm_style_is_element_set (style, MSTYLE_INDENT)) {
@@ -1443,7 +1453,10 @@ xlsx_write_sheet_view (GsfXMLOut *xml, SheetView const *sv)
 	gsf_xml_out_add_int (xml, "workbookViewId",
 		wb_view_get_index_in_wb (sv_wbv (sv)));
 
-	tmp = (int) (100.* sheet->last_zoom_factor_used + .5);
+	if (go_finite (sheet->last_zoom_factor_used))
+		tmp = (int) CLAMP (100. * sheet->last_zoom_factor_used + .5, 10., 400.);
+	else
+		tmp = 100;
 	if (tmp != 100)
 		gsf_xml_out_add_int (xml, "zoomScale", tmp);
 
@@ -2846,7 +2859,8 @@ xlsx_write_comments (XLSXWriteState *state, GsfOutput *sheet_part, GSList *objec
 		if (name && *name)
 			xlsx_write_rich_text (xml, name, attrs);
 		g_free (name);
-		pango_attr_list_unref (attrs);
+		if (attrs != NULL)
+			pango_attr_list_unref (attrs);
 		gsf_xml_out_end_element (xml); /* </text> */
 		gsf_xml_out_end_element (xml); /* </comment> */
 	}
@@ -3274,12 +3288,19 @@ xlsx_write_workbook (XLSXWriteState *state, GsfOutfile *root_part)
 			WorkbookView *view = g_ptr_array_index (views, ui);
 			int scale = 10;  /* Guess */
 			gsf_xml_out_start_element (xml, "workbookView");
-			gsf_xml_out_add_int (xml, "activeTab",
-				view->current_sheet->index_in_wb);
-			if (view->preferred_width > 0)
-				gsf_xml_out_add_int (xml, "windowWidth", view->preferred_width * scale);
-			if (view->preferred_height > 0)
-				gsf_xml_out_add_int (xml, "windowHeight", view->preferred_height * scale);
+			if (view->current_sheet != NULL)
+				gsf_xml_out_add_int (xml, "activeTab",
+					view->current_sheet->index_in_wb);
+			if (view->preferred_width > 0) {
+				gint64 width = (gint64)view->preferred_width * scale;
+				gsf_xml_out_add_int (xml, "windowWidth",
+					(int) MIN (width, (gint64)G_MAXINT));
+			}
+			if (view->preferred_height > 0) {
+				gint64 height = (gint64)view->preferred_height * scale;
+				gsf_xml_out_add_int (xml, "windowHeight",
+					(int) MIN (height, (gint64)G_MAXINT));
+			}
 			gsf_xml_out_end_element (xml);
 		}
 		g_ptr_array_unref (views);

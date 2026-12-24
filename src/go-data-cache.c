@@ -47,25 +47,49 @@ enum {
 static void
 go_data_cache_records_set_size (GODataCache *cache, unsigned int n)
 {
-	int expand;
+	unsigned int old_alloc;
+	unsigned int i, j;
 
 	g_return_if_fail (cache->record_size > 0);
 	g_return_if_fail (n < G_MAXUINT / cache->record_size);
 
-	expand = n - cache->records_allocated;
-	if (0 == expand)
+	old_alloc = cache->records_allocated;
+	if (n == old_alloc)
 		return;
 
-	cache->records = g_realloc (cache->records, n * cache->record_size);
-	if (expand > 0)
-		memset (cache->records + cache->records_allocated * cache->record_size, 0,
-			expand * cache->record_size);
+	if (n < cache->records_len) {
+		for (i = n; i < cache->records_len; i++) {
+			guint8 *row = go_data_cache_records_index (cache, i);
+			for (j = 0; j < cache->fields->len; j++) {
+				GODataCacheField const *f =
+					g_ptr_array_index (cache->fields, j);
+				if (f->ref_type == GO_DATA_CACHE_FIELD_TYPE_INLINE) {
+					GOVal *v;
+					memcpy (&v, row + f->offset, sizeof (v));
+					go_val_free (v);
+				}
+			}
+		}
+	}
+
+	cache->records = g_realloc (cache->records,
+		(size_t)n * cache->record_size);
+	if (n > old_alloc)
+		memset (cache->records + (size_t)old_alloc * cache->record_size, 0,
+			(size_t)(n - old_alloc) * cache->record_size);
 	cache->records_allocated = n;
+	if (cache->records_len > n)
+		cache->records_len = n;
 }
 
 static guint8 *
 go_data_cache_records_fetch_index (GODataCache *cache, unsigned i)
 {
+	if (cache->record_size == 0 ||
+	    i > G_MAXUINT - 128 ||
+	    i + 128 >= G_MAXUINT / cache->record_size)
+		return NULL;
+
 	if (cache->records_allocated <= i) {
 		go_data_cache_records_set_size (cache, i+128);
 		if (cache->records_allocated <= i)
@@ -254,6 +278,54 @@ go_data_cache_add_field (GODataCache *cache, GODataCacheField *field)
 }
 
 /**
+ * go_data_cache_validate_fields:
+ * @cache: #GODataCache
+ *
+ * Validate and sanitize field grouping information after all fields have
+ * been added.  Invalid group parents are cleared so they cannot index
+ * outside the field array or alias another field's storage.
+ **/
+void
+go_data_cache_validate_fields (GODataCache *cache)
+{
+	GODataCacheField *f, *base;
+	unsigned int i, n;
+
+	g_return_if_fail (IS_GO_DATA_CACHE (cache));
+
+	n = cache->fields->len;
+
+	/* Clear out-of-range or unbacked group parents.  A self-parent is
+	 * a base field, not a reference to another field. */
+	for (i = 0 ; i < n ; i++) {
+		f = g_ptr_array_index (cache->fields, i);
+		if (f->group_parent < 0) {
+			f->group_parent = -1;
+			continue;
+		}
+		if ((unsigned) f->group_parent >= n ||
+		    (f->group_parent != f->indx && NULL == f->grouped)) {
+			g_warning ("Ignoring invalid group parent %d for cache field #%u",
+				   f->group_parent, i);
+			f->group_parent = -1;
+		}
+	}
+
+	/* A group parent must itself be a base field, not another child. */
+	for (i = 0 ; i < n ; i++) {
+		f = g_ptr_array_index (cache->fields, i);
+		if (f->group_parent < 0 || f->group_parent == f->indx)
+			continue;
+		base = g_ptr_array_index (cache->fields, f->group_parent);
+		if (base->group_parent >= 0 && base->group_parent != base->indx) {
+			g_warning ("Ignoring chained group parent %d for cache field #%u",
+				   f->group_parent, i);
+			f->group_parent = -1;
+		}
+	}
+}
+
+/**
  * go_data_cache_import_start:
  * @dc: #GODataCache
  * @expected_records: num records
@@ -269,12 +341,14 @@ go_data_cache_import_start (GODataCache *cache, unsigned int n)
 	g_return_if_fail (IS_GO_DATA_CACHE (cache));
 	g_return_if_fail (NULL == cache->records);
 
+	go_data_cache_validate_fields (cache);
+
 	for (i = 0 ; i < cache->fields->len ; i++) {
 		f = g_ptr_array_index (cache->fields, i);
 		f->offset = offset;
 		if (NULL == f->indexed || 0 == f->indexed->len) {
-			if (NULL != f->grouped &&
-			    f->group_parent >= 0 && f->group_parent != f->indx)
+			if (NULL != f->grouped && f->group_parent >= 0 &&
+			    f->group_parent != f->indx)
 				f->ref_type = GO_DATA_CACHE_FIELD_TYPE_NONE;
 			else {
 				offset += sizeof (GOVal *);
@@ -294,9 +368,33 @@ go_data_cache_import_start (GODataCache *cache, unsigned int n)
 
 	for (i = 0 ; i < cache->fields->len ; i++) {
 		f = g_ptr_array_index (cache->fields, i);
-		if (f->group_parent >= 0) {
-			GODataCacheField *base = g_ptr_array_index (cache->fields, f->group_parent);
-			g_return_if_fail (base->ref_type != GO_DATA_CACHE_FIELD_TYPE_NONE);
+		if (f->group_parent >= 0 && f->group_parent != f->indx) {
+			GODataCacheField *base;
+			if ((unsigned) f->group_parent >= cache->fields->len) {
+				g_warning ("Ignoring invalid group parent %d for cache field #%u",
+					   f->group_parent, i);
+				f->group_parent = -1;
+				continue;
+			}
+			if (f->ref_type != GO_DATA_CACHE_FIELD_TYPE_NONE) {
+				g_warning ("Ignoring group parent %d for field #%u with own items",
+					   f->group_parent, i);
+				f->group_parent = -1;
+				continue;
+			}
+			base = g_ptr_array_index (cache->fields, f->group_parent);
+			if (base->group_parent >= 0 && base->group_parent != base->indx) {
+				g_warning ("Ignoring chained group parent %d for cache field #%u",
+					   f->group_parent, i);
+				f->group_parent = -1;
+				continue;
+			}
+			if (base->ref_type == GO_DATA_CACHE_FIELD_TYPE_NONE) {
+				g_warning ("Ignoring unbacked group parent %d for cache field #%u",
+					   f->group_parent, i);
+				f->group_parent = -1;
+				continue;
+			}
 			f->offset = base->offset;
 		}
 	}
@@ -325,11 +423,18 @@ go_data_cache_set_val (GODataCache *cache,
 		       int field, unsigned int record_num, GOVal *v)
 {
 	GODataCacheField *f;
-	gpointer p;
+	guint8 *p;
 
 	g_return_if_fail (IS_GO_DATA_CACHE (cache));
-	g_return_if_fail (NULL != cache->records);
-	g_return_if_fail (0 <= field && (unsigned int )field < cache->fields->len);
+	if (field < 0 || (unsigned int) field >= cache->fields->len) {
+		g_warning ("Invalid cache field %d", field);
+		go_val_free (v);
+		return;
+	}
+	if (cache->record_size == 0) {
+		go_val_free (v);
+		return;
+	}
 
 	f = g_ptr_array_index (cache->fields, field);
 
@@ -338,7 +443,12 @@ go_data_cache_set_val (GODataCache *cache,
 	go_data_cache_dump_value (v);
 #endif
 
-	p = go_data_cache_records_fetch_index (cache, record_num) + f->offset;
+	p = go_data_cache_records_fetch_index (cache, record_num);
+	if (p == NULL) {
+		go_val_free (v);
+		return;
+	}
+	p += f->offset;
 	switch (f->ref_type) {
 	case GO_DATA_CACHE_FIELD_TYPE_NONE:
 		g_warning ("attempt to set a value for grouped/calculated field #%d : '%s'",
@@ -366,11 +476,11 @@ go_data_cache_set_index (GODataCache *cache,
 			 int field, unsigned int record_num, unsigned int idx)
 {
 	GODataCacheField *f;
-	gpointer p;
+	guint8 *p;
 
 	g_return_if_fail (IS_GO_DATA_CACHE (cache));
-	g_return_if_fail (NULL != cache->records);
-	g_return_if_fail (0 <= field && (unsigned int )field < cache->fields->len);
+	if (field < 0 || (unsigned int) field >= cache->fields->len)
+		return;
 
 	f = g_ptr_array_index (cache->fields, field);
 
@@ -382,7 +492,12 @@ go_data_cache_set_index (GODataCache *cache,
 	go_data_cache_dump_value (cache, g_ptr_array_index (f->indexed, idx));
 #endif
 
-	p = go_data_cache_records_fetch_index (cache, record_num) + f->offset;
+	if (cache->record_size == 0)
+		return;
+	p = go_data_cache_records_fetch_index (cache, record_num);
+	if (p == NULL)
+		return;
+	p += f->offset;
 	switch (f->ref_type) {
 	case GO_DATA_CACHE_FIELD_TYPE_NONE:
 		g_warning ("attempt to get value from grouped/calculated field #%d : '%s'",

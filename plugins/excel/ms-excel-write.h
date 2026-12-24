@@ -106,6 +106,7 @@ struct XLSExporter_ {
 	} sst;
 
 	unsigned num_obj_groups, cur_obj_group, cur_blip;
+	guint64 blip_total;
 	gboolean export_macros;
 
 	guint32 unique_name_id;
@@ -169,6 +170,7 @@ int excel_font_from_go_font (XLExportBase *ewb, GOFont const *font);
 void xls_write_pivot_caches (ExcelWriteState *ewb, GsfOutfile *outfile,
 			     MsBiffVersion version, int codepage);
 
+/* Takes a reference to @format; the caller retains ownership. */
 int excel_write_add_object_format (ExcelWriteState *ewb, GOFormat *format);
 
 #endif /* GNM_MS_EXCEL_WRITE_H_ */

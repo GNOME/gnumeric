@@ -198,9 +198,11 @@ xlsx_write_pivot_cache_field (XLSXWriteState *state, GsfXMLOut *xml,
 			      GODataCacheField const *field)
 {
 	GOValArray const *vals;
+	GOString const *field_name = go_data_cache_field_get_name (field);
 
 	gsf_xml_out_start_element (xml, "cacheField");
-	gsf_xml_out_add_cstr (xml, "name", go_data_cache_field_get_name (field)->str);
+	gsf_xml_out_add_cstr (xml, "name",
+		field_name != NULL ? field_name->str : "");
 	gsf_xml_out_add_int (xml, "numFmtId", 0);	/* TODO */
 
 	if (NULL != (vals = go_data_cache_field_get_vals (field, FALSE)))

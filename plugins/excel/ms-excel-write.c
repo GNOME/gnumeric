@@ -108,6 +108,8 @@ typedef struct {
 
 typedef struct BlipType_ BlipType;
 
+#define XLS_MAX_BLIP_TOTAL ((guint64)G_MAXUINT32 - 0x1000)
+
 struct BlipType_ {
 	char const *type_name;
 	guint8 type;
@@ -294,7 +296,6 @@ excel_convert_string (BiffPut *bp, const char *txt, size_t *out_bytes)
 	size_t bytes_read;
 	GString *accum;
 	gpointer res;
-	gboolean is_ilseq;
 
 	res = g_convert_with_iconv
 		(txt, -1,
@@ -304,48 +305,76 @@ excel_convert_string (BiffPut *bp, const char *txt, size_t *out_bytes)
 	if (res)
 		return res;
 
-	is_ilseq = g_error_matches (err, G_CONVERT_ERROR, G_CONVERT_ERROR_ILLEGAL_SEQUENCE);
-	g_error_free (err);
-
-	if (!is_ilseq) {
+	if (!g_error_matches (err, G_CONVERT_ERROR, G_CONVERT_ERROR_ILLEGAL_SEQUENCE)) {
+		g_clear_error (&err);
 		g_printerr ("Unexpected conversion error for string\n");
 		*out_bytes = 0;
 		return g_strdup ("");
 	}
+	g_clear_error (&err);
 
 	/*
 	 * Invalid character.  Be crude: convert the sequence before,
 	 * add a fallback character, and finally convert the sequence
-	 * after.
+	 * after.  Do this iteratively to avoid deep recursion on
+	 * long strings.
 	 */
 	accum = g_string_new (NULL);
+	{
+		const char *end = txt + strlen (txt);
 
-	res = g_convert_with_iconv
-		(txt, bytes_read,
-		 bp->convert,
-		 NULL, out_bytes,
-		 NULL);
-	if (res) {
-		g_string_append_len (accum, res, *out_bytes);
-		g_free (res);
-	}
+		for (;;) {
+			size_t avail = end - txt;
 
-	res = g_convert_with_iconv
-		("?", -1,
-		 bp->convert,
-		 NULL, out_bytes,
-		 NULL);
-	if (res) {
-		g_string_append_len (accum, res, *out_bytes);
-		g_free (res);
-	}
+			if (bytes_read > avail)
+				bytes_read = avail;
+			res = g_convert_with_iconv
+				(txt, bytes_read,
+				 bp->convert,
+				 NULL, out_bytes,
+				 NULL);
+			if (res) {
+				g_string_append_len (accum, res, *out_bytes);
+				g_free (res);
+			}
 
-	res = excel_convert_string (bp,
-				    g_utf8_next_char (txt + bytes_read),
-				    out_bytes);
-	if (res) {
-		g_string_append_len (accum, res, *out_bytes);
-		g_free (res);
+			res = g_convert_with_iconv
+				("?", -1,
+				 bp->convert,
+				 NULL, out_bytes,
+				 NULL);
+			if (res) {
+				g_string_append_len (accum, res, *out_bytes);
+				g_free (res);
+			}
+
+			{
+				const char *next = g_utf8_next_char (txt + bytes_read);
+				if (next <= txt + bytes_read)
+					next = txt + bytes_read + 1;
+				if (next > end)
+					next = end;
+				txt = next;
+			}
+
+			res = g_convert_with_iconv
+				(txt, -1,
+				 bp->convert,
+				 &bytes_read, out_bytes,
+				 &err);
+			if (res) {
+				g_string_append_len (accum, res, *out_bytes);
+				g_free (res);
+				break;
+			}
+
+			if (!g_error_matches (err, G_CONVERT_ERROR, G_CONVERT_ERROR_ILLEGAL_SEQUENCE)) {
+				g_clear_error (&err);
+				g_printerr ("Unexpected conversion error for string\n");
+				break;
+			}
+			g_clear_error (&err);
+		}
 	}
 
 	*out_bytes = accum->len;
@@ -881,8 +910,8 @@ excel_write_MERGECELLs (BiffPut *bp, ExcelWriteSheet *esheet)
 {
 	guint8 *record, *ptr;
 	GSList *merged;
-	guint16 len;
-	int remainder = 0;
+	GArray *ranges = g_array_new (FALSE, FALSE, sizeof (GnmRange));
+	guint i;
 	int const max_records = (ms_biff_max_record_len (bp) - 2) / 8;
 
 	/* Find the set of regions that we can safely export */
@@ -891,34 +920,36 @@ excel_write_MERGECELLs (BiffPut *bp, ExcelWriteSheet *esheet)
 		GnmRange const *r = merged->data;
 		if (r->start.row <= USHRT_MAX && r->end.row <= USHRT_MAX &&
 		    r->start.col <= UCHAR_MAX && r->end.col <= UCHAR_MAX)
-			remainder++;
+			g_array_append_val (ranges, *r);
 	}
 
 	/* Do not even write the record if there are no merged regions */
-	if (remainder <= 0)
+	if (ranges->len == 0) {
+		g_array_free (ranges, TRUE);
 		return;
+	}
 
-	merged = esheet->gnum_sheet->list_merged;
-
-	for (; remainder > 0 ; remainder -= max_records) {
-		len = (remainder > max_records) ? max_records : remainder;
+	for (i = 0; i < ranges->len; i += max_records) {
+		guint16 len = MIN ((guint)max_records, ranges->len - i);
+		guint j;
 
 		record = ms_biff_put_len_next (bp, BIFF_MERGECELLS, 2+8*len);
 		GSF_LE_SET_GUINT16 (record, len);
 		ptr = record + 2;
-		for (; merged != NULL && len-- > 0 ; merged = merged->next) {
-			GnmRange const *r = merged->data;
-			if (r->start.row <= USHRT_MAX && r->end.row <= USHRT_MAX &&
-			    r->start.col <= UCHAR_MAX && r->end.col <= UCHAR_MAX) {
-				GSF_LE_SET_GUINT16 (ptr+0, r->start.row);
-				GSF_LE_SET_GUINT16 (ptr+2, r->end.row);
-				GSF_LE_SET_GUINT16 (ptr+4, r->start.col);
-				GSF_LE_SET_GUINT16 (ptr+6, r->end.col);
-				ptr += 8;
-			}
+		for (j = 0; j < len; j++) {
+			GnmRange const *r =
+				&g_array_index (ranges, GnmRange, i + j);
+
+			GSF_LE_SET_GUINT16 (ptr+0, r->start.row);
+			GSF_LE_SET_GUINT16 (ptr+2, r->end.row);
+			GSF_LE_SET_GUINT16 (ptr+4, r->start.col);
+			GSF_LE_SET_GUINT16 (ptr+6, r->end.col);
+			ptr += 8;
 		}
 		ms_biff_put_commit (bp);
 	}
+
+	g_array_free (ranges, TRUE);
 }
 
 /****************************************************************************/
@@ -1385,20 +1416,29 @@ cb_write_condition (GnmStyleConditions const *sc, CondDetails *cd,
 			alt_texpr = NULL;
 		}
 
-		expr0_len = (alt_texpr || gnm_style_cond_get_expr (cond, 0))
-			? excel_write_formula (esheet->ewb,
-					       alt_texpr
-					       ? alt_texpr
-					       : gnm_style_cond_get_expr (cond, 0),
-					       esheet->gnum_sheet, 0, 0,
-					       EXCEL_CALLED_FROM_CONDITION)
-			: 0;
-		expr1_len = gnm_style_cond_get_expr (cond, 1)
-			? excel_write_formula (esheet->ewb,
-					       gnm_style_cond_get_expr (cond, 1),
-					       esheet->gnum_sheet, 0, 0,
-					       EXCEL_CALLED_FROM_CONDITION)
-			: 0;
+		if (alt_texpr || gnm_style_cond_get_expr (cond, 0)) {
+			unsigned start = bp->curpos;
+
+			(void) excel_write_formula
+				(esheet->ewb,
+				 alt_texpr ? alt_texpr
+				 : gnm_style_cond_get_expr (cond, 0),
+				 esheet->gnum_sheet, 0, 0,
+				 EXCEL_CALLED_FROM_CONDITION);
+			expr0_len = bp->curpos - start;
+		} else
+			expr0_len = 0;
+		if (gnm_style_cond_get_expr (cond, 1)) {
+			unsigned start = bp->curpos;
+
+			(void) excel_write_formula
+				(esheet->ewb,
+				 gnm_style_cond_get_expr (cond, 1),
+				 esheet->gnum_sheet, 0, 0,
+				 EXCEL_CALLED_FROM_CONDITION);
+			expr1_len = bp->curpos - start;
+		} else
+			expr1_len = 0;
 
 		type = 1;
 		switch (cond->op) {
@@ -1556,11 +1596,15 @@ excel_write_DV (XLValInputPair const *vip, gpointer dummy, ExcelWriteSheet *eshe
 
 	if (vip->v != NULL && vip->v->deps[0].base.texpr != NULL) {
 		unsigned pos = bp->curpos;
-		guint16 len = excel_write_formula (esheet->ewb,
+		unsigned end_pos;
+		guint16 len;
+
+		(void) excel_write_formula (esheet->ewb,
 				vip->v->deps[0].base.texpr,
 				esheet->gnum_sheet, col, row,
 				context);
-		unsigned end_pos = bp->curpos;
+		end_pos = bp->curpos;
+		len = end_pos - pos;
 		ms_biff_put_var_seekto (bp, pos-4);
 		GSF_LE_SET_GUINT16 (data, len);
 		ms_biff_put_var_write (bp, data, 2);
@@ -1572,11 +1616,15 @@ excel_write_DV (XLValInputPair const *vip, gpointer dummy, ExcelWriteSheet *eshe
 	ms_biff_put_var_write (bp, data, 4);
 	if (vip->v != NULL && vip->v->deps[1].base.texpr != NULL) {
 		unsigned pos = bp->curpos;
-		guint16 len = excel_write_formula (esheet->ewb,
+		unsigned end_pos;
+		guint16 len;
+
+		(void) excel_write_formula (esheet->ewb,
 				vip->v->deps[1].base.texpr,
 				esheet->gnum_sheet, col, row,
 				context);
-		unsigned end_pos = bp->curpos;
+		end_pos = bp->curpos;
+		len = end_pos - pos;
 		ms_biff_put_var_seekto (bp, pos-4);
 		GSF_LE_SET_GUINT16 (data, len);
 		ms_biff_put_var_write (bp, data, 2);
@@ -1630,7 +1678,7 @@ excel_write_HLINKs (BiffPut *bp, ExcelWriteSheet *esheet)
 		t = G_OBJECT_TYPE (hlink);
 		if (t == gnm_hlink_cur_wb_get_type ()) {
 			/* -label, -target_base, +mark && type = 0 */
-			GSF_LE_SET_GUINT16 (data, 0x8);
+			GSF_LE_SET_GUINT32 (data, 0x8);
 			ms_biff_put_var_write (bp, data, 4);
 			excel_write_string (bp,
 				STR_FOUR_BYTE_LENGTH | STR_SUPPRESS_HEADER | STR_TRAILING_NULL,
@@ -2603,11 +2651,20 @@ formats_init (XLExportBase *ewb)
 
 	/* Add built-in formats to format table */
 	for (i = 0; i < EXCEL_BUILTIN_FORMAT_LEN; i++) {
+		GOFormat *gfmt;
+		gint idx;
 		fmt = excel_builtin_formats[i];
 		if (!fmt || *fmt == 0)
 			fmt = "General";
+		gfmt = go_format_new_from_XL (fmt);
+		idx = two_way_table_key_to_idx (ewb->formats.two_way_table, gfmt);
+		if (idx >= 0) {
+			/* Reuse the stored key and release our extra reference. */
+			go_format_unref (gfmt);
+			gfmt = two_way_table_idx_to_key (ewb->formats.two_way_table, idx);
+		}
 		two_way_table_put (ewb->formats.two_way_table,
-				   go_format_new_from_XL (fmt),
+				   gfmt,
 				   FALSE, /* Not unique */
 				   (AfterPutFunc) after_put_format,
 				   "Magic format %d - 0x%x\n");
@@ -2645,10 +2702,11 @@ put_format (ExcelStyleVariant const *esv, gpointer dummy, XLExportBase *xle)
 }
 
 static void
-set_ifmt (G_GNUC_UNUSED GOFormat *format, G_GNUC_UNUSED gboolean was_added,
-          gint index, int *tmpl)
+set_ifmt (GOFormat *format, gboolean was_added, gint index, int *tmpl)
 {
-		*tmpl = index;
+	if (!was_added)
+		go_format_unref (format);
+	*tmpl = index;
 }
 
 int
@@ -2657,7 +2715,8 @@ excel_write_add_object_format (ExcelWriteState *ewb, GOFormat *format)
 	int ifmt = 0;
 	two_way_table_put (ewb->base.formats.two_way_table,
 	                   /* cast the int* to char* until the API accepts void* there */
-	                   format, TRUE, (AfterPutFunc) set_ifmt, &ifmt);
+	                   go_format_ref (format), TRUE,
+	                   (AfterPutFunc) set_ifmt, &ifmt);
 	return ifmt;
 }
 
@@ -4003,6 +4062,21 @@ excel_write_DOPER (GnmFilterCondition const *cond, int i, guint8 *buf)
 
 	if (cond->op[i] == GNM_FILTER_UNUSED)
 		return NULL;
+	if (v == NULL) {
+		switch (cond->op[i]) {
+		case GNM_FILTER_OP_BLANKS:
+			buf[0] = 0x0C;
+			break;
+		case GNM_FILTER_OP_NON_BLANKS:
+			buf[0] = 0x0E;
+			break;
+		default:
+			g_warning ("Filter condition operator %d has no value",
+				   cond->op[i]);
+			break;
+		}
+		return NULL;
+	}
 	switch (v->v_any.type) {
 	case VALUE_BOOLEAN:
 		buf[0] = 8;
@@ -4056,6 +4130,27 @@ excel_write_DOPER (GnmFilterCondition const *cond, int i, guint8 *buf)
 	return str;
 }
 
+static gboolean
+excel_filter_condition_is_exportable (GnmFilterCondition const *cond)
+{
+	int i;
+
+	for (i = 0; i < 2; i++) {
+		int op = cond->op[i];
+
+		if (op == GNM_FILTER_UNUSED)
+			continue;
+		if ((op & GNM_FILTER_OP_TYPE_MASK) == GNM_FILTER_OP_TYPE_BUCKETS)
+			break;
+		if (op == GNM_FILTER_OP_BLANKS ||
+		    op == GNM_FILTER_OP_NON_BLANKS)
+			continue;
+		if (cond->value[i] == NULL)
+			return FALSE;
+	}
+	return TRUE;
+}
+
 static void
 excel_write_AUTOFILTERINFO (BiffPut *bp, ExcelWriteSheet *esheet)
 {
@@ -4084,25 +4179,32 @@ excel_write_AUTOFILTERINFO (BiffPut *bp, ExcelWriteSheet *esheet)
 		    ((cond->op[0] & GNM_FILTER_OP_TYPE_MASK) == GNM_FILTER_OP_TOP_N &&
 		     bp->version < MS_BIFF_V8))
 			continue;
+		if (!excel_filter_condition_is_exportable (cond)) {
+			g_warning ("Skipping filter condition without value for field %u", i);
+			continue;
+		}
 
 		ms_biff_put_var_next (bp, BIFF_AUTOFILTER);
 		memset (buf, 0, sizeof buf);
+		str0 = str1 = NULL;
 
 		switch (cond->op[0]) {
 		case GNM_FILTER_OP_BLANKS:
 			buf[2] = 0x04;  /* "fSimple1" */
-			buf[5] = 0x0c;
+			buf[4] = 0x0c;
 			break;
 
 		case GNM_FILTER_OP_NON_BLANKS:
 			buf[2] = 0x04;  /* "fSimple1" */
-			buf[5] = 0x0E;
+			buf[4] = 0x0E;
 			break;
 
 		case GNM_FILTER_OP_TOP_N:
 		case GNM_FILTER_OP_BOTTOM_N:
 		case GNM_FILTER_OP_TOP_N_PERCENT:
-		case GNM_FILTER_OP_BOTTOM_N_PERCENT: {
+		case GNM_FILTER_OP_BOTTOM_N_PERCENT:
+		case GNM_FILTER_OP_TOP_N_PERCENT_N:
+		case GNM_FILTER_OP_BOTTOM_N_PERCENT_N: {
 			guint16 flags = 0x10; /* top/bottom n */
 			/* The limit of 500 is actually documented.  */
 			int count = CLAMP (cond->count, 1, 500);
@@ -4375,6 +4477,8 @@ excel_write_chart_v8 (ExcelWriteSheet *esheet, SheetObject *so)
 /* Return NULL when we cannot export. The NULL will be added to the list to
  * indicate that we shouldn't write a DRAWING record for the corresponding
  * image. */
+static void blipinf_free (BlipInf *blip);
+
 static BlipInf *
 blipinf_new (SheetObjectImage *soi)
 {
@@ -4394,6 +4498,12 @@ blipinf_new (SheetObjectImage *soi)
 	if (image) {
 		gsize len;
 		blip->bytes.data = (gpointer)go_image_get_data (image, &len);
+		if (len > G_MAXINT32) {
+			g_warning ("Image too large to export to Excel");
+			g_object_unref (image);
+			blipinf_free (blip);
+			return NULL;
+		}
 		blip->bytes.len = len;
 	} else {
 		blip->bytes.data = NULL;
@@ -4411,8 +4521,17 @@ blipinf_new (SheetObjectImage *soi)
 		   strcmp (blip_type, "pict") == 0) {
 
 		int res;
-		gulong dest_len = blip->bytes.len * 1.01 + 12;
-		guint8 *buffer = g_malloc (dest_len);
+		guint64 dest_len64 = (guint64)(blip->bytes.len * 1.01 + 12);
+		gulong dest_len;
+		guint8 *buffer;
+
+		if (dest_len64 > G_MAXINT32) {
+			g_warning ("Image too large to export to Excel");
+			blipinf_free (blip);
+			return NULL;
+		}
+		dest_len = (gulong)dest_len64;
+		buffer = g_malloc (dest_len);
 
 		blip->uncomp_len = blip->bytes.len;
 		res = compress (buffer, &dest_len,
@@ -4430,22 +4549,27 @@ blipinf_new (SheetObjectImage *soi)
 		/* Fall back to png */
 		GdkPixbuf *pixbuf;
 		char      *buffer = NULL;
+		gsize len = 0;
 
 		g_object_get (G_OBJECT (soi), "pixbuf", &pixbuf, NULL);
 
 		if (pixbuf) {
-			gsize len;
 			gdk_pixbuf_save_to_buffer (pixbuf,
 						   &buffer,
 						   &len,
 						   "png",
 						   NULL,
 						   NULL);
-			blip->bytes.len = len;
 			g_object_unref (pixbuf);
 		}
 
+		if (buffer != NULL && len > G_MAXINT32) {
+			g_warning ("Image too large to export to Excel");
+			g_free (buffer);
+			buffer = NULL;
+		}
 		if (buffer) {
+			blip->bytes.len = len;
 			g_free (blip->type);
 			blip->type = g_strdup ("png");
 			blip->bytes.data = C2U (buffer);
@@ -4455,7 +4579,7 @@ blipinf_new (SheetObjectImage *soi)
 			g_warning
 				("Unable to export %s image as png to Excel",
 				 blip_type);
-			g_free (blip);
+			blipinf_free (blip);
 			blip = NULL;
 		}
 	}
@@ -5421,7 +5545,7 @@ excel_sheet_write_DBCELL (ExcelWriteSheet *esheet,
 
 	GSF_LE_SET_GUINT32 (data, pos - ri_start[0]);
 	for (i = 0 ; i < nrows; i++) {
-		offset = rc_start[0]
+		offset = rc_start[i]
 			- (i > 0 ? rc_start [i - 1] : ri_start[1]);
 		GSF_LE_SET_GUINT16 (data + 4 + i * 2, offset);
 	}
@@ -5858,11 +5982,19 @@ excel_sheet_new (ExcelWriteState *ewb, Sheet *sheet,
 		} else if (GNM_IS_SO_IMAGE (so)) {
 			SheetObjectImage *soi = GNM_SO_IMAGE (l->data);
 			BlipInf *bi = blipinf_new (soi);
+			guint64 blip_size;
 
 			/* Images we can't export have a NULL BlipInf */
 			if (!bi)
 				goto unhandled;
 
+			blip_size = (guint64)bi->bytes.len + bi->header_len;
+			if (blip_size > XLS_MAX_BLIP_TOTAL - ewb->blip_total) {
+				g_warning ("Too much image data to export to Excel; dropping image");
+				blipinf_free (bi);
+				goto unhandled;
+			}
+			ewb->blip_total += blip_size;
 			esheet->blips = g_slist_prepend (esheet->blips, bi);
 			esheet->objects =
 				g_slist_prepend (esheet->objects, so);
@@ -5984,7 +6116,7 @@ excel_write_SST (ExcelWriteState *ewb)
 	SSTInf		*extsst = NULL;
 	guint8 *ptr, data[8224];
 	guint8 const * const last = data + sizeof (data);
-	size_t out_bytes, char_len, byte_len;
+	size_t char_len, byte_len;
 	unsigned i, tmp, blocks, scale;
 	GOString const *string;
 	char *str;
@@ -6039,45 +6171,65 @@ excel_write_SST (ExcelWriteState *ewb)
 			strncpy (U2C (ptr + 1), str, char_len);
 			ptr += char_len + 1;
 		} else {
-			size_t old_out_bytes, count = 0;
-			unsigned old_byte_len = INT_MAX;
+			size_t old_out_bytes, out_bytes, count = 0;
 			guint8  *len = ptr - 2; /* stash just in case of problem */
+			gsf_off_t cch_pos = bp->streamPos + 4 + (len - data);
+			gboolean need_header = TRUE;
 
 unicode_loop :
-			*ptr++ = 1;	/* unicode header == 1 */
-			old_out_bytes = out_bytes = last - ptr;
-			g_iconv (bp->convert, &str, &byte_len, (char **)&ptr, &out_bytes);
-			count += old_out_bytes - out_bytes;
-
-			if (byte_len > 0) {
-				if (old_byte_len == byte_len) {
-					g_warning ("hmm we could not represent character 0x%x, skipping it.",
-						   g_utf8_get_char (str));
-					str = g_utf8_next_char (str);
-				} else {
-					old_byte_len = byte_len;
+			if (need_header) {
+				if (ptr >= last) {
 					ms_biff_put_var_write (bp, data, ptr - data);
 					ms_biff_put_commit (bp);
 					ms_biff_put_var_next (bp, BIFF_CONTINUE);
 					ptr = data;
 					len = NULL;
 				}
+				*ptr++ = 1;	/* unicode header == 1 */
+				need_header = FALSE;
+			}
+			if (last - ptr < 4) {
+				ms_biff_put_var_write (bp, data, ptr - data);
+				ms_biff_put_commit (bp);
+				ms_biff_put_var_next (bp, BIFF_CONTINUE);
+				ptr = data;
+				len = NULL;
+				need_header = TRUE;
+				goto unicode_loop;
+			}
+			old_out_bytes = out_bytes = last - ptr;
+			g_iconv (bp->convert, &str, &byte_len, (char **)&ptr, &out_bytes);
+			count += old_out_bytes - out_bytes;
+
+			if (byte_len > 0) {
+				if (last - ptr < 4) {
+					ms_biff_put_var_write (bp, data, ptr - data);
+					ms_biff_put_commit (bp);
+					ms_biff_put_var_next (bp, BIFF_CONTINUE);
+					ptr = data;
+					len = NULL;
+					need_header = TRUE;
+				} else {
+					gsize skip = (gsize)(g_utf8_next_char (str) - str);
+					if (skip == 0 || skip > byte_len)
+						skip = 1;
+					g_warning ("hmm we could not represent character 0x%x, skipping it.",
+						   g_utf8_get_char (str));
+					str += skip;
+					byte_len -= skip;
+				}
 				goto unicode_loop;
 			}
 
-			if (count != (char_len*2)) {
-				if (len != NULL) {
-					if (count % 1) {
-						g_warning ("W.T.F ???  utf-16 should be 2 byte aligned");
-						*ptr++ = 0;
-						count++;
-					} else {
-						g_warning ("We exported a string containing unicode characters > 0xffff (%s).\n"
-							   "Expect some funky characters to show up.", str);
-					}
-					GSF_LE_SET_GUINT16 (len, (count/2));
-				} else {
-					g_warning ("We're toast a string containing unicode characters > 0xffff crossed a record boundary.");
+			if (count != char_len * 2) {
+				guint16 cch = (guint16)(count / 2);
+
+				if (len != NULL)
+					GSF_LE_SET_GUINT16 (len, cch);
+				else {
+					guint8 cchbuf[2];
+					GSF_LE_SET_GUINT16 (cchbuf, cch);
+					ms_biff_put_abs_write (bp, cch_pos, cchbuf, 2);
 				}
 			}
 		}
@@ -6482,7 +6634,8 @@ excel_write_workbook (ExcelWriteState *ewb)
 
 	if (bp->version >= MS_BIFF_V8) {
 		unsigned max_obj_id, num_objs;
-		guint32 bliplen = 0;
+		guint64 blip_total = 0;
+		guint32 bliplen;
 
 		excel_write_COUNTRY (bp);
 
@@ -6504,9 +6657,11 @@ excel_write_workbook (ExcelWriteState *ewb)
 			}
 			for (b = s->blips; b; b = b->next) {
 				BlipInf const *bi = b->data;
-				bliplen += (bi->header_len + bi->bytes.len);
+				blip_total += (guint64)bi->header_len + bi->bytes.len;
 			}
 		}
+		blip_total = MIN (blip_total, XLS_MAX_BLIP_TOTAL);
+		bliplen = (guint32)blip_total;
 
 		if (ewb->num_obj_groups > 0) {
 			static guint8 const header[] = {
@@ -6757,7 +6912,9 @@ excel_write_state_new (GOIOContext *context, WorkbookView const *wb_view,
 	ewb->cell_markup  = g_hash_table_new_full (g_direct_hash, g_direct_equal,
 		NULL, (GDestroyNotify) cb_g_array_free);
 	ewb->double_stream_file = biff7 && biff8;
+	ewb->export_macros = FALSE;
 	ewb->num_obj_groups = ewb->cur_obj_group = ewb->cur_blip = 0;
+	ewb->blip_total = 0;
 
 	ewb->base.fonts.two_way_table = two_way_table_new (
 		excel_font_hash, excel_font_equal, 0,

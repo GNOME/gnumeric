@@ -464,6 +464,8 @@ xlsx_meta_write_props_custom (char const *prop_name, GsfDocProp const *prop, XLS
 	if ((0 != strcmp (GSF_META_NAME_GENERATOR, prop_name)) && (NULL == xlsx_map_prop_name (prop_name))
 	    &&  (NULL == xlsx_map_prop_name_extended (prop_name))) {
 		GValue const *val = gsf_doc_prop_get_val (prop);
+		if (val == NULL)
+			return;
 		if (VAL_IS_GSF_TIMESTAMP(val))
 			xlsx_meta_write_props_custom_type (prop_name, val, output, "vt:date", &state->custom_prop_id);
 		else switch (G_VALUE_TYPE(val)) {

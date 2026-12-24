@@ -21,6 +21,5 @@ gboolean ms_excel_chart_read_BOF (BiffQuery *q, MSContainer *container,
 				  SheetObject *sog);
 
 void ms_excel_chart_write	   (ExcelWriteState *ewb, SheetObject *so);
-void ms_excel_chart_extract_styles (ExcelWriteState *ewb, SheetObject *so);
 
 #endif /* GNM_MS_CHART_H_ */

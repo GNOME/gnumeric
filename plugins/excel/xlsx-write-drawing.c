@@ -499,7 +499,8 @@ xlsx_write_go_style_full (GsfXMLOut *xml, GOStyle const *style, const XLSXStyleC
 
 		gsf_xml_out_start_element (xml, "a:ln");
 		if (!style->line.auto_width && style->line.width > 0)
-			gsf_xml_out_add_int (xml, "w", style->line.width * 12700);
+			gsf_xml_out_add_int (xml, "w",
+				(int) (CLAMP (style->line.width, 0., 1584.) * 12700.));
 
 		if (!style->line.auto_color) {
 			gsf_xml_out_start_element (xml, "a:solidFill");
@@ -614,9 +615,12 @@ xlsx_write_go_style_full (GsfXMLOut *xml, GOStyle const *style, const XLSXStyleC
 
 		gsf_xml_out_start_element (xml, "a:bodyPr");
 		if (has_layout_angle) {
-			double angle = fmod (360 - style->text_layout.angle, 360.0);
-			if (angle <= -180) angle += 360;
-			if (angle > 180) angle -= 360;
+			double angle = 0.;
+			if (go_finite (style->text_layout.angle)) {
+				angle = fmod (360 - style->text_layout.angle, 360.0);
+				if (angle <= -180) angle += 360;
+				if (angle > 180) angle -= 360;
+			}
 			gsf_xml_out_add_int (xml, "rot", (int)(angle * 60000));
 		}
 		gsf_xml_out_end_element (xml);  /* "a:bodyPr" */
@@ -1522,10 +1526,16 @@ xlsx_write_drawing_objects (XLSXWriteState *state, GsfOutput *sheet_part,
 
 			ext = info ? info->ext : "image";
 			mime_type = info ? go_image_format_to_mime (info->name) : NULL;
+			if (mime_type != NULL) {
+				char *comma = strchr (mime_type, ',');
+				if (comma != NULL)
+					*comma = 0;
+			} else
+				mime_type = g_strdup ("application/octet-stream");
 			name = g_strdup_printf ("image%u.%s", ++state->media_dir.count, ext);
 			image_part = gsf_outfile_new_child_full
 				(xlsx_dir_get (&state->media_dir), name, FALSE,
-				 "content-type", (mime_type ? mime_type : "image"),
+				 "content-type", mime_type,
 				 NULL);
 			rId1 = gsf_outfile_open_pkg_relate (GSF_OUTFILE_OPEN_PKG (image_part),
 							    GSF_OUTFILE_OPEN_PKG (drawing_part),

@@ -143,9 +143,12 @@ two_way_table_put (TwoWayTable const *table, gpointer key,
 		index = table->idx_to_key->len + table->base;
 
 		if (found) {
-			if (table->key_destroy_func)
+			gpointer old_key = two_way_table_idx_to_key (table, old_index);
+			/* The old key is already owned by the table.  Only destroy
+			 * the new key if it is a distinct allocation. */
+			if (table->key_destroy_func != NULL && key != old_key)
 				(table->key_destroy_func) (key);
-			key = two_way_table_idx_to_key (table, old_index);
+			key = old_key;
 		} else {
 			/* We have not seen this pointer before, but is the key
 			 * already in the set ?
@@ -181,35 +184,52 @@ void
 two_way_table_move (TwoWayTable const *table, gint dst_idx, gint src_idx)
 {
 	gpointer key_to_forget, key_to_move;
+	unsigned int dst_pos, src_pos;
 	size_t ui;
+	gboolean forget_still_used = FALSE;
+
+	g_return_if_fail (table != NULL);
+	g_return_if_fail (dst_idx >= table->base);
+	g_return_if_fail (src_idx >= table->base);
+	g_return_if_fail (dst_idx != src_idx);
+	dst_pos = (unsigned int)(dst_idx - table->base);
+	src_pos = (unsigned int)(src_idx - table->base);
+	g_return_if_fail (dst_pos < table->idx_to_key->len);
+	g_return_if_fail (src_pos < table->idx_to_key->len);
 
 	key_to_forget = two_way_table_idx_to_key (table, dst_idx);
 	key_to_move   = two_way_table_idx_to_key (table, src_idx);
 
-	g_hash_table_remove (table->all_keys, key_to_move);
-	g_hash_table_remove (table->all_keys, key_to_forget);
-	g_hash_table_remove (table->unique_keys, key_to_move);
-	g_hash_table_remove (table->unique_keys, key_to_forget);
+	for (ui = 0; ui < table->idx_to_key->len; ui++) {
+		if (ui != dst_pos &&
+		    g_ptr_array_index (table->idx_to_key, ui) == key_to_forget) {
+			forget_still_used = TRUE;
+			break;
+		}
+	}
 
-	dst_idx += table->base;
-	src_idx += table->base;
-	g_hash_table_insert (table->all_keys, key_to_move,
-			     GINT_TO_POINTER (dst_idx + table->base + 1));
-	g_hash_table_insert (table->unique_keys, key_to_move,
-			     GINT_TO_POINTER (dst_idx + table->base + 1));
-	g_ptr_array_index (table->idx_to_key, dst_idx) = key_to_move;
-
-	if (table->idx_to_key->len - 1 == (size_t)src_idx)
-		g_ptr_array_set_size (table->idx_to_key, src_idx);
+	g_ptr_array_index (table->idx_to_key, dst_pos) = key_to_move;
+	if (table->idx_to_key->len - 1 == src_pos)
+		g_ptr_array_set_size (table->idx_to_key, src_pos);
 	else
-		g_ptr_array_index (table->idx_to_key, src_idx) =
+		g_ptr_array_index (table->idx_to_key, src_pos) =
 			(gpointer)0xdeadbeef; /* poison */
 
-	for (ui = 0; ui < table->idx_to_key->len; ui++) {
-		if (g_ptr_array_index (table->idx_to_key, ui) == key_to_forget) {
-			g_hash_table_insert (table->unique_keys, key_to_forget,
-					     GINT_TO_POINTER (ui + 1));
-			break;
+	g_hash_table_insert (table->unique_keys, key_to_move,
+			     GINT_TO_POINTER (dst_idx + 1));
+
+	if (key_to_forget != key_to_move) {
+		if (forget_still_used) {
+			for (ui = 0; ui < table->idx_to_key->len; ui++) {
+				if (g_ptr_array_index (table->idx_to_key, ui) == key_to_forget) {
+					g_hash_table_insert (table->unique_keys, key_to_forget,
+							     GINT_TO_POINTER (ui + table->base + 1));
+					break;
+				}
+			}
+		} else {
+			g_hash_table_remove (table->unique_keys, key_to_forget);
+			g_hash_table_remove (table->all_keys, key_to_forget);
 		}
 	}
 
@@ -717,22 +737,41 @@ xls_header_footer_export1 (GString *res, const char *s, const char *section)
 		const char *end;
 
 		if (*s == '&' && s[1] == '[' && (end = strchr (s + 2, ']'))) {
-			size_t l = end - (s + 2);
+			char *field = g_strndup (s + 2, end - (s + 2));
+			char *colon = strchr (field, ':');
+			char *folded;
+			gboolean matched = FALSE;
 			unsigned ui;
 
+			if (colon)
+				*colon = '\0';
+			folded = g_utf8_casefold (field, -1);
+
 			for (ui = 0; ui < G_N_ELEMENTS (codes); ui++) {
-				const char *tname = _(codes[ui].name);
-				if (l == strlen (tname) &&
-				    g_ascii_strncasecmp (tname, s + 2, l) == 0) {
+				char *trans = g_utf8_casefold (_(codes[ui].name), -1);
+				if (g_ascii_strcasecmp (field, codes[ui].name) == 0 ||
+				    g_utf8_collate (folded, trans) == 0) {
 					g_string_append (res, codes[ui].xls_code);
+					matched = TRUE;
+					g_free (trans);
 					break;
 				}
+				g_free (trans);
 			}
-			s = end + 1;
-			continue;
+			g_free (folded);
+			g_free (field);
+
+			if (matched) {
+				s = end + 1;
+				continue;
+			}
 		}
 
-		g_string_append_c (res, *s++);
+		if (*s == '&')
+			g_string_append (res, "&&");
+		else
+			g_string_append_c (res, *s);
+		s++;
 	}
 }
 
@@ -799,12 +838,29 @@ xls_header_footer_import (GnmPrintHF **phf, const char *txt)
 		}
 
 		txt++;
-		switch (txt[0]) {
-		case 0:
+		if (*txt == 0)
 			continue;
-		case '&':
-			g_string_append_c (accum, *txt);
-			break;
+		if (*txt == '&') {
+			g_string_append_c (accum, '&');
+			txt++;
+			continue;
+		}
+		if (*txt == '"') {
+			/* &"fontname,style" */
+			txt++;
+			while (*txt && *txt != '"')
+				txt++;
+			if (*txt == '"')
+				txt++;
+			continue;
+		}
+		if (g_ascii_isdigit (*txt)) {
+			/* &<fontheight> */
+			while (g_ascii_isdigit (*txt) || *txt == '.')
+				txt++;
+			continue;
+		}
+		switch (*txt) {
 		case 'A':
 			g_string_append (accum, "&[TAB]");
 			break;
@@ -835,11 +891,26 @@ xls_header_footer_import (GnmPrintHF **phf, const char *txt)
 
 /*****************************************************************************/
 
+static double
+xls_arrow_width_scale (double width)
+{
+	return go_finite (width) ? CLAMP (width, 1.0, 5.0) : 1.0;
+}
+
+static int
+xls_arrow_size (double v)
+{
+	return go_finite (v) ? (int) CLAMP (v, 0.0, 2.0) : 0;
+}
+
 void
 xls_arrow_to_xl (GOArrow const *arrow, double width,
 		 XLArrowType *ptyp, int *pl, int *pw)
 {
-	double s = CLAMP (width, 1.0, 5); /* Excel arrows scale with line width */
+	double s = xls_arrow_width_scale (width); /* Excel arrows scale with line width */
+	double a = go_finite (arrow->a) ? arrow->a : 0.;
+	double b = go_finite (arrow->b) ? arrow->b : 0.;
+	double c = go_finite (arrow->c) ? arrow->c : 0.;
 
 	switch (arrow->typ) {
 	case GO_ARROW_NONE:
@@ -848,28 +919,28 @@ xls_arrow_to_xl (GOArrow const *arrow, double width,
 		*pw = 0;
 		break;
 	case GO_ARROW_KITE:
-		if (fabs (arrow->a - arrow->b) < 0.01) {
+		if (fabs (a - b) < 0.01) {
 			*ptyp = XL_ARROW_REGULAR;
-			*pl = (int)CLAMP ((arrow->a / (s * 3.5)) - 1, 0.0, 2.0);
-			*pw = (int)CLAMP ((arrow->c / (s * 2.5)) - 1, 0.0, 2.0);
-		} else if (arrow->a > arrow->b) {
+			*pl = xls_arrow_size ((a / (s * 3.5)) - 1);
+			*pw = xls_arrow_size ((c / (s * 2.5)) - 1);
+		} else if (a > b) {
 			*ptyp = XL_ARROW_DIAMOND;
-			*pl = (int)CLAMP ((arrow->a / (s * 5.0)) - 1, 0.0, 2.0);
-			*pw = (int)CLAMP ((arrow->c / (s * 2.5)) - 1, 0.0, 2.0);
-		} else if (arrow->a < 0.5 * arrow->b) {
+			*pl = xls_arrow_size ((a / (s * 5.0)) - 1);
+			*pw = xls_arrow_size ((c / (s * 2.5)) - 1);
+		} else if (a < 0.5 * b) {
 			*ptyp = XL_ARROW_OPEN;
-			*pl = (int)CLAMP ((arrow->a / (s * 1.0)) - 1, 0.0, 2.0);
-			*pw = (int)CLAMP ((arrow->c / (s * 1.5)) - 1, 0.0, 2.0);
+			*pl = xls_arrow_size ((a / (s * 1.0)) - 1);
+			*pw = xls_arrow_size ((c / (s * 1.5)) - 1);
 		} else {
 			*ptyp = XL_ARROW_STEALTH;
-			*pl = (int)CLAMP ((arrow->b / (s * 4.0)) - 1, 0.0, 2.0);
-			*pw = (int)CLAMP ((arrow->c / (s * 2.0)) - 1, 0.0, 2.0);
+			*pl = xls_arrow_size ((b / (s * 4.0)) - 1);
+			*pw = xls_arrow_size ((c / (s * 2.0)) - 1);
 		}
 		break;
 	case GO_ARROW_OVAL:
 		*ptyp = XL_ARROW_OVAL;
-		*pl = (int)CLAMP ((arrow->a / (s * 2.5)) - 1, 0.0, 2.0);
-		*pw = (int)CLAMP ((arrow->b / (s * 2.5)) - 1, 0.0, 2.0);
+		*pl = xls_arrow_size ((a / (s * 2.5)) - 1);
+		*pw = xls_arrow_size ((b / (s * 2.5)) - 1);
 		break;
 	default:
 		g_assert_not_reached ();
@@ -879,7 +950,10 @@ xls_arrow_to_xl (GOArrow const *arrow, double width,
 void
 xls_arrow_from_xl (GOArrow *arrow, double width, XLArrowType typ, int l, int w)
 {
-	double s = CLAMP (width, 1.0, 5); /* Excel arrows scale with line width */
+	double s = xls_arrow_width_scale (width); /* Excel arrows scale with line width */
+
+	l = CLAMP (l, 0, 2);
+	w = CLAMP (w, 0, 2);
 
 	switch (typ) {
 	case XL_ARROW_NONE:

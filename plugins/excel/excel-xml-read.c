@@ -56,6 +56,9 @@
 
 #define CXML2C(s) ((char const *)(s))
 
+/* Clamp parsed row/column sizes to avoid out-of-range pixel conversion.  */
+#define XL_XML_MAX_SIZE_PTS 10000.
+
 /*****************************************************************************/
 
 /* A fake value of the right type, different from all the real enum values.  */
@@ -182,7 +185,7 @@ attr_int (GsfXMLIn *xin, xmlChar const * const *attrs,
 	  int ns_id, char const *name, int *res)
 {
 	char *end;
-	int tmp;
+	long tmp;
 
 	g_return_val_if_fail (attrs != NULL, FALSE);
 	g_return_val_if_fail (attrs[0] != NULL, FALSE);
@@ -193,14 +196,14 @@ attr_int (GsfXMLIn *xin, xmlChar const * const *attrs,
 
 	errno = 0;
 	tmp = strtol ((gchar *)attrs[1], &end, 10);
-	if (errno == ERANGE)
+	if (errno == ERANGE || tmp < G_MININT || tmp > G_MAXINT)
 		return xl_xml_warning (xin, "Invalid attribute '%s', integer '%s' is out of range",
 				       name, attrs[1]);
 	if (*end)
 		return xl_xml_warning (xin, "Invalid attribute '%s', expected integer, received '%s'",
 				       name, attrs[1]);
 
-	*res = tmp;
+	*res = (int)tmp;
 	return TRUE;
 }
 
@@ -219,8 +222,8 @@ attr_float (GsfXMLIn *xin, xmlChar const * const *attrs,
 		return FALSE;
 
 	tmp = gnm_strto ((gchar *)attrs[1], &end);
-	if (*end)
-		return xl_xml_warning (xin, "Invalid attribute '%s', expected number, received '%s'",
+	if (*end || !go_finite (tmp))
+		return xl_xml_warning (xin, "Invalid attribute '%s', expected finite number, received '%s'",
 				       name, attrs[1]);
 	*res = tmp;
 	return TRUE;
@@ -367,21 +370,25 @@ static void
 xl_xml_col_start (GsfXMLIn *xin, xmlChar const **attrs)
 {
 	ExcelXMLReadState *state = (ExcelXMLReadState *)xin->user_state;
-	int tmp, span = 1;
+	int tmp, span, span_attr = 0;
 	gboolean  auto_fit = TRUE, hidden = FALSE;
 	gnm_float width = -1;
 	GnmStyle *style = NULL;
 
+	g_return_if_fail (IS_SHEET (state->sheet));
+	state->pos.col = CLAMP (state->pos.col, 0,
+				gnm_sheet_get_max_cols (state->sheet) - 1);
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2)
 		if (attr_int (xin, attrs, XL_NS_SS, "Index", &tmp)) {
 			if (tmp > 0)
-				state->pos.col = tmp - 1;
+				state->pos.col = MIN (tmp - 1,
+					gnm_sheet_get_max_cols (state->sheet) - 1);
 		} else if (attr_int (xin, attrs, XL_NS_SS, "Span", &tmp)) {
 			/* NOTE : span is odd.  It seems to apply as col+span
 			 * rather than col+span-1 that is used for rows which
 			 * is the more logical (to me) arrangement) */
 			if (tmp > 0)
-				span = tmp + 1;
+				span_attr = tmp;
 		} else if (attr_bool (xin, attrs, XL_NS_SS, "AutoFitWidth", &auto_fit))
 			;
 		else if (attr_bool (xin, attrs, XL_NS_SS, "Hidden", &hidden))
@@ -392,6 +399,15 @@ xl_xml_col_start (GsfXMLIn *xin, xmlChar const **attrs)
 			;
 		else
 			unknown_attr (xin, attrs, "Column");
+
+	{
+		int remaining = gnm_sheet_get_max_cols (state->sheet) - state->pos.col;
+		span = (span_attr > 0)
+			? (span_attr < remaining ? span_attr + 1 : remaining)
+			: 1;
+	}
+	if (width > XL_XML_MAX_SIZE_PTS)
+		width = XL_XML_MAX_SIZE_PTS;
 
 	if (NULL != style) {
 		GnmRange r;
@@ -410,26 +426,31 @@ xl_xml_col_start (GsfXMLIn *xin, xmlChar const **attrs)
 		colrow_set_visibility (state->sheet, TRUE, FALSE,
 			state->pos.col, state->pos.col+span-1);
 
-	state->pos.col += span;
+	state->pos.col = MIN (state->pos.col + span,
+			      gnm_sheet_get_max_cols (state->sheet) - 1);
 }
 
 static void
 xl_xml_row_start (GsfXMLIn *xin, xmlChar const **attrs)
 {
 	ExcelXMLReadState *state = (ExcelXMLReadState *)xin->user_state;
-	int tmp, span = 1;
+	int tmp, span, span_attr = 0;
 	gboolean  auto_fit = TRUE, hidden = FALSE;
 	gnm_float height = -1;
 	GnmStyle *style = NULL;
 
+	g_return_if_fail (IS_SHEET (state->sheet));
 	state->pos.col = 0;
+	state->pos.row = CLAMP (state->pos.row, 0,
+				gnm_sheet_get_max_rows (state->sheet) - 1);
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2)
 		if (attr_int (xin, attrs, XL_NS_SS, "Index", &tmp)) {
 			if (tmp > 0)
-				state->pos.row = tmp - 1;
+				state->pos.row = MIN (tmp - 1,
+					gnm_sheet_get_max_rows (state->sheet) - 1);
 		} else if (attr_int (xin, attrs, XL_NS_SS, "Span", &tmp)) {
 			if (tmp > 0)
-				span = tmp;
+				span_attr = tmp;
 		} else if (gsf_xml_in_namecmp (xin, CXML2C (attrs[0]), XL_NS_SS, "StyleID"))
 			style = g_hash_table_lookup (state->style_hash, attrs[1]);
 		else if (attr_bool (xin, attrs, XL_NS_SS, "AutoFitHeight", &auto_fit))
@@ -440,6 +461,13 @@ xl_xml_row_start (GsfXMLIn *xin, xmlChar const **attrs)
 			;
 		else
 			unknown_attr (xin, attrs, "Row");
+
+	{
+		int remaining = gnm_sheet_get_max_rows (state->sheet) - state->pos.row;
+		span = (span_attr > 0) ? MIN (span_attr, remaining) : 1;
+	}
+	if (height > XL_XML_MAX_SIZE_PTS)
+		height = XL_XML_MAX_SIZE_PTS;
 
 	if (height >= 0)
 		for (tmp = 0 ; tmp < span ; tmp++)
@@ -461,7 +489,11 @@ xl_xml_row_start (GsfXMLIn *xin, xmlChar const **attrs)
 static void
 xl_xml_row_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
-	((ExcelXMLReadState *)xin->user_state)->pos.row++;
+	ExcelXMLReadState *state = (ExcelXMLReadState *)xin->user_state;
+
+	g_return_if_fail (IS_SHEET (state->sheet));
+	state->pos.row = MIN (state->pos.row + 1,
+			      gnm_sheet_get_max_rows (state->sheet) - 1);
 }
 static void
 xl_xml_cell_start (GsfXMLIn *xin, xmlChar const **attrs)
@@ -471,6 +503,13 @@ xl_xml_cell_start (GsfXMLIn *xin, xmlChar const **attrs)
 	int across = 0, down = 0, tmp;
 	GnmParsePos pp;
 
+	g_return_if_fail (IS_SHEET (state->sheet));
+	gnm_expr_top_unref (state->texpr);
+	state->texpr = NULL;
+	state->pos.col = CLAMP (state->pos.col, 0,
+				gnm_sheet_get_max_cols (state->sheet) - 1);
+	state->pos.row = CLAMP (state->pos.row, 0,
+				gnm_sheet_get_max_rows (state->sheet) - 1);
 	parse_pos_init (&pp, NULL, state->sheet,
 		state->pos.col, state->pos.row);
 	state->array_range.start.col = -1; /* poison it */
@@ -478,7 +517,8 @@ xl_xml_cell_start (GsfXMLIn *xin, xmlChar const **attrs)
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2)
 		if (attr_int (xin, attrs, XL_NS_SS, "Index", &tmp)) {
 			if (tmp > 0)
-				state->pos.col = tmp -1;
+				state->pos.col = MIN (tmp - 1,
+					gnm_sheet_get_max_cols (state->sheet) - 1);
 		} else if (gsf_xml_in_namecmp (xin, CXML2C (attrs[0]), XL_NS_SS, "Formula")) {
 			GnmExprTop const *texpr = xl_xml_parse_expr (xin, CXML2C (attrs[1]), &pp);
 			if (NULL != texpr) {
@@ -499,19 +539,26 @@ xl_xml_cell_start (GsfXMLIn *xin, xmlChar const **attrs)
 		else
 			unknown_attr (xin, attrs, "Cell");
 
-	if (NULL != style) {
-		gnm_style_ref (style);
-		if (across > 0 || down > 0) {
-			GnmRange r;
-			r.start = r.end = state->pos;
-			r.end.col += across;
-			r.end.row += down;
-			gnm_sheet_merge_add (state->sheet, &r, FALSE,
-				GO_CMD_CONTEXT (state->context));
+	across = CLAMP (across, 0,
+		gnm_sheet_get_max_cols (state->sheet) - 1 - state->pos.col);
+	down = CLAMP (down, 0,
+		gnm_sheet_get_max_rows (state->sheet) - 1 - state->pos.row);
+
+	if (across > 0 || down > 0) {
+		GnmRange r;
+		r.start = r.end = state->pos;
+		r.end.col = state->pos.col + across;
+		r.end.row = state->pos.row + down;
+		(void) gnm_sheet_merge_add (state->sheet, &r, FALSE,
+					    GO_CMD_CONTEXT (state->context));
+		if (style != NULL) {
+			gnm_style_ref (style);
 			sheet_style_set_range (state->sheet, &r, style);
-		} else
-			sheet_style_set_pos (state->sheet,
-				state->pos.col, state->pos.row, style);
+		}
+	} else if (style != NULL) {
+		gnm_style_ref (style);
+		sheet_style_set_pos (state->sheet,
+			state->pos.col, state->pos.row, style);
 	}
 	state->merge_across = across;
 }
@@ -519,7 +566,18 @@ static void
 xl_xml_cell_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
 	ExcelXMLReadState *state = (ExcelXMLReadState *)xin->user_state;
-	state->pos.col += (1 + state->merge_across);
+
+	g_return_if_fail (IS_SHEET (state->sheet));
+	if (state->texpr != NULL) {
+		GnmCell *cell = sheet_cell_fetch (state->sheet,
+						  state->pos.col, state->pos.row);
+		if (cell != NULL)
+			gnm_cell_set_expr (cell, state->texpr);
+		gnm_expr_top_unref (state->texpr);
+		state->texpr = NULL;
+	}
+	state->pos.col = MIN (state->pos.col + 1 + state->merge_across,
+			      gnm_sheet_get_max_cols (state->sheet) - 1);
 }
 static void
 xl_xml_data_start (GsfXMLIn *xin, xmlChar const **attrs)
@@ -546,8 +604,17 @@ static void
 xl_xml_data_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
 	ExcelXMLReadState *state = (ExcelXMLReadState *)xin->user_state;
-	GnmCell *cell = sheet_cell_fetch (state->sheet, state->pos.col, state->pos.row);
+	GnmCell *cell;
 	GnmValue *v;
+
+	g_return_if_fail (IS_SHEET (state->sheet));
+	cell = sheet_cell_fetch (state->sheet, state->pos.col, state->pos.row);
+	if (cell == NULL) {
+		xl_xml_warning (xin, _("Invalid cell position"));
+		gnm_expr_top_unref (state->texpr);
+		state->texpr = NULL;
+		return;
+	}
 
 	if (state->val_type == VALUE_FAKE_DATETIME) {
 		GDate date;
@@ -618,6 +685,9 @@ xl_xml_font (GsfXMLIn *xin, xmlChar const **attrs)
 	int i_tmp;
 	gnm_float tmp;
 
+	if (state->style == NULL)
+		return;
+
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2)
 		if (gsf_xml_in_namecmp (xin, CXML2C (attrs[0]), XL_NS_SS, "Family"))
 			;
@@ -667,6 +737,9 @@ xl_xml_alignment (GsfXMLIn *xin, xmlChar const **attrs)
 	gboolean b_tmp;
 	int i_tmp;
 
+	if (state->style == NULL)
+		return;
+
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2)
 		if (attr_int (xin, attrs, XL_NS_SS, "Rotate", &i_tmp))
 			gnm_style_set_rotation (state->style, i_tmp);
@@ -708,6 +781,9 @@ xl_xml_border (GsfXMLIn *xin, xmlChar const **attrs)
 	GnmBorder	   *border;
 	GnmColor	   *color = NULL, *new_color;
 	int		   weight = 1, tmp;
+
+	if (state->style == NULL)
+		return;
 
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2)
 		if (attr_enum (xin, attrs, XL_NS_SS, "Position", sides, &tmp))
@@ -785,6 +861,9 @@ xl_xml_num_interior (GsfXMLIn *xin, xmlChar const **attrs)
 	GnmColor *color;
 	int tmp;
 
+	if (state->style == NULL)
+		return;
+
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2)
 		if ((color = attr_color (xin, attrs, XL_NS_SS, "Color")))
 			gnm_style_set_back_color (state->style, color);
@@ -829,6 +908,10 @@ xl_xml_num_fmt (GsfXMLIn *xin, xmlChar const **attrs)
 		{ NULL, NULL }
 	};
 	ExcelXMLReadState *state = (ExcelXMLReadState *)xin->user_state;
+
+	if (state->style == NULL)
+		return;
+
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2)
 		if (gsf_xml_in_namecmp (xin, CXML2C (attrs[0]), XL_NS_SS, "Format")) {
 			GOFormat *fmt = NULL;
@@ -911,6 +994,10 @@ xl_xml_sheet_start (GsfXMLIn *xin, xmlChar const **attrs)
 {
 	ExcelXMLReadState *state = (ExcelXMLReadState *)xin->user_state;
 	char const *name = NULL;
+	char *default_name = NULL;
+	unsigned int num;
+
+	g_return_if_fail (state->sheet == NULL);
 
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2)
 		if (gsf_xml_in_namecmp (xin, CXML2C (attrs[0]), XL_NS_SS, "Name"))
@@ -918,19 +1005,27 @@ xl_xml_sheet_start (GsfXMLIn *xin, xmlChar const **attrs)
 		else
 			unknown_attr (xin, attrs, "Worksheet");
 
-	if (name != NULL){
-		g_return_if_fail (state->sheet == NULL);
-		state->sheet =  workbook_sheet_by_name (state->wb, name);
-		if (state->sheet == NULL) {
-		  state->sheet = sheet_new (state->wb, name,
-					    16384, 1048576);  /* FIXME */
-			workbook_sheet_attach (state->wb, state->sheet);
+	if (name == NULL) {
+		for (num = 1; ; num++) {
+			g_free (default_name);
+			default_name = g_strdup_printf (_("Sheet%u"), num);
+			if (workbook_sheet_by_name (state->wb, default_name) == NULL)
+				break;
 		}
-
-		/* Flag a respan here in case nothing else does */
-		sheet_flag_recompute_spans (state->sheet);
-		state->pos.col = state->pos.row = 0;
+		name = default_name;
 	}
+
+	state->sheet =  workbook_sheet_by_name (state->wb, name);
+	if (state->sheet == NULL) {
+		state->sheet = sheet_new (state->wb, name,
+					  16384, 1048576);  /* FIXME */
+		workbook_sheet_attach (state->wb, state->sheet);
+	}
+
+	/* Flag a respan here in case nothing else does */
+	sheet_flag_recompute_spans (state->sheet);
+	state->pos.col = state->pos.row = 0;
+	g_free (default_name);
 }
 
 static void
@@ -938,8 +1033,9 @@ xl_xml_sheet_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
 	ExcelXMLReadState *state = (ExcelXMLReadState *)xin->user_state;
 
-	g_return_if_fail (state->sheet != NULL);
-
+	g_return_if_fail (IS_SHEET (state->sheet));
+	gnm_expr_top_unref (state->texpr);
+	state->texpr = NULL;
 	state->sheet = NULL;
 }
 
@@ -955,33 +1051,41 @@ xl_xml_editpos_row (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
 	ExcelXMLReadState *state = (ExcelXMLReadState *)xin->user_state;
 	char *end;
-	int tmp;
+	long tmp;
+
+	g_return_if_fail (IS_SHEET (state->sheet));
 	errno = 0;
 	tmp = strtol (xin->content->str, &end, 10);
 	if (errno != ERANGE && *end == '\0')
-		state->pos.row = tmp;
+		state->pos.row = (int)CLAMP (tmp, 0L,
+			(long)gnm_sheet_get_max_rows (state->sheet) - 1);
 }
 static void
 xl_xml_editpos_col (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
 	ExcelXMLReadState *state = (ExcelXMLReadState *)xin->user_state;
 	char *end;
-	int tmp;
+	long tmp;
+
+	g_return_if_fail (IS_SHEET (state->sheet));
 	errno = 0;
 	tmp = strtol (xin->content->str, &end, 10);
 	if (errno != ERANGE && *end == '\0')
-		state->pos.col = tmp;
+		state->pos.col = (int)CLAMP (tmp, 0L,
+			(long)gnm_sheet_get_max_cols (state->sheet) - 1);
 }
 static void
 xl_xml_selection (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
 	ExcelXMLReadState *state = (ExcelXMLReadState *)xin->user_state;
-	SheetView *sv = sheet_get_view (state->sheet, state->wb_view);
+	SheetView *sv;
 	char const *ptr, *end;
 	GnmParsePos pp;
 	GnmRangeRef rr;
 	GnmRange    r;
 
+	g_return_if_fail (IS_SHEET (state->sheet));
+	sv = sheet_get_view (state->sheet, state->wb_view);
 	g_return_if_fail (sv != NULL);
 
 	parse_pos_init_sheet (&pp, state->sheet);
@@ -1015,6 +1119,7 @@ xl_xml_auto_filter_start (GsfXMLIn *xin, G_GNUC_UNUSED xmlChar const **attrs)
 	GnmRange r;
 	char const *end, *range = NULL;
 
+	g_return_if_fail (IS_SHEET (state->sheet));
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2)
 		if (gsf_xml_in_namecmp (xin, CXML2C (attrs[0]), XL_NS_XL, "Range"))
 			range = CXML2C (attrs[1]);
@@ -1025,12 +1130,13 @@ xl_xml_auto_filter_start (GsfXMLIn *xin, G_GNUC_UNUSED xmlChar const **attrs)
 	{
 		parse_pos_init_sheet (&pp, state->sheet);
 		end = rangeref_parse (&rr, range, &pp, gnm_conventions_xls_r1c1);
-		if (end != range)
+		if (end != range && *end == '\0')
 		{
 			range_init_rangeref (&r, &rr);
 			filter = gnm_filter_new (state->sheet, &r, TRUE);
 			gnm_filter_reapply (filter);
-		}
+		} else
+			xl_xml_warning (xin, _("Invalid AutoFilter range '%s'"), range);
 	}
 }
 
@@ -1198,7 +1304,7 @@ excel_xml_file_open (G_GNUC_UNUSED GOFileOpener const *fo,
 		     WorkbookView *wb_view, GsfInput *input)
 {
 	GsfXMLInDoc *doc;
-	ExcelXMLReadState state;
+	ExcelXMLReadState state = { .version = GNM_XML_UNKNOWN };
 	GnmLocale	*locale;
 
 	locale = gnm_push_C_locale ();
@@ -1217,6 +1323,9 @@ excel_xml_file_open (G_GNUC_UNUSED GOFileOpener const *fo,
 	if (!gsf_xml_in_doc_parse (doc, input, &state))
 		go_io_error_string (io_context, _("XML document not well formed!"));
 	gsf_xml_in_doc_free (doc);
+
+	gnm_expr_top_unref (state.texpr);
+	state.texpr = NULL;
 
 	g_hash_table_destroy (state.style_hash);
 

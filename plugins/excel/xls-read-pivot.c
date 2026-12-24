@@ -410,7 +410,7 @@ xls_read_pivot_cache (XLSReadPivot *s, BiffQuery *q)
 	}
 
 	for (i = 0 ; i < num_fields ; i++)
-		if (ms_biff_query_peek_next (q, &opcode) && opcode == BIFF_SXFDB && check_next_min (q, 12))
+		if (ms_biff_query_peek_next (q, &opcode) && opcode == BIFF_SXFDB && check_next_min (q, 14))
 			xls_read_pivot_cache_field (s, q, i);
 		else {
 			g_printerr ("expected FDB not %hx\n", opcode);
@@ -594,7 +594,7 @@ xls_read_SXIVD (BiffQuery *q, ExcelReadSheet *esheet)
 
 	d(3, ms_biff_query_dump (q););
 
-	for (i = 0 ; 2*i < q->length ; i++) {
+	for (i = 0 ; i < q->length / 2 ; i++) {
 		guint16 const indx = GSF_LE_GET_GUINT16 (q->data + i*2);
 		/* ignore special orientation index. */
 		if (0xfffe != indx) {

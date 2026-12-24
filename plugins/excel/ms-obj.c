@@ -63,6 +63,8 @@
 #define GR_CHECKBOX_FORMULA   0x14
 #define GR_COMMON_OBJ_DATA    0x15
 
+#define XL_MAX_CHART_DEPTH 32
+
 static guint8 const zero_bytes[2] = { 0, 0 };
 
 MSObjAttr *
@@ -90,6 +92,13 @@ ms_obj_attr_new_uint (MSObjAttrID id, guint32 val)
 	res->v.v_uint = val;
 	return res;
 }
+
+MSObjAttr *
+ms_obj_attr_new_int (MSObjAttrID id, gint32 val)
+{
+	return ms_obj_attr_new_uint (id, (guint32)val);
+}
+
 MSObjAttr *
 ms_obj_attr_new_ptr (MSObjAttrID id, gpointer val)
 {
@@ -181,7 +190,7 @@ ms_obj_attr_get_int  (MSObjAttrBag *attrs, MSObjAttrID id, gint32 default_value)
 	attr = ms_obj_attr_bag_lookup (attrs, id);
 	if (attr == NULL)
 		return default_value;
-	return attr->v.v_int;
+	return (gint32)attr->v.v_uint;
 }
 
 gboolean
@@ -416,7 +425,7 @@ ms_read_TXO (BiffQuery *q, MSContainer *c, PangoAttrList **markup)
 	guint16 options, orient, text_len;
 	int halign, valign;
 	char *text;
-	guint16 op;
+	guint16 op = 0;
 	GString *accum;
 	gboolean continue_seen = FALSE;
 
@@ -797,6 +806,8 @@ ms_obj_read_pre_biff8_obj (BiffQuery *q, MSContainer *c, MSObj *obj)
 
 			ms_biff_query_next (q);
 			n = q->length / 2;
+			if (n < 2)
+				break;
 			array = g_array_set_size (
 				g_array_new (FALSE, FALSE, sizeof (double)), n + 2);
 
@@ -1259,11 +1270,13 @@ ms_obj_read_biff8_obj (BiffQuery *q, MSContainer *c, MSObj *obj)
  * @q: The biff record to start with.
  * @c: The object's container
  * @attrs: (transfer full) (nullable): an optional hash of object attributes.
+ * @biff8: whether the OBJ record uses the BIFF8 layout.
  *
  * Returns: %TRUE on success.
  **/
 gboolean
-ms_read_OBJ (BiffQuery *q, MSContainer *c, MSObjAttrBag *attrs)
+ms_read_OBJ (BiffQuery *q, MSContainer *c, MSObjAttrBag *attrs,
+	     gboolean biff8)
 {
 	static char const * const object_type_names[] = {
 		"Group",	/* 0x00 */
@@ -1305,10 +1318,9 @@ ms_read_OBJ (BiffQuery *q, MSContainer *c, MSObjAttrBag *attrs)
 		g_printerr ("{ /* OBJ start */\n");
 #endif
 	obj = ms_obj_new (attrs);
-	/* When called from escher (@attrs != NULL) use the biff8 variant.
-	 * When embdedded directly in the stream (@attrs == NULL) the OBJ
-	 * record appears to be in the old format. (#546887) */
-	errors = (NULL != attrs)
+	/* Directly embedded OBJ records can use the old layout even in
+	 * newer BIFF versions. (#546887) */
+	errors = biff8
 		? ms_obj_read_biff8_obj (q, c, obj)
 		: ms_obj_read_pre_biff8_obj (q, c, obj);
 
@@ -1339,7 +1351,17 @@ ms_read_OBJ (BiffQuery *q, MSContainer *c, MSObjAttrBag *attrs)
 
 	/* Chart, There should be a BOF next */
 	if (obj->excel_type == 0x5) {
-		if (ms_excel_chart_read_BOF (q, c, obj->gnum_obj)) {
+		gboolean err;
+
+		if (c->importer->chart_depth >= XL_MAX_CHART_DEPTH) {
+			g_warning ("Chart object nesting too deep");
+			ms_obj_delete (obj);
+			return TRUE;
+		}
+		c->importer->chart_depth++;
+		err = ms_excel_chart_read_BOF (q, c, obj->gnum_obj);
+		c->importer->chart_depth--;
+		if (err) {
 			ms_obj_delete (obj);
 			return TRUE;
 		}
@@ -1468,7 +1490,7 @@ ms_objv8_write_link_fmla (BiffPut *bp, guint16 typ,
 {
 	guint8 hfmla[10];
 	unsigned pos, end_pos;
-	guint16 fmla_len;
+	guint32 fmla_len;
 
 	pos = bp->curpos;
 	GSF_LE_SET_GUINT16 (hfmla, typ);
@@ -1480,6 +1502,13 @@ ms_objv8_write_link_fmla (BiffPut *bp, guint16 typ,
 					texpr,
 					esheet->gnum_sheet, 0, 0,
 					EXCEL_CALLED_FROM_OBJ);
+	if (fmla_len > (guint32)G_MAXUINT16 - 7) {
+		g_warning ("OBJ formula too long (%u bytes); dropping",
+			   fmla_len);
+		g_string_truncate (bp->record, pos);
+		bp->curpos = pos;
+		return;
+	}
 	if (fmla_len & 1)
 		ms_biff_put_var_write (bp, zero_bytes, 1);
 	end_pos = bp->curpos;
@@ -1497,7 +1526,7 @@ ms_objv8_write_macro_fmla (BiffPut *bp,
 {
 	guint8 hfmla[10];
 	unsigned pos, end_pos;
-	guint16 fmla_len;
+	guint32 fmla_len;
 
 	pos = bp->curpos;
 	GSF_LE_SET_GUINT16 (hfmla, GR_MACRO);
@@ -1509,6 +1538,13 @@ ms_objv8_write_macro_fmla (BiffPut *bp,
 					texpr,
 					esheet->gnum_sheet, 0, 0,
 					EXCEL_CALLED_FROM_OBJ);
+	if (fmla_len > (guint32)G_MAXUINT16 - 7) {
+		g_warning ("OBJ formula too long (%u bytes); dropping",
+			   fmla_len);
+		g_string_truncate (bp->record, pos);
+		bp->curpos = pos;
+		return;
+	}
 	if (fmla_len & 1)
 		ms_biff_put_var_write (bp, zero_bytes, 1);
 	end_pos = bp->curpos;
@@ -1653,7 +1689,7 @@ ms_objv8_write_list_data (BiffPut *bp,
 	guint8 hfmla[12];
 	guint8 data[8];
 	unsigned pos, end_pos;
-	guint16 fmla_len;
+	guint32 fmla_len;
 	guint16 ui;
 	guint16 style = 0;
 	guint8 *selection;
@@ -1670,9 +1706,18 @@ ms_objv8_write_list_data (BiffPut *bp,
 						texpr,
 						esheet->gnum_sheet, 0, 0,
 						EXCEL_CALLED_FROM_OBJ);
-		if (fmla_len & 1)
-			ms_biff_put_var_write (bp, zero_bytes, 1);
-		GSF_LE_SET_GUINT16 (hfmla + 6, fmla_len);
+		if (fmla_len > (guint32)G_MAXUINT16 - 7) {
+			g_warning ("OBJ list formula too long (%u bytes); dropping",
+				   fmla_len);
+			g_string_truncate (bp->record, pos + sizeof hfmla);
+			bp->curpos = pos + sizeof hfmla;
+			ms_biff_put_var_write (bp, zero_bytes, 2);
+			fmla_len = 0;
+		} else {
+			if (fmla_len & 1)
+				ms_biff_put_var_write (bp, zero_bytes, 1);
+			GSF_LE_SET_GUINT16 (hfmla + 6, fmla_len);
+		}
 	} else {
 		/* Needs testing.  */
 		ms_biff_put_var_write (bp, zero_bytes, 2);

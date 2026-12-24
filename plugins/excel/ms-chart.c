@@ -1427,7 +1427,8 @@ BC_R(lineformat)(XLChartHandler const *handle,
 	d (0, g_printerr ("flags == %hd.\n", flags););
 	d (0, g_printerr ("Lines are %f pts wide.\n", s->style->line.width););
 	d (0, g_printerr ("Lines have a %s pattern.\n",
-		       ms_line_pattern [pattern]););
+		       pattern < G_N_ELEMENTS (ms_line_pattern)
+		       ? ms_line_pattern[pattern] : "unknown"););
 
 	switch (pattern) {
 	default:
@@ -1529,7 +1530,9 @@ BC_R(markerformat)(XLChartHandler const *handle,
 	BC_R(get_style) (s);
 	marker = go_marker_new ();
 
-	d (0, g_printerr ("Marker = %s\n", ms_chart_marker [shape]););
+	d (0, g_printerr ("Marker = %s\n",
+		       shape < G_N_ELEMENTS (ms_chart_marker)
+		       ? ms_chart_marker[shape] : "unknown"););
 	if (shape >= G_N_ELEMENTS (shape_map))
 		shape = 1; /* square */
 	go_marker_set_shape (marker, shape_map [shape]);
@@ -2999,6 +3002,13 @@ not_a_matrix:
 							gog_axis_clear_contributors (GOG_AXIS (axis));
 							/* remove only if there are no more contributors */
 							if (gog_object_is_deletable (axis)) {
+								if (axis == s->axis)
+									s->axis = NULL;
+								if (axis == s->xaxis) {
+									s->xaxis = NULL;
+									s->axis_cross_at_max = FALSE;
+									s->axis_cross_value = go_nan;
+								}
 								gog_object_clear_parent (axis);
 								g_object_unref (axis);
 							}
@@ -4137,7 +4147,18 @@ typedef struct {
 typedef struct {
 	unsigned series;
 	GnmValue const *value;
+	gboolean own_value;
 } XLValue;
+
+static void
+free_xlval (gpointer data, G_GNUC_UNUSED gpointer user_data)
+{
+	XLValue *xlval = data;
+
+	if (xlval->own_value)
+		value_release ((GnmValue *) xlval->value);
+	g_free (xlval);
+}
 
 static gint
 cb_axis_set_cmp (XLAxisSet const *a, XLAxisSet const *b)
@@ -4536,6 +4557,7 @@ chart_write_AI (XLChartWriteState *s, GOData const *dim, unsigned n,
 			XLValue *xlval = g_new0 (XLValue, 1);
 			xlval->series = s->cur_series;
 			xlval->value = value;
+			xlval->own_value = need_release;
 			g_ptr_array_add (s->values[n - 1], xlval);
 		} else {
 			guint dat[2];
@@ -4550,7 +4572,7 @@ chart_write_AI (XLChartWriteState *s, GOData const *dim, unsigned n,
 			excel_write_string (s->bp, STR_ONE_BYTE_LENGTH, str);
 			g_free (str);
 		}
-		if (need_release)
+		if (need_release && n == 0)
 			value_release ((GnmValue *) value);
 	}
 
@@ -4697,9 +4719,10 @@ chart_write_error_bar (XLChartWriteState *s, GogErrorBar *bar, unsigned n,
 {
 	guint8 *data, value;
 	gboolean values_as_formula = FALSE;
-	GODataVector *vec = GO_DATA_VECTOR ((type & 1)?
-		bar->series->values[bar->error_i].data:
-		bar->series->values[bar->error_i + 1].data);
+	GogSeries const *series = bar->series;
+	unsigned const num_dim = series->plot->desc.series.num_dim;
+	int const error_i = bar->error_i;
+	GODataVector *vec = NULL;
 	unsigned length,
 		series_length = gog_series_num_elements (bar->series);
 	int i, imax = (s->bp->version >= MS_BIFF_V8) ?
@@ -4708,9 +4731,22 @@ chart_write_error_bar (XLChartWriteState *s, GogErrorBar *bar, unsigned n,
 
 	if (bar->type == GOG_ERROR_BAR_TYPE_NONE)
 		return FALSE;
-	if (!GO_IS_DATA (vec))
-		vec = GO_DATA_VECTOR (bar->series->values[bar->error_i].data);
-	if (!GO_IS_DATA (vec)) /* if still no data, do not save */
+	if (error_i < 0 || (unsigned)error_i >= num_dim)
+		return FALSE;
+	{
+		GOData *base = series->values[error_i].data;
+		if (base != NULL && GO_IS_DATA_VECTOR (base))
+			vec = GO_DATA_VECTOR (base);
+	}
+	if (!(type & 1) && error_i + 1 < (int)num_dim) {
+		GOData *plus = series->values[error_i + 1].data;
+		if (plus != NULL) {
+			if (!GO_IS_DATA_VECTOR (plus))
+				return FALSE;
+			vec = GO_DATA_VECTOR (plus);
+		}
+	}
+	if (vec == NULL) /* if still no data, do not save */
 		return FALSE;
 	length = go_data_vector_get_len (vec);
 	if (length == 1)
@@ -5372,9 +5408,11 @@ chart_write_plot (XLChartWriteState *s, GogPlot const *plot)
 		} else
 			center = 0;
 		GSF_LE_SET_GUINT16 (data + 2, center);
-		if (s->bp->version >= MS_BIFF_V8 && in_3d)
-			flags = 1;
-		GSF_LE_SET_GUINT16 (data + 4, flags);
+		if (s->bp->version >= MS_BIFF_V8) {
+			if (in_3d)
+				flags = 1;
+			GSF_LE_SET_GUINT16 (data + 4, flags);
+		}
 		ms_biff_put_commit (s->bp);
 		if (fabs (default_separation) > .005)
 			chart_write_dummy_style (s, default_separation, FALSE,
@@ -5749,7 +5787,11 @@ chart_write_siindex (XLChartWriteState *s, guint msdim)
 			switch (value->v_any.type) {
 			case VALUE_FLOAT:
 				data = ms_biff_put_len_next (s->bp, BIFF_NUMBER_v2, 14);
+				GSF_LE_SET_GUINT16 (data, j);
+				GSF_LE_SET_GUINT16 (data + 2, i);
+				GSF_LE_SET_GUINT16 (data + 4, 0);
 				GSF_LE_SET_DOUBLE (data + 6, value_get_as_float (value));
+				ms_biff_put_commit (s->bp);
 				break;
 			case VALUE_STRING: {
 				guint8 dat[6];
@@ -5761,16 +5803,111 @@ chart_write_siindex (XLChartWriteState *s, guint msdim)
 				excel_write_string (s->bp, STR_TWO_BYTE_LENGTH,
 						    value_peek_string (value));
 				ms_biff_put_commit (s->bp);
-				continue;
+				break;
+			}
 			default:
 				break;
 			}
-			}
-			GSF_LE_SET_GUINT16 (data, j);
-			GSF_LE_SET_GUINT16 (data + 2, i);
-			GSF_LE_SET_GUINT16 (data + 4, 0);
-			ms_biff_put_commit (s->bp);
 		}
+	}
+}
+
+static gboolean
+chart_matrix_series_is_exportable (GogSeries *ser, GogPlot *plot)
+{
+	GOData *mat, *s;
+	GODataMatrixSize size;
+	GnmExprTop const *mattexpr, *stexpr;
+	int n, used_sn;
+	gboolean as_col;
+
+	if (ser == NULL)
+		return FALSE;
+
+	mat = ser->values[2].data;
+	if (mat == NULL || !GO_IS_DATA_MATRIX (mat))
+		return FALSE;
+
+	size = go_data_matrix_get_size (GO_DATA_MATRIX (mat));
+	if (size.rows < 0 || size.columns < 0)
+		return FALSE;
+
+	mattexpr = gnm_go_data_get_expr (mat);
+	if (mattexpr == NULL)
+		return FALSE;
+
+	if (gnm_expr_top_is_rangeref (mattexpr)) {
+		GnmValue *range = gnm_expr_top_get_range (mattexpr);
+		gboolean ok = FALSE;
+
+		if (range != NULL && VALUE_IS_CELLRANGE (range) &&
+		    range->v_range.cell.b.row >= range->v_range.cell.a.row &&
+		    range->v_range.cell.b.col >= range->v_range.cell.a.col) {
+			int rows = range->v_range.cell.b.row -
+				range->v_range.cell.a.row + 1;
+			int cols = range->v_range.cell.b.col -
+				range->v_range.cell.a.col + 1;
+			ok = (rows >= size.rows && cols >= size.columns);
+		}
+		value_release (range);
+		if (!ok)
+			return FALSE;
+	} else {
+		GnmValue const *val = gnm_expr_top_get_constant (mattexpr);
+
+		if (val == NULL || !VALUE_IS_ARRAY (val) ||
+		    val->v_array.x != size.columns ||
+		    val->v_array.y != size.rows)
+			return FALSE;
+	}
+
+	g_object_get (G_OBJECT (plot), "transposed", &as_col, NULL);
+	s = as_col ? ser->values[0].data : ser->values[1].data;
+	if (s == NULL)
+		return TRUE;
+
+	if (!GO_IS_DATA_VECTOR (s))
+		return FALSE;
+
+	n = as_col ? size.columns : size.rows;
+	used_sn = MIN (n, go_data_vector_get_len (GO_DATA_VECTOR (s)));
+
+	stexpr = gnm_go_data_get_expr (s);
+	if (stexpr == NULL)
+		return FALSE;
+
+	if (gnm_expr_top_is_rangeref (stexpr)) {
+		GnmValue *range = gnm_expr_top_get_range (stexpr);
+		gboolean ok = FALSE;
+
+		if (range != NULL && VALUE_IS_CELLRANGE (range)) {
+			gboolean vertical =
+				range->v_range.cell.a.col == range->v_range.cell.b.col &&
+				range->v_range.cell.b.row >= range->v_range.cell.a.row;
+			gboolean horizontal =
+				range->v_range.cell.a.row == range->v_range.cell.b.row &&
+				range->v_range.cell.b.col >= range->v_range.cell.a.col;
+			if (vertical || horizontal) {
+				int len = vertical
+					? range->v_range.cell.b.row -
+					  range->v_range.cell.a.row + 1
+					: range->v_range.cell.b.col -
+					  range->v_range.cell.a.col + 1;
+				ok = (len >= used_sn);
+			}
+		}
+		value_release (range);
+		return ok;
+	} else {
+		GnmValue const *val = gnm_expr_top_get_constant (stexpr);
+		int x, y;
+
+		if (val == NULL || !VALUE_IS_ARRAY (val))
+			return FALSE;
+		x = val->v_array.x;
+		y = val->v_array.y;
+		return ((x == 1 && y >= used_sn) ||
+			(y == 1 && x >= used_sn));
 	}
 }
 
@@ -6107,9 +6244,12 @@ ms_excel_chart_write (ExcelWriteState *ewb, SheetObject *so)
 						plot types that might use matrices will probably not be exportable
 						to any of excel formats */
 				/* we should have only one series there */
-				GogSeries *ser = GOG_SERIES (gog_plot_get_series (plots->data)->data);
+				GSList const *plot_series = gog_plot_get_series (plots->data);
+				GogSeries *ser = (plot_series != NULL && plot_series->data != NULL)
+					? GOG_SERIES (plot_series->data) : NULL;
 				/* create an equivalent XLContourPlot and save its series */
-				if (ser != NULL) {
+				if (ser != NULL &&
+				    chart_matrix_series_is_exportable (ser, GOG_PLOT (plots->data))) {
 					gboolean as_col, s_as_col = FALSE;
 					gboolean s_is_rc = FALSE, mat_is_rc;
 					GnmExprTop const *stexpr = NULL;
@@ -6262,7 +6402,7 @@ ms_excel_chart_write (ExcelWriteState *ewb, SheetObject *so)
 
 	for (i = 0; i < 3; i++) {
 		chart_write_siindex (&state, i + 1);
-		g_ptr_array_foreach (state.values[i], (GFunc) g_free, NULL);
+		g_ptr_array_foreach (state.values[i], free_xlval, NULL);
 		g_ptr_array_free (state.values[i], TRUE);
 	}
 	g_slist_free_full (state.extra_objects, g_object_unref);

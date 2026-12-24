@@ -677,6 +677,32 @@ attr_double (GsfXMLIn *xin, xmlChar const **attrs,
 	return TRUE;
 }
 
+/* Clamp parsed row/column sizes to avoid out-of-range pixel conversion.  */
+#define XLSX_MAX_COLROW_PTS 10000.
+
+static gboolean
+attr_pts (GsfXMLIn *xin, xmlChar const **attrs,
+	  char const *target, double scale, double *res)
+{
+	double tmp;
+
+	if (!attr_double (xin, attrs, target, &tmp))
+		return FALSE;
+
+	if (!go_finite (tmp) || tmp <= 0.)
+		return xlsx_warning (xin,
+			_("Invalid number '%s' for attribute %s"),
+			attrs[1], target);
+	tmp *= scale;
+	if (!go_finite (tmp) || tmp <= 0.)
+		return xlsx_warning (xin,
+			_("Invalid number '%s' for attribute %s"),
+			attrs[1], target);
+
+	*res = MIN (tmp, XLSX_MAX_COLROW_PTS);
+	return TRUE;
+}
+
 /*
  * Either an integer scaled so 100000 means 100%, or something like "50%"
  * which we'll return as 50*1000.
@@ -1301,8 +1327,16 @@ elem_color (GsfXMLIn *xin, xmlChar const **attrs, gboolean allow_alpha)
 
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2) {
 		if (attr_eq (attrs[0], "rgb")) {
+			char const *rgb = CXML2C (attrs[1]);
 			guint a, r, g, b;
-			if (4 != sscanf (CXML2C (attrs[1]), "%02x%02x%02x%02x", &a, &r, &g, &b)) {
+			size_t k;
+			gboolean valid = strlen (rgb) == 8;
+
+			for (k = 0; valid && k < 8; k++)
+				if (!g_ascii_isxdigit ((guchar)rgb[k]))
+					valid = FALSE;
+			if (!valid ||
+			    4 != sscanf (rgb, "%02x%02x%02x%02x", &a, &r, &g, &b)) {
 				xlsx_warning (xin,
 					_("Invalid color '%s' for attribute rgb"),
 					attrs[1]);
@@ -1365,6 +1399,9 @@ xlsx_cell_val_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 	XLSXStr const	*entry;
 	char		*end;
 	long		 i;
+
+	value_release (state->val);
+	state->val = NULL;
 
 	if (*xin->content->str == 0) {
 		// See #517
@@ -1436,6 +1473,7 @@ xlsx_cell_inline_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
 	XLSXReadState *state = (XLSXReadState *)xin->user_state;
 
+	value_release (state->val);
 	state->val = value_new_string_nocopy (g_string_free (state->r_text, FALSE));
 	state->r_text = NULL;
 
@@ -1470,7 +1508,12 @@ xlsx_cell_expr_begin (GsfXMLIn *xin, xmlChar const **attrs)
 		else if (attr_range (xin, attrs, "ref", &range))
 			has_range = TRUE;
 
-	state->shared_id = NULL;
+	gnm_expr_top_unref (state->texpr);
+	state->texpr = NULL;
+
+	g_clear_pointer (&state->shared_id, g_free);
+	range_init (&state->array, -1, -1, -1, -1);
+
 	if (is_shared && NULL != shared_id) {
 		if (!has_range)
 			state->texpr = g_hash_table_lookup (state->shared_exprs, shared_id);
@@ -1478,8 +1521,7 @@ xlsx_cell_expr_begin (GsfXMLIn *xin, xmlChar const **attrs)
 			state->shared_id = g_strdup (CXML2C (shared_id));
 		else
 			gnm_expr_top_ref (state->texpr);
-	} else
-		state->texpr = NULL;
+	}
 
 	/* if the shared expr is already parsed expression do not even collect content */
 	((GsfXMLInNode *)(xin->node))->has_content =
@@ -1555,12 +1597,27 @@ xlsx_cell_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
 	XLSXReadState *state = (XLSXReadState *)xin->user_state;
 	GnmCell *cell;
+	gboolean val_is_empty;
 
 	if (state->texpr == NULL && state->val == NULL) {
 		/* A cell with only style.  */
 		goto done;
 	}
 
+	if (state->pos.col < 0 ||
+	    state->pos.col >= gnm_sheet_get_max_cols (state->sheet) ||
+	    state->pos.row < 0 ||
+	    state->pos.row >= gnm_sheet_get_max_rows (state->sheet)) {
+		xlsx_warning (xin, _("Invalid cell %s"),
+			cellpos_as_string (&state->pos));
+		value_release (state->val);
+		gnm_expr_top_unref (state->texpr);
+		state->texpr = NULL;
+		state->val = NULL;
+		goto done;
+	}
+
+	val_is_empty = VALUE_IS_EMPTY (state->val);
 	cell = sheet_cell_fetch (state->sheet, state->pos.col, state->pos.row);
 
 	if (NULL == cell) {
@@ -1592,7 +1649,7 @@ xlsx_cell_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 		gnm_cell_assign_value (cell, state->val);
 
 	// We use an empty value as an indicator for "no value"
-	if (VALUE_IS_EMPTY (state->val)) {
+	if (val_is_empty) {
 		gnm_cell_queue_recalc (cell);
 	}
 
@@ -1612,16 +1669,21 @@ xlsx_CT_Row (GsfXMLIn *xin, xmlChar const **attrs)
 {
 	XLSXReadState *state = (XLSXReadState *)xin->user_state;
 	int row = -1, xf_index;
+	gboolean has_row = FALSE;
+	gboolean row_ok = TRUE;
 	double h = -1.;
 	int cust_fmt = FALSE, cust_height = FALSE, collapsed = FALSE;
 	int hidden = -1;
 	int outline = -1;
 	GnmStyle *style = NULL;
+	int max_rows = gnm_sheet_get_max_rows (state->sheet);
 
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2) {
-		if (attr_int (xin, attrs, "r", &row))
-			;
-		else if (attr_double (xin, attrs, "ht", &h))
+		if (attr_eq (attrs[0], "r")) {
+			has_row = TRUE;
+			if (!attr_int (xin, attrs, "r", &row))
+				row_ok = FALSE;
+		} else if (attr_pts (xin, attrs, "ht", 1., &h))
 			;
 		else if (attr_bool (xin, attrs, "customFormat", &cust_fmt))
 			;
@@ -1637,14 +1699,21 @@ xlsx_CT_Row (GsfXMLIn *xin, xmlChar const **attrs)
 			;
 	}
 
-	if (row == -1)
+	if (!has_row) {
 		row = state->pos.row;
-	else
-		row--;
+		if (row < 0 || row >= max_rows)
+			row_ok = FALSE;
+	} else if (row_ok) {
+		if (row <= 0 || row > max_rows) {
+			xlsx_warning (xin, _("Ignoring row with invalid index"));
+			row_ok = FALSE;
+		} else
+			row--;
+	}
+	state->pos.row = row_ok ? row : -1;
 	state->pos.col = 0;
 
-	/* sheet_row_fetch fails (returns NULL) outside the sheet.  */
-	if (row >= 0 && row < gnm_sheet_get_max_rows (state->sheet)) {
+	if (row_ok) {
 		if (h > 0)
 			sheet_row_set_size_pts (state->sheet, row, h, cust_height);
 		if (hidden > 0)
@@ -1671,7 +1740,8 @@ xlsx_CT_Row_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
 	XLSXReadState *state = (XLSXReadState *)xin->user_state;
 	// The next implied row is the one below
-	state->pos.row++;
+	if (state->pos.row >= 0)
+		state->pos.row++;
 }
 
 static void
@@ -1707,10 +1777,11 @@ xlsx_CT_Col (GsfXMLIn *xin, xmlChar const **attrs)
 			;
 		else if (attr_int (xin, attrs, "max", &last))
 			;
-		else if (attr_double (xin, attrs, "width", &width))
+		else if (attr_pts (xin, attrs, "width",
+				   XLSX_PTS_PER_CHAR_WIDTH, &width))
 			/* FIXME FIXME FIXME arbitrary map from 130 pixels to
 			 * the value stored for a column with 130 pixel width*/
-			width *= XLSX_PTS_PER_CHAR_WIDTH;
+			;
 		else if (attr_bool (xin, attrs, "customWidth", &cust_width))
 			;
 		else if (attr_bool (xin, attrs, "bestFit", &best_fit))
@@ -1844,10 +1915,10 @@ xlsx_CT_SheetFormatPr (GsfXMLIn *xin, xmlChar const **attrs)
 
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2) {
 		/* defaultColWidth is in characters, like <col width> */
-		if (attr_double (xin, attrs, "defaultColWidth", &w))
-			sheet_col_set_default_size_pts (state->sheet,
-							w * XLSX_PTS_PER_CHAR_WIDTH);
-		else if (attr_double (xin, attrs, "defaultRowHeight", &h))
+		if (attr_pts (xin, attrs, "defaultColWidth",
+			      XLSX_PTS_PER_CHAR_WIDTH, &w))
+			sheet_col_set_default_size_pts (state->sheet, w);
+		else if (attr_pts (xin, attrs, "defaultRowHeight", 1., &h))
 			sheet_row_set_default_size_pts (state->sheet, h);
 		else if (attr_int (xin, attrs, "outlineLevelRow", &i)) {
 			if (i > 0)
@@ -3374,6 +3445,9 @@ xlsx_CT_worksheet (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 	// Reset implied position
 	state->pos.col = 0;
 	state->pos.row = 0;
+
+	/* Shared-formula indices are scoped to a single worksheet.  */
+	g_hash_table_remove_all (state->shared_exprs);
 }
 
 
@@ -4249,6 +4323,7 @@ xlsx_wb_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 		start_update_progress (state, sin, message,
 				       0.3 + i*0.6/n, 0.3 + i*0.6/n + 0.5/n);
 		g_free (message);
+		g_hash_table_remove_all (state->shared_exprs);
 		xlsx_parse_stream (state, sin, xlsx_sheet_dtd);
 		end_update_progress (state);
 
@@ -4955,7 +5030,7 @@ xlsx_xf_protect (GsfXMLIn *xin, xmlChar const **attrs)
 {
 	XLSXReadState *state = (XLSXReadState *)xin->user_state;
 	int locked = TRUE;
-	int hidden = TRUE;
+	int hidden = FALSE;
 
 	for (; attrs != NULL && attrs[0] && attrs[1] ; attrs += 2) {
 		if (attr_bool (xin, attrs, "locked", &locked))
@@ -5477,6 +5552,7 @@ xlsx_file_open (G_GNUC_UNUSED GOFileOpener const *fo, GOIOContext *context,
 	g_hash_table_destroy (state.zorder);
 	value_release (state.val);
 	gnm_expr_top_unref (state.texpr);
+	g_free (state.shared_id);
 	if (state.comment) g_object_unref (state.comment);
 	if (state.cur_style) g_object_unref (state.cur_style);
 	if (state.style_accum) gnm_style_unref (state.style_accum);

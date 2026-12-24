@@ -1628,10 +1628,13 @@ void
 sheet_widget_adjustment_set_horizontal (SheetObject *so,
 					gboolean horizontal)
 {
-	SheetWidgetAdjustment *swa = (SheetWidgetAdjustment *)so;
+	SheetWidgetAdjustment *swa;
 	GList *ptr;
 	GtkOrientation o;
 
+	g_return_if_fail (GNM_IS_SOW_ADJUSTMENT (so));
+
+	swa = (SheetWidgetAdjustment *)so;
 	if (!SWA_CLASS (swa)->has_orientation)
 		return;
 	horizontal = !!horizontal;

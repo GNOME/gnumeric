@@ -119,7 +119,6 @@ typedef struct {
 	union {
 		gboolean  v_boolean;
 		guint32	  v_uint;
-		guint32	  v_int;
 		gpointer  v_ptr;
 		GArray   *v_array;
 		GnmExprTop const *v_texpr;
@@ -175,7 +174,8 @@ struct MSObj_ {
 	MSObjAttrBag	*attrs;
 };
 MSObj *ms_obj_new    (MSObjAttrBag *ab);
-gboolean ms_read_OBJ   (BiffQuery *q, MSContainer *c, MSObjAttrBag *ab);
+gboolean ms_read_OBJ   (BiffQuery *q, MSContainer *c, MSObjAttrBag *ab,
+			gboolean biff8);
 void   ms_obj_delete (MSObj *obj);
 char  *ms_read_TXO   (BiffQuery *q, MSContainer *c, PangoAttrList **markup);
 

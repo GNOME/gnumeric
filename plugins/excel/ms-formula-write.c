@@ -409,9 +409,9 @@ excel_formula_write_CELLREF (PolishData *pd, GnmCellRef const *ref,
 			/* FIXME no external references for now */
 			g_return_if_fail (pd->ewb->base.wb == ref->sheet->workbook);
 
-			idx_a = ref->sheet->index_in_wb;
-			idx_b = (sheet_b != NULL) ? sheet_b->index_in_wb : idx_a;
-			ixals = -(idx_a+1);
+			idx_a = ref->sheet->index_in_wb + 1;
+			idx_b = (sheet_b != NULL) ? sheet_b->index_in_wb + 1 : idx_a;
+			ixals = -idx_a;
 			GSF_LE_SET_GUINT16 (data, ixals);
 			GSF_LE_SET_GUINT32 (data +  2, 0x0);
 			GSF_LE_SET_GUINT32 (data +  6, 0x0);
@@ -475,11 +475,11 @@ excel_formula_write_AREA (PolishData *pd, GnmCellRef const *a, GnmCellRef const 
 			/* FIXME no external references for now */
 			g_return_if_fail (pd->ewb->base.wb == a->sheet->workbook);
 
-			idx_a = a->sheet->index_in_wb;
+			idx_a = a->sheet->index_in_wb + 1;
 			idx_b = (b->sheet != NULL)
-				? b->sheet->index_in_wb : idx_a;
+				? b->sheet->index_in_wb + 1 : idx_a;
 
-			ixals = -(idx_a+1);
+			ixals = -idx_a;
 
 			GSF_LE_SET_GUINT16 (data, ixals);
 			GSF_LE_SET_GUINT32 (data +  2, 0x0);
@@ -819,8 +819,14 @@ write_node (PolishData *pd, GnmExpr const *expr, int paren_level,
 			 **/
 			GSF_LE_SET_GUINT8  (data + 0, FORMULA_PTG_ARRAY +
 				xl_get_op_class (pd, XL_ARRAY, target_type));
-			GSF_LE_SET_GUINT8  (data + 1, v->v_array.x - 1);
-			GSF_LE_SET_GUINT16 (data + 2, v->v_array.y - 1);
+			if (pd->ewb->bp->version >= MS_BIFF_V8) {
+				GSF_LE_SET_GUINT8  (data + 1, v->v_array.x - 1);
+				GSF_LE_SET_GUINT16 (data + 2, v->v_array.y - 1);
+			} else {
+				GSF_LE_SET_GUINT8  (data + 1,
+					(v->v_array.x == 256) ? 0 : v->v_array.x);
+				GSF_LE_SET_GUINT16 (data + 2, v->v_array.y);
+			}
 			GSF_LE_SET_GUINT16 (data + 4, 0x0); /* ? */
 			GSF_LE_SET_GUINT16 (data + 6, 0x0); /* ? */
 			ms_biff_put_var_write (pd->ewb->bp, data, 8);

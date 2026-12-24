@@ -3036,6 +3036,16 @@ cb_axis_set_position (GObject *axis, XLSXAxisInfo *info, XLSXReadState *state)
 	}
 
 	g_object_set (axis, "pos", pos, NULL);
+
+	if (go_finite (info->cross_value)) {
+		GnmValue *value = value_new_float (info->cross_value);
+		GnmExprTop const *texpr = gnm_expr_top_new_constant (value);
+		g_object_set (axis, "pos-str", "cross", NULL);
+		gog_dataset_set_dim (GOG_DATASET (axis),
+				     GOG_AXIS_ELEM_CROSS_POINT,
+				     gnm_go_data_scalar_new_expr (state->sheet, texpr),
+				     NULL);
+	}
 }
 
 /*
@@ -3328,10 +3338,18 @@ xlsx_drawing_twoCellAnchor_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
 	XLSXReadState *state = (XLSXReadState *)xin->user_state;
 
+	unsigned const required_flags =
+		state->so_anchor_mode == GNM_SO_ANCHOR_ABSOLUTE
+		? ((1u << (COL | FROM | OFFSET)) |
+		   (1u << (ROW | FROM | OFFSET)) |
+		   (1u << (COL | TO | OFFSET)) |
+		   (1u << (ROW | TO | OFFSET)))
+		: 0xFFu;
+
 	if (NULL == state->so) {
 		xlsx_warning (xin,
 			_("Dropping missing object"));
-	} else if ((state->drawing_pos_flags & 0xFF) != 0xFF) {
+	} else if ((state->drawing_pos_flags & required_flags) != required_flags) {
 		xlsx_warning (xin,
 			      _("Dropping object with incomplete anchor %2x"), state->drawing_pos_flags);
 		g_object_unref (state->so);
@@ -3430,8 +3448,6 @@ xlsx_drawing_absoluteAnchor_end (GsfXMLIn *xin, GsfXMLBlob *blob)
 {
 	XLSXReadState *state = (XLSXReadState *)xin->user_state;
 
-	state->drawing_pos_flags |= ((1 << (COL | TO)) | (1 << (ROW | TO)) |
-				(1 << (COL | FROM)) | (1 << (ROW | FROM)));
 	state->so_anchor_mode = GNM_SO_ANCHOR_ABSOLUTE;
 	xlsx_drawing_twoCellAnchor_end (xin, blob);
 }
@@ -3854,17 +3870,19 @@ xlsx_vml_group (GsfXMLIn *xin, xmlChar const **attrs)
 	memcpy (cur_offs, state->grp_offset, sizeof (double) * 4);
 	state->grp_stack = g_slist_prepend (state->grp_stack, cur_offs);
 	/* evaluate new tranform */
-	if (cur_offs[2] != 0.) {
-		state->grp_offset[2] = coords[2] / local_coords[2] * cur_offs[2];
-		state->grp_offset[0] = coords[0] - local_coords[0] + cur_offs[0];
-		state->grp_offset[3] = coords[3] / local_coords[3] * cur_offs[3];
-		state->grp_offset[1] = coords[1] - local_coords[1] + cur_offs[1];
-	} else {
-		/* Not sure if the offset should be multiplied by the scale, don't do that, all known sample have unit scales */
-		state->grp_offset[2] = coords[2] / local_coords[2];
-		state->grp_offset[0] = coords[0] - local_coords[0];
-		state->grp_offset[3] = coords[3] / local_coords[3];
-		state->grp_offset[1] = coords[1] - local_coords[1];
+	if (local_coords[2] != 0. && local_coords[3] != 0.) {
+		if (cur_offs[2] != 0.) {
+			state->grp_offset[2] = coords[2] / local_coords[2] * cur_offs[2];
+			state->grp_offset[0] = coords[0] - local_coords[0] + cur_offs[0];
+			state->grp_offset[3] = coords[3] / local_coords[3] * cur_offs[3];
+			state->grp_offset[1] = coords[1] - local_coords[1] + cur_offs[1];
+		} else {
+			/* Not sure if the offset should be multiplied by the scale, don't do that, all known sample have unit scales */
+			state->grp_offset[2] = coords[2] / local_coords[2];
+			state->grp_offset[0] = coords[0] - local_coords[0];
+			state->grp_offset[3] = coords[3] / local_coords[3];
+			state->grp_offset[1] = coords[1] - local_coords[1];
+		}
 	}
 }
 
@@ -4148,7 +4166,7 @@ static void
 xlsx_vml_horiz (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 {
 	XLSXReadState *state = (XLSXReadState *)xin->user_state;
-	if (state->so) {
+	if (GNM_IS_SOW_ADJUSTMENT (state->so)) {
 		const char *s = xin->content->str;
 		gboolean horiz;
 		if (g_ascii_toupper (s[0]) == 'T')

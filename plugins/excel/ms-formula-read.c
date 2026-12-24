@@ -985,6 +985,7 @@ check_formula_len (int left, int needed)
 do {								\
 	ptg_length = (len_);					\
 	if (check_formula_len (len_left, ptg_length + 1)) {	\
+		error = TRUE;					\
 		goto length_error;				\
 	}							\
 } while (0)							\
@@ -996,6 +997,7 @@ do {								\
 	if (check_formula_len (left_, needed_)) {		\
                 if (v)						\
 			value_release (v);			\
+		error = TRUE;					\
 		goto length_error;				\
 	}							\
 } while (0)
@@ -1475,6 +1477,7 @@ excel_parse_formula1 (MSContainer const *container,
 					g_warning ("File is most likely corrupted.\n"
 						   "(Array of %u x %u elements does not fit in %d bytes.)",
 						   cols, rows, left_);
+					error = TRUE;
 					goto length_error;
 				}
 			}
@@ -1562,6 +1565,7 @@ excel_parse_formula1 (MSContainer const *container,
 							val_type, col_name (fn_col), fn_row+1, lpx, lpy);
 						CHECK_FORMULA_ARRAY_LEN(8);
 						gsf_mem_dump (array_data-1, 9);
+						array_data += 8;
 						elem = value_new_empty ();
 					}
 					value_array_set (v, lpx, lpy, elem);

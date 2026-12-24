@@ -110,6 +110,7 @@ struct GnmXLImporter_ {
 	WorkbookView	 *wbv;
 	Workbook         *wb;
 	MsBiffVersion	  ver;
+	unsigned	  chart_depth;
 
 	GPtrArray	 *excel_sheets;
 	GHashTable	 *boundsheet_data_by_stream;

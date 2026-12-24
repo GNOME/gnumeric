@@ -22,6 +22,8 @@
 #ifndef GNM_PLUGIN_EXCEL_CRYPT_MD4_H_
 #define GNM_PLUGIN_EXCEL_CRYPT_MD4_H_
 
-void mdfour(unsigned char *out, const unsigned char *in, int n);
+#include <glib.h>
+
+void mdfour(unsigned char *out, const unsigned char *in, gsize n);
 
 #endif

@@ -1007,8 +1007,12 @@ excel_read_string_header (guint8 const *data, guint32 maxlen,
 		if (G_UNLIKELY (maxlen < len + 4))
 			goto error;
 		len_ext_rst = GSF_LE_GET_GUINT32 (data + len); /* A byte length */
+		if (G_UNLIKELY (len_ext_rst > G_MAXUINT32 - *post_data_len))
+			goto error;
 		*post_data_len += len_ext_rst;
 		len += 4;
+		if (G_UNLIKELY (*post_data_len > G_MAXUINT32 - len))
+			goto error;
 
 		d (4, g_printerr ("Extended string support unimplemented; "
 				  "ignoring %u bytes\n", len_ext_rst););
@@ -1359,6 +1363,8 @@ excel_read_SST (BiffQuery *q, GnmXLImporter *importer)
 {
 	guint32 offset;
 	unsigned i, sst_len;
+	gsf_off_t remaining;
+	guint64 max_strings;
 
 	XL_CHECK_CONDITION (q->length >= 8);
 
@@ -1375,10 +1381,26 @@ excel_read_SST (BiffQuery *q, GnmXLImporter *importer)
 	}
 
 	sst_len = GSF_LE_GET_GUINT32 (q->data + 4);
-	XL_CHECK_CONDITION (sst_len < INT_MAX / sizeof (ExcelStringEntry));
+
+	/* Each SST entry needs at least 3 bytes (2-byte character count plus
+	 * header byte).  Bound the claimed count by the bytes available in
+	 * this record and the rest of the stream, and cap at 1M strings. */
+	remaining = gsf_input_remaining (q->input);
+	max_strings = (guint64)(q->length - 8);
+	if (remaining > 0)
+		max_strings += (guint64)remaining;
+	max_strings /= 3;
+	max_strings = MIN (max_strings, (guint64)1000000);
+	if (sst_len > max_strings) {
+		g_warning ("SST claims %u strings; limiting to %" G_GUINT64_FORMAT,
+			   sst_len, max_strings);
+		sst_len = (unsigned)max_strings;
+	}
 
 	importer->sst_len = sst_len;
-	importer->sst = g_new0 (ExcelStringEntry, importer->sst_len);
+	importer->sst = sst_len > 0
+		? g_new0 (ExcelStringEntry, importer->sst_len)
+		: NULL;
 
 	offset = 8;
 	for (i = 0; i < importer->sst_len; i++) {
@@ -2674,7 +2696,7 @@ excel_read_XF (BiffQuery *q, GnmXLImporter *importer)
 		xf->indent = data & 0x0f;
 		xf->shrink_to_fit = (data & 0x10) ? TRUE : FALSE;
 
-		subdata = (data & 0x00C0) >> 10;
+		subdata = (data & 0x00C0) >> 6;
 		switch (subdata) {
 		default: g_warning ("Unknown text direction %d.", subdata);
 			/* Fall through.  */
@@ -3214,10 +3236,13 @@ excel_read_NOTE (BiffQuery *q, ExcelReadSheet *esheet)
 
 		for (; len > 2048 ; len -= 2048) {
 			guint16 opcode;
+			char *part;
 
-			g_string_append (comment,
-					 excel_biff_text (esheet->container.importer,
-							  q, 6, 2048));
+			part = excel_biff_text (esheet->container.importer,
+						q, 6, 2048);
+			if (part != NULL)
+				g_string_append (comment, part);
+			g_free (part);
 
 			if (!ms_biff_query_peek_next (q, &opcode) ||
 			    opcode != BIFF_NOTE || !ms_biff_query_next (q) ||
@@ -3228,7 +3253,13 @@ excel_read_NOTE (BiffQuery *q, ExcelReadSheet *esheet)
 				return;
 			}
 		}
-		g_string_append (comment, excel_biff_text (esheet->container.importer, q, 6, len));
+		{
+			char *part = excel_biff_text (esheet->container.importer,
+						      q, 6, len);
+			if (part != NULL)
+				g_string_append (comment, part);
+			g_free (part);
+		}
 
 		d (2, g_printerr ("Comment in %s%d: '%s'\n",
 				  col_name (pos.col), pos.row + 1, comment->str););
@@ -3467,6 +3498,7 @@ gnm_xl_importer_new (GOIOContext *context, WorkbookView *wb_view, char const *op
 	GnmXLImporter *importer = g_new (GnmXLImporter, 1);
 
 	importer->ver	  = MS_BIFF_V_UNKNOWN;
+	importer->chart_depth = 0;
 	importer->context = context;
 	importer->wbv     = wb_view;
 	importer->wb      = wb_view_get_workbook (wb_view);
@@ -3495,6 +3527,7 @@ gnm_xl_importer_new (GOIOContext *context, WorkbookView *wb_view, char const *op
 	importer->pivot.slicer = NULL;
 	importer->pivot.field_count = 0;
 	importer->pivot.record_count = 0;
+	importer->pivot.ivd_index = 0;
 	importer->format_table     = g_hash_table_new_full (
 							    g_direct_hash, g_direct_equal,
 							    NULL, (GDestroyNotify)biff_format_data_destroy);
@@ -4110,7 +4143,7 @@ register_name:
 	g_ptr_array_index (importer->names, importer->num_name_records) = nexpr;
 	importer->num_name_records++;
 
-	d (5, {
+	d (5, if (q->length >= 14) {
 			guint8  menu_txt_len	= GSF_LE_GET_GUINT8  (q->data + 10);
 			guint8  descr_txt_len	= GSF_LE_GET_GUINT8  (q->data + 11);
 			guint8  help_txt_len	= GSF_LE_GET_GUINT8  (q->data + 12);
@@ -4120,14 +4153,18 @@ register_name:
 			char *descr_txt;
 			char *help_txt;
 			char *status_txt;
+			size_t avail = data <= end ? (size_t)(end - data) : 0;
 
-			menu_txt = excel_get_text (importer, data, menu_txt_len, NULL, NULL, end - data);
-			data += menu_txt_len;
-			descr_txt = excel_get_text (importer, data, descr_txt_len, NULL, NULL, end - data);
-			data += descr_txt_len;
-			help_txt = excel_get_text (importer, data, help_txt_len, NULL, NULL, end - data);
-			data += help_txt_len;
-			status_txt = excel_get_text (importer, data, status_txt_len, NULL, NULL, end - data);
+			menu_txt = excel_get_text (importer, data, menu_txt_len, NULL, NULL, (guint32)avail);
+			data += MIN ((size_t)menu_txt_len, avail);
+			avail = (size_t)(end - data);
+			descr_txt = excel_get_text (importer, data, descr_txt_len, NULL, NULL, (guint32)avail);
+			data += MIN ((size_t)descr_txt_len, avail);
+			avail = (size_t)(end - data);
+			help_txt = excel_get_text (importer, data, help_txt_len, NULL, NULL, (guint32)avail);
+			data += MIN ((size_t)help_txt_len, avail);
+			avail = (size_t)(end - data);
+			status_txt = excel_get_text (importer, data, status_txt_len, NULL, NULL, (guint32)avail);
 
 			g_printerr ("Name record: '%s', '%s', '%s', '%s', '%s'\n",
 				    nexpr ? expr_name_name (nexpr) : "(null)",
@@ -4488,7 +4525,7 @@ excel_read_os2bmp (BiffQuery *q, guint32 image_len)
 	gboolean ret = FALSE;
 	guint8 bmphdr[BMP_HDR_SIZE];
 
-	XL_CHECK_CONDITION_VAL (q->length >= 8 && image_len < q->length - 8, NULL);
+	XL_CHECK_CONDITION_VAL (q->length >= 8 && image_len <= q->length - 8, NULL);
 
 	loader = gdk_pixbuf_loader_new_with_type ("bmp", &err);
 	if (!loader)
@@ -4497,7 +4534,7 @@ excel_read_os2bmp (BiffQuery *q, guint32 image_len)
 	ret = gdk_pixbuf_loader_write (loader, bmphdr, sizeof bmphdr, &err);
 	if (ret)
 		ret = gdk_pixbuf_loader_write (loader, q->data+8,
-					       q->length-8, &err);
+					       image_len, &err);
 	gdk_pixbuf_loader_close (loader, ret ? &err : NULL);
 	if (ret) {
 		pixbuf = gdk_pixbuf_loader_get_pixbuf (loader);
@@ -4836,10 +4873,11 @@ excel_read_MULBLANK (BiffQuery *q, ExcelReadSheet *esheet)
 {
 	/* This is an educated guess, docs are not terribly clear */
 	int firstcol, lastcol, row;
-	guint8 const *ptr = (q->data + q->length - 2);
+	guint8 const *ptr;
 	int i, range_end, prev_xf, xf_index;
 
 	XL_CHECK_CONDITION (q->length >= 6);
+	ptr = q->data + q->length - 2;
 	firstcol = XL_GETCOL (q);
 	row = XL_GETROW (q);
 	XL_CHECK_CONDITION (row < gnm_sheet_get_max_rows (esheet->sheet));
@@ -4856,7 +4894,7 @@ excel_read_MULBLANK (BiffQuery *q, ExcelReadSheet *esheet)
 		firstcol = lastcol;
 		lastcol = tmp;
 	}
-	XL_CHECK_CONDITION (q->length >= 4u + 2u * (lastcol - firstcol + 1));
+	XL_CHECK_CONDITION (q->length >= 6u + 2u * (lastcol - firstcol + 1));
 
 	range_end = i = lastcol;
 	prev_xf = -1;
@@ -5361,10 +5399,12 @@ excel_read_CF (BiffQuery *q, ExcelReadSheet *esheet, GnmStyleConditions *sc,
 			guint bytes = GSF_LE_GET_GUINT16 (q->data + offset);
 			if (!ignore) {
 				char *xlfmt = excel_biff_text_2 (importer, q, offset + 2);
-				GOFormat *fmt =	go_format_new_from_XL (xlfmt);
-				gnm_style_set_format (overlay, fmt);
-				go_format_unref (fmt);
-				g_free (xlfmt);
+				if (xlfmt != NULL) {
+					GOFormat *fmt = go_format_new_from_XL (xlfmt);
+					gnm_style_set_format (overlay, fmt);
+					go_format_unref (fmt);
+					g_free (xlfmt);
+				}
 			}
 			offset += bytes;
 		} else {
@@ -6120,6 +6160,31 @@ read_DOPER (guint8 const *doper, gboolean is_equal,
 	return res;
 }
 
+static GnmValue *
+excel_read_autofilter_string (GnmXLImporter const *importer,
+			      guint8 const **pdata, guint8 const *end,
+			      unsigned len)
+{
+	guint8 const *data = *pdata;
+	guint32 byte_len = 0;
+	char *str;
+
+	if (data > end)
+		return NULL;
+	if (len == 0)
+		return value_new_string ("");
+	str = excel_get_text (importer, data, len, &byte_len, NULL,
+			      (guint32)(end - data));
+	if (byte_len > (size_t)(end - data)) {
+		g_free (str);
+		return NULL;
+	}
+	*pdata = data + byte_len;
+	if (str == NULL)
+		return value_new_string ("");
+	return value_new_string_nocopy (str);
+}
+
 static void
 excel_read_AUTOFILTER (BiffQuery *q, ExcelReadSheet *esheet)
 {
@@ -6158,13 +6223,27 @@ excel_read_AUTOFILTER (BiffQuery *q, ExcelReadSheet *esheet)
 
 		data = q->data + 24;
 		if (len0 > 0) {
-			v0 = value_new_string_nocopy (
-				excel_get_text (esheet->container.importer, data, len0, NULL, NULL, end - data));
-			data += len0;
+			GnmValue *vs = excel_read_autofilter_string (
+				esheet->container.importer, &data, end, len0);
+			if (vs == NULL) {
+				value_release (v0);
+				value_release (v1);
+				return;
+			}
+			value_release (v0);
+			v0 = vs;
 		}
-		if (len1 > 0)
-			v1 = value_new_string_nocopy (
-				excel_get_text (esheet->container.importer, data, len1, NULL, NULL, end - data));
+		if (len1 > 0) {
+			GnmValue *vs = excel_read_autofilter_string (
+				esheet->container.importer, &data, end, len1);
+			if (vs == NULL) {
+				value_release (v0);
+				value_release (v1);
+				return;
+			}
+			value_release (v1);
+			v1 = vs;
+		}
 
 		/* Survive fuzzed files.  */
 		if (op0 == GNM_FILTER_UNUSED)
@@ -6848,7 +6927,7 @@ excel_read_sheet (BiffQuery *q, GnmXLImporter *importer,
 
 		case BIFF_DEFCOLWIDTH:	excel_read_DEF_COL_WIDTH (q, esheet); break;
 
-		case BIFF_OBJ:	ms_read_OBJ (q, sheet_container (esheet), NULL); break;
+		case BIFF_OBJ:	ms_read_OBJ (q, sheet_container (esheet), NULL, FALSE); break;
 
 		case BIFF_SAVERECALC:	break;
 		case BIFF_TAB_COLOR:	excel_read_TAB_COLOR (q, esheet);	break;
@@ -7269,14 +7348,21 @@ excel_read_workbook (GOIOContext *context, WorkbookView *wb_view,
 	const char *problem_loading = NULL;
 	gboolean stop_loading = FALSE;
 	gboolean prev_was_eof = FALSE;
+	gsf_off_t input_size = gsf_input_size (input);
+
+	*is_double_stream_file = FALSE;
+	if (input_size < 0 || input_size >= (gsf_off_t)2000000000) {
+		go_cmd_context_error_import (GO_CMD_CONTEXT (context),
+			_("Excel file is too large to import safely."));
+		return;
+	}
 
 	go_io_progress_message (context, _("Reading file..."));
-	go_io_value_progress_set (context, gsf_input_size (input), N_BYTES_BETWEEN_PROGRESS_UPDATES);
+	go_io_value_progress_set (context, input_size, N_BYTES_BETWEEN_PROGRESS_UPDATES);
 	q = ms_biff_query_new (input);
 
 	importer = gnm_xl_importer_new (context, wb_view, opt_enc);
 
-	*is_double_stream_file = FALSE;
 	if (ms_biff_query_next (q) &&
 	    (q->opcode == BIFF_BOF_v0 ||
 	     q->opcode == BIFF_BOF_v2 ||
@@ -7398,7 +7484,7 @@ excel_read_workbook (GOIOContext *context, WorkbookView *wb_view,
 			excel_read_DIMENSIONS (q, NULL);
 			break;
 
-		case BIFF_OBJ:	ms_read_OBJ (q, &importer->container, NULL); break;
+		case BIFF_OBJ:	ms_read_OBJ (q, &importer->container, NULL, FALSE); break;
 		case BIFF_SCL:			break;
 		case BIFF_TABIDCONF:		break;
 		case BIFF_MS_O_DRAWING:

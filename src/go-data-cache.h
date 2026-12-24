@@ -40,6 +40,7 @@ void		   go_data_cache_set_source (GODataCache *dc,
 					     GODataCacheSource *src);
 void go_data_cache_add_field    (GODataCache *dc,
 				 GODataCacheField *field);
+void go_data_cache_validate_fields (GODataCache *dc);
 void go_data_cache_import_start (GODataCache *dc, unsigned int expected_records);
 void go_data_cache_import_done  (GODataCache *dc, unsigned int actual_records);
 void	     go_data_cache_set_index (GODataCache *dc,

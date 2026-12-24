@@ -64,7 +64,7 @@ ms_biff_query_dump (BiffQuery *q)
 		 opname ? opname : "?",
 		 q->length,
 		 q->data_malloced);
-	if (q->length > 0)
+	if (q->length > 0 && q->data != NULL)
 		gsf_mem_dump (q->data, q->length);
 /*	dump_stream (q->output); */
 }
@@ -84,7 +84,7 @@ ms_biff_query_bound_check (BiffQuery *q, guint32 offset, unsigned len)
 		}
 	}
 
-	if ((offset + len) > q->length) {
+	if (offset > q->length || len > q->length - offset) {
 		g_warning ("supposedly atomic item of len %u sst spans CONTINUEs, we are screwed", len);
 		return (guint32)-1;
 	}
@@ -416,6 +416,7 @@ ms_biff_query_next (BiffQuery *q)
 	guint8 const *data;
 	guint16 len;
 	gboolean auto_continue;
+	gsf_off_t start;
 
 	g_return_val_if_fail (q != NULL, FALSE);
 
@@ -433,7 +434,7 @@ ms_biff_query_next (BiffQuery *q)
 		q->non_decrypted_data_malloced = FALSE;
 	}
 
-	q->streamPos = gsf_input_tell (q->input);
+	start = gsf_input_tell (q->input);
 	data = gsf_input_read (q->input, 4, NULL);
 	if (data == NULL)
 		return FALSE;
@@ -445,6 +446,10 @@ ms_biff_query_next (BiffQuery *q)
 
 	/* no biff record should be larger than around 20,000 */
 	XL_CHECK_CONDITION_VAL (len < 20000, FALSE);
+
+	if (start < 0 || start > (gsf_off_t)G_MAXUINT32 - 4 - len)
+		return FALSE;
+	q->streamPos = (guint32)start;
 
 	if (len > 0) {
 		q->data = (guint8 *)gsf_input_read (q->input, len, NULL);
@@ -474,6 +479,8 @@ ms_biff_query_next (BiffQuery *q)
 
 			while (q->block != (pos + len) / REKEY_BLOCK) {
 				int step = REKEY_BLOCK - (pos % REKEY_BLOCK);
+				if (step > len)
+					return FALSE;
 				rc4 (data, step, &q->rc4_key);
 				data += step;
 				pos += step;
@@ -732,6 +739,7 @@ ms_biff_put_var_write (BiffPut *bp, guint8 const *data, guint32 len)
 	g_return_if_fail ((gint32)len >= 0);
 
 	g_return_if_fail (bp->len_fixed == 0);
+	g_return_if_fail (len <= G_MAXUINT32 - bp->curpos);
 
 	/* Make room */
 	if (bp->curpos + len > bp->record->len)
@@ -751,6 +759,11 @@ ms_biff_put_var_seekto (BiffPut *bp, int pos)
 	g_return_if_fail (bp->len_fixed == 0);
 	g_return_if_fail (pos >= 0);
 
+	if ((size_t) pos > bp->record->len) {
+		size_t old_len = bp->record->len;
+		g_string_set_size (bp->record, pos);
+		memset (bp->record->str + old_len, 0, (size_t) pos - old_len);
+	}
 	bp->curpos = pos;
 }
 
@@ -800,7 +813,8 @@ ms_biff_put_commit (BiffPut *bp)
 void
 ms_biff_put_empty (BiffPut *bp, guint16 opcode)
 {
-	ms_biff_put_len_next (bp, opcode, 0);
+	if (ms_biff_put_len_next (bp, opcode, 0) == NULL)
+		return;
 	ms_biff_put_commit (bp);
 }
 
@@ -808,6 +822,8 @@ void
 ms_biff_put_2byte (BiffPut *bp, guint16 opcode, guint16 content)
 {
 	guint8 *data = ms_biff_put_len_next (bp, opcode, 2);
+	if (data == NULL)
+		return;
 	GSF_LE_SET_GUINT16 (data, content);
 	ms_biff_put_commit (bp);
 }

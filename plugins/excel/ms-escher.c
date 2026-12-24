@@ -106,7 +106,11 @@ typedef struct {
 	/* Offsets from the logical 1st byte in the stream */
 	guint32 start_offset;	/* 1st byte in current segment */
 	guint32 end_offset;	/* 1st byte past end of current segment */
+
+	unsigned container_depth;
 } MSEscherState;
+
+#define XL_MAX_ESCHER_DEPTH 64
 
 typedef struct MSEscherHeader_ {
 	/* Read from the data stream */
@@ -1375,7 +1379,7 @@ ms_escher_read_OPT (MSEscherState *state, MSEscherHeader *h)
 	guint8 const *data = ms_escher_get_data (state,
 		h->offset + COMMON_HEADER_LEN, h->len - COMMON_HEADER_LEN, &needs_free);
 	guint8 const *fopte = data;
-	guint8 const *extra = fopte + 6*num_properties;
+	guint8 const *extra;
 	guint prev_pid = 0; /* A debug tool */
 	char const *name;
 	guint i;
@@ -1389,6 +1393,7 @@ ms_escher_read_OPT (MSEscherState *state, MSEscherHeader *h)
 			g_free ((guint8 *)data);
 		return TRUE;
 	}
+	extra = fopte + 6*num_properties;
 
 	for (i = 0; i < num_properties; ++i, fopte += 6) {
 		guint16 const tmp = GSF_LE_GET_GUINT16 (fopte);
@@ -2093,7 +2098,7 @@ ms_escher_read_ClientData (MSEscherState *state, MSEscherHeader *h)
 
 	/* The object takes responsibility for the attributes */
 	h->release_attrs = FALSE;
-	if (ms_read_OBJ (state->q, state->container, h->attrs)) {
+	if (ms_read_OBJ (state->q, state->container, h->attrs, TRUE)) {
 		h->attrs = NULL;  /* It got deleted.  */
 		return TRUE;
 	}
@@ -2104,8 +2109,8 @@ ms_escher_read_ClientData (MSEscherState *state, MSEscherHeader *h)
 /****************************************************************************/
 
 static gboolean
-ms_escher_read_container (MSEscherState *state, MSEscherHeader *container,
-			  gint prefix, gboolean return_attrs_in_container)
+ms_escher_read_container_impl (MSEscherState *state, MSEscherHeader *container,
+			       gint prefix, gboolean return_attrs_in_container)
 {
 	MSEscherHeader h;
 	guint32 the_end;
@@ -2245,6 +2250,24 @@ ms_escher_read_container (MSEscherState *state, MSEscherHeader *container,
 	return FALSE;
 }
 
+static gboolean
+ms_escher_read_container (MSEscherState *state, MSEscherHeader *container,
+			  gint prefix, gboolean return_attrs_in_container)
+{
+	gboolean res;
+
+	if (state->container_depth >= XL_MAX_ESCHER_DEPTH) {
+		g_warning ("Escher container nesting too deep");
+		return TRUE;
+	}
+
+	state->container_depth++;
+	res = ms_escher_read_container_impl (state, container, prefix,
+					     return_attrs_in_container);
+	state->container_depth--;
+	return res;
+}
+
 /*
  * ms_escher_parse:
  * @q:
@@ -2283,6 +2306,7 @@ ms_escher_parse (BiffQuery *q, MSContainer *container, gboolean return_attrs)
 	state.segment_len  = q->length;
 	state.start_offset = 0;
 	state.end_offset   = q->length;
+	state.container_depth = 0;
 
 	ms_escher_header_init (&fake_header);
 	fake_header.container = NULL;
@@ -2411,14 +2435,22 @@ void
 ms_escher_opt_add_str_wchar (GString *buf, gsize marker, GString *extra,
 			     guint16 pid, const char *str)
 {
-	glong ic;
+	glong ic = 0;
 	gunichar2 *str16 = g_utf8_to_utf16 (str, -1, NULL, &ic, NULL);
 	guint8 tmp[6];
+
+	if (str16 == NULL)
+		ic = 0;
 
 	GSF_LE_SET_GUINT16 (tmp, pid | 0x8000);
 	GSF_LE_SET_GUINT32 (tmp + 2, ic * 2 + 2);
 	g_string_append_len (buf, CU2C (tmp), sizeof tmp);
-	g_string_append_len (extra, (gpointer)str16, ic * 2 + 2);
+	if (str16 != NULL)
+		g_string_append_len (extra, (gpointer)str16, ic * 2 + 2);
+	else {
+		guint8 nul[2] = { 0, 0 };
+		g_string_append_len (extra, CU2C (nul), sizeof nul);
+	}
 
 	g_free (str16);
 

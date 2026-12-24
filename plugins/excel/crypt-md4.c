@@ -154,13 +154,20 @@ copy4(unsigned char *out, guint32 x)
 	out[3] = (x >> 24) & 0xFF;
 }
 
+static void
+copy8(unsigned char *out, guint64 x)
+{
+	copy4(out, (guint32)x);
+	copy4(out + 4, (guint32)(x >> 32));
+}
+
 /* produce a md4 message digest from data of length n bytes */
 void
-mdfour(unsigned char *out, const unsigned char *in, int n)
+mdfour(unsigned char *out, const unsigned char *in, gsize n)
 {
 	unsigned char buf[128];
 	guint32 M[16];
-	guint32 b = n * 8;
+	guint64 b = (guint64)n * 8;
 	int i;
 	guint32 A = 0x67452301;
 	guint32 B = 0xefcdab89;
@@ -176,15 +183,16 @@ mdfour(unsigned char *out, const unsigned char *in, int n)
 
 	for (i = 0; i < 128; i++)
 		buf[i] = 0;
-	memcpy(buf, in, n);
+	if (n > 0)
+		memcpy(buf, in, n);
 	buf[n] = 0x80;
 
 	if (n <= 55) {
-		copy4(buf + 56, b);
+		copy8(buf + 56, b);
 		copy64(M, buf);
 		mdfour64(M, &A, &B, &C, &D);
 	} else {
-		copy4(buf + 120, b);
+		copy8(buf + 120, b);
 		copy64(M, buf);
 		mdfour64(M, &A, &B, &C, &D);
 		copy64(M, buf + 64);

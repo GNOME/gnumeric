@@ -223,7 +223,11 @@ xls_write_cache_field (ExcelWriteState *ewb, GODataCacheField const *field)
 	GSF_LE_SET_GUINT16 (buf + 12, shared_items ? shared_items->len : 0 );
 	ms_biff_put_var_write (ewb->bp, buf, sizeof (buf));
 
-	excel_write_string (ewb->bp, STR_TWO_BYTE_LENGTH, go_data_cache_field_get_name (field)->str);
+	{
+		GOString const *field_name = go_data_cache_field_get_name (field);
+		excel_write_string (ewb->bp, STR_TWO_BYTE_LENGTH,
+			field_name != NULL ? field_name->str : "");
+	}
 	ms_biff_put_commit (ewb->bp);
 
 	ms_biff_put_2byte (ewb->bp, BIFF_SXFDBTYPE, 0); /* TODO */

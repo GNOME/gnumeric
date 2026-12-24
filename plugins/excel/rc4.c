@@ -1,4 +1,5 @@
 #include "rc4.h"
+#include <stddef.h>
 
 static void
 swap_byte (unsigned char *a, unsigned char *b)
@@ -23,6 +24,8 @@ prepare_key (unsigned char *key_data_ptr, int key_data_len, RC4_KEY *key)
 	state[counter] = counter;
     key->x = 0;
     key->y = 0;
+    if (key_data_ptr == NULL || key_data_len <= 0)
+	return;
     index1 = 0;
     index2 = 0;
     for (counter = 0; counter < 256; counter++)

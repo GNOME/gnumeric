@@ -23,7 +23,8 @@ hue_to_color (int m1, int m2, int h)
 	if (h < HSLMAX / 2)
 		return m2;
 	if (h < HSLMAX * 2 /3)
-		return m1 + ((m2 - m1) * ((HSLMAX * 2 / 3 - h) + HSLMAX / 12) / (HSLMAX / 6));
+		return m1 + (((m2 - m1) * (HSLMAX * 2 / 3 - h) + HSLMAX / 12)
+			    / (HSLMAX / 6));
 
 	return m1;
 }
@@ -151,7 +152,7 @@ gnm_go_color_apply_tint (GOColor orig, double tint)
 {
 	int h, s, l, a;
 
-	if (fabs (tint) < .005)
+	if (!go_finite (tint) || fabs (tint) < .005)
 		return orig;
 
 	gnm_go_color_to_hsla (orig, &h, &s, &l, &a);
@@ -267,7 +268,8 @@ xlsx_draw_color_gray (GsfXMLIn *xin, xmlChar const **attrs)
 	int g = (22 * GO_COLOR_UINT_R (state->color) +
 		 72 * GO_COLOR_UINT_G (state->color) +
 		 06 * GO_COLOR_UINT_B (state->color)) / 100;
-	state->color = GO_COLOR_GREY (g);
+	state->color = GO_COLOR_CHANGE_A (GO_COLOR_GREY (g),
+					  GO_COLOR_UINT_A (state->color));
 	color_set_helper (state);
 }
 
@@ -301,14 +303,29 @@ xlsx_draw_color_hsl_channel (GsfXMLIn *xin, xmlChar const **attrs)
 		gnm_go_color_to_hsla (state->color, &hsl[2], &hsl[1], &hsl[0], &a);
 		v = hsl[channel];
 
-		switch (action) {
-		case 0:	vf = (HSLMAX + 1) * f; break;
-		case 1: vf = v + (HSLMAX + 1) * f; break;
-		case 2: vf = v * f; break;
-		default: g_assert_not_reached ();
+		if (channel == 2) {
+			/* Hue angles are in 1/60000 degree units.  */
+			double const hue_step = (double)HSLMAX / (360.0 * 60000.0);
+			switch (action) {
+			case 0:	vf = val * hue_step; break;
+			case 1:	vf = v + val * hue_step; break;
+			case 2:	vf = v * f; break;
+			default: g_assert_not_reached ();
+			}
+			vf = fmod (vf, HSLMAX);
+			if (vf < 0.)
+				vf += HSLMAX;
+		} else {
+			switch (action) {
+			case 0:	vf = (HSLMAX + 1) * f; break;
+			case 1:	vf = v + (HSLMAX + 1) * f; break;
+			case 2:	vf = v * f; break;
+			default: g_assert_not_reached ();
+			}
+			vf = CLAMP (vf, 0, HSLMAX);
 		}
 
-		hsl[channel] = CLAMP (vf, 0, HSLMAX);
+		hsl[channel] = (int) vf;
 		state->color = gnm_go_color_from_hsla (hsl[2], hsl[1], hsl[0], a);
 		color_set_helper (state);
 	}

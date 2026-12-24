@@ -76,7 +76,6 @@
 			<suffixes>
 				<suffix>xlsx</suffix>
 				<suffix>xltx</suffix>
-				<suffix>xlsb</suffix>
 				<suffix>xlsm</suffix>
 				<suffix>xltm</suffix>
 			</suffixes>
