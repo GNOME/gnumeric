@@ -224,6 +224,21 @@ value_area_slice (GnmValue const *v,
 		int w = range_width (&r), h = range_height (&r);
 		g_return_val_if_fail (x1 < w && y1 < h, NULL);
 
+		// The corners may be in either order.  The offsets below
+		// need @a to be the top-left one.
+		if (gnm_cellref_get_col (&a, ep) > gnm_cellref_get_col (&b, ep)) {
+			a.col = src->b.col;
+			a.col_relative = src->b.col_relative;
+			b.col = src->a.col;
+			b.col_relative = src->a.col_relative;
+		}
+		if (gnm_cellref_get_row (&a, ep) > gnm_cellref_get_row (&b, ep)) {
+			a.row = src->b.row;
+			a.row_relative = src->b.row_relative;
+			b.row = src->a.row;
+			b.row_relative = src->a.row_relative;
+		}
+
 		a.col += x0;
 		a.row += y0;
 		b.col -= w - 1 - x1;
