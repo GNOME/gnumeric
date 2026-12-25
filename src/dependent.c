@@ -40,6 +40,67 @@
 #include <goffice/goffice.h>
 #include <string.h>
 
+struct GnmDepContainer_ {
+	GnmDependent *head, *tail;
+
+	/* Large ranges hashed on 'range' to accelerate duplicate culling. This
+	 * is traversed by g_hash_table_foreach mostly.
+	 */
+	int buckets;
+	GHashTable **range_hash;
+	GOMemChunk *range_pool;
+
+	/* Single ranges, this maps an GnmEvalPos * to a GSList of its
+	 * dependencies.
+	 */
+	GHashTable *single_hash;
+	GOMemChunk *single_pool;
+
+	/* All of the ExprNames that refer to this container */
+	GHashTable *referencing_names;
+
+	/* Dynamic Deps */
+	GHashTable *dynamic_deps;
+};
+
+extern inline void dependent_flag_recalc (GnmDependent *dep);
+
+#define DEPENDENT_CONTAINER_FOREACH_DEPENDENT(dc, dep, code)	\
+  do {								\
+	GnmDependent *dep = (dc)->head;			\
+	while (dep) {						\
+		GnmDependent *_next = dep->next_dep;		\
+		code;						\
+		dep = _next;					\
+	}							\
+  } while (0)
+
+/*
+ * Walk the dependents.  WARNING: Note, that it is only valid to muck with
+ * the current dependency in the code.
+ */
+#define SHEET_FOREACH_DEPENDENT(sheet, dep, code)					\
+  do {											\
+	/* Maybe external deps here.  */						\
+											\
+	if ((sheet)->deps) {								\
+		DEPENDENT_CONTAINER_FOREACH_DEPENDENT ((sheet)->deps, dep, code);	\
+	}										\
+  } while (0)
+
+/*
+ * Walk the dependents.  WARNING: Note, that it is only valid to muck with
+ * the current dependency in the code.
+ */
+#define WORKBOOK_FOREACH_DEPENDENT(wb, dep, code)			\
+  do {									\
+	/* Maybe external deps here.  */				\
+									\
+	WORKBOOK_FOREACH_SHEET(wb, _wfd_sheet, {			\
+		SHEET_FOREACH_DEPENDENT (_wfd_sheet, dep, code);	\
+	});								\
+  } while (0)
+
 static gboolean gnm_cell_eval_content (GnmCell *cell);
 static void dependent_changed (GnmDependent *dep);
 static void dependent_clear_dynamic_deps (GnmDependent *dep);
@@ -398,16 +459,6 @@ dependent_type_register (GnmDependentClass const *klass)
 
 	return res;
 }
-
-/*
- * dependent_flag_recalc:
- * @dep: the dependent that contains the expression needing recomputation.
- *
- * Marks @dep as needing recalculation
- * NOTE : it does NOT recursively dirty dependencies.
- */
-#define dependent_flag_recalc(dep) \
-  do { (dep)->flags |= DEPENDENT_NEEDS_RECALC; } while (0)
 
 /**
  * dependent_changed:
@@ -3052,6 +3103,68 @@ gnm_dep_container_resize (GnmDepContainer *deps, int rows)
 		deps->range_hash[i] = NULL;
 
 	deps->buckets = buckets;
+}
+
+/**
+ * gnm_dep_container_add_referencing_name: (skip)
+ * @deps: the #GnmDepContainer of a sheet
+ * @nexpr: a name whose expression explicitly mentions that sheet
+ *
+ * Returns: %FALSE if @nexpr was already registered.
+ **/
+gboolean
+gnm_dep_container_add_referencing_name (GnmDepContainer *deps,
+					GnmNamedExpr *nexpr)
+{
+	if (g_hash_table_contains (deps->referencing_names, nexpr))
+		return FALSE;
+	g_hash_table_insert (deps->referencing_names, nexpr, nexpr);
+	return TRUE;
+}
+
+/**
+ * gnm_dep_container_remove_referencing_name: (skip)
+ * @deps: the #GnmDepContainer of a sheet
+ * @nexpr: a registered name
+ *
+ * Returns: %FALSE if @nexpr was not registered.
+ **/
+gboolean
+gnm_dep_container_remove_referencing_name (GnmDepContainer *deps,
+					   GnmNamedExpr *nexpr)
+{
+	return g_hash_table_remove (deps->referencing_names, nexpr);
+}
+
+/**
+ * gnm_dep_get_for_sheet: (skip)
+ * @sheet: a #Sheet
+ * @res: (element-type GnmDependent): array to append to
+ *
+ * Appends the linked dependents belonging to @sheet to @res.  This is a
+ * snapshot, so the caller may link and unlink while going through it.
+ **/
+void
+gnm_dep_get_for_sheet (Sheet *sheet, GPtrArray *res)
+{
+	g_return_if_fail (IS_SHEET (sheet));
+
+	SHEET_FOREACH_DEPENDENT (sheet, dep, g_ptr_array_add (res, dep););
+}
+
+/**
+ * gnm_dep_get_for_workbook: (skip)
+ * @wb: a #Workbook
+ * @res: (element-type GnmDependent): array to append to
+ *
+ * Like gnm_dep_get_for_sheet, but for all sheets of @wb.
+ **/
+void
+gnm_dep_get_for_workbook (Workbook const *wb, GPtrArray *res)
+{
+	g_return_if_fail (GNM_IS_WORKBOOK (wb));
+
+	WORKBOOK_FOREACH_SHEET (wb, sheet, gnm_dep_get_for_sheet (sheet, res););
 }
 
 /****************************************************************************

@@ -75,19 +75,6 @@ do {										\
 	WORKBOOK_FOREACH_VIEW((wb), view,				\
 		WORKBOOK_VIEW_FOREACH_CONTROL(view, control, code);)
 
-/*
- * Walk the dependents.  WARNING: Note, that it is only valid to muck with
- * the current dependency in the code.
- */
-#define WORKBOOK_FOREACH_DEPENDENT(wb, dep, code)			\
-  do {									\
-	/* Maybe external deps here.  */				\
-									\
-	WORKBOOK_FOREACH_SHEET(wb, _wfd_sheet, {			\
-		SHEET_FOREACH_DEPENDENT (_wfd_sheet, dep, code);	\
-	});								\
-  } while (0)
-
 G_END_DECLS
 
 #endif /* GNM_WORKBOOK_PRIV_H_ */

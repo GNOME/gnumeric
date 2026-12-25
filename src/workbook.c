@@ -876,15 +876,18 @@ GnmExprSharer *
 workbook_share_expressions (Workbook *wb, gboolean freeit)
 {
 	GnmExprSharer *es = gnm_expr_sharer_new ();
+	GPtrArray *deps = g_ptr_array_new ();
+	unsigned ui;
 
-	WORKBOOK_FOREACH_DEPENDENT (wb, dep, {
-		if (dependent_is_cell (dep)) {
-			/* Hopefully safe, even when linked.  */
+	gnm_dep_get_for_workbook (wb, deps);
+	for (ui = 0; ui < deps->len; ui++) {
+		GnmDependent *dep = g_ptr_array_index (deps, ui);
+		// Only cells; not sure we want to touch other dependents here.
+		// Hopefully safe, even when linked.
+		if (dependent_is_cell (dep))
 			dep->texpr = gnm_expr_sharer_share (es, dep->texpr);
-		} else {
-			/* Not sure we want to touch this here.  */
-		}
-	});
+	}
+	g_ptr_array_free (deps, TRUE);
 
 	if (gnm_debug_flag ("expr-sharer")) {
 		g_printerr ("Sharing report for %s\n", go_doc_get_uri (GO_DOC (wb)));

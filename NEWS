@@ -7,7 +7,7 @@ Morten:
 Gnumeric 1.12.63:
 
 John Cardullo:
-	* Implemente "Insert Cut Cells"  [#1]
+	* Implement "Insert Cut Cells"  [#1]
 
 Morten:
 	* Fix crash on corrupted files with components/graphs.  [#897]

@@ -456,19 +456,6 @@ do {										\
 	SHEET_FOREACH_VIEW((sheet), view,				\
 		SHEET_VIEW_FOREACH_CONTROL(view, control, code);)
 
-/*
- * Walk the dependents.  WARNING: Note, that it is only valid to muck with
- * the current dependency in the code.
- */
-#define SHEET_FOREACH_DEPENDENT(sheet, dep, code)					\
-  do {											\
-	/* Maybe external deps here.  */						\
-											\
-	if ((sheet)->deps) {								\
-		DEPENDENT_CONTAINER_FOREACH_DEPENDENT ((sheet)->deps, dep, code);	\
-	}										\
-  } while (0)
-
 G_END_DECLS
 
 #endif /* GNM_SHEET_H_ */

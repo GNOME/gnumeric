@@ -6889,6 +6889,8 @@ ExcelWriteState *
 excel_write_state_new (GOIOContext *context, WorkbookView const *wb_view,
 		       gboolean biff7, gboolean biff8)
 {
+	GPtrArray *deps;
+	unsigned ui;
 	ExcelWriteState *ewb = g_new (ExcelWriteState, 1);
 	ExcelWriteSheet *esheet;
 	Sheet		*sheet;
@@ -6927,8 +6929,13 @@ excel_write_state_new (GOIOContext *context, WorkbookView const *wb_view,
 
 	/* look for externsheet references in */
 	excel_write_prep_expressions (ewb);			/* dependents */
-	WORKBOOK_FOREACH_DEPENDENT (ewb->base.wb, dep,
-		excel_write_prep_expr (ewb, dep->texpr););
+	deps = g_ptr_array_new ();
+	gnm_dep_get_for_workbook (ewb->base.wb, deps);
+	for (ui = 0; ui < deps->len; ui++) {
+		GnmDependent *dep = g_ptr_array_index (deps, ui);
+		excel_write_prep_expr (ewb, dep->texpr);
+	}
+	g_ptr_array_free (deps, TRUE);
 	excel_foreach_name (ewb, (GHFunc) cb_check_names);	/* names */
 
 	for (i = 0 ; i < workbook_sheet_count (ewb->base.wb) ; i++) {

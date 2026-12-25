@@ -71,29 +71,6 @@ typedef enum {
 #define dependent_needs_recalc(dep)	((dep)->flags & DEPENDENT_NEEDS_RECALC)
 #define dependent_is_linked(dep)	((dep)->flags & DEPENDENT_IS_LINKED)
 
-struct GnmDepContainer_ {
-	GnmDependent *head, *tail;
-
-	/* Large ranges hashed on 'range' to accelerate duplicate culling. This
-	 * is traversed by g_hash_table_foreach mostly.
-	 */
-	int buckets;
-	GHashTable **range_hash;
-	GOMemChunk *range_pool;
-
-	/* Single ranges, this maps an GnmEvalPos * to a GSList of its
-	 * dependencies.
-	 */
-	GHashTable *single_hash;
-	GOMemChunk *single_pool;
-
-	/* All of the ExprNames that refer to this container */
-	GHashTable *referencing_names;
-
-	/* Dynamic Deps */
-	GHashTable *dynamic_deps;
-};
-
 typedef void (*GnmDepFunc) (GnmDependent *dep, gpointer user);
 
 guint32	 dependent_type_register   (GnmDependentClass const *klass);
@@ -104,6 +81,7 @@ void	 dependent_set_expr	   (GnmDependent *dep, GnmExprTop const *new_texpr);
 void	 dependent_set_sheet	   (GnmDependent *dep, Sheet *sheet);
 void	 dependent_link		   (GnmDependent *dep);
 void	 dependent_unlink	   (GnmDependent *dep);
+inline void dependent_flag_recalc  (GnmDependent *dep) { dep->flags |= DEPENDENT_NEEDS_RECALC; }
 void	 dependent_queue_recalc	   (GnmDependent *dep);
 void     dependent_queue_recalc_list (GPtrArray *deps);
 void	 dependent_add_dynamic_dep (GnmDependent *dep, GnmRangeRef const *rr);
@@ -135,6 +113,14 @@ void dependents_dump (Workbook *wb);
 void             gnm_dep_container_sanity_check (GnmDepContainer const *deps);
 void             gnm_dep_container_resize (GnmDepContainer *deps, int rows);
 
+gboolean         gnm_dep_container_add_referencing_name    (GnmDepContainer *deps,
+							    GnmNamedExpr *nexpr);
+gboolean         gnm_dep_container_remove_referencing_name (GnmDepContainer *deps,
+							    GnmNamedExpr *nexpr);
+
+void gnm_dep_get_for_sheet (Sheet *sheet, GPtrArray *res);
+void gnm_dep_get_for_workbook (Workbook const *wb, GPtrArray *res);
+
 // ----------------------------------------------------------------------------
 
 typedef struct {
@@ -147,16 +133,6 @@ GnmExprTop const *dependent_managed_get_expr (GnmDepManaged const *dep);
 void dependent_managed_set_sheet (GnmDepManaged *dep, Sheet *sheet);
 
 // ----------------------------------------------------------------------------
-
-#define DEPENDENT_CONTAINER_FOREACH_DEPENDENT(dc, dep, code)	\
-  do {								\
-	GnmDependent *dep = (dc)->head;				\
-	while (dep) {						\
-		GnmDependent *_next = dep->next_dep;		\
-		code;						\
-		dep = _next;					\
-	}							\
-  } while (0)
 
 #define DEPENDENT_MAKE_TYPE(t,...)					\
 guint									\

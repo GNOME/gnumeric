@@ -527,7 +527,6 @@ expr_name_handle_references (GnmNamedExpr *nexpr, gboolean add)
 
 	for (ptr = sheets ; ptr != NULL ; ptr = ptr->next) {
 		Sheet const *sheet = ptr->data;
-		GnmNamedExpr *found;
 
 		/* Implicit reference.  */
 		if (!sheet)
@@ -537,19 +536,12 @@ expr_name_handle_references (GnmNamedExpr *nexpr, gboolean add)
 		if (sheet->deps == NULL)
 			continue;
 
-		found = g_hash_table_lookup (sheet->deps->referencing_names, nexpr);
 		if (add) {
-			if (found == NULL)  {
-				g_hash_table_insert (sheet->deps->referencing_names, nexpr, nexpr);
-			} else {
+			if (!gnm_dep_container_add_referencing_name (sheet->deps, nexpr))
 				g_warning ("Name being registered multiple times ?");
-			}
 		} else {
-			if (found == NULL)  {
+			if (!gnm_dep_container_remove_referencing_name (sheet->deps, nexpr))
 				g_warning ("Unregistered name being removed?");
-			} else {
-				g_hash_table_remove (sheet->deps->referencing_names, nexpr);
-			}
 		}
 	}
 	g_slist_free (sheets);

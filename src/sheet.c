@@ -1377,13 +1377,18 @@ gnm_sheet_resize_main (Sheet *sheet, int cols, int rows,
 	{
 		GSList *l, *linked = NULL;
 		/* FIXME: what about dependents in other workbooks?  */
-		WORKBOOK_FOREACH_DEPENDENT
-			(sheet->workbook, dep,
+		GPtrArray *deps = g_ptr_array_new ();
+		unsigned ui;
 
-			 if (dependent_is_linked (dep)) {
-				 dependent_unlink (dep);
-				 linked = g_slist_prepend (linked, dep);
-			 });
+		gnm_dep_get_for_workbook (sheet->workbook, deps);
+		for (ui = 0; ui < deps->len; ui++) {
+			GnmDependent *dep = g_ptr_array_index (deps, ui);
+			if (dependent_is_linked (dep)) {
+				dependent_unlink (dep);
+				linked = g_slist_prepend (linked, dep);
+			}
+		}
+		g_ptr_array_free (deps, TRUE);
 
 		gnm_dep_container_resize (sheet->deps, rows);
 
@@ -5470,6 +5475,7 @@ sheet_cells_deps_move (GnmExprRelocateInfo *rinfo)
 {
 	Sheet *sheet = rinfo->origin_sheet;
 	GPtrArray *deps = sheet_cells (sheet, &rinfo->origin);
+	GPtrArray *on_sheet;
 	unsigned ui;
 
 	/* Phase 1: collect all cells and remove them from hash.  */
@@ -5477,22 +5483,26 @@ sheet_cells_deps_move (GnmExprRelocateInfo *rinfo)
 		GnmCell *cell = g_ptr_array_index (deps, ui);
 		gboolean needs_recalc = gnm_cell_needs_recalc (cell);
 		sheet_cell_remove_from_hash (sheet, cell);
-		if (needs_recalc) /* Do we need this now? */
-			cell->base.flags |= DEPENDENT_NEEDS_RECALC;
+		// Removal unlinks, which clears the recalc flag
+		if (needs_recalc)
+			dependent_flag_recalc (GNM_CELL_TO_DEP (cell));
 	}
 
 	/* Phase 2: add all non-cell deps with positions */
-	SHEET_FOREACH_DEPENDENT
-		(sheet, dep, {
-			GnmCellPos const *pos;
-			if (!dependent_is_cell (dep) &&
-			    dependent_has_pos (dep) &&
-			    (pos = dependent_pos (dep)) &&
-			    range_contains (&rinfo->origin, pos->col, pos->row)) {
-				dependent_unlink (dep);
-				g_ptr_array_add (deps, dep);
-			}
-		});
+	on_sheet = g_ptr_array_new ();
+	gnm_dep_get_for_sheet (sheet, on_sheet);
+	for (ui = 0; ui < on_sheet->len; ui++) {
+		GnmDependent *dep = g_ptr_array_index (on_sheet, ui);
+		GnmCellPos const *pos;
+		if (!dependent_is_cell (dep) &&
+		    dependent_has_pos (dep) &&
+		    (pos = dependent_pos (dep)) &&
+		    range_contains (&rinfo->origin, pos->col, pos->row)) {
+			dependent_unlink (dep);
+			g_ptr_array_add (deps, dep);
+		}
+	}
+	g_ptr_array_free (on_sheet, TRUE);
 
 	/* Phase 3: move everything and add cells to hash.  */
 	for (ui = 0; ui < deps->len; ui++) {
@@ -5878,8 +5888,9 @@ cb_collect_cell (GnmCellIter const *iter, gpointer user)
 
 	sheet_cell_remove_from_hash (iter->pp.sheet, cell);
 	*l = g_list_prepend (*l, cell);
+	// Removal unlinks, which clears the recalc flag
 	if (needs_recalc)
-		cell->base.flags |= DEPENDENT_NEEDS_RECALC;
+		dependent_flag_recalc (GNM_CELL_TO_DEP (cell));
 	return NULL;
 }
 
