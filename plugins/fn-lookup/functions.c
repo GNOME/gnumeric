@@ -1864,8 +1864,23 @@ gnumeric_offset (GnmFuncEvalInfo *ei, GnmValue const * const *args)
 	int row_offset, col_offset;
 
 	/* Copy the references so we can change them */
-	GnmCellRef a = args[0]->v_range.cell.a;
-	GnmCellRef b = args[0]->v_range.cell.b;
+	GnmCellRef a, b;
+
+	gnm_cellref_make_abs (&a, &args[0]->v_range.cell.a, ei->pos);
+	gnm_cellref_make_abs (&b, &args[0]->v_range.cell.b, ei->pos);
+
+	// The corners may be in either order.  Everything below needs
+	// @a to be the top-left one.
+	if (a.col > b.col) {
+		tmp = a.col;
+		a.col = b.col;
+		b.col = tmp;
+	}
+	if (a.row > b.row) {
+		tmp = a.row;
+		a.row = b.row;
+		b.row = tmp;
+	}
 
 	row_offset = value_get_as_int (args[1]);
 	col_offset = value_get_as_int (args[2]);

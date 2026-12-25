@@ -3,6 +3,7 @@ Gnumeric 1.12.64:
 Morten:
 	* xls/xlsx hardening.
 	* Fix conditional-format problem with relative expressions.
+	* Fix inverted-range problem with OFFSET.
 
 --------------------------------------------------------------------------
 Gnumeric 1.12.63:
