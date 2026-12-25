@@ -2,6 +2,7 @@ Gnumeric 1.12.64:
 
 Morten:
 	* xls/xlsx hardening.
+	* Fix conditional-format problem with relative expressions.
 
 --------------------------------------------------------------------------
 Gnumeric 1.12.63:

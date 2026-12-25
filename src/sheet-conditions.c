@@ -612,6 +612,13 @@ collect_group_deps_rr (GnmRangeRef const *rr, CollectGroupDepsState *state,
 	if (eval_pos_is_array_context (&state->epos))
 		goto everything; // Potential implicit iteration -- bail
 
+	// The intersection below produces an absolute reference based on
+	// the first cell, which is wrong for the other cells if any part
+	// of the reference is relative.
+	if (rr->a.col_relative || rr->a.row_relative ||
+	    rr->b.col_relative || rr->b.row_relative)
+		goto everything;
+
 	if (!(a_sheet == b_sheet || b_sheet == NULL))
 		return; // An error
 
