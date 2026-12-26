@@ -775,6 +775,8 @@ static gboolean
 gnm_expr_extract_ref (GnmRangeRef *res, GnmExpr const *expr,
 		      GnmEvalPos const *pos, GnmExprEvalFlags flags)
 {
+	expr = gnm_expr_unwrap_paren (expr);
+
 	switch (GNM_EXPR_GET_OPER (expr)) {
 	case GNM_EXPR_OP_FUNCALL: {
 		gboolean failed = TRUE;

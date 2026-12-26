@@ -764,14 +764,23 @@ test_volatile_load (Fixture *f)
 	/* A load ends by dirtying the volatile cells.  */
 	set (f->sheet1, "A1", "=RAND()");
 	set (f->sheet1, "B1", "=A1");
+	set (f->sheet1, "C1", "=B1");
+	set (f->sheet2, "A1", "=Sheet1!C1");
+	set (f->sheet1, "D1", "1");
+	set (f->sheet1, "E1", "=D1");
 	workbook_recalc (f->wb);
-
-	/* workbook_queue_volatile_recalc only flags RAND itself. */
-	if (known_bug ("dependents of volatile cells are not dirtied"))
-		return;
 
 	workbook_queue_volatile_recalc (f->wb);
 	g_assert_true (is_dirty (f->sheet1, "B1"));
+	g_assert_true (is_dirty (f->sheet1, "C1"));
+	g_assert_true (is_dirty (f->sheet2, "A1"));
+	g_assert_false (is_dirty (f->sheet1, "E1"));
+
+	/* A volatile cell that is flagged, but whose users are not. */
+	workbook_recalc (f->wb);
+	dependent_flag_recalc (&fetch (f->sheet1, "A1")->base);
+	workbook_queue_volatile_recalc (f->wb);
+	g_assert_true (is_dirty (f->sheet2, "A1"));
 }
 
 static void
@@ -1040,13 +1049,71 @@ test_two_workbooks (Fixture *f)
 	g_object_unref (wb2);
 	check_expr (f->sheet1, "A1", "#REF!");
 
-	/* The expression changes, but the cell is not dirtied. */
-	if (known_bug ("closing a workbook leaves stale values"))
-		return;
-
+	g_assert_true (is_dirty (f->sheet1, "B1"));
 	workbook_recalc (f->wb);
 	check_value_error (f->sheet1, "A1", GNM_ERROR_REF);
 	check_value_error (f->sheet1, "B1", GNM_ERROR_REF);
+}
+
+static void
+set_external (Sheet *sheet, char const *name, Sheet *target)
+{
+	GnmExprTop const *texpr;
+	GnmCellRef ref;
+
+	/* Always reads A1 of @target.  */
+	gnm_cellref_init (&ref, target, 0, 0, FALSE);
+	texpr = gnm_expr_top_new (gnm_expr_new_cellref (&ref));
+	sheet_cell_set_expr (fetch (sheet, name), texpr);
+	gnm_expr_top_unref (texpr);
+}
+
+/* Each workbook reads the other, so dirtiness leads back into the closing one. */
+static void
+test_two_workbooks_back (Fixture *f)
+{
+	Workbook *wb2 = workbook_new ();
+	Sheet *other = workbook_sheet_add (wb2, -1,
+					   GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
+	GnmExprTop const *texpr;
+	GnmCellRef ref;
+
+	set (other, "A1", "1");
+	set_external (f->sheet1, "A1", other);
+	set (f->sheet1, "B1", "=A1+1");
+	/* other!C1 reads Sheet1!B1 */
+	gnm_cellref_init (&ref, f->sheet1, 1, 0, FALSE);
+	texpr = gnm_expr_top_new (gnm_expr_new_cellref (&ref));
+	sheet_cell_set_expr (fetch (other, "C1"), texpr);
+	gnm_expr_top_unref (texpr);
+	workbook_recalc (f->wb);
+	workbook_recalc (wb2);
+	check_value_float (other, "C1", 2);
+
+	g_object_unref (wb2);
+	workbook_recalc (f->wb);
+	check_value_error (f->sheet1, "B1", GNM_ERROR_REF);
+}
+
+static void
+test_other_workbook_sheet_delete (Fixture *f)
+{
+	Workbook *wb2 = workbook_new ();
+	Sheet *other = workbook_sheet_add (wb2, -1,
+					   GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
+
+	workbook_sheet_add (wb2, -1, GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
+	set (other, "A1", "1");
+	set_external (f->sheet1, "A1", other);
+	set (f->sheet1, "B1", "=A1+1");
+	workbook_recalc (f->wb);
+	check_value_float (f->sheet1, "B1", 2);
+
+	workbook_sheet_delete (other);
+	workbook_recalc (f->wb);
+	check_value_error (f->sheet1, "A1", GNM_ERROR_REF);
+	check_value_error (f->sheet1, "B1", GNM_ERROR_REF);
+	g_object_unref (wb2);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1525,30 +1592,15 @@ check_texpr (GnmExprTop const *texpr, GnmParsePos const *pp,
 		? gnm_expr_top_as_string (texpected, pp, convs)
 		: g_strdup (expected);
 
-	/*
-	 * Some expected strings cannot be parsed, see test_parse_rewritten.
-	 * Those are compared ignoring the case of function names.
-	 */
-	if (texpected ? strcmp (s, e) : g_ascii_strcasecmp (s, e)) {
+	g_assert_nonnull (texpected);
+	if (strcmp (s, e)) {
 		g_test_message ("%s: got %s, expected %s", what, s, e);
 		g_assert_cmpstr (s, ==, e);
 	}
 
 	g_free (s);
 	g_free (e);
-	if (texpected)
-		gnm_expr_top_unref (texpected);
-}
-
-/*
- * The parser does not accept a sheet name on a bare corner of a
- * constructed range, so these can only be entered on the same sheet.
- */
-static gboolean
-same_sheet_only (char const *tmpl)
-{
-	return g_str_has_prefix (tmpl, "SUM(@A1@:INDEX") ||
-		g_str_has_suffix (tmpl, "):@B2@)");
+	gnm_expr_top_unref (texpected);
 }
 
 static void
@@ -1562,8 +1614,6 @@ check_constructs (Sheet *host, char const *prefix, int edit,
 		char *expected;
 		GnmParsePos pp;
 
-		if (*prefix && same_sheet_only (constructs[ui]))
-			continue;
 		expected = expand (constructs[ui], prefix, edit);
 
 		g_assert_true (cell && gnm_cell_has_expr (cell));
@@ -1589,10 +1639,8 @@ run_rewrite (Fixture *f, Edit edit)
 
 		sheet_cell_set_text (sheet_cell_fetch (f->sheet2, 9, 10 + ui),
 				     t1, NULL);
-		if (!same_sheet_only (constructs[ui]))
-			sheet_cell_set_text
-				(sheet_cell_fetch (f->sheet1, 9, 10 + ui),
-				 t2, NULL);
+		sheet_cell_set_text (sheet_cell_fetch (f->sheet1, 9, 10 + ui),
+				     t2, NULL);
 		g_free (here);
 		g_free (there);
 		g_free (t1);
@@ -1692,20 +1740,98 @@ test_parse_rewritten (Fixture *f)
 	GnmParsePos pp;
 	unsigned ui;
 
-	if (known_bug ("some expressions do not parse back"))
-		return;
-
 	parse_pos_init_sheet (&pp, f->sheet1);
 	for (ui = 0; ui < G_N_ELEMENTS (exprs); ui++) {
 		GnmExprTop const *texpr = gnm_expr_parse_str
 			(exprs[ui], &pp, GNM_EXPR_PARSE_DEFAULT,
 			 sheet_get_conventions (f->sheet1), NULL);
-		if (texpr)
+		if (texpr) {
+			char *s = gnm_expr_top_as_string
+				(texpr, &pp,
+				 sheet_get_conventions (f->sheet1));
+			g_assert_cmpstr (s, ==, exprs[ui]);
+			g_free (s);
 			gnm_expr_top_unref (texpr);
-		else
+		} else
 			g_test_message ("does not parse: %s", exprs[ui]);
 		g_assert_nonnull (texpr);
 	}
+}
+
+/* Each kind of operand of a constructed range must also evaluate. */
+static void
+test_range_ctor_eval (Fixture *f)
+{
+	static char const *const good[] = {
+		"=SUM((A1):B2)",
+		"=SUM(A1:(B2))",
+		"=SUM(((A1)):(B2))",
+		"=SUM((A1):INDEX(A1:B2,2,2))",
+		"=SUM(Sheet2!A1:INDEX(Sheet2!A1:B2,2,2))",
+		"=SUM(INDEX(Sheet2!A1:B2,1,1):Sheet2!B2)",
+	};
+	static char const *const bad_ref[] = {
+		"=SUM(#REF!:B2)",
+		"=SUM(A1:#REF!)",
+		"=SUM(#REF!:INDEX(#REF!,2,2))",
+		"=SUM((#REF!,#REF!))",
+		"=SUM((A1,#REF!))",
+		"=SUM(#REF! #REF!)",
+		"=SUM(A1:B2 #REF!)",
+		"=SUM(A1:B2:#REF!)",
+	};
+	static char const *const rejected[] = {
+		"SUM((1+2):B2)", "SUM(1:(2))", "SUM((A1,B1):B2)",
+		"SUM(#DIV/0!:B2)", "SUM(A1:nosuchname)",
+		"SUM((A1,#DIV/0!))", "SUM(A1 1)",
+		"SUM(A1:B2:INDEX(A1:B2,1,1))", "SUM((A1:B2):C3)",
+	};
+	GnmParsePos pp;
+	unsigned ui;
+
+	set (f->sheet1, "A1", "1");
+	set (f->sheet1, "B2", "2");
+	set (f->sheet2, "A1", "10");
+	set (f->sheet2, "B2", "20");
+
+	for (ui = 0; ui < G_N_ELEMENTS (good); ui++) {
+		set (f->sheet1, "D4", good[ui]);
+		workbook_recalc (f->wb);
+		check_value_float (f->sheet1, "D4",
+				   strstr (good[ui], "Sheet2") ? 30 : 3);
+	}
+
+	/* A leading space is still not an intersection. */
+	set (f->sheet1, "D4", "= #REF!");
+	workbook_recalc (f->wb);
+	check_value_error (f->sheet1, "D4", GNM_ERROR_REF);
+
+	/* Changes to the far corner must be noticed. */
+	set (f->sheet1, "D4", "=SUM((A1):(B2))");
+	workbook_recalc (f->wb);
+	set (f->sheet1, "B2", "5");
+	workbook_recalc (f->wb);
+	check_value_float (f->sheet1, "D4", 6);
+
+	for (ui = 0; ui < G_N_ELEMENTS (bad_ref); ui++) {
+		set (f->sheet1, "D4", bad_ref[ui]);
+		workbook_recalc (f->wb);
+		check_value_error (f->sheet1, "D4", GNM_ERROR_REF);
+	}
+
+	parse_pos_init_sheet (&pp, f->sheet1);
+	for (ui = 0; ui < G_N_ELEMENTS (rejected); ui++) {
+		GnmExprTop const *texpr = gnm_expr_parse_str
+			(rejected[ui], &pp, GNM_EXPR_PARSE_DEFAULT,
+			 sheet_get_conventions (f->sheet1), NULL);
+		if (texpr) {
+			g_test_message ("should not parse: %s", rejected[ui]);
+			gnm_expr_top_unref (texpr);
+		}
+		g_assert_null (texpr);
+	}
+	/* A rejected expression must not leave a name behind. */
+	g_assert_null (expr_name_lookup (&pp, "nosuchname"));
 }
 
 /* Places other than plain cell formulas, and whole rows and columns.  */
@@ -1821,6 +1947,8 @@ static struct {
 	{ "/dependent/name_later", test_name_later },
 	{ "/dependent/name_local", test_name_local },
 	{ "/dependent/two_workbooks", test_two_workbooks },
+	{ "/dependent/two_workbooks_back", test_two_workbooks_back },
+	{ "/dependent/other_workbook_sheet_delete", test_other_workbook_sheet_delete },
 	{ "/dependent/offset_index", test_offset_index },
 	{ "/dependent/index_reversed", test_index_reversed },
 	{ "/dependent/offset_reversed", test_offset_reversed },
@@ -1839,6 +1967,7 @@ static struct {
 	{ "/dependent/rewrite_delete_sheet", test_rewrite_delete_sheet },
 	{ "/dependent/rewrite_containers", test_rewrite_containers },
 	{ "/dependent/parse_rewritten", test_parse_rewritten },
+	{ "/dependent/range_ctor_eval", test_range_ctor_eval },
 };
 
 int

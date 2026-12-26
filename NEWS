@@ -7,6 +7,7 @@ Morten:
 	* Fix inverted-range problem with INDEX.
 	* Test improvements
 	* Fix problem with volatile functions.
+	* Fix problems with ranges turned #REF!
 
 --------------------------------------------------------------------------
 Gnumeric 1.12.63:

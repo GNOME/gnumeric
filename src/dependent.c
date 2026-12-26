@@ -1920,6 +1920,10 @@ cell_foreach_single_dep (Sheet const *sheet, int col, int row,
 static void
 gnm_dep_cellpos_foreach_dep (Sheet const *sheet, int col, int row, GnmDepFunc func, gpointer user)
 {
+	/* The container is gone while a workbook is being destroyed.  */
+	if (!sheet->deps)
+		return;
+
 	cell_foreach_range_dep (sheet, col, row, func, user);
 	cell_foreach_single_dep (sheet, col, row, func, user);
 }
@@ -2472,6 +2476,8 @@ dep_hash_destroy (GHashTable *hash, GPtrArray *dyn_deps, Sheet *sheet)
 			dependent_set_expr (dep, newtree);
 			gnm_expr_top_unref (newtree);
 			dependent_link (dep);
+			/* The dependent may be in another workbook.  */
+			dependent_queue_recalc (dep);
 		}
 	}
 	g_slist_free (deplist);

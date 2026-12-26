@@ -403,24 +403,71 @@ build_array (GSList *cols)
 	return register_expr_allocation (gnm_expr_new_constant (array));
 }
 
+/* #REF! is what a deleted reference turns into.  */
+static gboolean
+is_ref_error (GnmExpr const *expr)
+{
+	GnmValue const *v;
+
+	expr = gnm_expr_unwrap_paren (expr);
+	if (GNM_EXPR_GET_OPER (expr) != GNM_EXPR_OP_CONSTANT)
+		return FALSE;
+
+	v = expr->constant.value;
+	return VALUE_IS_ERROR (v) &&
+		value_error_classify (v) == GNM_ERROR_REF;
+}
+
+/*
+ * Can @expr be one side of a constructed range?  Everything accepted here
+ * must be understood by gnm_expr_extract_ref.
+ */
+static gboolean
+is_range_ctor_operand (GnmExpr const *expr)
+{
+	expr = gnm_expr_unwrap_paren (expr);
+
+	switch (GNM_EXPR_GET_OPER (expr)) {
+	case GNM_EXPR_OP_CELLREF:
+	case GNM_EXPR_OP_FUNCALL:
+		return TRUE;
+	case GNM_EXPR_OP_CONSTANT:
+		return is_ref_error (expr);
+	default:
+		return FALSE;
+	}
+}
+
+static gboolean
+is_multi_cell_ref (GnmExpr const *expr)
+{
+	return GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_CONSTANT &&
+		VALUE_IS_CELLRANGE (expr->constant.value);
+}
+
 /*
  * Build a range constructor.
  *
  * Returns: %NULL on failure.  Caller must YYERROR in that case.
  */
 static GnmExpr *
-build_range_ctor (GnmExpr *l, GnmExpr *r, GnmExpr *validate)
+build_range_ctor (GnmExpr *l, GnmExpr *r)
 {
 	if (!l || !r) return NULL;
 
-	if (validate != NULL) {
-		if (GNM_EXPR_GET_OPER (validate) != GNM_EXPR_OP_CELLREF ||
-		    validate->cellref.ref.sheet != NULL) {
-			report_err (state, g_error_new (1, PERR_UNEXPECTED_TOKEN,
-				_("Constructed ranges use simple references")),
-				state->ptr, 0);
-			return NULL;
-		    }
+	/*
+	 * A range like A1:B2 can be extended by a reference, or by the
+	 * #REF! that one turns into, but not by a function or parentheses.
+	 */
+	if ((is_multi_cell_ref (l) || is_multi_cell_ref (r)) &&
+	    (GNM_EXPR_GET_OPER (l) == GNM_EXPR_OP_FUNCALL ||
+	     GNM_EXPR_GET_OPER (l) == GNM_EXPR_OP_PAREN ||
+	     GNM_EXPR_GET_OPER (r) == GNM_EXPR_OP_FUNCALL ||
+	     GNM_EXPR_GET_OPER (r) == GNM_EXPR_OP_PAREN)) {
+		report_err (state, g_error_new (1, PERR_UNEXPECTED_TOKEN,
+			_("Constructed ranges use simple references")),
+			state->ptr, 0);
+		return NULL;
 	}
 
 	unregister_allocation (r);
@@ -438,7 +485,8 @@ build_intersect (GnmExpr *l, GnmExpr *r)
 {
 	if (!l || !r) return NULL;
 
-	if (gnm_expr_is_rangeref (l) && gnm_expr_is_rangeref (r))
+	if ((gnm_expr_is_rangeref (l) || is_ref_error (l)) &&
+	    (gnm_expr_is_rangeref (r) || is_ref_error (r)))
 		return build_binop (l, GNM_EXPR_OP_INTERSECT, r);
 	report_err (state, g_error_new (1, PERR_SET_CONTENT_MUST_BE_RANGE,
 		_("All entries in the set must be references")),
@@ -458,7 +506,8 @@ build_set (GnmExprList *list)
 	GnmExprList *ptr;
 	for (ptr = list; ptr != NULL ; ptr = ptr->next) {
 		GnmExpr const *expr = ptr->data;
-		if (!expr || !gnm_expr_is_rangeref (expr)) {
+		if (!expr ||
+		    !(gnm_expr_is_rangeref (expr) || is_ref_error (expr))) {
 			report_err (state, g_error_new (1, PERR_SET_CONTENT_MUST_BE_RANGE,
 				_("All entries in the set must be references")),
 				state->ptr, 0);
@@ -610,7 +659,7 @@ static int yyparse (void);
 	Workbook	*wb;
 }
 %type  <list>	opt_exp arg_list array_row array_rows
-%type  <expr>	exp array_exp function string_opt_quote cellref
+%type  <expr>	exp array_exp function string_opt_quote cellref paren range_end
 %token <expr>	STRING QUOTED_STRING CONSTANT RANGEREF tok_GTE tok_LTE tok_NE tok_AND tok_OR tok_NOT INTERSECT
 %token		ARG_SEP ARRAY_COL_SEP ARRAY_ROW_SEP SHEET_SEP INVALID_TOKEN
 %type  <sheet>	sheetref
@@ -690,24 +739,7 @@ exp:	  CONSTANT 	{ $$ = $1; }
         | tok_NOT exp { $$ = build_not ($2); if ($$ == NULL) { YYERROR; } }
         | exp '%' { $$ = build_unary_op (GNM_EXPR_OP_PERCENTAGE, $1); }
 
-	| '(' arg_list ')' {
-		if ($2 == NULL) {
-			report_err (state, g_error_new (1, PERR_INVALID_EMPTY,
-				_("() is an invalid expression")),
-				state->ptr-2, 2);
-			YYERROR;
-		} else {
-			if ($2->next == NULL) {
-				unregister_allocation ($2);
-				$$ = register_expr_allocation (gnm_expr_new_unary (GNM_EXPR_OP_PAREN, $2->data));
-				/* NOTE : free list not content */
-				gnm_expr_list_free ($2);
-			} else {
-				$$ = build_set ($2);
-				if ($$ == NULL) { YYERROR; }
-			}
-		}
-	}
+	| paren { $$ = $1; }
         | '{' array_rows '}' {
 		unregister_allocation ($2);
 		$$ = build_array ($2);
@@ -845,22 +877,46 @@ sheetref: string_opt_quote SHEET_SEP {
         }
 	;
 
+paren:	  '(' arg_list ')' {
+		if ($2 == NULL) {
+			report_err (state, g_error_new (1, PERR_INVALID_EMPTY,
+				_("() is an invalid expression")),
+				state->ptr-2, 2);
+			YYERROR;
+		} else {
+			if ($2->next == NULL) {
+				unregister_allocation ($2);
+				$$ = register_expr_allocation (gnm_expr_new_unary (GNM_EXPR_OP_PAREN, $2->data));
+				/* NOTE : free list not content */
+				gnm_expr_list_free ($2);
+			} else {
+				$$ = build_set ($2);
+				if ($$ == NULL) { YYERROR; }
+			}
+		}
+	}
+	;
+
 cellref:  RANGEREF { $$ = $1; }
-	| function RANGE_SEP function {
-		$$ = build_range_ctor ($1, $3, NULL);
+	| range_end RANGE_SEP range_end {
+		$$ = build_range_ctor ($1, $3);
 		if ($$ == NULL) { YYERROR; }
 	}
-	| RANGEREF RANGE_SEP function {
-		$$ = build_range_ctor ($1, $3, $1);
-		if ($$ == NULL) { YYERROR; }
+	;
+
+/*
+ * One side of a constructed range.  Anything unsuitable is a plain syntax
+ * error, noticed as soon as the operand has been read.
+ */
+range_end: RANGEREF
+	| function
+	| CONSTANT {
+		if (!is_range_ctor_operand ($1)) { YYERROR; }
+		$$ = $1;
 	}
-	| function RANGE_SEP RANGEREF {
-		$$ = build_range_ctor ($1, $3, $3);
-		if ($$ == NULL) { YYERROR; }
-	}
-	| RANGEREF RANGE_SEP RANGEREF {
-		$$ = build_range_ctor ($1, $3, NULL);
-		if ($$ == NULL) { YYERROR; }
+	| paren {
+		if (!is_range_ctor_operand ($1)) { YYERROR; }
+		$$ = $1;
 	}
 	;
 
@@ -1040,11 +1096,31 @@ open_paren (const char *p)
 	return *p == '(';
 }
 
+/*
+ * Spaces before '#' are normally ignored, but in "A1 #REF!" the space
+ * after the first operand is the intersection operator.
+ */
+static gboolean
+intersects_ref_error (char const *space, char const *next)
+{
+	char last;
+
+	if (space == state->start)
+		return FALSE;
+
+	last = space[-1];
+	if (!g_ascii_isalnum (last) && last != ')' && last != '!')
+		return FALSE;
+
+	return g_str_has_prefix (next, value_error_name (GNM_ERROR_REF, FALSE)) ||
+		g_str_has_prefix (next, value_error_name (GNM_ERROR_REF, TRUE));
+}
+
 static int
 yylex (void)
 {
 	gunichar c, tmp;
-	char const *start, *end;
+	char const *start, *end, *space;
 	GnmRangeRef ref;
 	gboolean is_number = FALSE;
 	gboolean is_space = FALSE;
@@ -1057,12 +1133,14 @@ yylex (void)
 	 *
 	 * Also, if we are not using space for that, drop spaces.
 	 */
+	space = state->ptr;
         while (g_unichar_isspace (g_utf8_get_char (state->ptr))) {
                 state->ptr = g_utf8_next_char (state->ptr);
 		is_space = TRUE;
 	}
 	if (is_space && state->convs->intersection_char == ' ' &&
-	    !ignore_space_before (g_utf8_get_char (state->ptr)))
+	    (!ignore_space_before (g_utf8_get_char (state->ptr)) ||
+	     intersects_ref_error (space, state->ptr)))
 		return RANGE_INTERSECT;
 
 	start = state->ptr;
