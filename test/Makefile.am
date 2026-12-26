@@ -35,7 +35,7 @@
 # 90xx: Misc stuff.
 
 TESTS_EXTENSIONS=.pl
-check_PROGRAMS = test-parser test-value test-expr test-rendered-value test-mstyle test-format
+check_PROGRAMS = test-parser test-value test-expr test-rendered-value test-mstyle test-format test-dependent
 
 # The test programs compile against the uninstalled tree; they link against
 # the in-tree library and load plugins the way the real program does.
@@ -56,6 +56,7 @@ test_expr_SOURCES = test-expr.c
 test_rendered_value_SOURCES = test-rendered-value.c
 test_mstyle_SOURCES = test-mstyle.c
 test_format_SOURCES = test-format.c
+test_dependent_SOURCES = test-dependent.c
 
 TESTS =	t1000-statfuns.pl			\
 	t1001-mathfuns.pl			\
@@ -110,6 +111,7 @@ TESTS =	t1000-statfuns.pl			\
 	t2005-recalc.pl				\
 	t2006-cond-format-deps.pl		\
 	t2007-auto-format.pl			\
+	t2008-dependent.pl			\
 	t2100-parser.pl				\
 	t2101-value.pl				\
 	t2102-expr.pl				\

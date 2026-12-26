@@ -5,6 +5,7 @@ Morten:
 	* Fix conditional-format problem with relative expressions.
 	* Fix inverted-range problem with OFFSET.
 	* Fix inverted-range problem with INDEX.
+	* Test improvements
 
 --------------------------------------------------------------------------
 Gnumeric 1.12.63:

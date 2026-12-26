@@ -3,6 +3,7 @@ Makefile
 .deps
 .libs
 *.o
+test-dependent
 test-expr
 test-format
 test-mstyle
