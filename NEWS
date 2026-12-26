@@ -6,6 +6,7 @@ Morten:
 	* Fix inverted-range problem with OFFSET.
 	* Fix inverted-range problem with INDEX.
 	* Test improvements
+	* Fix problem with volatile functions.
 
 --------------------------------------------------------------------------
 Gnumeric 1.12.63:

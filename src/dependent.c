@@ -2899,13 +2899,31 @@ workbook_queue_all_recalc (Workbook *wb)
 	WORKBOOK_FOREACH_DEPENDENT (wb, dep, dependent_flag_recalc (dep););
 }
 
+/**
+ * workbook_queue_volatile_recalc:
+ * @wb: the #Workbook
+ *
+ * Flags all volatile dependents in @wb, and everything that depends on them,
+ * as requiring recomputation.
+ */
 void
 workbook_queue_volatile_recalc (Workbook *wb)
 {
+	GPtrArray *work = g_ptr_array_new ();
+
+	/*
+	 * Propagate from every volatile dependent, including ones already
+	 * flagged since their dependents need not have been.
+	 */
 	WORKBOOK_FOREACH_DEPENDENT (wb, dep, {
-		if (dependent_is_volatile (dep))
+		if (dependent_is_volatile (dep)) {
 			dependent_flag_recalc (dep);
+			g_ptr_array_add (work, dep);
+		}
 	});
+
+	dependent_queue_recalc_main (work);
+	g_ptr_array_unref (work);
 }
 
 
