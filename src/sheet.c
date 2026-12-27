@@ -5735,6 +5735,13 @@ sheet_insdel_colrow (Sheet *sheet, int pos, int count,
 				   is_insert ? pos + count : last_pos - (count - 1));
 
 	/* 7. Move formatting.  */
+	/*
+	 * Moving the styles only clears the area they move from, which need
+	 * not cover all of the deleted columns/rows.
+	 */
+	if (!is_insert)
+		sheet_style_set_range (sheet, &kill_zone,
+				       sheet_style_default (sheet));
 	sheet_style_insdel_colrow (&reloc_info);
 
 	/* 8. Move objects.  */

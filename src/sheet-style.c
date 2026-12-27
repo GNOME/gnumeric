@@ -605,8 +605,9 @@ cell_tile_new_like (CellTileType t, const CellTile *like)
 
 /****************************************************************************/
 
+/* @auto_color: (transfer full) (nullable): auto pattern color to use */
 static void
-sheet_style_init_size (Sheet *sheet, int cols, int rows)
+sheet_style_init_size (Sheet *sheet, int cols, int rows, GnmColor *auto_color)
 {
 	GnmStyle *default_style;
 	int lc = 0, lr = 0, w = TILE_X_SIZE, h = TILE_Y_SIZE;
@@ -656,7 +657,10 @@ sheet_style_init_size (Sheet *sheet, int cols, int rows)
 	sheet->style_data = g_new (GnmSheetStyleData, 1);
 	sheet->style_data->style_hash = sh_create ();
 
-	sheet->style_data->auto_pattern_color = gnm_color_new_auto_pattern ();
+	/* This must be in place before any style is linked to the sheet.  */
+	sheet->style_data->auto_pattern_color = auto_color
+		? auto_color
+		: gnm_color_new_auto_pattern ();
 
 	default_style =  gnm_style_new_default ();
 #if 0
@@ -700,7 +704,7 @@ sheet_style_init (Sheet *sheet)
 	debug_style_split = gnm_debug_flag ("style-split");
 	debug_style_apply = gnm_debug_flag ("style-apply");
 
-	sheet_style_init_size (sheet, cols, rows);
+	sheet_style_init_size (sheet, cols, rows, NULL);
 }
 
 void
@@ -710,6 +714,7 @@ sheet_style_resize (Sheet *sheet, int cols, int rows)
 	int old_cols = gnm_sheet_get_max_cols (sheet);
 	int old_rows = gnm_sheet_get_max_rows (sheet);
 	GnmRange save_range, new_full;
+	GnmColor *auto_color;
 
 	/* Save the style for the surviving area.  */
 	range_init (&save_range, 0, 0,
@@ -717,8 +722,9 @@ sheet_style_resize (Sheet *sheet, int cols, int rows)
 	styles = sheet_style_get_range (sheet, &save_range);
 
 	/* Build new empty structures.  */
+	auto_color = sheet_style_get_auto_pattern_color (sheet);
 	sheet_style_shutdown (sheet);
-	sheet_style_init_size (sheet, cols, rows);
+	sheet_style_init_size (sheet, cols, rows, auto_color);
 
 	/* Reapply styles.  */
 	range_init (&new_full, 0, 0, cols - 1, rows - 1);
