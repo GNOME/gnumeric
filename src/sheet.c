@@ -346,6 +346,10 @@ sheet_set_name (Sheet *sheet, char const *new_name)
 			expr_name_set_expr (nexpr, texpr);
 		}
 	}
+
+	// Not for the initial name, nor for sheets not yet in the workbook.
+	if (attached)
+		dependents_queue_dynamic_recalc (wb);
 }
 
 struct resize_colrow {
@@ -5696,9 +5700,6 @@ sheet_insdel_colrow (Sheet *sheet, int pos, int count,
 	reloc_info.origin_sheet = reloc_info.target_sheet = sheet;
 	parse_pos_init_sheet (&reloc_info.pos, sheet);
 
-	// 2. Get rid of style dependents, see #741197.
-	sheet_conditions_link_unlink_dependents (sheet, &change_zone, FALSE);
-
 	/* 3. Invalidate references to kill zone.  */
 	if (is_insert) {
 		/* Done in the next step. */
@@ -5735,7 +5736,6 @@ sheet_insdel_colrow (Sheet *sheet, int pos, int count,
 
 	/* 7. Move formatting.  */
 	sheet_style_insdel_colrow (&reloc_info);
-	sheet_conditions_link_unlink_dependents (sheet, NULL, TRUE);
 
 	/* 8. Move objects.  */
 	sheet_objects_relocate (&reloc_info, FALSE, pundo);
@@ -5927,9 +5927,6 @@ sheet_move_range (GnmExprRelocateInfo const *rinfo,
 
 	/* Redraw the src region in case anything was spanning */
 	sheet_redraw_range (rinfo->origin_sheet, &rinfo->origin);
-
-	// 0. Get rid of style dependents
-	sheet_conditions_link_unlink_dependents (rinfo->origin_sheet, &rinfo->origin, FALSE);
 
 	/* 1. invalidate references to any cells in the destination range that
 	 * are not shared with the src.  This must be done before the references

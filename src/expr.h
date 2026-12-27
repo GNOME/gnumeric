@@ -176,6 +176,7 @@ void		gnm_expr_top_get_boundingbox	(GnmExprTop const *texpr,
 						 GnmRange *bound);
 gboolean	gnm_expr_top_contains_subtotal	(GnmExprTop const *texpr);
 gboolean	gnm_expr_top_is_volatile	(GnmExprTop const *texpr);
+gboolean	gnm_expr_top_is_dynamic	(GnmExprTop const *texpr);
 GSList	       *gnm_expr_top_referenced_sheets	(GnmExprTop const *texpr);
 GnmExpr const  *gnm_expr_top_first_funcall	(GnmExprTop const *texpr);
 GnmExprTop const *gnm_expr_top_transpose        (GnmExprTop const *texpr);

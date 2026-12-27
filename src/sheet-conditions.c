@@ -55,6 +55,8 @@
 #include <style-conditions.h>
 #include <sheet.h>
 #include <workbook-priv.h>
+#include <application.h>
+#include <sheet-style.h>
 #include <ranges.h>
 #include <expr.h>
 #include <expr-impl.h>
@@ -489,65 +491,6 @@ sheet_conditions_remove (Sheet *sheet, GnmRange const *r, GnmStyle *style)
 
 // ----------------------------------------------------------------------------
 
-static void
-lu1 (GnmDependent *dep, gboolean qlink)
-{
-	if (dep == NULL || dep->texpr == NULL ||
-	    qlink == !!dependent_is_linked (dep))
-		return;
-
-	if (qlink)
-		dependent_link (dep);
-	else
-		dependent_unlink (dep);
-}
-
-/**
- * sheet_conditions_link_unlink_dependents:
- * @sheet: the #Sheet to modify
- * @r: (nullable): the range of interest, or %NULL for all ranges
- * @qlink: %TRUE to link dependents, %FALSE to unlink them
- *
- * Links or unlinks the expressions in all conditional styling groups of
- * @sheet that overlap @r.
- **/
-void
-sheet_conditions_link_unlink_dependents (Sheet *sheet,
-					 GnmRange const *r,
-					 gboolean qlink)
-{
-	GnmSheetConditionsData *cd = sheet->conditions;
-	GHashTableIter hiter;
-	gpointer value;
-
-	g_hash_table_iter_init (&hiter, cd->groups);
-	while (g_hash_table_iter_next (&hiter, NULL, &value)) {
-		CSGroup *g = value;
-		unsigned ui, ri;
-		gboolean overlap = (r == NULL);
-		GPtrArray const *ga;
-
-		for (ri = 0; !overlap && ri < g->ranges->len; ri++) {
-			GnmRange const *r1 = &g_array_index (g->ranges, GnmRange, ri);
-			if (range_overlap (r, r1))
-				overlap = TRUE;
-		}
-
-		if (!overlap)
-			continue;
-
-		lu1 (&g->dep.base, qlink);
-
-		ga = gnm_style_conditions_details (g->conds);
-		for (ui = 0; ui < (ga ? ga->len : 0u); ui++) {
-			GnmStyleCond *cond = g_ptr_array_index (ga, ui);
-			unsigned ix;
-			for (ix = 0; ix < G_N_ELEMENTS (cond->deps); ix++)
-				lu1 (&cond->deps[ix].base, qlink);
-		}
-	}
-}
-
 // ----------------------------------------------------------------------------
 
 static void
@@ -860,4 +803,410 @@ csgd_debug_name (GnmDependent const *dep, GString *target)
 }
 
 
-static DEPENDENT_MAKE_TYPE(csgd, .eval = csgd_eval, .changed = csgd_changed, .pos = csgd_pos, .debug_name =  csgd_debug_name)
+// ----------------------------------------------------------------------------
+// Rewriting conditions when cells move.
+//
+// A GnmStyleConditions may be shared between areas, and undo information and
+// clipboards may hold on to it, so it is never changed.  Instead, areas whose
+// expressions need to change get a new one.
+
+typedef struct {
+	Sheet *sheet;
+	GnmRange range;
+	GnmStyleConditions *conds;
+} CondArea;
+
+static void
+cond_area_free (CondArea *a)
+{
+	g_object_unref (a->sheet);
+	g_object_unref (a->conds);
+	g_free (a);
+}
+
+static CondArea *
+cond_area_new (Sheet *sheet, GnmRange const *r, GnmStyleConditions *conds)
+{
+	CondArea *a = g_new (CondArea, 1);
+	a->sheet = g_object_ref (sheet);
+	a->range = *r;
+	a->conds = g_object_ref (conds);
+	return a;
+}
+
+static void
+cond_area_apply (CondArea const *a)
+{
+	GnmStyle *style;
+
+	if (a->sheet->deps == NULL || a->sheet->being_invalidated)
+		return;
+
+	style = gnm_style_new ();
+	gnm_style_set_conditions (style, g_object_ref (a->conds));
+	sheet_style_apply_range (a->sheet, &a->range, style);
+	sheet_range_unrender (a->sheet, &a->range);
+	sheet_queue_redraw_range (a->sheet, &a->range);
+}
+
+// Where formatted cells have to be told apart
+typedef struct {
+	GnmRange const *area;
+	GnmExprRelocateInfo const *rinfo;
+	GArray *cols, *rows;
+} CondCuts;
+
+static void
+add_cut (GArray *cuts, int x, int first, int last)
+{
+	if (x > first && x <= last)
+		g_array_append_val (cuts, x);
+}
+
+// The behaviour changes where the referenced cell, at an offset of @dcol and
+// @drow from the formatted cell, enters or leaves the moving region.
+static void
+add_cuts (CondCuts *cc, int dcol, int drow)
+{
+	GnmRange const *o = &cc->rinfo->origin;
+	GnmRange const *a = cc->area;
+
+	add_cut (cc->cols, o->start.col - dcol, a->start.col, a->end.col);
+	add_cut (cc->cols, o->end.col + 1 - dcol, a->start.col, a->end.col);
+	add_cut (cc->rows, o->start.row - drow, a->start.row, a->end.row);
+	add_cut (cc->rows, o->end.row + 1 - drow, a->start.row, a->end.row);
+}
+
+static void
+add_ref_cuts (CondCuts *cc, GnmCellRef const *ref)
+{
+	// For an absolute reference the offset is irrelevant: the cuts are
+	// superfluous, but harmless.
+	add_cuts (cc,
+		  ref->col_relative ? ref->col : 0,
+		  ref->row_relative ? ref->row : 0);
+}
+
+static GnmExpr const *
+cb_cond_cuts (GnmExpr const *expr, GnmExprWalk *data)
+{
+	CondCuts *cc = data->user;
+
+	if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_CELLREF)
+		add_ref_cuts (cc, &expr->cellref.ref);
+	else if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_CONSTANT &&
+		 VALUE_IS_CELLRANGE (expr->constant.value)) {
+		add_ref_cuts (cc, &expr->constant.value->v_range.cell.a);
+		add_ref_cuts (cc, &expr->constant.value->v_range.cell.b);
+	}
+
+	return NULL;
+}
+
+static int
+cb_int_compare (gconstpointer a, gconstpointer b)
+{
+	return *(int const *)a - *(int const *)b;
+}
+
+// The expressions of @conds as they would become for the formatted cell at
+// @col,@row.  Unchanged expressions are returned as they are.
+static GPtrArray *
+relocate_exprs (Sheet *sheet, GnmStyleConditions *conds, int col, int row,
+		GnmExprRelocateInfo const *rinfo)
+{
+	GPtrArray const *ga = gnm_style_conditions_details (conds);
+	GPtrArray *res = g_ptr_array_new ();
+	GnmExprRelocateInfo local = *rinfo;
+	unsigned ui, ix;
+
+	parse_pos_init (&local.pos, sheet->workbook, sheet, col, row);
+
+	for (ui = 0; ui < (ga ? ga->len : 0u); ui++) {
+		GnmStyleCond *cond = g_ptr_array_index (ga, ui);
+		for (ix = 0; ix < 2; ix++) {
+			GnmExprTop const *te = gnm_style_cond_get_expr (cond, ix);
+			GnmExprTop const *newte = NULL;
+			if (te) {
+				newte = gnm_expr_top_relocate (te, &local, FALSE);
+				if (!newte) {
+					gnm_expr_top_ref (te);
+					newte = te;
+				}
+			}
+			g_ptr_array_add (res, (gpointer)newte);
+		}
+	}
+
+	return res;
+}
+
+static void
+exprs_free (GPtrArray *exprs)
+{
+	unsigned ui;
+
+	for (ui = 0; ui < exprs->len; ui++)
+		if (g_ptr_array_index (exprs, ui))
+			gnm_expr_top_unref (g_ptr_array_index (exprs, ui));
+	g_ptr_array_free (exprs, TRUE);
+}
+
+static gboolean
+exprs_equal (GPtrArray const *a, GPtrArray const *b)
+{
+	unsigned ui;
+
+	for (ui = 0; ui < a->len; ui++) {
+		GnmExprTop const *ta = g_ptr_array_index (a, ui);
+		GnmExprTop const *tb = g_ptr_array_index (b, ui);
+		if (ta && !gnm_expr_top_equal (ta, tb))
+			return FALSE;
+	}
+
+	return TRUE;
+}
+
+// Give the cells of @piece a new conditions object holding @exprs, unless
+// that is what they have already.
+static void
+set_area_exprs (Sheet *sheet, GnmStyleConditions *conds,
+		GnmRange const *piece, GPtrArray const *exprs)
+{
+	GPtrArray const *ga = gnm_style_conditions_details (conds);
+	GnmStyleConditions *res;
+	CondArea *area;
+	gboolean changed = FALSE;
+	unsigned ui, ix;
+
+	for (ui = 0; ui < exprs->len; ui++) {
+		GnmStyleCond *cond = g_ptr_array_index (ga, ui / 2);
+		GnmExprTop const *te = gnm_style_cond_get_expr (cond, ui % 2);
+		if (te && !gnm_expr_top_equal (te, g_ptr_array_index (exprs, ui)))
+			changed = TRUE;
+	}
+	if (!changed)
+		return;
+
+	res = gnm_style_conditions_new (sheet);
+	for (ui = 0; ui < ga->len; ui++) {
+		GnmStyleCond *cond = g_boxed_copy
+			(gnm_style_cond_get_type (),
+			 g_ptr_array_index (ga, ui));
+		for (ix = 0; ix < 2; ix++)
+			if (g_ptr_array_index (exprs, 2 * ui + ix))
+				gnm_style_cond_set_expr
+					(cond,
+					 g_ptr_array_index (exprs, 2 * ui + ix),
+					 ix);
+		gnm_style_conditions_insert (res, cond, -1);
+		gnm_style_cond_free (cond);
+	}
+
+	area = cond_area_new (sheet, piece, res);
+	cond_area_apply (area);
+	cond_area_free (area);
+	g_object_unref (res);
+}
+
+// The cuts separate most cells that need different expressions.  Not all: a
+// relative end of a range that gets clipped to deleted rows needs a different
+// offset in every cell.  So compare the corners and subdivide until they
+// agree.
+static void
+relocate_piece (CondArea const *a, GnmRange const *piece,
+		GnmExprRelocateInfo const *rinfo)
+{
+	GPtrArray *tl, *tr, *bl, *br;
+	gboolean split_cols, split_rows;
+
+	// Cells that are pushed off the sheet are lost
+	if (a->sheet == rinfo->origin_sheet &&
+	    range_contains (&rinfo->origin,
+			    piece->start.col, piece->start.row) &&
+	    (piece->start.col + rinfo->col_offset >=
+	     gnm_sheet_get_max_cols (rinfo->target_sheet) ||
+	     piece->start.row + rinfo->row_offset >=
+	     gnm_sheet_get_max_rows (rinfo->target_sheet)))
+		return;
+
+	tl = relocate_exprs (a->sheet, a->conds,
+			     piece->start.col, piece->start.row, rinfo);
+	tr = relocate_exprs (a->sheet, a->conds,
+			     piece->end.col, piece->start.row, rinfo);
+	bl = relocate_exprs (a->sheet, a->conds,
+			     piece->start.col, piece->end.row, rinfo);
+	br = relocate_exprs (a->sheet, a->conds,
+			     piece->end.col, piece->end.row, rinfo);
+
+	split_cols = !exprs_equal (tl, tr) || !exprs_equal (bl, br);
+	split_rows = !exprs_equal (tl, bl) || !exprs_equal (tr, br);
+
+	if (split_cols) {
+		GnmRange half = *piece;
+		half.end.col = (piece->start.col + piece->end.col) / 2;
+		relocate_piece (a, &half, rinfo);
+		half.start.col = half.end.col + 1;
+		half.end.col = piece->end.col;
+		relocate_piece (a, &half, rinfo);
+	} else if (split_rows) {
+		GnmRange half = *piece;
+		half.end.row = (piece->start.row + piece->end.row) / 2;
+		relocate_piece (a, &half, rinfo);
+		half.start.row = half.end.row + 1;
+		half.end.row = piece->end.row;
+		relocate_piece (a, &half, rinfo);
+	} else
+		set_area_exprs (a->sheet, a->conds, piece, tl);
+
+	exprs_free (tl);
+	exprs_free (tr);
+	exprs_free (bl);
+	exprs_free (br);
+}
+
+static void
+relocate_area (CondArea const *a, GnmExprRelocateInfo const *rinfo)
+{
+	GPtrArray const *ga = gnm_style_conditions_details (a->conds);
+	CondCuts cc;
+	unsigned ui, ix, ci, ri;
+	int x;
+
+	// A deleted sheet affects all the formatted cells alike.
+	if (rinfo->reloc_type == GNM_EXPR_RELOCATE_INVALIDATE_SHEET) {
+		relocate_piece (a, &a->range, rinfo);
+		return;
+	}
+
+	cc.area = &a->range;
+	cc.rinfo = rinfo;
+	cc.cols = g_array_new (FALSE, FALSE, sizeof (int));
+	cc.rows = g_array_new (FALSE, FALSE, sizeof (int));
+
+	x = a->range.start.col;
+	g_array_append_val (cc.cols, x);
+	x = a->range.start.row;
+	g_array_append_val (cc.rows, x);
+
+	// The formatted cells themselves may be split by the moving region,
+	// or by the edge of the sheet they are moving towards.
+	add_cuts (&cc, 0, 0);
+	add_cut (cc.cols,
+		 gnm_sheet_get_max_cols (rinfo->target_sheet) - rinfo->col_offset,
+		 a->range.start.col, a->range.end.col);
+	add_cut (cc.rows,
+		 gnm_sheet_get_max_rows (rinfo->target_sheet) - rinfo->row_offset,
+		 a->range.start.row, a->range.end.row);
+	for (ui = 0; ui < (ga ? ga->len : 0u); ui++) {
+		GnmStyleCond *cond = g_ptr_array_index (ga, ui);
+		for (ix = 0; ix < 2; ix++) {
+			GnmExprTop const *te = gnm_style_cond_get_expr (cond, ix);
+			if (te)
+				gnm_expr_walk (te->expr, cb_cond_cuts, &cc);
+		}
+	}
+
+	g_array_sort (cc.cols, cb_int_compare);
+	g_array_sort (cc.rows, cb_int_compare);
+
+	for (ci = 0; ci < cc.cols->len; ci++) {
+		for (ri = 0; ri < cc.rows->len; ri++) {
+			GnmRange piece;
+
+			piece.start.col = g_array_index (cc.cols, int, ci);
+			piece.start.row = g_array_index (cc.rows, int, ri);
+			piece.end.col = ci + 1 < cc.cols->len
+				? g_array_index (cc.cols, int, ci + 1) - 1
+				: a->range.end.col;
+			piece.end.row = ri + 1 < cc.rows->len
+				? g_array_index (cc.rows, int, ri + 1) - 1
+				: a->range.end.row;
+			// Duplicate cuts give empty pieces
+			if (piece.end.col >= piece.start.col &&
+			    piece.end.row >= piece.start.row)
+				relocate_piece (a, &piece, rinfo);
+		}
+	}
+
+	g_array_free (cc.cols, TRUE);
+	g_array_free (cc.rows, TRUE);
+}
+
+static void
+cond_undo (GSList *areas)
+{
+	g_slist_foreach (areas, (GFunc)cond_area_apply, NULL);
+}
+
+static void
+cond_undo_free (GSList *areas)
+{
+	g_slist_free_full (areas, (GDestroyNotify)cond_area_free);
+}
+
+static GOUndo *
+csgd_relocate_all (GnmExprRelocateInfo const *rinfo)
+{
+	GList *wbs = g_list_copy (gnm_app_workbook_list ()), *l;
+	GSList *areas = NULL, *a;
+	Workbook *wb = rinfo->origin_sheet->workbook;
+
+	if (!g_list_find (wbs, wb))
+		wbs = g_list_prepend (wbs, wb);
+
+	// Collect first since applying styles changes the groups
+	for (l = wbs; l; l = l->next) {
+		WORKBOOK_FOREACH_SHEET ((Workbook *)l->data, sheet, {
+			GHashTableIter hiter;
+			gpointer value;
+
+			if (sheet->being_invalidated)
+				continue;
+			g_hash_table_iter_init (&hiter,
+						sheet->conditions->groups);
+			while (g_hash_table_iter_next (&hiter, NULL, &value)) {
+				CSGroup *g = value;
+				unsigned ri;
+				for (ri = 0; ri < g->ranges->len; ri++)
+					areas = g_slist_prepend
+						(areas, cond_area_new
+						 (sheet,
+						  &g_array_index (g->ranges,
+								  GnmRange, ri),
+						  g->conds));
+			}
+		});
+	}
+
+	for (a = areas; a; a = a->next)
+		relocate_area (a->data, rinfo);
+
+	// The groups' own expressions are derived from the conditions and
+	// from any names they use.
+	for (l = wbs; l; l = l->next) {
+		WORKBOOK_FOREACH_SHEET ((Workbook *)l->data, sheet, {
+			GHashTableIter hiter;
+			gpointer value;
+
+			if (sheet->being_invalidated)
+				continue;
+			g_hash_table_iter_init (&hiter,
+						sheet->conditions->groups);
+			while (g_hash_table_iter_next (&hiter, NULL, &value))
+				update_group (value);
+		});
+	}
+
+	g_list_free (wbs);
+
+	// Undo restores every area, changed or not: the operation that moves
+	// things back rewrites conditions too.
+	return areas
+		? go_undo_unary_new (areas,
+				     (GOUndoUnaryFunc)cond_undo,
+				     (GFreeFunc)cond_undo_free)
+		: NULL;
+}
+
+static DEPENDENT_MAKE_TYPE(csgd, .relocate_all = csgd_relocate_all, .eval = csgd_eval, .changed = csgd_changed, .pos = csgd_pos, .debug_name =  csgd_debug_name)

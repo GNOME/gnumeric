@@ -635,6 +635,71 @@ check_text (Sheet *sheet, char const *name, char const *expected)
 	g_free (s);
 }
 
+/* Move @range of @sheet by the given offsets. */
+static void
+move (Fixture *f, Sheet *sheet, char const *range, Sheet *target,
+      int dcol, int drow, GOUndo **pundo)
+{
+	GnmExprRelocateInfo rinfo;
+
+	parse_pos_init_sheet (&rinfo.pos, sheet);
+	g_assert_true (range_parse (&rinfo.origin, range,
+				    gnm_sheet_get_size (sheet)));
+	rinfo.origin_sheet = sheet;
+	rinfo.target_sheet = target;
+	rinfo.col_offset = dcol;
+	rinfo.row_offset = drow;
+	rinfo.reloc_type = GNM_EXPR_RELOCATE_MOVE_RANGE;
+	sheet_move_range (&rinfo, pundo, f->cc);
+}
+
+/* Undo a move the way the command does: move back, then restore. */
+static void
+check_undo_move (Fixture *f, Sheet *sheet, char const *range, Sheet *target,
+		 int dcol, int drow, GOUndo *undo)
+{
+	GnmExprRelocateInfo rinfo;
+
+	parse_pos_init_sheet (&rinfo.pos, target);
+	g_assert_true (range_parse (&rinfo.origin, range,
+				    gnm_sheet_get_size (sheet)));
+	rinfo.origin.start.col += dcol;
+	rinfo.origin.end.col += dcol;
+	rinfo.origin.start.row += drow;
+	rinfo.origin.end.row += drow;
+	rinfo.origin_sheet = target;
+	rinfo.target_sheet = sheet;
+	rinfo.col_offset = -dcol;
+	rinfo.row_offset = -drow;
+	rinfo.reloc_type = GNM_EXPR_RELOCATE_MOVE_RANGE;
+	sheet_move_range (&rinfo, NULL, f->cc);
+	if (undo) {
+		go_undo_undo (undo);
+		g_object_unref (undo);
+	}
+}
+
+/*
+ * Assert that the condition on @name is driven by @input: the format must
+ * turn on and off with it.  @input is left empty.
+ */
+static void
+check_cond_reads (Fixture *f, Sheet *sheet, char const *name,
+		  Sheet *isheet, char const *input)
+{
+	set (sheet, name, "1");
+	set (isheet, input, "0");
+	workbook_recalc (f->wb);
+	check_text (sheet, name, "1");
+
+	set (isheet, input, "1");
+	workbook_recalc (f->wb);
+	check_text (sheet, name, "1.00");
+
+	set (isheet, input, "");
+	workbook_recalc (f->wb);
+}
+
 static void
 test_cond_absolute (Fixture *f)
 {
@@ -731,10 +796,6 @@ test_cond_insert_rows (Fixture *f)
 {
 	GOUndo *undo = NULL;
 
-	/* The condition still reads $A$1 after the insert, not $A$3. */
-	if (known_bug ("conditions are not rewritten on insert"))
-		return;
-
 	set (f->sheet1, "C3", "1");
 	add_condition (f->sheet1, "C3", "$A$1>0");
 	workbook_recalc (f->wb);
@@ -755,6 +816,453 @@ test_cond_insert_rows (Fixture *f)
 	check_text (f->sheet1, "C3", "1");
 }
 
+/* The formatted cell stays put while the cell it reads moves. */
+static void
+test_cond_insert_between (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3", "$A$10>0");
+	g_assert_false (sheet_insert_rows (f->sheet1, 4, 2, &undo, f->cc));
+	check_cond_reads (f, f->sheet1, "C3", f->sheet1, "A12");
+
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet1, "A10");
+}
+
+static void
+test_cond_insert_other_sheet (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3", "Sheet2!$A$1>0");
+	g_assert_false (sheet_insert_rows (f->sheet2, 0, 2, &undo, f->cc));
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "A3");
+
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "A1");
+}
+
+/* Relative references that move along with every formatted cell. */
+static void
+test_cond_insert_relative (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3:C4", "A3>0");
+	g_assert_false (sheet_insert_rows (f->sheet1, 0, 2, &undo, f->cc));
+	check_cond_reads (f, f->sheet1, "C5", f->sheet1, "A5");
+	check_cond_reads (f, f->sheet1, "C6", f->sheet1, "A6");
+
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C4", f->sheet1, "A4");
+}
+
+static void
+test_cond_move_input (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3", "$A$1>0");
+	move (f, f->sheet1, "A1", f->sheet1, 0, 7, &undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet1, "A8");
+
+	check_undo_move (f, f->sheet1, "A1", f->sheet1, 0, 7, undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet1, "A1");
+}
+
+/* Move the formatted cell together with the cell it reads. */
+static void
+test_cond_move_both (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3", "$C$4>0");
+	move (f, f->sheet1, "C3:C4", f->sheet1, 2, 0, &undo);
+	check_cond_reads (f, f->sheet1, "E3", f->sheet1, "E4");
+
+	check_undo_move (f, f->sheet1, "C3:C4", f->sheet1, 2, 0, undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet1, "C4");
+}
+
+/* Move the formatted cell alone, to another sheet. */
+static void
+test_cond_move_sheet (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3", "$A$1>0");
+	move (f, f->sheet1, "C3", f->sheet2, 2, 0, &undo);
+	check_cond_reads (f, f->sheet2, "E3", f->sheet2, "A1");
+
+	check_undo_move (f, f->sheet1, "C3", f->sheet2, 2, 0, undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet1, "A1");
+}
+
+/* The formatted cell shifts up past the deleted row. */
+static void
+test_cond_delete_rows (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3", "$A$2>0");
+	g_assert_false (sheet_delete_rows (f->sheet1, 0, 1, &undo, f->cc));
+	check_cond_reads (f, f->sheet1, "C2", f->sheet1, "A1");
+
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet1, "A2");
+}
+
+/* Nothing to rewrite: the formatted cell and its input move together. */
+static void
+test_cond_delete_relative (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3", "A3>0");
+	g_assert_false (sheet_delete_rows (f->sheet1, 0, 1, &undo, f->cc));
+	check_cond_reads (f, f->sheet1, "C2", f->sheet1, "A2");
+
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet1, "A3");
+}
+
+/* The cell the condition reads is deleted. */
+static void
+check_cond_delete_input (Fixture *f, char const *cell, char const *after,
+			 char const *cond, char const *input, int row)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, cell, cond);
+	g_assert_false (sheet_delete_rows (f->sheet1, row, 1, &undo, f->cc));
+
+	/*
+	 * Whatever slid into the old address must not count.  Set it first
+	 * so that @after is rendered afresh.
+	 */
+	set (f->sheet1, input, "1");
+	set (f->sheet1, after, "1");
+	workbook_recalc (f->wb);
+	check_text (f->sheet1, after, "1");
+	set (f->sheet1, input, "");
+
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, cell, f->sheet1, input);
+}
+
+static void
+test_cond_delete_input_below (Fixture *f)
+{
+	check_cond_delete_input (f, "C3", "C3", "$A$10>0", "A10", 9);
+}
+
+static void
+test_cond_delete_input_above (Fixture *f)
+{
+	check_cond_delete_input (f, "C3", "C2", "$A$1>0", "A1", 0);
+}
+
+/* One condition used in two places, only one of which moves. */
+static void
+test_cond_insert_shared (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3", "$A$10>0");
+	add_condition (f->sheet1, "E20", "$A$10>0");
+	g_assert_false (sheet_insert_rows (f->sheet1, 4, 2, &undo, f->cc));
+	check_cond_reads (f, f->sheet1, "C3", f->sheet1, "A12");
+	check_cond_reads (f, f->sheet1, "E22", f->sheet1, "A12");
+
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet1, "A10");
+	check_cond_reads (f, f->sheet1, "E20", f->sheet1, "A10");
+}
+
+/*
+ * Rows inserted through a formatted range, where the cells above and below
+ * need different relative references.
+ */
+static void
+test_cond_insert_split (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	/* Each cell reads the one two rows up and two columns left. */
+	add_condition (f->sheet1, "C3:C6", "A1>0");
+	g_assert_false (sheet_insert_rows (f->sheet1, 4, 2, &undo, f->cc));
+	check_cond_reads (f, f->sheet1, "C4", f->sheet1, "A2");
+	check_cond_reads (f, f->sheet1, "C7", f->sheet1, "A3");
+	check_cond_reads (f, f->sheet1, "C8", f->sheet1, "A4");
+
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C5", f->sheet1, "A3");
+}
+
+/*
+ * Deleting rows clips some of these ranges, so the cells need different
+ * relative references even though none of them moves.
+ */
+static void
+test_cond_delete_clipped (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	/* C3 sums A1:A5, and so on down to C6 which sums A1:A8. */
+	add_condition (f->sheet1, "C3:C6", "SUM($A$1:A5)>0");
+	g_assert_false (sheet_delete_rows (f->sheet1, 6, 2, &undo, f->cc));
+
+	check_cond_reads (f, f->sheet1, "C4", f->sheet1, "A6");
+	check_cond_reads (f, f->sheet1, "C5", f->sheet1, "A6");
+	check_cond_reads (f, f->sheet1, "C6", f->sheet1, "A6");
+	set (f->sheet1, "A6", "1");
+	set (f->sheet1, "C3", "1");
+	workbook_recalc (f->wb);
+	check_text (f->sheet1, "C3", "1");
+	set (f->sheet1, "A6", "");
+	set (f->sheet1, "A7", "1");
+	set (f->sheet1, "C6", "1");
+	workbook_recalc (f->wb);
+	check_text (f->sheet1, "C6", "1");
+	set (f->sheet1, "A7", "");
+
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C6", f->sheet1, "A8");
+}
+
+/* Deleting a sheet gives a new condition rather than editing the old one. */
+static void
+test_cond_delete_sheet (Fixture *f)
+{
+	WorkbookSheetState *state;
+	GnmStyleConditions *before;
+	GnmRange r;
+
+	add_condition (f->sheet1, "C3", "Sheet2!$A$1>0");
+	before = g_object_ref (gnm_style_get_conditions
+			       (sheet_style_get (f->sheet1, 2, 2)));
+	state = workbook_sheet_state_new (f->wb);
+	workbook_sheet_delete (f->sheet2);
+	workbook_recalc (f->wb);
+	g_assert_true (gnm_style_get_conditions
+		       (sheet_style_get (f->sheet1, 2, 2)) != before);
+	set (f->sheet1, "C3", "1");
+	workbook_recalc (f->wb);
+	check_text (f->sheet1, "C3", "1");
+
+	/* Removing the format must not upset the undo. */
+	g_assert_true (range_parse (&r, "C3",
+				    gnm_sheet_get_size (f->sheet1)));
+	sheet_style_set_range (f->sheet1, &r, gnm_style_new_default ());
+
+	workbook_sheet_state_restore (f->wb, state);
+	g_object_unref (state);
+	g_object_unref (before);
+	f->sheet2 = workbook_sheet_by_name (f->wb, "Sheet2");
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "A1");
+}
+
+static void
+test_cond_close_workbook (Fixture *f)
+{
+	Workbook *wb2 = workbook_new ();
+	Sheet *other = workbook_sheet_add (wb2, -1,
+					   GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
+	GnmStyleConditions *before;
+	GnmExprTop const *texpr;
+	GnmCellRef ref;
+	GnmStyle *style;
+	GnmStyleConditions *sc;
+	GnmStyleCond *cond;
+	GnmRange r;
+
+	gnm_cellref_init (&ref, other, 0, 0, FALSE);
+	texpr = gnm_expr_top_new (gnm_expr_new_cellref (&ref));
+	cond = gnm_style_cond_new (GNM_STYLE_COND_CUSTOM, f->sheet1);
+	gnm_style_cond_set_expr (cond, texpr, 0);
+	gnm_expr_top_unref (texpr);
+	style = gnm_style_new ();
+	gnm_style_set_format_text (style, "0.00");
+	gnm_style_cond_set_overlay (cond, style);
+	gnm_style_unref (style);
+	sc = gnm_style_conditions_new (f->sheet1);
+	gnm_style_conditions_insert (sc, cond, -1);
+	gnm_style_cond_free (cond);
+	style = gnm_style_new ();
+	gnm_style_set_conditions (style, sc);
+	g_assert_true (range_parse (&r, "C3",
+				    gnm_sheet_get_size (f->sheet1)));
+	sheet_style_apply_range (f->sheet1, &r, style);
+
+	before = gnm_style_get_conditions (sheet_style_get (f->sheet1, 2, 2));
+	g_object_ref (before);
+	g_object_unref (wb2);
+	g_assert_true (gnm_style_get_conditions
+		       (sheet_style_get (f->sheet1, 2, 2)) != before);
+	g_object_unref (before);
+}
+
+/* Conditions are hash keys: different formulas should spread out. */
+static void
+test_cond_hash (Fixture *f)
+{
+	static char const *const exprs[] = { "$A$1>0", "$A$2>0", "A1>0" };
+	guint32 hashes[G_N_ELEMENTS (exprs)];
+	unsigned ui, uj;
+
+	for (ui = 0; ui < G_N_ELEMENTS (exprs); ui++) {
+		char *name = g_strdup_printf ("C%u", ui + 3);
+		GnmCell *c;
+		add_condition (f->sheet1, name, exprs[ui]);
+		c = fetch (f->sheet1, name);
+		hashes[ui] = gnm_style_conditions_hash
+			(gnm_style_get_conditions
+			 (sheet_style_get (f->sheet1,
+					   c->pos.col, c->pos.row)));
+		for (uj = 0; uj < ui; uj++)
+			g_assert_cmpuint (hashes[ui], !=, hashes[uj]);
+		g_free (name);
+	}
+}
+
+/* Assert that setting @input does not turn on the condition on @name. */
+static void
+check_cond_ignores (Fixture *f, Sheet *sheet, char const *name,
+		    Sheet *isheet, char const *input)
+{
+	/* The input comes first so that @name is rendered afresh. */
+	set (isheet, input, "1");
+	set (sheet, name, "1");
+	workbook_recalc (f->wb);
+	check_text (sheet, name, "1");
+	set (isheet, input, "");
+}
+
+/* Rows and columns go away in the sheet that is read, but not the input. */
+static void
+test_cond_delete_other_sheet (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3", "Sheet2!$C$3>0");
+
+	g_assert_false (sheet_delete_rows (f->sheet2, 0, 1, &undo, f->cc));
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "C2");
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "C3");
+
+	undo = NULL;
+	g_assert_false (sheet_delete_cols (f->sheet2, 0, 1, &undo, f->cc));
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "B3");
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "C3");
+}
+
+static void
+test_cond_delete_other_sheet_input (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3", "Sheet2!$A$3>0");
+	g_assert_false (sheet_delete_rows (f->sheet2, 2, 1, &undo, f->cc));
+	check_cond_ignores (f, f->sheet1, "C3", f->sheet2, "A3");
+
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "A3");
+}
+
+/* The cell that is read moves, within its sheet and then to another. */
+static void
+test_cond_move_other_sheet_input (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3", "Sheet2!$A$1>0");
+
+	move (f, f->sheet2, "A1", f->sheet2, 0, 7, &undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "A8");
+	check_undo_move (f, f->sheet2, "A1", f->sheet2, 0, 7, undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "A1");
+
+	undo = NULL;
+	move (f, f->sheet2, "A1", f->sheet1, 4, 8, &undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet1, "E9");
+	check_undo_move (f, f->sheet2, "A1", f->sheet1, 4, 8, undo);
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "A1");
+}
+
+/*
+ * Each formatted cell reads its own cell in the other sheet, so an edit
+ * there can affect only some of them.
+ */
+static void
+test_cond_insert_other_sheet_relative (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3:C6", "Sheet2!A3>0");
+	g_assert_false (sheet_insert_rows (f->sheet2, 4, 2, &undo, f->cc));
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "A3");
+	check_cond_reads (f, f->sheet1, "C4", f->sheet2, "A4");
+	check_cond_reads (f, f->sheet1, "C5", f->sheet2, "A7");
+	check_cond_reads (f, f->sheet1, "C6", f->sheet2, "A8");
+
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C5", f->sheet2, "A5");
+	check_cond_reads (f, f->sheet1, "C6", f->sheet2, "A6");
+}
+
+static void
+test_cond_delete_other_sheet_relative (Fixture *f)
+{
+	GOUndo *undo = NULL;
+
+	add_condition (f->sheet1, "C3:C6", "Sheet2!A3>0");
+	g_assert_false (sheet_delete_rows (f->sheet2, 3, 1, &undo, f->cc));
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "A3");
+	check_cond_ignores (f, f->sheet1, "C4", f->sheet2, "A4");
+	check_cond_reads (f, f->sheet1, "C5", f->sheet2, "A4");
+	check_cond_reads (f, f->sheet1, "C6", f->sheet2, "A5");
+
+	check_undo (undo);
+	check_cond_reads (f, f->sheet1, "C4", f->sheet2, "A4");
+	check_cond_reads (f, f->sheet1, "C6", f->sheet2, "A6");
+}
+
+static void
+test_cond_delete_sheet_undo (Fixture *f)
+{
+	WorkbookSheetState *state;
+
+	add_condition (f->sheet1, "C3", "Sheet2!$A$1>0");
+	state = workbook_sheet_state_new (f->wb);
+	workbook_sheet_delete (f->sheet2);
+	workbook_sheet_state_restore (f->wb, state);
+	g_object_unref (state);
+	f->sheet2 = workbook_sheet_by_name (f->wb, "Sheet2");
+	check_cond_reads (f, f->sheet1, "C3", f->sheet2, "A1");
+}
+
+/*
+ * The insert rewrites the condition and the undo restores it.
+ * Removing the format must not free anything the undo needs.  A mistake here
+ * need not crash, so run it under valgrind.
+ */
+static void
+test_cond_undo_after_removal (Fixture *f)
+{
+	GOUndo *undo = NULL;
+	GnmRange r;
+
+	add_condition (f->sheet1, "C3", "Sheet2!$A$1>0");
+	g_assert_false (sheet_insert_rows (f->sheet2, 0, 2, &undo, f->cc));
+	g_assert_true (range_parse (&r, "C3",
+				    gnm_sheet_get_size (f->sheet1)));
+	sheet_style_set_range (f->sheet1, &r, gnm_style_new_default ());
+	check_undo (undo);
+}
+
 /* ---------------------------------------------------------------------- */
 /* Volatility, unlinking, sheet operations and names */
 
@@ -768,9 +1276,13 @@ test_volatile_load (Fixture *f)
 	set (f->sheet2, "A1", "=Sheet1!C1");
 	set (f->sheet1, "D1", "1");
 	set (f->sheet1, "E1", "=D1");
+	set (f->sheet1, "F1", "=INDIRECT(\"D1\")");
+	set (f->sheet1, "G1", "=F1");
 	workbook_recalc (f->wb);
 
 	workbook_queue_volatile_recalc (f->wb);
+	g_assert_true (is_dirty (f->sheet1, "F1"));
+	g_assert_true (is_dirty (f->sheet1, "G1"));
 	g_assert_true (is_dirty (f->sheet1, "B1"));
 	g_assert_true (is_dirty (f->sheet1, "C1"));
 	g_assert_true (is_dirty (f->sheet2, "A1"));
@@ -845,10 +1357,6 @@ test_indirect_sheet_undo (Fixture *f)
 {
 	WorkbookSheetState *state;
 
-	/* Nothing watches for the sheet named in the string to return. */
-	if (known_bug ("INDIRECT is not dirtied when its sheet returns"))
-		return;
-
 	set (f->sheet2, "A1", "5");
 	set (f->sheet1, "B1", "=INDIRECT(\"Sheet2!A1\")");
 	workbook_recalc (f->wb);
@@ -871,16 +1379,52 @@ test_indirect_new_sheet (Fixture *f)
 	workbook_recalc (f->wb);
 	check_value_error (f->sheet1, "B1", GNM_ERROR_REF);
 
-	/* Nothing watches for the sheet named in the string to appear. */
-	if (known_bug ("INDIRECT is not dirtied when its sheet is added"))
-		return;
-
 	sheet = workbook_sheet_add (f->wb, -1,
 				    GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
 	g_object_set (sheet, "name", "Later", NULL);
 	set (sheet, "A1", "5");
 	workbook_recalc (f->wb);
 	check_value_float (f->sheet1, "B1", 5);
+}
+
+/* Also covers a name, a chain of dependents, and another workbook. */
+static void
+test_indirect_rename (Fixture *f)
+{
+	Workbook *wb2 = workbook_new ();
+	Sheet *other = workbook_sheet_add (wb2, -1,
+					   GNM_DEFAULT_COLS, GNM_DEFAULT_ROWS);
+	GnmParsePos pp;
+	GnmExprTop const *texpr;
+
+	parse_pos_init_sheet (&pp, f->sheet1);
+	texpr = parse (&pp, "INDIRECT(\"Sheet2!A1\")");
+	g_assert_nonnull (expr_name_add (&pp, "there", texpr, NULL, NULL));
+
+	set (f->sheet2, "A1", "5");
+	set (f->sheet1, "B1", "=INDIRECT(\"Sheet2!A1\")");
+	set (f->sheet1, "C1", "=B1+1");
+	set (f->sheet1, "D1", "=there+2");
+	set (f->sheet1, "E1", "1");
+	set (f->sheet1, "F1", "=E1");
+	set (other, "A1", "=SHEETS()");
+	set (other, "B1", "=INDIRECT(\"A1\")");
+	workbook_recalc (f->wb);
+	workbook_recalc (wb2);
+
+	g_object_set (f->sheet2, "name", "Elsewhere", NULL);
+	g_assert_true (is_dirty (f->sheet1, "B1"));
+	g_assert_true (is_dirty (other, "B1"));
+	g_assert_false (is_dirty (f->sheet1, "F1"));
+	workbook_recalc (f->wb);
+	check_value_error (f->sheet1, "C1", GNM_ERROR_REF);
+	check_value_error (f->sheet1, "D1", GNM_ERROR_REF);
+
+	g_object_set (f->sheet2, "name", "Sheet2", NULL);
+	workbook_recalc (f->wb);
+	check_value_float (f->sheet1, "C1", 6);
+	check_value_float (f->sheet1, "D1", 7);
+	g_object_unref (wb2);
 }
 
 static void
@@ -1116,6 +1660,12 @@ test_other_workbook_sheet_delete (Fixture *f)
 	g_object_unref (wb2);
 }
 
+static void
+test_workbook_without_sheets (G_GNUC_UNUSED Fixture *f)
+{
+	g_object_unref (workbook_new ());
+}
+
 /* ---------------------------------------------------------------------- */
 /* Dependencies that depend on values or position */
 
@@ -1248,20 +1798,49 @@ test_set_deps (Fixture *f)
 		check_follows (f, formulas[ui], cells);
 }
 
+/* Parentheses must not reduce a range to the formula's own row. */
+static void
+test_paren_args (Fixture *f)
+{
+	static char const *const exprs[] = {
+		"=SUM((A1:A10))", "=SUM(((A1:A10)))", "=SUM((Block))",
+		"=SUM(Wrapped)", "=SUM(((A1,A5)))", "=MAX((A1:A10))+3",
+	};
+	GnmParsePos pp;
+	unsigned ui;
+
+	parse_pos_init_sheet (&pp, f->sheet1);
+	g_assert_nonnull (expr_name_add (&pp, "Block",
+					 parse (&pp, "$A$1:$A$10"),
+					 NULL, NULL));
+	g_assert_nonnull (expr_name_add (&pp, "Wrapped",
+					 parse (&pp, "($A$1:$A$10)"),
+					 NULL, NULL));
+	set (f->sheet1, "A1", "100");
+	set (f->sheet1, "A5", "3");
+
+	/* In row 5, which the range covers, and row 20, which it does not. */
+	for (ui = 0; ui < G_N_ELEMENTS (exprs); ui++) {
+		set (f->sheet1, "E5", exprs[ui]);
+		set (f->sheet1, "E20", exprs[ui]);
+		workbook_recalc (f->wb);
+		check_value_float (f->sheet1, "E5", 103);
+		check_value_float (f->sheet1, "E20", 103);
+	}
+}
+
 static void
 test_set_eval (Fixture *f)
 {
 	set (f->sheet1, "A1", "7");
 	set (f->sheet1, "C1", "1");
-	set (f->sheet1, "B2", "=SUM(((A1,C1)))");
 	set (f->sheet1, "B3", "=LARGE((A1:A10,C1:C10),1)");
 	workbook_recalc (f->wb);
 
-	/* These give #VALUE! and 0. */
+	/* Ranges in a set are intersected with the formula's row: 0. */
 	if (known_bug ("some functions mishandle sets"))
 		return;
 
-	check_value_float (f->sheet1, "B2", 8);
 	check_value_float (f->sheet1, "B3", 7);
 }
 
@@ -1933,12 +2512,36 @@ static struct {
 	{ "/dependent/cond_other_sheet", test_cond_other_sheet },
 	{ "/dependent/cond_big_range", test_cond_big_range },
 	{ "/dependent/cond_insert_rows", test_cond_insert_rows },
+	{ "/dependent/cond_insert_between", test_cond_insert_between },
+	{ "/dependent/cond_insert_other_sheet", test_cond_insert_other_sheet },
+	{ "/dependent/cond_insert_relative", test_cond_insert_relative },
+	{ "/dependent/cond_move_input", test_cond_move_input },
+	{ "/dependent/cond_move_both", test_cond_move_both },
+	{ "/dependent/cond_move_sheet", test_cond_move_sheet },
+	{ "/dependent/cond_delete_rows", test_cond_delete_rows },
+	{ "/dependent/cond_delete_relative", test_cond_delete_relative },
+	{ "/dependent/cond_delete_input_below", test_cond_delete_input_below },
+	{ "/dependent/cond_delete_input_above", test_cond_delete_input_above },
+	{ "/dependent/cond_insert_shared", test_cond_insert_shared },
+	{ "/dependent/cond_insert_split", test_cond_insert_split },
+	{ "/dependent/cond_delete_clipped", test_cond_delete_clipped },
+	{ "/dependent/cond_delete_sheet", test_cond_delete_sheet },
+	{ "/dependent/cond_close_workbook", test_cond_close_workbook },
+	{ "/dependent/cond_hash", test_cond_hash },
+	{ "/dependent/cond_delete_other_sheet", test_cond_delete_other_sheet },
+	{ "/dependent/cond_delete_other_sheet_input", test_cond_delete_other_sheet_input },
+	{ "/dependent/cond_move_other_sheet_input", test_cond_move_other_sheet_input },
+	{ "/dependent/cond_insert_other_sheet_relative", test_cond_insert_other_sheet_relative },
+	{ "/dependent/cond_delete_other_sheet_relative", test_cond_delete_other_sheet_relative },
+	{ "/dependent/cond_delete_sheet_undo", test_cond_delete_sheet_undo },
+	{ "/dependent/cond_undo_after_removal", test_cond_undo_after_removal },
 	{ "/dependent/volatile_load", test_volatile_load },
 	{ "/dependent/overwrite", test_overwrite },
 	{ "/dependent/many_changes", test_many_changes },
 	{ "/dependent/delete_sheet_undo", test_delete_sheet_undo },
 	{ "/dependent/indirect_sheet_undo", test_indirect_sheet_undo },
 	{ "/dependent/indirect_new_sheet", test_indirect_new_sheet },
+	{ "/dependent/indirect_rename", test_indirect_rename },
 	{ "/dependent/indirect_resize", test_indirect_resize },
 	{ "/dependent/indirect_resize_other", test_indirect_resize_other },
 	{ "/dependent/dup_sheet", test_dup_sheet },
@@ -1947,12 +2550,14 @@ static struct {
 	{ "/dependent/name_later", test_name_later },
 	{ "/dependent/name_local", test_name_local },
 	{ "/dependent/two_workbooks", test_two_workbooks },
+	{ "/dependent/workbook_without_sheets", test_workbook_without_sheets },
 	{ "/dependent/two_workbooks_back", test_two_workbooks_back },
 	{ "/dependent/other_workbook_sheet_delete", test_other_workbook_sheet_delete },
 	{ "/dependent/offset_index", test_offset_index },
 	{ "/dependent/index_reversed", test_index_reversed },
 	{ "/dependent/offset_reversed", test_offset_reversed },
 	{ "/dependent/set_deps", test_set_deps },
+	{ "/dependent/paren_args", test_paren_args },
 	{ "/dependent/set_eval", test_set_eval },
 	{ "/dependent/intersect_deps", test_intersect_deps },
 	{ "/dependent/intersection", test_intersection },

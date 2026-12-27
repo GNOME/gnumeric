@@ -37,6 +37,10 @@ typedef GObjectClass GnmStyleConditionsClass;
 struct GnmStyleConditions_ {
 	GObject base;
 	GPtrArray *conditions;
+
+	// Computed on demand, zero until then.  It is kept once computed
+	// since these objects are used as hash keys.
+	guint32 hash;
 	Sheet *sheet;
 };
 
@@ -826,7 +830,15 @@ gscd_debug_name (GnmDependent const *dep, GString *target)
 }
 
 
-static DEPENDENT_MAKE_TYPE(gscd, .eval = gscd_eval, .changed = gscd_changed, .pos = gscd_pos, .debug_name =  gscd_debug_name)
+// Conditions are shared and must never be modified in place.  Rewriting them
+// is the business of the sheet's condition groups, see sheet-conditions.c.
+static GOUndo *
+gscd_relocate_all (G_GNUC_UNUSED GnmExprRelocateInfo const *rinfo)
+{
+	return NULL;
+}
+
+static DEPENDENT_MAKE_TYPE(gscd, .relocate_all = gscd_relocate_all, .eval = gscd_eval, .changed = gscd_changed, .pos = gscd_pos, .debug_name =  gscd_debug_name)
 
 // ----------------------------------------------------------------------------
 
@@ -844,6 +856,7 @@ static void
 gnm_style_conditions_init (GnmStyleConditions *sc)
 {
 	sc->conditions = NULL;
+	sc->hash = 0;
 }
 
 static void
@@ -929,8 +942,8 @@ gnm_style_conditions_dup (GnmStyleConditions const *sc)
  * gnm_style_conditions_hash:
  * @sc: the #GnmStyleConditions to hash
  *
- * Computes a hash value for @sc based on its operations and overlays.  The
- * hash deliberately does not depend on the expressions or the sheet.
+ * Computes a hash value for @sc based on its operations, overlays, and
+ * expressions, but not the sheet.
  *
  * Returns: the hash value.
  **/
@@ -941,12 +954,10 @@ gnm_style_conditions_hash (GnmStyleConditions const *sc)
 	GPtrArray const *ga;
 	unsigned ui;
 
-	/*
-	 * Note: this hash must not depend on the expressions stored
-	 * in ->deps.  And probably not on the sheet either.
-	 */
-
 	g_return_val_if_fail (sc != NULL, 0u);
+
+	if (sc->hash)
+		return sc->hash;
 
 	ga = gnm_style_conditions_details (sc);
 	for (ui = 0; ui < (ga ? ga->len : 0u); ui++) {
@@ -954,11 +965,22 @@ gnm_style_conditions_hash (GnmStyleConditions const *sc)
 		if (cond->overlay)
 			hash ^= gnm_style_hash_XL (cond->overlay);
 		MIX (hash);
+		{
+			unsigned oi, N = gnm_style_cond_op_operands (cond->op);
+			for (oi = 0; oi < N; oi++) {
+				GnmExprTop const *te = cond->deps[oi].base.texpr;
+				if (te)
+					hash ^= gnm_expr_top_hash (te);
+				MIX (hash);
+			}
+		}
 		hash ^= cond->op;
 		MIX (hash);
 	}
 
-	return hash;
+	// Cache, keeping zero to mean "not computed".
+	((GnmStyleConditions *)sc)->hash = (guint32)hash ? (guint32)hash : 1;
+	return sc->hash;
 }
 
 #undef MIX
@@ -1048,6 +1070,8 @@ gnm_style_conditions_insert (GnmStyleConditions *sc,
 	g_return_if_fail (sc != NULL);
 	g_return_if_fail (cond_ != NULL);
 
+	sc->hash = 0;
+
 	g_return_if_fail (gnm_style_cond_is_valid (cond_));
 
 	g_return_if_fail (gnm_style_conditions_get_sheet (sc) ==
@@ -1084,6 +1108,8 @@ gnm_style_conditions_delete (GnmStyleConditions *sc, guint pos)
 	g_return_if_fail (sc != NULL);
 	g_return_if_fail (sc->conditions != NULL);
 	g_return_if_fail (sc->conditions->len > pos);
+
+	sc->hash = 0;
 
 	gnm_style_cond_free (g_ptr_array_index (sc->conditions, pos));
 	if (sc->conditions->len <= 1) {

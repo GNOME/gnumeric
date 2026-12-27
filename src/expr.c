@@ -3509,16 +3509,33 @@ gnm_expr_top_contains_subtotal (GnmExprTop const *texpr)
 	return gnm_expr_contains_subtotal (texpr->expr);
 }
 
+typedef struct {
+	GnmFuncFlags flag;
+	gboolean res;
+} HasFuncFlag;
+
 static GnmExpr const *
-cb_is_volatile (GnmExpr const *expr, GnmExprWalk *data)
+cb_has_func_flag (GnmExpr const *expr, GnmExprWalk *data)
 {
-	gboolean *res = data->user;
+	HasFuncFlag *hff = data->user;
 	if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_FUNCALL &&
-	    (gnm_func_get_flags (expr->func.func) & GNM_FUNC_VOLATILE)) {
-		*res = TRUE;
+	    (gnm_func_get_flags (expr->func.func) & hff->flag)) {
+		hff->res = TRUE;
 		data->stop = TRUE;
 	}
 	return NULL;
+}
+
+// Does @texpr, including any names it uses, call a function with @flag?
+static gboolean
+has_func_flag (GnmExprTop const *texpr, GnmFuncFlags flag)
+{
+	HasFuncFlag hff;
+
+	hff.flag = flag;
+	hff.res = FALSE;
+	gnm_expr_walk_deep (texpr->expr, cb_has_func_flag, &hff);
+	return hff.res;
 }
 
 /**
@@ -3532,8 +3549,6 @@ cb_is_volatile (GnmExpr const *expr, GnmExprWalk *data)
 gboolean
 gnm_expr_top_is_volatile (GnmExprTop const *texpr)
 {
-	gboolean res = FALSE;
-
 	/*
 	 * An expression is volatile if it contains a call to a volatile
 	 * function, even in cases like IF(TRUE,12,RAND()) where the
@@ -3541,8 +3556,22 @@ gnm_expr_top_is_volatile (GnmExprTop const *texpr)
 	 */
 
 	g_return_val_if_fail (GNM_IS_EXPR_TOP (texpr), FALSE);
-	gnm_expr_walk_deep (texpr->expr, cb_is_volatile, &res);
-	return res;
+	return has_func_flag (texpr, GNM_FUNC_VOLATILE);
+}
+
+/**
+ * gnm_expr_top_is_dynamic:
+ * @texpr: #GnmExprTop
+ *
+ * Returns: %TRUE, if the expression contains a call to a function like
+ * INDIRECT that looks up sheets by name when evaluated, so that its value
+ * can change when sheets are added, removed, or renamed.
+ */
+gboolean
+gnm_expr_top_is_dynamic (GnmExprTop const *texpr)
+{
+	g_return_val_if_fail (GNM_IS_EXPR_TOP (texpr), FALSE);
+	return has_func_flag (texpr, GNM_FUNC_DYNAMIC);
 }
 
 

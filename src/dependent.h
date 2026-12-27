@@ -34,6 +34,15 @@ typedef struct {
 
 	// Is evaluation supposed to happen in array context?
 	gboolean q_array_context;
+
+	// Optional class method, ie., not tied to any one dependent.  A class
+	// that provides it looks after the expressions of its own dependents
+	// when cells are moved: dependents_relocate leaves them alone and
+	// calls this once instead, before anything has actually moved.  The
+	// same goes for sheets being deleted, with a relocation of type
+	// GNM_EXPR_RELOCATE_INVALIDATE_SHEET.
+	// Returns undo information, or NULL.
+	GOUndo *(*relocate_all) (GnmExprRelocateInfo const *rinfo);
 } GnmDependentClass;
 
 typedef enum {
@@ -105,6 +114,7 @@ void dependents_workbook_destroy  (Workbook *wb);
 void dependents_revive_sheet      (Sheet *sheet);
 void workbook_queue_all_recalc	  (Workbook *wb);
 void workbook_queue_volatile_recalc (Workbook *wb);
+void dependents_queue_dynamic_recalc (Workbook *wb);
 
 GnmDepContainer *gnm_dep_container_new  (Sheet *sheet);
 void		 gnm_dep_container_dump	(GnmDepContainer const *deps,

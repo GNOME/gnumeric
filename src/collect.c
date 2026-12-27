@@ -804,10 +804,12 @@ function_iterate_argument_values (GnmEvalPos const	*ep,
 			continue;
 
 		/* need to drill down into names to handle things like
-		 * sum(name)  with name := (A:A,B:B) */
+		 * sum(name)  with name := (A:A,B:B)
+		 * Parentheses must not turn a reference into a scalar. */
+		expr = gnm_expr_unwrap_paren (expr);
 		while (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_NAME) {
 			GnmExprTop const *texpr = expr->name.name->texpr;
-			expr = texpr ? texpr->expr : NULL;
+			expr = texpr ? gnm_expr_unwrap_paren (texpr->expr) : NULL;
 			if (expr == NULL) {
 				if (strict)
 					return value_new_error_REF (ep);

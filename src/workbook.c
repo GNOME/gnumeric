@@ -1396,6 +1396,7 @@ workbook_sheet_attach_at_pos (Workbook *wb, Sheet *new_sheet, int pos)
 	post_sheet_index_change (wb);
 
 	workbook_mark_dirty (wb);
+	dependents_queue_dynamic_recalc (wb);
 }
 
 /**
@@ -1523,8 +1524,11 @@ workbook_sheet_delete (Sheet *sheet)
 		workbook_mark_dirty (wb);
 	g_signal_emit (G_OBJECT (wb), signals[SHEET_DELETED], 0);
 
-	if (!wb->during_destruction)
+	if (!wb->during_destruction) {
 		workbook_queue_all_recalc (wb);
+		// Other workbooks too.
+		dependents_queue_dynamic_recalc (wb);
+	}
 }
 
 /**

@@ -79,6 +79,8 @@ typedef enum {
 	GNM_FUNC_SIMPLE			= 0,
 	GNM_FUNC_VOLATILE		= 1 << 0, /* eg now(), today() */
 	GNM_FUNC_RETURNS_NON_SCALAR	= 1 << 1, /* eg transpose(), mmult() */
+	/* Finds sheets by name when evaluated, eg indirect() */
+	GNM_FUNC_DYNAMIC		= 1 << 2,
 
 	/* an unknown function that will hopefully be defined later */
 	GNM_FUNC_IS_PLACEHOLDER		= 1 << 3,

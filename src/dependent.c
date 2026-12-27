@@ -2232,6 +2232,31 @@ names_referencing_sheet (Sheet *sheet)
 }
 
 
+// Call the relocate_all class methods.
+static GOUndo *
+relocate_classes (GnmExprRelocateInfo const *rinfo)
+{
+	GOUndo *undo = NULL;
+	unsigned ui;
+
+	for (ui = 0; ui < dep_classes->len; ui++) {
+		GnmDependentClass const *klass =
+			g_ptr_array_index (dep_classes, ui);
+		if (klass && klass->relocate_all)
+			undo = go_undo_combine (undo,
+						klass->relocate_all (rinfo));
+	}
+
+	return undo;
+}
+
+static GnmDependentClass const *
+dependent_class_of (GnmDependent const *dep)
+{
+	return g_ptr_array_index (dep_classes, dependent_type (dep));
+}
+
+
 /**
  * dependents_relocate:
  * @info: the descriptor record for what is being moved where.
@@ -2297,6 +2322,12 @@ dependents_relocate (GnmExprRelocateInfo const *rinfo)
 		GnmDependent *dep = l->data;
 
 		dep->flags &= ~DEPENDENT_FLAGGED;
+
+		// The class takes care of its own expressions, see below.
+		if (dependent_class_of (dep)->relocate_all) {
+			dependent_queue_recalc (dep);
+			continue;
+		}
 
 		parse_pos_init_dep (&local_rinfo.pos, dep);
 
@@ -2396,7 +2427,10 @@ dependents_relocate (GnmExprRelocateInfo const *rinfo)
 	}
 	}
 
-	return go_undo_combine (u_exprs, u_names);
+	u_exprs = go_undo_combine (u_exprs, u_names);
+
+	// Let classes that rewrite their own expressions do so now.
+	return go_undo_combine (u_exprs, relocate_classes (rinfo));
 }
 
 /*******************************************************************/
@@ -2789,6 +2823,20 @@ tweak_3d (Sheet *sheet)
 	g_slist_free (deps);
 }
 
+// Let classes that rewrite their own expressions remove their references to
+// the sheets marked being_invalidated.  @sheet is one of those.
+static GOUndo *
+invalidate_classes (Sheet *sheet)
+{
+	GnmExprRelocateInfo rinfo;
+
+	memset (&rinfo, 0, sizeof (rinfo));
+	rinfo.reloc_type = GNM_EXPR_RELOCATE_INVALIDATE_SHEET;
+	rinfo.origin_sheet = rinfo.target_sheet = sheet;
+
+	return dep_classes ? relocate_classes (&rinfo) : NULL;
+}
+
 static void
 dependents_invalidate_sheets (GSList *sheets, gboolean destroy)
 {
@@ -2810,6 +2858,22 @@ dependents_invalidate_sheets (GSList *sheets, gboolean destroy)
 		// fixups of 3D references can be undone.
 		if (!destroy)
 			sheet->revive = go_undo_group_new ();
+	}
+
+	// Must happen before anything gets rewritten in place.  A sheet that
+	// was deleted earlier, and now is being destroyed, has had this done.
+	if (sheets) {
+		Sheet *sheet = sheets->data;
+		if (!destroy) {
+			// Added first, so it is undone last.
+			GOUndo *undo = invalidate_classes (sheet);
+			if (undo)
+				go_undo_group_add (sheet->revive, undo);
+		} else if (sheet->deps && !sheet->revive) {
+			GOUndo *undo = invalidate_classes (sheet);
+			if (undo)
+				g_object_unref (undo);
+		}
 	}
 
 	/*
@@ -2872,6 +2936,15 @@ dependents_workbook_destroy (Workbook *wb)
 	}
 	g_clear_object (&wb->names);
 
+	// Other workbooks may refer to this one.  One without sheets has
+	// nothing to refer to.
+	if (wb->sheets->len > 0) {
+		GOUndo *undo = invalidate_classes
+			(g_ptr_array_index (wb->sheets, 0));
+		if (undo)
+			g_object_unref (undo);
+	}
+
 	WORKBOOK_FOREACH_SHEET (wb, sheet, do_deps_destroy (sheet););
 
 	/* Unmark.  */
@@ -2910,7 +2983,8 @@ workbook_queue_all_recalc (Workbook *wb)
  * @wb: the #Workbook
  *
  * Flags all volatile dependents in @wb, and everything that depends on them,
- * as requiring recomputation.
+ * as requiring recomputation.  Dynamic ones, like users of INDIRECT, are
+ * included: after loading we do not yet know what they depend on.
  */
 void
 workbook_queue_volatile_recalc (Workbook *wb)
@@ -2922,7 +2996,8 @@ workbook_queue_volatile_recalc (Workbook *wb)
 	 * flagged since their dependents need not have been.
 	 */
 	WORKBOOK_FOREACH_DEPENDENT (wb, dep, {
-		if (dependent_is_volatile (dep)) {
+		if (dependent_is_volatile (dep) ||
+		    (dep->texpr && gnm_expr_top_is_dynamic (dep->texpr))) {
 			dependent_flag_recalc (dep);
 			g_ptr_array_add (work, dep);
 		}
@@ -2932,6 +3007,43 @@ workbook_queue_volatile_recalc (Workbook *wb)
 	g_ptr_array_unref (work);
 }
 
+
+/**
+ * dependents_queue_dynamic_recalc:
+ * @wb: the #Workbook whose set of sheets, or sheet names, changed
+ *
+ * Flags all dependents using functions like INDIRECT, and everything that
+ * depends on them, as requiring recomputation.  All open workbooks are
+ * covered since such functions can refer to other workbooks.
+ */
+void
+dependents_queue_dynamic_recalc (Workbook *wb)
+{
+	GList *wbs = g_list_copy (gnm_app_workbook_list ()), *l;
+	GPtrArray *work = g_ptr_array_new ();
+
+	if (!g_list_find (wbs, wb))
+		wbs = g_list_prepend (wbs, wb);
+
+	for (l = wbs; l; l = l->next) {
+		Workbook *wb2 = l->data;
+
+		if (wb2->during_destruction)
+			continue;
+
+		WORKBOOK_FOREACH_DEPENDENT (wb2, dep, {
+			if (dep->texpr &&
+			    gnm_expr_top_is_dynamic (dep->texpr)) {
+				dependent_flag_recalc (dep);
+				g_ptr_array_add (work, dep);
+			}
+		});
+	}
+
+	dependent_queue_recalc_main (work);
+	g_ptr_array_unref (work);
+	g_list_free (wbs);
+}
 
 /**
  * workbook_recalc:

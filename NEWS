@@ -7,7 +7,12 @@ Morten:
 	* Fix inverted-range problem with INDEX.
 	* Test improvements
 	* Fix problem with volatile functions.
-	* Fix problems with ranges turned #REF!
+	* Fix problems parsing some expressions with #REF! and parentheses.
+	* Fix stale values after loading files that use volatile functions.
+	* Fix stale values after closing a referenced workbook.
+	* Fix conditional formats on insert, delete, and move.
+	* Speed up handling of many similar conditional formats.
+	* Fix INDIRECT recalc after renaming/adding/removing sheets.
 
 --------------------------------------------------------------------------
 Gnumeric 1.12.63:
