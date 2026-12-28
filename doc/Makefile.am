@@ -550,9 +550,10 @@ HELP_MEDIA= \
 install-exec-hook:
 	for d in C $(HELP_LINGUAS); do \
 		helpdir="$(DESTDIR)$(HELP_DIR)/$$d/$(HELP_ID)"; \
-		install -d $$helpdir; \
-		$(RM) $$helpdir/index.docbook; \
-		$(LN_S) gnumeric.xml $$helpdir/index.docbook; \
+		if test -r $$helpdir/gnumeric.xml; then \
+			$(RM) $$helpdir/index.docbook; \
+			$(LN_S) gnumeric.xml $$helpdir/index.docbook; \
+		fi; \
 	done
 
 uninstall-hook:
