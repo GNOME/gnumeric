@@ -1217,6 +1217,114 @@ test_dup_hyperlink (void)
 
 // -------------------------------------------------------------------------
 
+// The preview widgets of dialogs use a sheet that belongs to no workbook.
+// Destroying one must not cause criticals, which are fatal here.
+static void
+test_detached_sheet (void)
+{
+	Fixture *f = fixture_new ();
+	Sheet *sheet;
+
+	// The handling of conditional formats, which is what went wrong,
+	// only gets involved once some sheet has had one.
+	add_expr_styles (f, 1, 1);
+
+	sheet = g_object_new (GNM_SHEET_TYPE,
+			      "rows", ROWS,
+			      "columns", COLS,
+			      NULL);
+	g_object_unref (sheet);
+
+	// Other sheets are unaffected.
+	check_expr_styles (f, 1, 1, "$J$10>0");
+
+	fixture_free (f);
+}
+
+// A sheet without a workbook can hold styles with expressions, too.
+static void
+test_detached_sheet_expressions (void)
+{
+	Fixture *f = fixture_new ();
+	Fixture d = { 0 };
+	GnmStyle const *style;
+
+	add_expr_styles (f, 1, 1);
+	style = sheet_style_get (f->sheet, 1, 1);
+
+	d.sheet = g_object_new (GNM_SHEET_TYPE,
+				"rows", ROWS,
+				"columns", COLS,
+				NULL);
+	gnm_style_ref (style);
+	sheet_style_apply_pos (d.sheet, 2, 3, (GnmStyle *)style);
+	check_expr_styles (&d, 2, 3, "$J$10>0");
+	check_expr_owner (d.sheet, 2, 3);
+
+	// Several separate areas, then punch a hole and remove all.
+	{
+		GnmRange r;
+
+		range_init (&r, 5, 5, 20, 20);
+		gnm_style_ref (style);
+		sheet_style_apply_range (d.sheet, &r, (GnmStyle *)style);
+		range_init (&r, 8, 8, 10, 10);
+		sheet_style_apply_range (d.sheet, &r,
+					 sheet_style_default (d.sheet));
+		range_init_full_sheet (&r, d.sheet);
+		sheet_style_apply_range (d.sheet, &r,
+					 sheet_style_default (d.sheet));
+	}
+
+	// A condition that reads another sheet, which then changes.
+	{
+		GnmStyle *s2 = gnm_style_new ();
+		GnmStyleConditions *sc = gnm_style_conditions_new (f->sheet);
+		GnmStyleCond *cond = gnm_style_cond_new
+			(GNM_STYLE_COND_CUSTOM, f->sheet);
+		GnmExprTop const *texpr = parse (f->sheet, "Sheet1!$J$10>0");
+
+		GnmStyle *overlay = gnm_style_new ();
+
+		gnm_style_set_font_italic (overlay, TRUE);
+		gnm_style_cond_set_overlay (cond, overlay);
+		gnm_style_unref (overlay);
+		gnm_style_cond_set_expr (cond, texpr, 0);
+		gnm_expr_top_unref (texpr);
+		gnm_style_conditions_insert (sc, cond, -1);
+		gnm_style_cond_free (cond);
+		gnm_style_set_conditions (s2, sc);
+		sheet_style_apply_pos (d.sheet, 7, 7, s2);
+		insdel (f, FALSE, TRUE, 40, 2, NULL);
+	}
+
+	// A hyperlink
+	{
+		GnmStyle *s3 = gnm_style_new ();
+		GnmHLink *link = gnm_hlink_new (gnm_hlink_url_get_type (),
+						f->sheet);
+		gnm_hlink_set_target (link, "http://www.gnumeric.org/");
+		gnm_style_set_hlink (s3, link);
+		sheet_style_apply_pos (d.sheet, 9, 9, s3);
+	}
+
+	// Leave styles with expressions for destruction to deal with.
+	gnm_style_ref (style);
+	sheet_style_apply_pos (d.sheet, 2, 3, (GnmStyle *)style);
+	g_object_unref (d.sheet);
+
+	// The other sheet still works.
+	insdel (f, FALSE, TRUE, 40, 2, NULL);
+
+	// The original is unaffected.
+	check_expr_styles (f, 1, 1, "$J$10>0");
+	check_expr_owner (f->sheet, 1, 1);
+
+	fixture_free (f);
+}
+
+// -------------------------------------------------------------------------
+
 // Random operations checked against the model.
 static void
 test_random (void)
@@ -1334,6 +1442,9 @@ register_sheet_style_tests (void)
 			 test_dup_auto_pattern_color);
 	g_test_add_func ("/sheet-style/dup/expressions", test_dup_expressions);
 	g_test_add_func ("/sheet-style/dup/hyperlink", test_dup_hyperlink);
+	g_test_add_func ("/sheet-style/detached-sheet", test_detached_sheet);
+	g_test_add_func ("/sheet-style/detached-sheet-expressions",
+			 test_detached_sheet_expressions);
 	g_test_add_func ("/sheet-style/random", test_random);
 }
 

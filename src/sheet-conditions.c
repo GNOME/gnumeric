@@ -394,7 +394,7 @@ sheet_conditions_add (Sheet *sheet, GnmRange const *r, GnmStyle *style)
 
 	g_array_append_val (g->ranges, *r);
 	if (g->ranges->len > 1) {
-		if (FAST_LOAD && sheet->workbook->being_loaded)
+		if (FAST_LOAD && sheet->workbook && sheet->workbook->being_loaded)
 			cd->needs_simplify = TRUE;
 		else
 			simplify_group (g);
@@ -483,7 +483,7 @@ sheet_conditions_remove (Sheet *sheet, GnmRange const *r, GnmStyle *style)
 		}
 	}
 
-	if (FAST_LOAD && sheet->workbook->being_loaded)
+	if (FAST_LOAD && sheet->workbook && sheet->workbook->being_loaded)
 		cd->needs_simplify = TRUE;
 	else if (g)
 		simplify_group (g);
@@ -1152,7 +1152,8 @@ csgd_relocate_all (GnmExprRelocateInfo const *rinfo)
 	GSList *areas = NULL, *a;
 	Workbook *wb = rinfo->origin_sheet->workbook;
 
-	if (!g_list_find (wbs, wb))
+	// A sheet need not belong to a workbook; previews' sheets do not.
+	if (wb && !g_list_find (wbs, wb))
 		wbs = g_list_prepend (wbs, wb);
 
 	// Collect first since applying styles changes the groups
