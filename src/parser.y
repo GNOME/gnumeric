@@ -495,6 +495,43 @@ build_intersect (GnmExpr *l, GnmExpr *r)
 }
 
 /*
+ * Add @r to the union @l, which may already be a set.
+ *
+ * Returns: %NULL on failure.  Caller must YYERROR in that case.
+ */
+static GnmExpr *
+build_union (GnmExpr *l, GnmExpr *r)
+{
+	GnmExprList *list = NULL;
+	int i;
+
+	if (!l || !r) return NULL;
+
+	if (!(gnm_expr_is_rangeref (l) || is_ref_error (l)) ||
+	    !(gnm_expr_is_rangeref (r) || is_ref_error (r))) {
+		report_err (state, g_error_new (1, PERR_SET_CONTENT_MUST_BE_RANGE,
+			_("All entries in the set must be references")),
+			state->ptr, 0);
+		return NULL;
+	}
+
+	unregister_allocation (r);
+	unregister_allocation (l);
+
+	/* A~B~C is one set with three members, not a set in a set.  */
+	if (GNM_EXPR_GET_OPER (l) == GNM_EXPR_OP_SET) {
+		for (i = 0; i < l->set.argc; i++)
+			list = g_slist_append
+				(list, (gpointer)gnm_expr_copy (l->set.argv[i]));
+		gnm_expr_free (l);
+	} else
+		list = g_slist_append (list, l);
+	list = g_slist_append (list, r);
+
+	return register_expr_allocation (gnm_expr_new_set (list));
+}
+
+/*
  * Build a set expression.
  *
  * Returns: %NULL on failure.  Caller must YYERROR in that case.
@@ -661,7 +698,7 @@ static int yyparse (void);
 %type  <list>	opt_exp arg_list array_row array_rows
 %type  <expr>	exp array_exp function string_opt_quote cellref paren range_end
 %token <expr>	STRING QUOTED_STRING CONSTANT RANGEREF tok_GTE tok_LTE tok_NE tok_AND tok_OR tok_NOT INTERSECT
-%token		ARG_SEP ARRAY_COL_SEP ARRAY_ROW_SEP SHEET_SEP INVALID_TOKEN
+%token		tok_UNION ARG_SEP ARRAY_COL_SEP ARRAY_ROW_SEP SHEET_SEP INVALID_TOKEN
 %type  <sheet>	sheetref
 %type  <wb>	workbookref
 %token <wb>     tok_WORKBOOKREF
@@ -676,6 +713,7 @@ static int yyparse (void);
 %nonassoc tok_NEG tok_PLUS tok_NOT
 %left tok_AND tok_OR
 %left ','
+%left tok_UNION
 %left RANGE_INTERSECT
 %left RANGE_SEP
 
@@ -723,6 +761,11 @@ exp:	  CONSTANT 	{ $$ = $1; }
 	| exp tok_LTE exp	{ $$ = build_binop ($1, GNM_EXPR_OP_LTE,	$3); }
 	| exp tok_AND exp	{ $$ = build_logical ($1, TRUE,	$3); if ($$ == NULL) { YYERROR; } }
 	| exp tok_OR  exp	{ $$ = build_logical ($1, FALSE, $3); if ($$ == NULL) { YYERROR; } }
+	| exp tok_UNION exp {
+		$$ = build_union ($1, $3);
+		if ($$ == NULL) { YYERROR; }
+	}
+
 	| exp RANGE_INTERSECT exp {
 		$$ = build_intersect ($1, $3);
 		if ($$ == NULL) { YYERROR; }
@@ -884,7 +927,13 @@ paren:	  '(' arg_list ')' {
 				state->ptr-2, 2);
 			YYERROR;
 		} else {
-			if ($2->next == NULL) {
+			if ($2->next == NULL && state->union_char != 0 &&
+			    GNM_EXPR_GET_OPER ((GnmExpr *)$2->data) == GNM_EXPR_OP_SET) {
+				/* (A1~B2) is the set itself.  */
+				unregister_allocation ($2);
+				$$ = register_expr_allocation ($2->data);
+				gnm_expr_list_free ($2);
+			} else if ($2->next == NULL) {
 				unregister_allocation ($2);
 				$$ = register_expr_allocation (gnm_expr_new_unary (GNM_EXPR_OP_PAREN, $2->data));
 				/* NOTE : free list not content */
@@ -1279,7 +1328,7 @@ yylex (void)
 	if (c == state->arg_sep)
 		return eat_space (state, state->in_array ? state->in_array_sep_is : ARG_SEP);
 	if ((c == state->union_char) && (state->union_char != 0))
-		return eat_space (state, ARG_SEP);
+		return eat_space (state, tok_UNION);
 	if (c == state->array_col_sep)
 		return eat_space (state, ARRAY_COL_SEP);
 	if (c == state->array_row_sep)

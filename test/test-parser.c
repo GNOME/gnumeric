@@ -3295,7 +3295,9 @@ test_conventions_openoffice (void)
 	assert_prints_using (f, "SUM(1;2;3)", "sum(1;2;3)", convs);
 	assert_prints_using (f, "{1;2|3;4}", "{1;2|3;4}", convs);
 	assert_prints_using (f, "(A1~B2)", "(A1;B2)", convs);
-	assert_prints_using (f, "SUM(A1~B2)", "sum(A1;B2)", convs);
+	// A union is one argument, not several.
+	assert_prints_using (f, "SUM(A1~B2)", "sum((A1;B2))", convs);
+	assert_prints_using (f, "LARGE(A1~B2~C3;1)", "large((A1;B2;C3);1)", convs);
 	assert_prints_using (f, "A1:B2!B2:C3", "A1:B2!B2:C3", convs);
 	assert_prints_using (f, "#DIV/0!", "#DIV/0!", convs);
 	assert_prints_using (f, "&quot;abc&quot;", "\"abc\"", convs);

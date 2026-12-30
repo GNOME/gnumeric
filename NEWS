@@ -1,6 +1,7 @@
 Gnumeric 1.12.64:
 
 Morten:
+	* Fix ODS import of reference unions.
 	* Fix LARGE, RANK, etc. when given a set of ranges.
 	* xls/xlsx hardening.
 	* Fix conditional-format problem with relative expressions.
