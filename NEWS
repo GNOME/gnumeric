@@ -7,6 +7,7 @@ Morten:
 	* Fix inverted-range problem with INDEX.
 	* Test improvements
 	* Fix problem with volatile functions.
+	* Make TABLE return #REF! for input cells on other sheets.
 	* Fix problems parsing some expressions with #REF! and parentheses.
 	* Fix stale values after loading files that use volatile functions.
 	* Fix stale values after closing a referenced workbook.

@@ -1929,6 +1929,40 @@ test_table_formula (Fixture *f)
 	check_value_float (f->sheet1, "C4", 111);
 }
 
+static void
+test_table_other_sheet (Fixture *f)
+{
+	static char const * const bad[] = {
+		"TABLE(Sheet2!A1,A2)",
+		"TABLE(A1,Sheet2!A2)",
+		"TABLE(Sheet2!A1,)",
+		"TABLE(,Sheet2!A2)",
+		// Naming the table's own sheet is fine.
+		"TABLE(Sheet1!A1,Sheet1!A2)"
+	};
+	unsigned ui;
+
+	for (ui = 0; ui < G_N_ELEMENTS (bad); ui++) {
+		GnmParsePos pp;
+		GnmRange r;
+
+		set (f->sheet1, "C3", "1");
+		set (f->sheet1, "B4", "10");
+		set (f->sheet1, "B3", "=A1+A2");
+		parse_pos_init (&pp, f->wb, f->sheet1, 2, 3);
+		gnm_cell_set_array_formula (f->sheet1, 2, 3, 2, 3,
+					    parse (&pp, bad[ui]));
+		range_init (&r, 2, 3, 2, 3);
+		sheet_region_queue_recalc (f->sheet1, &r);
+		workbook_recalc (f->wb);
+
+		if (ui < G_N_ELEMENTS (bad) - 1)
+			check_value_error (f->sheet1, "C4", GNM_ERROR_REF);
+		else
+			check_value_float (f->sheet1, "C4", 11);
+	}
+}
+
 /* ---------------------------------------------------------------------- */
 /* A dependent that is not a cell.  */
 
@@ -2563,6 +2597,7 @@ static struct {
 	{ "/dependent/intersection", test_intersection },
 	{ "/dependent/table", test_table },
 	{ "/dependent/table_formula", test_table_formula },
+	{ "/dependent/table_other_sheet", test_table_other_sheet },
 	{ "/dependent/managed", test_managed },
 	{ "/dependent/random", test_random },
 	{ "/dependent/rewrite_move", test_rewrite_move },

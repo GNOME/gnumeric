@@ -212,6 +212,16 @@ gnumeric_table (GnmFuncEvalInfo *ei, int argc, GnmExprConstPtr const *argv)
 	    !eval_pos_is_array_context (ep))
 		return value_new_error_REF (ep);
 
+	// The inputs must be on the table's own sheet.  Check before touching
+	// any cells.
+	for (x = 0; x < 2 ; x++) {
+		GnmCellRef const *cr = argv[x]
+			? gnm_expr_get_cellref (argv[x])
+			: NULL;
+		if (cr && eval_sheet (cr->sheet, ep->sheet) != ep->sheet)
+			return value_new_error_REF (ep);
+	}
+
 	for (x = 0; x < 2 ; x++) {
 		GnmExpr const *arg = argv[x];
 		GnmCellRef const *cr = arg ? gnm_expr_get_cellref (arg) : NULL;
