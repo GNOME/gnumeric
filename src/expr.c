@@ -2524,7 +2524,7 @@ cb_contains_subtotal (GnmExpr const *expr, GnmExprWalk *data)
 {
 	gboolean *res = data->user;
 	if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_FUNCALL &&
-	    strcmp (expr->func.func->name, "subtotal") == 0) {
+	    strcmp (gnm_func_get_name (expr->func.func, FALSE), "subtotal") == 0) {
 		*res = TRUE;
 		data->stop = TRUE;
 	}

@@ -405,6 +405,7 @@ cb_dialog_function_select_paste_clicked (G_GNUC_UNUSED GtkWidget *button,
 				    FUNCTION, &func,
 				    -1);
 		if (func != NULL) {
+			const char *fname = gnm_func_get_name (func, FALSE);
 			dialog_function_write_recent_func (state, func);
 			if (state->paste.from >= 0)
 				gtk_editable_select_region
@@ -413,7 +414,7 @@ cb_dialog_function_select_paste_clicked (G_GNUC_UNUSED GtkWidget *button,
 			gtk_editable_delete_selection (entry);
 			position = gtk_editable_get_position (entry);
 			gtk_editable_insert_text
-				(entry, func->name, -1, &position);
+				(entry, fname, -1, &position);
 			gtk_editable_set_position (entry, position);
 		}
 	}
@@ -855,6 +856,7 @@ describe_new_style (GtkTextBuffer *description,
 			GtkTextTag *link;
 			char *uri, *tagname;
 			const char *text;
+			const char *fname = gnm_func_get_name (func, FALSE);
 
 			FINISH_ARGS;
 			/*
@@ -865,9 +867,9 @@ describe_new_style (GtkTextBuffer *description,
 			if (seen_extref)
 				break;
 
-			uri = g_strdup_printf ("http://www.gnumeric.org/func-doc.shtml?%s", func->name);
+			uri = g_strdup_printf ("http://www.gnumeric.org/func-doc.shtml?%s", fname);
 
-			tagname = g_strdup_printf ("EXTLINK-%s", func->name);
+			tagname = g_strdup_printf ("EXTLINK-%s", fname);
 			link = make_link
 				(description, target, tagname,
 				 G_CALLBACK (cb_link_event), NULL);

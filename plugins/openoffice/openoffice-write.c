@@ -2233,7 +2233,8 @@ odf_func_floor_ceiling_handler (GnmConventionsOut *out, GnmExprFunction const *f
 	GString *target = out->accum;
 	GnmExprConstPtr const *ptr = func->argv;
 	/* Registered names are lowercase; OpenFormula names are upper case */
-	char *uname = g_ascii_strup (func->func->name, -1);
+	const char *fname = gnm_func_get_name (func->func, FALSE);
+	char *uname = g_ascii_strup (fname, -1);
 	g_string_append (target, uname);
 	g_free (uname);
 	g_string_append_c (target, '(');

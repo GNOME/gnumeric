@@ -37,6 +37,38 @@
 #include <string.h>
 #include <stdlib.h>
 
+struct GnmFunc_ {
+	GObject	base;
+
+	char const *name;
+	GnmFuncHelp *help;
+
+	/* <private> */
+	GnmFuncType fn_type;
+	GnmFuncGroup *fn_group;
+	GnmFuncFlags flags;
+	GnmFuncImplStatus impl_status;
+	GnmFuncTestStatus test_status;
+
+	GOString *tdomain;
+	char *localized_name;
+
+	gint usage_count;
+
+	// Meaningful for ARGS only
+	char *arg_spec;
+	GnmFuncArgs args_func;
+
+	// Meaningful for NODES only
+	GnmFuncNodes nodes_func;
+
+	// Derived for quick access
+	GPtrArray *arg_names;
+	int min_args, max_args;
+	char *arg_types;
+	int help_count;
+};
+
 enum {
 	PROP_0,
 	PROP_NAME,

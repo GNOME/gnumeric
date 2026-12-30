@@ -79,6 +79,7 @@ cb_excel_write_prep_expr (GnmExpr const *expr, GnmExprWalk *data)
 	switch (GNM_EXPR_GET_OPER (expr)) {
 	case GNM_EXPR_OP_FUNCALL: {
 		GnmFunc *func = expr->func.func;
+		const char *fname = gnm_func_get_name (func, FALSE);
 		GnmFuncFlags flags = gnm_func_get_flags (func);
 		ExcelFunc *ef = g_hash_table_lookup (ewb->function_map, func);
 		if (ef != NULL)
@@ -89,7 +90,7 @@ cb_excel_write_prep_expr (GnmExpr const *expr, GnmExprWalk *data)
 				      GNM_FUNC_IS_WORKBOOK_LOCAL))
 			? NULL
 			: g_hash_table_lookup (excel_func_by_name,
-					       func->name);
+					       fname);
 
 		if (ef->efunc && ef->efunc->idx == 0xff) {
 			/* These functions appear to be saved as macros! */
@@ -99,12 +100,11 @@ cb_excel_write_prep_expr (GnmExpr const *expr, GnmExprWalk *data)
 			ef->macro_name = NULL;
 			ef->idx = ef->efunc->idx;
 		} else if (flags & GNM_FUNC_IS_WORKBOOK_LOCAL) {
-			ef->macro_name = g_strdup (func->name);
+			ef->macro_name = g_strdup (fname);
 			ef->idx = -1;
 		} else {
-			char *fname =
-				g_utf8_strup (gnm_func_get_name (func, FALSE), -1);
-			g_ptr_array_add (ewb->externnames, fname);
+			char *funame = g_utf8_strup (fname, -1);
+			g_ptr_array_add (ewb->externnames, funame);
 			ef->macro_name = NULL;
 			ef->idx = ewb->externnames->len;
 		}
@@ -525,7 +525,7 @@ guess_arg_types (GnmFunc *func)
 
 #if FORMULA_DEBUG > 1
 	g_printerr ("Coming up with arg types for %s: %s\n",
-		    func->name, res);
+		    gnm_func_get_name (func, FALSE), res);
 #endif
 
 	return res;

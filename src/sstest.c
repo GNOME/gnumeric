@@ -131,6 +131,7 @@ dump_externals (GPtrArray *defs, FILE *out)
 
 	for (ui = 0; ui < defs->len; ui++) {
 		GnmFunc *fd = g_ptr_array_index (defs, ui);
+		const char *fname = gnm_func_get_name (fd, FALSE);
 		gboolean any = FALSE;
 		int j, n;
 		GnmFuncHelp const *help = gnm_func_get_help (fd, &n);
@@ -142,7 +143,7 @@ dump_externals (GPtrArray *defs, FILE *out)
 			case GNM_FUNC_HELP_EXTREF:
 				if (!any) {
 					any = TRUE;
-					fprintf (out, "<!--#if expr=\"${QUERY_STRING} = %s\" -->", fd->name);
+					fprintf (out, "<!--#if expr=\"${QUERY_STRING} = %s\" -->", fname);
 				}
 
 				if (g_str_has_prefix (s, "wolfram:")) {
@@ -156,7 +157,7 @@ dump_externals (GPtrArray *defs, FILE *out)
 						fprintf (out, "<!--#set var=\"wiki\" value=\"%s\" -->", page);
 					} else
 						g_printerr ("Malformed wiki external reference for %s: %s\n",
-							    fd->name, s);
+							    fname, s);
 					g_free (lang);
 				}
 				break;
@@ -213,6 +214,7 @@ dump_samples (GPtrArray *defs, FILE *out)
 
 	for (ui = 0; ui < defs->len; ui++) {
 		GnmFunc *fd = g_ptr_array_index (defs, ui);
+		const char *fname = gnm_func_get_name (fd, FALSE);
 		int j, n;
 		const char *last = NULL;
 		gboolean has_sample = FALSE;
@@ -241,7 +243,7 @@ dump_samples (GPtrArray *defs, FILE *out)
 
 			fputc (',', out);
 			if (!last)
-				csv_quoted_print (out, fd->name);
+				csv_quoted_print (out, fname);
 			last = s;
 
 			fputc (',', out);
@@ -250,7 +252,7 @@ dump_samples (GPtrArray *defs, FILE *out)
 		}
 
 		if (!has_sample)
-			g_printerr ("No samples for %s\n", fd->name);
+			g_printerr ("No samples for %s\n", fname);
 	}
 }
 
@@ -261,9 +263,6 @@ func_def_cmp (gconstpointer a, gconstpointer b)
 	GnmFunc *fdb = *(GnmFunc **)b ;
 	GnmFuncGroup *ga, *gb;
 
-	g_return_val_if_fail (fda->name != NULL, 0);
-	g_return_val_if_fail (fdb->name != NULL, 0);
-
 	ga = gnm_func_get_function_group (fda);
 	gb = gnm_func_get_function_group (fdb);
 
@@ -273,7 +272,8 @@ func_def_cmp (gconstpointer a, gconstpointer b)
 			return res;
 	}
 
-	return g_ascii_strcasecmp (fda->name, fdb->name);
+	return g_ascii_strcasecmp (gnm_func_get_name (fda, FALSE),
+				   gnm_func_get_name (fdb, FALSE));
 }
 
 static GPtrArray *
@@ -284,15 +284,16 @@ enumerate_functions (gboolean filter)
 
 	for (ui = 0; ui < res->len; ui++) {
 		GnmFunc *fd = g_ptr_array_index (res, ui);
+		const char *fname = gnm_func_get_name (fd, FALSE);
 
 		if (filter &&
-		    (fd->name == NULL ||
-		     strcmp (fd->name, "perl_adder") == 0 ||
-		     strcmp (fd->name, "perl_date") == 0 ||
-		     strcmp (fd->name, "perl_sed") == 0 ||
-		     strcmp (fd->name, "py_capwords") == 0 ||
-		     strcmp (fd->name, "py_printf") == 0 ||
-		     strcmp (fd->name, "py_bitand") == 0)) {
+		    (fname == NULL ||
+		     strcmp (fname, "perl_adder") == 0 ||
+		     strcmp (fname, "perl_date") == 0 ||
+		     strcmp (fname, "perl_sed") == 0 ||
+		     strcmp (fname, "py_capwords") == 0 ||
+		     strcmp (fname, "py_printf") == 0 ||
+		     strcmp (fname, "py_bitand") == 0)) {
 			g_ptr_array_remove_index_fast (res, ui);
 			ui--;
 		}
@@ -438,13 +439,14 @@ function_dump_defs (char const *filename, int dump_type)
 
 	for (i = 0; i < ordered->len; i++) {
 		GnmFunc *fd = g_ptr_array_index (ordered, i);
+		const char *fname = gnm_func_get_name (fd, FALSE);
 
 		// Skip internal-use function
-		if (g_ascii_strcasecmp (fd->name, "TABLE") == 0)
+		if (g_ascii_strcasecmp (fname, "TABLE") == 0)
 			continue;
 
 		// Skip demo function
-		if (g_ascii_strcasecmp (fd->name, "ATL_LAST") == 0)
+		if (g_ascii_strcasecmp (fname, "ATL_LAST") == 0)
 			continue;
 
 		if (dump_type == 1) {
@@ -604,14 +606,14 @@ function_dump_defs (char const *filename, int dump_type)
 					 "</tr>\n",
 					 group->display_name->str);
 			}
-			up = g_ascii_strup (fd->name, -1);
+			up = g_ascii_strup (fname, -1);
 			catname = g_strdup (group->display_name->str);
 			while (strchr (catname, ' '))
 				*strchr (catname, ' ') = '_';
 			fprintf (output_file, "<tr class=\"function\">\n");
 			fprintf (output_file,
 				 "<td><a href =\"https://gnome.pages.gitlab.gnome.org/gnumeric/manual/CATEGORY_%s.html#gnumeric-function-%s\">%s</a></td>\n",
-				 catname, up, fd->name);
+				 catname, up, fname);
 			g_free (up);
 			g_free (catname);
 			fprintf (output_file,
@@ -1351,7 +1353,8 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 	GnmFuncHelp const *h;
 	int counts[(int)GNM_FUNC_HELP_ODF + 1];
 	int res = 0;
-	size_t nlen = strlen (fd->name);
+	const char *fname = gnm_func_get_name (fd, FALSE);
+	size_t nlen = strlen (fname);
 	GHashTable *allargs;
 	int n;
 	GnmFuncHelp const *help = gnm_func_get_help (fd, &n);
@@ -1396,7 +1399,7 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 
 		if (!g_utf8_validate (text, -1, NULL)) {
 			g_printerr ("%s: Invalid UTF-8 in type %i\n",
-				    fd->name, h->type);
+				    fname, h->type);
 				res = 1;
 				continue;
 		}
@@ -1404,10 +1407,10 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 		switch (h->type) {
 		case GNM_FUNC_HELP_NAME:
 			if (!was_translated &&
-			    (g_ascii_strncasecmp (fd->name, text, nlen) ||
+			    (g_ascii_strncasecmp (fname, text, nlen) ||
 			     text[nlen] != ':')) {
 				g_printerr ("%s: Invalid NAME record\n",
-					    fd->name);
+					    fname);
 				if (was_translated) {
 					g_printerr ("Original: %s\n", text0);
 					g_printerr ("Translated: %s\n", text);
@@ -1416,16 +1419,16 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 			} else if (text[nlen + 1] == ' ' ||
 				   text[len - 1] == ' ') {
 				g_printerr ("%s: Unwanted space in NAME record\n",
-					    fd->name);
+					    fname);
 				res = 1;
 			} else if (text[len - 1] == '.' && text[len - 2] != '.') {
 				// Ie., "..." permitted
 				g_printerr ("%s: Unwanted period in NAME record\n",
-					    fd->name);
+					    fname);
 				res = 1;
 			} else if (check_xrefs && check_argument_refs (text + nlen + 1, fd)) {
 				g_printerr ("%s: Invalid argument reference in description\n",
-					    fd->name);
+					    fname);
 				res = 1;
 			}
 
@@ -1436,35 +1439,35 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 
 			if (aend == NULL || aend == text) {
 				g_printerr ("%s: Invalid ARG record\n",
-					    fd->name);
+					    fname);
 				res = 1;
 				break;
 			}
 
 			if (aend[1] == ' ') {
 				g_printerr ("%s: Unwanted space in ARG record\n",
-					    fd->name);
+					    fname);
 				res = 1;
 			}
 			if (aend[1] == '\0') {
 				g_printerr ("%s: Empty ARG record\n",
-					    fd->name);
+					    fname);
 				res = 1;
 			}
 			if (g_str_has_suffix(text, ".")) {
 				g_printerr ("%s: Unwanted period in ARG record\n",
-					    fd->name);
+					    fname);
 				res = 1;
 			}
 			if (check_xrefs && check_argument_refs (aend + 1, fd)) {
 				g_printerr ("%s: Invalid argument reference, %s, in argument\n",
-					    fd->name, aend + 1);
+					    fname, aend + 1);
 				res = 1;
 			}
 			argname = g_strndup (text, aend - text);
 			if (g_hash_table_lookup (allargs, argname)) {
 				g_printerr ("%s: Duplicate argument name %s\n",
-					    fd->name, argname);
+					    fname, argname);
 				res = 1;
 				g_free (argname);
 				g_printerr ("%s\n", text);
@@ -1477,7 +1480,7 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 
 			if (check_xrefs && check_argument_refs (text, fd)) {
 				g_printerr ("%s: Invalid argument reference in description\n",
-					    fd->name);
+					    fname);
 				res = 1;
 			}
 
@@ -1490,9 +1493,9 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 			if (*p == ' ' &&
 			    p - text >= 2 &&
 			    !g_str_has_prefix (text, "CP1252")) {
-				if (g_ascii_strncasecmp (text, fd->name, nlen)) {
+				if (g_ascii_strncasecmp (text, fname, nlen)) {
 					g_printerr ("%s: Wrong function name in description\n",
-						    fd->name);
+						    fname);
 					res = 1;
 				}
 			}
@@ -1503,7 +1506,7 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 			if (text[0] == '=') {
 				if (check_help_expression (text + 1, fd, was_translated)) {
 					g_printerr ("%s: Invalid EXAMPLES record\n",
-						    fd->name);
+						    fname);
 					res = 1;
 				}
 			}
@@ -1513,7 +1516,7 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 			const char *p = text;
 			if (len == 0 || strchr (p, ' ')) {
 				g_printerr ("%s: Invalid SEEALSO record\n",
-					    fd->name);
+					    fname);
 				res = 1;
 				break;
 			}
@@ -1526,7 +1529,7 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 				ref = g_strndup (p, e - p);
 				if (!gnm_func_lookup (ref, NULL)) {
 					g_printerr ("%s: unknown SEEALSO record\nreference %s\n",
-						    fd->name, ref);
+						    fname, ref);
 					res = 1;
 				}
 				g_free (ref);
@@ -1551,7 +1554,7 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 		gnm_func_count_args (fd, &min, &max);
 		if (n != max) {
 			g_printerr ("%s: Help for %d args, but takes %d-%d\n",
-				    fd->name, n, min, max);
+				    fname, n, min, max);
 			res = 1;
 		}
 	}
@@ -1559,39 +1562,39 @@ gnm_func_sanity_check1 (GnmFunc *fd)
 #if 0
 	if (counts[GNM_FUNC_HELP_DESCRIPTION] != 1) {
 		g_printerr ("%s: Help has %d descriptions.\n",
-			    fd->name, counts[GNM_FUNC_HELP_DESCRIPTION]);
+			    fname, counts[GNM_FUNC_HELP_DESCRIPTION]);
 		res = 1;
 	}
 #endif
 
 	if (counts[GNM_FUNC_HELP_NAME] != 1) {
 		g_printerr ("%s: Help has %d NAME records.\n",
-			    fd->name, counts[GNM_FUNC_HELP_NAME]);
+			    fname, counts[GNM_FUNC_HELP_NAME]);
 		res = 1;
 	}
 
 	if (counts[GNM_FUNC_HELP_EXCEL] > 1) {
 		g_printerr ("%s: Help has %d Excel notes.\n",
-			    fd->name, counts[GNM_FUNC_HELP_EXCEL]);
+			    fname, counts[GNM_FUNC_HELP_EXCEL]);
 		res = 1;
 	}
 
 	if (counts[GNM_FUNC_HELP_ODF] > 1) {
 		g_printerr ("%s: Help has %d ODF notes.\n",
-			    fd->name, counts[GNM_FUNC_HELP_ODF]);
+			    fname, counts[GNM_FUNC_HELP_ODF]);
 		res = 1;
 	}
 
 	if (counts[GNM_FUNC_HELP_SEEALSO] > 1) {
 		g_printerr ("%s: Help has %d SEEALSO notes.\n",
-			    fd->name, counts[GNM_FUNC_HELP_SEEALSO]);
+			    fname, counts[GNM_FUNC_HELP_SEEALSO]);
 		res = 1;
 	}
 
 	if (gnm_func_get_impl_status (fd) == GNM_FUNC_IMPL_STATUS_UNIQUE_TO_GNUMERIC &&
 	    excel_compatible) {
 		g_printerr ("%s: Unique to Gnumeric, but also Excel compatible.\n",
-			    fd->name);
+			    fname);
 		res = 1;
 	}
 
