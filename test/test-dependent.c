@@ -1837,11 +1837,61 @@ test_set_eval (Fixture *f)
 	set (f->sheet1, "B3", "=LARGE((A1:A10,C1:C10),1)");
 	workbook_recalc (f->wb);
 
-	/* Ranges in a set are intersected with the formula's row: 0. */
-	if (known_bug ("some functions mishandle sets"))
-		return;
-
 	check_value_float (f->sheet1, "B3", 7);
+
+	// Changes to any member are seen.
+	set (f->sheet1, "C10", "20");
+	workbook_recalc (f->wb);
+	check_value_float (f->sheet1, "B3", 20);
+
+	// In a row with data, with whole columns, nested, and in "r" and
+	// second-argument positions.
+	set (f->sheet1, "A2", "5");
+	set (f->sheet1, "C2", "3");
+	set (f->sheet1, "E2", "=LARGE((A1:A2,C1:C2),2)");
+	set (f->sheet1, "F1", "=SMALL((A:A,C:C),2)");
+	set (f->sheet1, "F2", "=LARGE(((A1,A2),(C1,C2)),3)");
+	set (f->sheet1, "F3", "=RANK(5,(A1:A2,C1:C2))");
+	set (f->sheet1, "F4", "=TRIMMEAN((A1:A2,C1:C2),0)");
+	workbook_recalc (f->wb);
+	check_value_float (f->sheet1, "E2", 5);
+	check_value_float (f->sheet1, "F1", 3);
+	check_value_float (f->sheet1, "F2", 3);
+	check_value_float (f->sheet1, "F3", 2);
+	check_value_float (f->sheet1, "F4", 4);
+
+	// Through a name.
+	{
+		GnmParsePos pp;
+		parse_pos_init_sheet (&pp, f->sheet1);
+		expr_name_add (&pp, "myset",
+			       parse (&pp, "($A$1:$A$2,$C$1:$C$2)"),
+			       NULL, NULL);
+		set (f->sheet1, "F5", "=LARGE(myset,2)");
+		workbook_recalc (f->wb);
+		check_value_float (f->sheet1, "F5", 5);
+	}
+
+	// Functions without the flag, and members that are not ranges.
+	set (f->sheet1, "G1", "=CORREL((A1,A2),C1:C2)");
+	set (f->sheet1, "G2", "=ROWS((A1:A2,C1:C2))");
+	{
+		GnmParsePos pp;
+		parse_pos_init_sheet (&pp, f->sheet1);
+		set (f->sheet1, "G3", "=LARGE((A1:A2,ABS(2)),1)");
+		// Extra parentheses do not hide a set.
+		expr_name_add (&pp, "wrapped",
+			       parse (&pp, "(($A$1:$A$2,$C$1:$C$2))"),
+			       NULL, NULL);
+		set (f->sheet1, "H2", "=LARGE(((A1:A2,C1:C2)),2)");
+		set (f->sheet1, "H3", "=LARGE((wrapped),2)");
+	}
+	workbook_recalc (f->wb);
+	check_value_error (f->sheet1, "G1", GNM_ERROR_VALUE);
+	check_value_error (f->sheet1, "G2", GNM_ERROR_VALUE);
+	check_value_error (f->sheet1, "G3", GNM_ERROR_VALUE);
+	check_value_float (f->sheet1, "H2", 5);
+	check_value_float (f->sheet1, "H3", 5);
 }
 
 static void

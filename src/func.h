@@ -84,6 +84,10 @@ typedef enum {
 
 	/* an unknown function that will hopefully be defined later */
 	GNM_FUNC_IS_PLACEHOLDER		= 1 << 3,
+	/* A set given as an 'A' or 'r' argument is passed on as an array
+	   holding one cell range per member.  Only for functions that do
+	   nothing with that argument but collect its values. */
+	GNM_FUNC_ACCEPTS_SETS		= 1 << 4,
 	GNM_FUNC_IS_WORKBOOK_LOCAL	= 1 << 5,
 	GNM_FUNC_INTERNAL		= 1 << 6,
 

@@ -19,6 +19,7 @@
 #include <dependent.h>
 #include <expr.h>
 #include <expr-impl.h>
+#include <expr-name.h>
 #include <cell.h>
 #include <workbook-priv.h>
 #include <sheet.h>
@@ -1371,6 +1372,90 @@ free_values (GnmValue **values, int top)
 
 /* ------------------------------------------------------------------------- */
 
+/* Return the set that @expr is, possibly through parentheses and names,
+   or NULL.  */
+static GnmExpr const *
+expr_get_set (GnmExpr const *expr)
+{
+	while (expr) {
+		expr = gnm_expr_unwrap_paren (expr);
+		if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_SET)
+			return expr;
+		if (GNM_EXPR_GET_OPER (expr) != GNM_EXPR_OP_NAME)
+			break;
+		// A removed name has no expression.
+		expr = expr->name.name->texpr
+			? expr->name.name->texpr->expr
+			: NULL;
+	}
+
+	return NULL;
+}
+
+/* Add the cell range of each member of @set to @areas.  */
+static GnmValue *
+collect_set_areas (GnmExpr const *set, GnmEvalPos const *ep, GPtrArray *areas)
+{
+	int i;
+
+	for (i = 0; i < set->set.argc; i++) {
+		GnmExpr const *member = set->set.argv[i];
+		GnmExpr const *subset = expr_get_set (member);
+		GnmValue *v;
+
+		if (subset) {
+			v = collect_set_areas (subset, ep, areas);
+			if (v)
+				return v;
+			continue;
+		}
+
+		v = gnm_expr_eval (member, ep,
+				   GNM_EXPR_EVAL_PERMIT_NON_SCALAR |
+				   GNM_EXPR_EVAL_WANT_REF);
+		if (VALUE_IS_ERROR (v))
+			return v;
+		if (!VALUE_IS_CELLRANGE (v)) {
+			value_release (v);
+			return value_new_error_VALUE (ep);
+		}
+
+		gnm_cellref_make_abs (&v->v_range.cell.a,
+				      &v->v_range.cell.a, ep);
+		gnm_cellref_make_abs (&v->v_range.cell.b,
+				      &v->v_range.cell.b, ep);
+		g_ptr_array_add (areas, v);
+	}
+
+	return NULL;
+}
+
+/* A set as an array of cell ranges, or an error.  */
+static GnmValue *
+set_to_areas (GnmExpr const *set, GnmEvalPos const *ep)
+{
+	GPtrArray *areas = g_ptr_array_new ();
+	GnmValue *res = collect_set_areas (set, ep, areas);
+	unsigned ui;
+
+	if (res) {
+		for (ui = 0; ui < areas->len; ui++)
+			value_release (g_ptr_array_index (areas, ui));
+	} else {
+		res = value_new_array_empty (areas->len, 1);
+		for (ui = 0; ui < areas->len; ui++) {
+			value_release (res->v_array.vals[ui][0]);
+			res->v_array.vals[ui][0] =
+				g_ptr_array_index (areas, ui);
+		}
+	}
+
+	g_ptr_array_free (areas, TRUE);
+	return res;
+}
+
+/* ------------------------------------------------------------------------- */
+
 /**
  * function_call_with_exprs:
  * @ei: EvalInfo containing valid fn_def!
@@ -1429,6 +1514,21 @@ function_call_with_exprs (GnmFuncEvalInfo *ei)
 		GnmExpr const *expr = argv[i];
 
 		if (arg_type == 'A' || arg_type == 'r') {
+			GnmExpr const *set = expr_get_set (expr);
+
+			if (set) {
+				tmp = args[i] =
+					(gnm_func_get_flags (fn_def) &
+					 GNM_FUNC_ACCEPTS_SETS)
+					? set_to_areas (set, ei->pos)
+					: value_new_error_VALUE (ei->pos);
+				if (VALUE_IS_ERROR (tmp)) {
+					free_values (args, i);
+					return tmp;
+				}
+				continue;
+			}
+
 			tmp = args[i] = gnm_expr_eval
 				(expr, ei->pos,
 				 pass_flags |
