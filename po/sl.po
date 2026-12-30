@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnumeric-ui master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/gnumeric/issues\n"
-"POT-Creation-Date: 2026-12-16 02:57+0000\n"
-"PO-Revision-Date: 2026-12-16 22:16+0100\n"
+"POT-Creation-Date: 2026-12-30 02:22+0000\n"
+"PO-Revision-Date: 2026-12-31 00:38+0100\n"
 "Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: Slovenian GNOME Translation Team <gnome-si@googlegroups.com>\n"
 "Language: sl_SI\n"
@@ -24,7 +24,7 @@ msgstr ""
 "X-Generator: Poedit 3.8\n"
 
 #: ../org.gnumeric.gnumeric.desktop.in.h:1 ../src/dialogs/wbcg.ui.h:1
-#: ../src/func-builtin.c:554
+#: ../src/func-builtin.c:564
 msgid "Gnumeric"
 msgstr "Gnumeric"
 
@@ -119,7 +119,7 @@ msgstr "Uvažanje datotek preglednice 4.[234]"
 msgid "Applix (*.as)"
 msgstr "Applix (*.as)"
 
-#: ../plugins/dif/dif.c:71 ../plugins/excel/ms-excel-read.c:7273
+#: ../plugins/dif/dif.c:71 ../plugins/excel/ms-excel-read.c:7360
 #: ../plugins/openoffice/openoffice-read.c:14568 ../src/xml-sax-read.c:3962
 msgid "Reading file..."
 msgstr "Branje datoteke ..."
@@ -206,73 +206,91 @@ msgstr "Zapis DIF (*.dif)"
 msgid "No Workbook or Book streams found."
 msgstr "Ni mogoče najti pretoka delovnega zvezka ali knjige."
 
-#: ../plugins/excel/boot.c:285
+#: ../plugins/excel/boot.c:287
 msgid "Preparing to save..."
 msgstr "Pripravljanje na shranjevanje ..."
 
-#: ../plugins/excel/boot.c:297
+#: ../plugins/excel/boot.c:298
+msgid "Couldn't create OLE output\n"
+msgstr "Ni mogoče ustvariti izhoda OLE\n"
+
+#: ../plugins/excel/boot.c:305
 msgid "Saving file..."
 msgstr "Shranjevanje datoteke ..."
 
-#: ../plugins/excel/excel-xml-read.c:136 ../src/xml-sax-read.c:532
+#: ../plugins/excel/excel-xml-read.c:139 ../src/xml-sax-read.c:532
 #, c-format
 msgid "Unexpected attribute %s::%s == '%s'."
 msgstr "Nepričakovan atribut %s::%s == »%s«."
 
-#: ../plugins/excel/excel-xml-read.c:570
+#: ../plugins/excel/excel-xml-read.c:613
+msgid "Invalid cell position"
+msgstr "Neveljaven položaj celice"
+
+#: ../plugins/excel/excel-xml-read.c:640
 #, c-format
 msgid "Invalid content of ss:data element, expected number, received '%s'"
 msgstr ""
 "Neveljavna vsebina predmeta ss:predmet podatka; pričakovano je število, "
 "vrnjeno pa »%s«."
 
-#: ../plugins/excel/excel-xml-read.c:589
+#: ../plugins/excel/excel-xml-read.c:659
 #, c-format
 msgid "Invalid content of ss:data element, received '%s'"
 msgstr ""
 "Neveljavna vsebina predmeta ss:predmet podatka; vrnjena je vrednost »%s«."
 
-#: ../plugins/excel/excel-xml-read.c:1215
+#: ../plugins/excel/excel-xml-read.c:1011
+#, c-format
+msgid "Sheet%u"
+msgstr "DelovniList%u"
+
+#: ../plugins/excel/excel-xml-read.c:1139
+#, c-format
+msgid "Invalid AutoFilter range '%s'"
+msgstr "Neveljaven obseg samodejnega filtra »%s«"
+
+#: ../plugins/excel/excel-xml-read.c:1324
 #: ../plugins/openoffice/openoffice-read.c:14760 ../src/xml-sax-read.c:3979
 msgid "XML document not well formed!"
 msgstr "Dokument XML ni ustrezno oblikovan!"
 
-#: ../plugins/excel/ms-excel-read.c:1425 ../src/value.c:70
+#: ../plugins/excel/ms-excel-read.c:1447 ../src/value.c:70
 msgid "#UNKNOWN!"
 msgstr "#NEZNANO!"
 
-#: ../plugins/excel/ms-excel-read.c:1525 ../plugins/excel/ms-excel-read.c:1536
+#: ../plugins/excel/ms-excel-read.c:1547 ../plugins/excel/ms-excel-read.c:1558
 #: ../plugins/oleo/oleo.c:281 ../plugins/psiconv/psiconv-read.c:612
 #, c-format
 msgid "Sheet%d"
 msgstr "Delovni list%d"
 
-#: ../plugins/excel/ms-excel-read.c:1540
+#: ../plugins/excel/ms-excel-read.c:1562
 #, c-format
 msgid "Macro%d"
 msgstr "Makro%d"
 
-#: ../plugins/excel/ms-excel-read.c:1544
+#: ../plugins/excel/ms-excel-read.c:1566
 #, c-format
 msgid "Chart%d"
 msgstr "Diagram%d"
 
-#: ../plugins/excel/ms-excel-read.c:1547
+#: ../plugins/excel/ms-excel-read.c:1569
 #, c-format
 msgid "Module%d"
 msgstr "Modul%d"
 
-#: ../plugins/excel/ms-excel-read.c:3720
+#: ../plugins/excel/ms-excel-read.c:3753
 #, c-format
 msgid "Failure parsing name '%s'"
 msgstr "Napaka med razčlenjevanjem imena »%s«"
 
-#: ../plugins/excel/ms-excel-read.c:3881
+#: ../plugins/excel/ms-excel-read.c:3914
 #, c-format
 msgid "Incorrect expression for name '%s': content will be lost.\n"
 msgstr "Neveljaven izraz za ime »%s«: vsebina bo izgubljena.\n"
 
-#: ../plugins/excel/ms-excel-read.c:3886
+#: ../plugins/excel/ms-excel-read.c:3919
 #, c-format
 msgid ""
 "DDE links are not supported yet.\n"
@@ -281,7 +299,7 @@ msgstr ""
 "Povezave DDE še niso podprte.\n"
 "Ime »%s« bo izgubljeno.\n"
 
-#: ../plugins/excel/ms-excel-read.c:3890
+#: ../plugins/excel/ms-excel-read.c:3923
 #, c-format
 msgid ""
 "OLE links are not supported yet.\n"
@@ -290,63 +308,67 @@ msgstr ""
 "Povezave OLE še niso podprte.\n"
 "Ime »%s« bo izgubljeno.\n"
 
-#: ../plugins/excel/ms-excel-read.c:6399
+#: ../plugins/excel/ms-excel-read.c:6478
 msgid "external references"
 msgstr "zunanji sklici"
 
-#: ../plugins/excel/ms-excel-read.c:6438
+#: ../plugins/excel/ms-excel-read.c:6517
 msgid "No password supplied"
 msgstr "Geslo ni podano"
 
-#: ../plugins/excel/ms-excel-util.c:699
+#: ../plugins/excel/ms-excel-read.c:7356
+msgid "Excel file is too large to import safely."
+msgstr "Datoteka Excel je prevelika za varen uvoz."
+
+#: ../plugins/excel/ms-excel-util.c:719
 #: ../plugins/openoffice/openoffice-read.c:6399 ../src/print-info.c:756
 msgid "TAB"
 msgstr "ZAVIHEK"
 
-#: ../plugins/excel/ms-excel-util.c:700
+#: ../plugins/excel/ms-excel-util.c:720
 #: ../plugins/openoffice/openoffice-read.c:6445 ../src/print-info.c:757
 msgid "PAGE"
 msgstr "STRAN"
 
-#: ../plugins/excel/ms-excel-util.c:701
+#: ../plugins/excel/ms-excel-util.c:721
 #: ../plugins/openoffice/openoffice-read.c:6452 ../src/print-info.c:758
 msgid "PAGES"
 msgstr "STRANI"
 
-#: ../plugins/excel/ms-excel-util.c:702
+#: ../plugins/excel/ms-excel-util.c:722
 #: ../plugins/openoffice/openoffice-read.c:6431 ../src/print-info.c:759
 msgid "DATE"
 msgstr "DATUM"
 
-#: ../plugins/excel/ms-excel-util.c:703
+#: ../plugins/excel/ms-excel-util.c:723
 #: ../plugins/openoffice/openoffice-read.c:6438 ../src/print-info.c:760
 msgid "TIME"
 msgstr "ČAS"
 
-#: ../plugins/excel/ms-excel-util.c:704
+#: ../plugins/excel/ms-excel-util.c:724
 #: ../plugins/openoffice/openoffice-read.c:6479
 #: ../plugins/openoffice/openoffice-read.c:6486 ../src/print-info.c:761
 #: ../src/ssgrep.c:77
 msgid "FILE"
 msgstr "DATOTEKA"
 
-#: ../plugins/excel/ms-excel-util.c:705
+#: ../plugins/excel/ms-excel-util.c:725
 #: ../plugins/openoffice/openoffice-read.c:6477
 #: ../plugins/openoffice/openoffice-read.c:6482 ../src/print-info.c:762
 msgid "PATH"
 msgstr "POT"
 
-#: ../plugins/excel/ms-excel-util.c:707 ../src/print-info.c:763
+#: ../plugins/excel/ms-excel-util.c:727 ../src/print-info.c:763
 msgid "CELL"
 msgstr "CELICA"
 
 #. ???
-#: ../plugins/excel/ms-excel-util.c:708
+#: ../plugins/excel/ms-excel-util.c:728
 #: ../plugins/openoffice/openoffice-read.c:6530 ../src/print-info.c:764
 msgid "TITLE"
 msgstr "NAZIV"
 
-#: ../plugins/excel/ms-excel-write.c:230
+#: ../plugins/excel/ms-excel-write.c:231
 #, c-format
 msgid ""
 "Some content will be lost when saving.  This format only supports %u column, "
@@ -367,7 +389,7 @@ msgstr[3] ""
 "Nekaj vsebine dokumenta bo med shranjevanjem izgubljene. Ta zapis datoteke "
 "podpira le %u stolpce, delovni zvezek pa jih ima %d."
 
-#: ../plugins/excel/ms-excel-write.c:242
+#: ../plugins/excel/ms-excel-write.c:243
 #, c-format
 msgid ""
 "Some content will be lost when saving.  This format only supports %u row, "
@@ -389,11 +411,11 @@ msgstr[3] ""
 "podpira le %u vrstice, delovni zvezek pa jih ima %d."
 
 # book : workbook = zvezek : delovni zvezek
-#: ../plugins/excel/ms-excel-write.c:6593
+#: ../plugins/excel/ms-excel-write.c:6767
 msgid "Couldn't open stream 'Book' for writing\n"
 msgstr "Ni mogoče odpreti pretoka »zvezka« za pisanje\n"
 
-#: ../plugins/excel/ms-excel-write.c:6615
+#: ../plugins/excel/ms-excel-write.c:6789
 msgid "Couldn't open stream 'Workbook' for writing\n"
 msgstr "Ni mogoče odpreti pretoka »delovnega zvezka« za pisanje\n"
 
@@ -482,16 +504,16 @@ msgstr "Neveljavno število »%s« za vozlišče »%s«"
 msgid "Unknown color '%s'"
 msgstr "Neznana barva »%s«"
 
-#: ../plugins/excel/xlsx-read-drawing.c:3333
+#: ../plugins/excel/xlsx-read-drawing.c:3351
 msgid "Dropping missing object"
 msgstr "Manjkajoči predmet bo prezrt"
 
-#: ../plugins/excel/xlsx-read-drawing.c:3336
+#: ../plugins/excel/xlsx-read-drawing.c:3354
 #, c-format
 msgid "Dropping object with incomplete anchor %2x"
 msgstr "Predmet z nepopolnim sidrom %2x bo izpuščen"
 
-#: ../plugins/excel/xlsx-read-drawing.c:3348
+#: ../plugins/excel/xlsx-read-drawing.c:3366
 msgid "Dropping object with anchor outside the sheet"
 msgstr "Opuščanje predmeta s sidrom izven delovnega lista"
 
@@ -501,7 +523,7 @@ msgid ""
 "attributes!"
 msgstr "Zaznana sta oba argumenta \"refreshedDate\" in \"refreshedDateIso\"!"
 
-#: ../plugins/excel/xlsx-read-pivot.c:1316
+#: ../plugins/excel/xlsx-read-pivot.c:1324
 #, c-format
 msgid "Skipping invalid pivot field group for field '%s' because: %s"
 msgstr "Neveljavno vrtilno polje za skupino polja »%s« bo izpuščeno: %s"
@@ -518,13 +540,13 @@ msgid "Unknown enum value '%s' for attribute %s"
 msgstr "Neznana vrednost enum »%s« za atribut %s"
 
 #: ../plugins/excel/xlsx-read.c:530 ../plugins/excel/xlsx-read.c:589
-#: ../plugins/excel/xlsx-read.c:704
+#: ../plugins/excel/xlsx-read.c:730
 #, c-format
 msgid "Integer '%s' is out of range for attribute %s"
 msgstr "Celoštevilčna vrednost »%s« je izven obsega za atribut %s"
 
 #: ../plugins/excel/xlsx-read.c:534 ../plugins/excel/xlsx-read.c:593
-#: ../plugins/excel/xlsx-read.c:708 ../plugins/excel/xlsx-read.c:716
+#: ../plugins/excel/xlsx-read.c:734 ../plugins/excel/xlsx-read.c:742
 #, c-format
 msgid "Invalid integer '%s' for attribute %s"
 msgstr "Neveljavno celo število »%s« za atribut »%s«"
@@ -545,160 +567,165 @@ msgid "Invalid RRGGBB color '%s' for attribute %s"
 msgstr "Neveljaven zapis barve v shemi RRGGBB »%s« za atribut %s"
 
 #: ../plugins/excel/xlsx-read.c:650 ../plugins/excel/xlsx-read.c:674
+#: ../plugins/excel/xlsx-read.c:694 ../plugins/excel/xlsx-read.c:699
 #, c-format
 msgid "Invalid number '%s' for attribute %s"
 msgstr "Neveljavno število »%s« za atribut »%s«"
 
-#: ../plugins/excel/xlsx-read.c:742
+#: ../plugins/excel/xlsx-read.c:768
 #, c-format
 msgid "Invalid cell position '%s' for attribute %s"
 msgstr "Neveljaven položaj celice »%s« za atribut %s"
 
 #. Do not hand back a partially filled-in range.
-#: ../plugins/excel/xlsx-read.c:766
+#: ../plugins/excel/xlsx-read.c:792
 #, c-format
 msgid "Invalid range '%s' for attribute %s"
 msgstr "Neveljavna vrsta »%s« za atribut %s"
 
-#: ../plugins/excel/xlsx-read.c:838
+#: ../plugins/excel/xlsx-read.c:867
 #: ../plugins/openoffice/openoffice-read.c:1365
 #: ../plugins/openoffice/openoffice-read.c:1445
 #, c-format
 msgid "Invalid attribute '%s', unknown unit '%s'"
 msgstr "Neveljaven atribut »%s«; neznana enota»%s«"
 
-#: ../plugins/excel/xlsx-read.c:843 ../plugins/excel/xlsx-read.c:850
+#: ../plugins/excel/xlsx-read.c:872 ../plugins/excel/xlsx-read.c:879
 #: ../plugins/openoffice/openoffice-read.c:1370
 #, c-format
 msgid "Invalid attribute '%s', expected distance, received '%s'"
 msgstr ""
 "Neveljaven atribut »%s«; pričakovana je razdalja, prejeta pa je vrednost »%s«"
 
-#: ../plugins/excel/xlsx-read.c:1049
+#: ../plugins/excel/xlsx-read.c:1078
 #, c-format
 msgid "Unknown theme color %d"
 msgstr "Neznana barva teme %d"
 
-#: ../plugins/excel/xlsx-read.c:1202
+#: ../plugins/excel/xlsx-read.c:1231
 #, c-format
 msgid "Undefined number format id '%s'"
 msgstr "Nedoločen zapis ID števila »%s«"
 
-#: ../plugins/excel/xlsx-read.c:1304 ../plugins/excel/xlsx-read.c:3526
+#: ../plugins/excel/xlsx-read.c:1341 ../plugins/excel/xlsx-read.c:3603
 #, c-format
 msgid "Invalid color '%s' for attribute rgb"
 msgstr "Neveljaven zapis barve »%s« za atribut rgb"
 
-#: ../plugins/excel/xlsx-read.c:1334 ../plugins/excel/xlsx-read.c:1343
+#: ../plugins/excel/xlsx-read.c:1371 ../plugins/excel/xlsx-read.c:1380
 #, c-format
 msgid "Undefined style record '%d'"
 msgstr "Nedoločen zapis sloga '%d'"
 
-#: ../plugins/excel/xlsx-read.c:1352
+#: ../plugins/excel/xlsx-read.c:1389
 #, c-format
 msgid "Undefined partial style record '%d'"
 msgstr "Nedoločeni delni slogovni zapis '%d'"
 
-#: ../plugins/excel/xlsx-read.c:1376
+#: ../plugins/excel/xlsx-read.c:1416
 #, c-format
 msgid "Invalid number '%s'"
 msgstr "Neveljavno število »%s«"
 
-#: ../plugins/excel/xlsx-read.c:1394
+#: ../plugins/excel/xlsx-read.c:1434
 #, c-format
 msgid "Invalid sst ref '%s'"
 msgstr "Neveljaven sklic sst »%s«"
 
-#: ../plugins/excel/xlsx-read.c:1564
+#: ../plugins/excel/xlsx-read.c:1611 ../plugins/excel/xlsx-read.c:1624
 #, c-format
 msgid "Invalid cell %s"
 msgstr "Neveljavna celica %s"
 
-#: ../plugins/excel/xlsx-read.c:1727
+#: ../plugins/excel/xlsx-read.c:1708
+msgid "Ignoring row with invalid index"
+msgstr "Prezrtje vrstice z neveljavnim indeksom"
+
+#: ../plugins/excel/xlsx-read.c:1801
 msgid "Ignoring column information that does not specify first or last."
 msgstr "Podatki stolpca, ki ne določajo prvega ali zadnjega, bodo preztri."
 
-#: ../plugins/excel/xlsx-read.c:1868
+#: ../plugins/excel/xlsx-read.c:1942
 #, c-format
 msgid "Paper from XLSX file: %ipt⨉%ipt"
 msgstr "Stran datoteke XLSX: %i⨉%i točk"
 
-#: ../plugins/excel/xlsx-read.c:1872
+#: ../plugins/excel/xlsx-read.c:1946
 #, c-format
 msgid "Paper from XLSX file, #%i"
 msgstr "Stran datoteke XLSX, #%i"
 
-#: ../plugins/excel/xlsx-read.c:2358
+#: ../plugins/excel/xlsx-read.c:2432
 #: ../plugins/openoffice/openoffice-read.c:3017
 #, c-format
 msgid "Ignoring invalid data validation because: %s"
 msgstr "Določanje veljavnosti neveljavnih podatkov bo prezrto: %s"
 
-#: ../plugins/excel/xlsx-read.c:2918
+#: ../plugins/excel/xlsx-read.c:2992
 #, c-format
 msgid "Ignoring unhandled conditional format of type '%s'"
 msgstr "Neupravljan pogojni zapis za vrsto »%s« bo prezrt."
 
-#: ../plugins/excel/xlsx-read.c:3337
+#: ../plugins/excel/xlsx-read.c:3411
 msgid "Unknown type of hyperlink"
 msgstr "Neznana vrsta hiperpovezave"
 
-#: ../plugins/excel/xlsx-read.c:3385
+#: ../plugins/excel/xlsx-read.c:3462
 #, c-format
 msgid "Encountered uninterpretable \"ext\" extension in namespace \"%s\""
 msgstr ""
 "Zaznana je razširitev \"ext\", v imenskem prostoru \"%s\", ki je ni mogoče "
 "tolmačiti."
 
-#: ../plugins/excel/xlsx-read.c:3394
+#: ../plugins/excel/xlsx-read.c:3471
 msgid "Encountered uninterpretable \"ext\" extension with missing namespace"
 msgstr ""
 "Zaznana je nerazčlenljiva razširitev »ext« v neznanem imenskem prostoru"
 
-#: ../plugins/excel/xlsx-read.c:3865
+#: ../plugins/excel/xlsx-read.c:3942
 msgid "Ignoring a sheet without a name"
 msgstr "Delovni list brez imena je prezrt"
 
-#: ../plugins/excel/xlsx-read.c:3956
+#: ../plugins/excel/xlsx-read.c:4033
 #, c-format
 msgid "Failed to define name: %s"
 msgstr "Določevanje imena je spodletelo: %s"
 
-#: ../plugins/excel/xlsx-read.c:4018
+#: ../plugins/excel/xlsx-read.c:4095
 msgid "Unable to resolve external relationship"
 msgstr "Ni mogoče razrešiti zunanje povezave"
 
-#: ../plugins/excel/xlsx-read.c:4215
+#: ../plugins/excel/xlsx-read.c:4292
 #, c-format
 msgid "Missing part-id for sheet '%s'"
 msgstr "Manjka id-dela za delovni list »%s«"
 
-#: ../plugins/excel/xlsx-read.c:4245
+#: ../plugins/excel/xlsx-read.c:4322
 #, c-format
 msgid "Reading sheet '%s'..."
 msgstr "Branje delovnega lista»%s« ..."
 
-#: ../plugins/excel/xlsx-read.c:4253
+#: ../plugins/excel/xlsx-read.c:4331
 msgid "Reading comments..."
 msgstr "Branje opomb ..."
 
-#: ../plugins/excel/xlsx-read.c:5406
+#: ../plugins/excel/xlsx-read.c:5484
 msgid "Reading shared strings..."
 msgstr "Branje nizov v souporabi ..."
 
-#: ../plugins/excel/xlsx-read.c:5415
+#: ../plugins/excel/xlsx-read.c:5493
 msgid "Reading theme..."
 msgstr "Branje teme ..."
 
-#: ../plugins/excel/xlsx-read.c:5424
+#: ../plugins/excel/xlsx-read.c:5502
 msgid "Reading styles..."
 msgstr "Branje slogov ..."
 
-#: ../plugins/excel/xlsx-read.c:5429
+#: ../plugins/excel/xlsx-read.c:5507
 msgid "Reading workbook..."
 msgstr "Branje delovnega zvezka ..."
 
-#: ../plugins/excel/xlsx-read.c:5439
+#: ../plugins/excel/xlsx-read.c:5517
 msgid "No workbook stream found."
 msgstr "Ni mogoče najti pretoka preglednice."
 
@@ -937,7 +964,7 @@ msgstr "Logične funkcije"
 msgid "Functions for manipulating truth values"
 msgstr "Funkcije za upravljanje z logičnimi vrednostmi"
 
-#: ../plugins/fn-logical/plugin.xml.in.h:3 ../src/func-builtin.c:564
+#: ../plugins/fn-logical/plugin.xml.in.h:3 ../src/func-builtin.c:574
 msgid "Logic"
 msgstr "Logika"
 
@@ -961,7 +988,7 @@ msgstr "Matematične funkcije"
 msgid "Mathematical Functions"
 msgstr "Matematične funkcije"
 
-#: ../plugins/fn-math/plugin.xml.in.h:3 ../src/func-builtin.c:549
+#: ../plugins/fn-math/plugin.xml.in.h:3 ../src/func-builtin.c:559
 msgid "Mathematics"
 msgstr "Matematika"
 
@@ -992,7 +1019,7 @@ msgstr ""
 "Statistične funkcije povzete po dogovorjenih sklicnih določilih projekta R"
 
 #: ../plugins/fn-r/plugin.xml.in.h:3 ../plugins/fn-stat/plugin.xml.in.h:2
-#: ../src/dialogs/dialog-doc-metadata.c:2214
+#: ../src/dialogs/dialog-doc-metadata.c:2223
 #: ../src/dialogs/descriptive-stats.ui.h:19
 #: ../src/dialogs/doc-meta-data.ui.h:39
 msgid "Statistics"
@@ -1021,8 +1048,8 @@ msgid "Functions for manipulating strings"
 msgstr "Funkcije za upravljanje nizov"
 
 #: ../plugins/fn-string/plugin.xml.in.h:3
-#: ../src/dialogs/dialog-doc-metadata.c:1834 ../src/dialogs/dialog-search.c:386
-#: ../src/func.c:1205
+#: ../src/dialogs/dialog-doc-metadata.c:1833 ../src/dialogs/dialog-search.c:386
+#: ../src/func.c:1237
 msgid "String"
 msgstr "Niz"
 
@@ -1325,7 +1352,7 @@ msgid "Constraint"
 msgstr "Omejitev"
 
 #: ../plugins/mps/mps.c:664 ../plugins/mps/mps.c:726
-#: ../src/dialogs/dialog-doc-metadata.c:1890
+#: ../src/dialogs/dialog-doc-metadata.c:1889
 #: ../src/dialogs/dialog-simulation.c:236 ../src/tools/gnm-solver.c:1915
 #: ../src/tools/gnm-solver.c:1960 ../src/tools/gnm-solver.c:2004
 msgid "Value"
@@ -1515,8 +1542,8 @@ msgid "Expression '%s' does not start with a recognized character"
 msgstr "Izraz »%s« se ne začne s prepoznavnim znakom"
 
 #: ../plugins/openoffice/openoffice-read.c:2550
-#: ../plugins/openoffice/openoffice-write.c:5448
-#: ../plugins/openoffice/openoffice-write.c:5460 ../src/ssgrep.c:357
+#: ../plugins/openoffice/openoffice-write.c:5457
+#: ../plugins/openoffice/openoffice-write.c:5469 ../src/ssgrep.c:357
 msgid "cell"
 msgstr "celica"
 
@@ -1891,51 +1918,51 @@ msgstr "Neveljavni metapodatki »%s«"
 msgid "settings.xml stream is malformed!"
 msgstr "datoteka pretoka settings.xml je napačno oblikovana!"
 
-#: ../plugins/openoffice/openoffice-write.c:5441
-#: ../plugins/openoffice/openoffice-write.c:5453
+#: ../plugins/openoffice/openoffice-write.c:5450
+#: ../plugins/openoffice/openoffice-write.c:5462
 msgid "tab"
 msgstr "tab"
 
-#: ../plugins/openoffice/openoffice-write.c:5442
-#: ../plugins/openoffice/openoffice-write.c:5454
+#: ../plugins/openoffice/openoffice-write.c:5451
+#: ../plugins/openoffice/openoffice-write.c:5463
 msgid "page"
 msgstr "stran"
 
-#: ../plugins/openoffice/openoffice-write.c:5443
-#: ../plugins/openoffice/openoffice-write.c:5455
+#: ../plugins/openoffice/openoffice-write.c:5452
+#: ../plugins/openoffice/openoffice-write.c:5464
 msgid "pages"
 msgstr "strani"
 
-#: ../plugins/openoffice/openoffice-write.c:5444
-#: ../plugins/openoffice/openoffice-write.c:5456
+#: ../plugins/openoffice/openoffice-write.c:5453
+#: ../plugins/openoffice/openoffice-write.c:5465
 msgid "date"
 msgstr "datum"
 
-#: ../plugins/openoffice/openoffice-write.c:5445
-#: ../plugins/openoffice/openoffice-write.c:5457
+#: ../plugins/openoffice/openoffice-write.c:5454
+#: ../plugins/openoffice/openoffice-write.c:5466
 msgid "time"
 msgstr "čas"
 
-#: ../plugins/openoffice/openoffice-write.c:5446
-#: ../plugins/openoffice/openoffice-write.c:5458 ../src/ssconvert.c:139
+#: ../plugins/openoffice/openoffice-write.c:5455
+#: ../plugins/openoffice/openoffice-write.c:5467 ../src/ssconvert.c:138
 #: ../src/ssdiff.c:61
 msgid "file"
 msgstr "datoteka"
 
-#: ../plugins/openoffice/openoffice-write.c:5447
-#: ../plugins/openoffice/openoffice-write.c:5459
+#: ../plugins/openoffice/openoffice-write.c:5456
+#: ../plugins/openoffice/openoffice-write.c:5468
 msgid "path"
 msgstr "pot"
 
-#: ../plugins/openoffice/openoffice-write.c:9311
+#: ../plugins/openoffice/openoffice-write.c:9320
 msgid "Unable to create the ODF zip container."
 msgstr "Ni mogoče ustvariti vsebnika zip ODF."
 
-#: ../plugins/openoffice/openoffice-write.c:9384
+#: ../plugins/openoffice/openoffice-write.c:9393
 msgid "Writing Sheets..."
 msgstr "Čakanje na delovne liste ..."
 
-#: ../plugins/openoffice/openoffice-write.c:9425
+#: ../plugins/openoffice/openoffice-write.c:9434
 msgid "Writing Sheet Objects..."
 msgstr "Zapisovanje predmetov delovnega lista ..."
 
@@ -2140,7 +2167,7 @@ msgstr "Napaka Perl: %s\n"
 msgid "Module name not given."
 msgstr "Ime modula ni podano."
 
-#: ../plugins/perl-loader/perl-loader.c:303
+#: ../plugins/perl-loader/perl-loader.c:302
 msgid "perl_func.pl doesn't exist."
 msgstr "perl_func.pl ne obstaja."
 
@@ -2473,7 +2500,7 @@ msgstr "Manjka zaključni 'E'"
 #: ../src/dialogs/dialog-search.c:436 ../src/dialogs/dialog-stf-export.c:589
 #: ../src/dialogs/hf-config.ui.h:16 ../src/dialogs/print.ui.h:53
 #: ../src/dialogs/sheet-compare.ui.h:3 ../src/print-info.c:654
-#: ../src/workbook.c:1329 ../src/workbook.c:1358
+#: ../src/workbook.c:1431 ../src/workbook.c:1460
 msgid "Sheet"
 msgstr "Delovni list"
 
@@ -3782,7 +3809,7 @@ msgstr ""
 "To je polna pot do dvojiške datoteke glpsol, ki naj bi jo uporabil vstavek "
 "lpsolve."
 
-#: ../src/application.c:305
+#: ../src/application.c:304
 msgid "Cut Object"
 msgstr "Izreži predmet"
 
@@ -4022,7 +4049,7 @@ msgstr "Brisanje vrstic %s"
 msgid "Deleting row %s"
 msgstr "Brisanje vrstice %s"
 
-#: ../src/commands.c:1731 ../src/commands.c:1732 ../src/sheet.c:5369
+#: ../src/commands.c:1731 ../src/commands.c:1732 ../src/sheet.c:5378
 msgid "Clear"
 msgstr "Počisti"
 
@@ -4367,10 +4394,10 @@ msgstr "Približaj %s na %.0f%%"
 msgid "Delete Object"
 msgstr "Izbriši predmet"
 
-#: ../src/commands.c:5418 ../src/commands.c:6563
-#: ../src/dialogs/dialog-doc-metadata.c:1883
+#: ../src/commands.c:5418 ../src/commands.c:6569
+#: ../src/dialogs/dialog-doc-metadata.c:1882
 #: ../src/dialogs/dialog-formula-guru.c:894
-#: ../src/dialogs/dialog-function-select.c:1290
+#: ../src/dialogs/dialog-function-select.c:1292
 #: ../src/dialogs/dialog-scenarios.c:523 ../src/dialogs/dialog-simulation.c:231
 #: ../src/dialogs/dialog-zoom.c:206 ../src/format-template.c:211
 msgid "Name"
@@ -4434,182 +4461,182 @@ msgstr "Nastavitve strani za %s"
 msgid "Page Setup For All Sheets"
 msgstr "Nastavitev strani delovnih listov"
 
-#: ../src/commands.c:6625 ../src/commands.c:6636
+#: ../src/commands.c:6637 ../src/commands.c:6648
 msgid "Defined Name"
 msgstr "Določeno ime"
 
-#: ../src/commands.c:6626
+#: ../src/commands.c:6638
 msgid "An empty string is not allowed as defined name."
 msgstr "Prazen niz ni dovoljen kot določeno ime polja."
 
-#: ../src/commands.c:6634
+#: ../src/commands.c:6646
 #, c-format
 msgid "'%s' is not allowed as defined name."
 msgstr "Ime »%s« ni dovoljeno kot določeno ime."
 
-#: ../src/commands.c:6644
+#: ../src/commands.c:6656
 msgid "has a circular reference"
 msgstr "je krožno sklican"
 
-#: ../src/commands.c:6678
+#: ../src/commands.c:6690
 #, c-format
 msgid "Define Name %s"
 msgstr "Določi ime %s"
 
-#: ../src/commands.c:6681
+#: ../src/commands.c:6693
 #, c-format
 msgid "Update Name %s"
 msgstr "Posodobi ime %s"
 
-#: ../src/commands.c:6774
+#: ../src/commands.c:6786
 #, c-format
 msgid "Remove Name %s"
 msgstr "Odstrani ime %s"
 
-#: ../src/commands.c:6803
+#: ../src/commands.c:6815
 msgid "Change Scope of Name"
 msgstr "Spremeni obseg imena"
 
-#: ../src/commands.c:6852
+#: ../src/commands.c:6864
 #, c-format
 msgid "Change Scope of Name %s"
 msgstr "Spremeni obseg imena %s"
 
-#: ../src/commands.c:6918
+#: ../src/commands.c:6930
 msgid "Add scenario"
 msgstr "Dodaj scenarij"
 
-#: ../src/commands.c:6992
+#: ../src/commands.c:7004
 msgid "Scenario Show"
 msgstr "Pokaži scenarij"
 
-#: ../src/commands.c:7055 ../src/tools/data-shuffling.c:355
+#: ../src/commands.c:7067 ../src/tools/data-shuffling.c:355
 msgid "Shuffle Data"
 msgstr "Premešaj podatke"
 
 #. FIXME?
-#: ../src/commands.c:7181
+#: ../src/commands.c:7193
 #, c-format
 msgid "Text (%s) to Columns (%s)"
 msgstr "Besedilo (%s) v stolpce (%s)"
 
-#: ../src/commands.c:7494
+#: ../src/commands.c:7506
 msgid "Insert Cut Cells"
 msgstr "Vstavi izrezane celice"
 
-#: ../src/commands.c:7495
+#: ../src/commands.c:7507
 msgid "Insert Copied Cells"
 msgstr "Vstavi kopirane celice"
 
-#: ../src/commands.c:7589
+#: ../src/commands.c:7601
 #, c-format
 msgid "Goal Seek (%s)"
 msgstr "Iskanje cilja (%s)"
 
-#: ../src/commands.c:7753
+#: ../src/commands.c:7765
 #, c-format
 msgid "Tabulating Dependencies"
 msgstr "Razvrščanje odvisnosti v razpredelnice"
 
-#: ../src/commands.c:7836
+#: ../src/commands.c:7848
 msgid "Reconfigure Graph"
 msgstr "Ponovno nastavi diagram"
 
-#: ../src/commands.c:7915
+#: ../src/commands.c:7927
 msgid "Reconfigure Object"
 msgstr "Ponovno nastavi predmet"
 
-#: ../src/commands.c:8148
+#: ../src/commands.c:8160
 msgid "Changing Hyperlink"
 msgstr "Spreminjanje hiperpovezave"
 
-#: ../src/commands.c:8232
+#: ../src/commands.c:8244
 #, c-format
 msgid "Changing hyperlink of %s"
 msgstr "Spreminjanje hiperpovezave %s"
 
-#: ../src/commands.c:8324
+#: ../src/commands.c:8336
 msgid "Configure List"
 msgstr "Nastavi seznam"
 
-#: ../src/commands.c:8405
+#: ../src/commands.c:8417
 msgid "Set Frame Label"
 msgstr "Določi oznako okvirja"
 
-#: ../src/commands.c:8485
+#: ../src/commands.c:8497
 msgid "Configure Button"
 msgstr "Nastavi gumb"
 
-#: ../src/commands.c:8577
+#: ../src/commands.c:8589
 msgid "Configure Radio Button"
 msgstr "Nastavi izbirni gumb"
 
-#: ../src/commands.c:8662
+#: ../src/commands.c:8674
 msgid "Configure Checkbox"
 msgstr "Nastavi označno polje"
 
-#: ../src/commands.c:8779 ../src/sheet-object-widget.c:1956
+#: ../src/commands.c:8791 ../src/sheet-object-widget.c:1959
 msgid "Configure Adjustment"
 msgstr "Nastavi prilagoditve"
 
-#: ../src/commands.c:8912
+#: ../src/commands.c:8924
 msgid "Add Filter"
 msgstr "Dodaj filter"
 
-#: ../src/commands.c:8928 ../src/wbc-gtk.c:1725
+#: ../src/commands.c:8940 ../src/wbc-gtk.c:1725
 #, c-format
 msgid "Auto Filter blocked by %s"
 msgstr "Samodejni filter onemogoča %s"
 
-#: ../src/commands.c:8933 ../src/commands.c:8972 ../src/commands.c:8981
+#: ../src/commands.c:8945 ../src/commands.c:8984 ../src/commands.c:8993
 msgid "AutoFilter"
 msgstr "Samodejni filter"
 
-#: ../src/commands.c:8973
+#: ../src/commands.c:8985
 msgid "Requires more than 1 row"
 msgstr "Zahteva več kot eno izbrano vrstico"
 
-#: ../src/commands.c:8982
+#: ../src/commands.c:8994
 msgid "Unable to create Autofilter"
 msgstr "Ni mogoče ustvariti samodejnega filtra"
 
-#: ../src/commands.c:9003
+#: ../src/commands.c:9015
 #, c-format
 msgid "Add Autofilter to %s"
 msgstr "Dodaj samodejni filter za %s"
 
-#: ../src/commands.c:9004
+#: ../src/commands.c:9016
 #, c-format
 msgid "Extend Autofilter to %s"
 msgstr "Razširi samodejni filter za %s"
 
-#: ../src/commands.c:9017
+#: ../src/commands.c:9029
 #, c-format
 msgid "Remove Autofilter from %s"
 msgstr "Odstrani samodejni filter %s"
 
-#: ../src/commands.c:9064
+#: ../src/commands.c:9076
 #, c-format
 msgid "Change filter condition for %s"
 msgstr "Spremeni pogoje filtriranja za %s"
 
-#: ../src/commands.c:9140 ../src/wbc-gtk-actions.c:2461
+#: ../src/commands.c:9152 ../src/wbc-gtk-actions.c:2461
 msgid "Clear All Page Breaks"
 msgstr "Počisti vse prelome strani"
 
-#: ../src/commands.c:9175 ../src/wbc-gtk.c:1663
+#: ../src/commands.c:9187 ../src/wbc-gtk.c:1663
 msgid "Add Column Page Break"
 msgstr "Dodaj stolpični prelom strani"
 
-#: ../src/commands.c:9175 ../src/wbc-gtk.c:1673
+#: ../src/commands.c:9187 ../src/wbc-gtk.c:1673
 msgid "Add Row Page Break"
 msgstr "Dodaj vrstični prelom strani"
 
-#: ../src/commands.c:9178 ../src/wbc-gtk.c:1660
+#: ../src/commands.c:9190 ../src/wbc-gtk.c:1660
 msgid "Remove Column Page Break"
 msgstr "Odstrani stolpični prelom strani"
 
-#: ../src/commands.c:9178 ../src/wbc-gtk.c:1670
+#: ../src/commands.c:9190 ../src/wbc-gtk.c:1670
 msgid "Remove Row Page Break"
 msgstr "Odstrani vrstični prelom strani"
 
@@ -5627,7 +5654,7 @@ msgstr "Stolpec %s (\"%s\")"
 
 #: ../src/dialogs/dialog-autofilter.c:395
 #: ../src/dialogs/dialog-autofilter.c:495 ../src/dialogs/dialog-cell-sort.c:131
-#: ../src/dialogs/dialog-sheet-compare.c:314
+#: ../src/dialogs/dialog-sheet-compare.c:313
 #, c-format
 msgid "Column %s"
 msgstr "Stolpec %s"
@@ -5787,7 +5814,7 @@ msgid "Double Low"
 msgstr "Dvojno podčrtano"
 
 #: ../src/dialogs/dialog-cell-format.c:469 ../src/dialogs/dialog-search.c:388
-#: ../src/func.c:1203 ../src/wbc-gtk-actions.c:3495
+#: ../src/func.c:1235 ../src/wbc-gtk-actions.c:3495
 msgid "Number"
 msgstr "Številka"
 
@@ -5856,7 +5883,7 @@ msgid "Background"
 msgstr "Ozadje"
 
 #: ../src/dialogs/dialog-cell-format.c:2362
-#: ../src/dialogs/dialog-sheet-compare.c:205
+#: ../src/dialogs/dialog-sheet-compare.c:204
 msgid "Pattern"
 msgstr "Vzorec"
 
@@ -6092,7 +6119,7 @@ msgid "Conditional Cell Formatting"
 msgstr "Pogojno oblikovanje celic"
 
 #: ../src/dialogs/dialog-cell-sort.c:133
-#: ../src/dialogs/dialog-sheet-compare.c:310
+#: ../src/dialogs/dialog-sheet-compare.c:309
 #, c-format
 msgid "Row %s"
 msgstr "Vrstica %s"
@@ -6259,111 +6286,111 @@ msgstr "Izbriši"
 msgid "Could not create the Delete Cell dialog."
 msgstr "Ni mogoče ustvariti pogovornega okna brisanja celic."
 
-#: ../src/dialogs/dialog-doc-metadata.c:629
+#: ../src/dialogs/dialog-doc-metadata.c:628
 msgid "Unknown"
 msgstr "Neznano"
 
-#: ../src/dialogs/dialog-doc-metadata.c:791
+#: ../src/dialogs/dialog-doc-metadata.c:790
 #, c-format
 msgid "Transform function of G_TYPE_STRING to %s is required!\n"
 msgstr "Zahtevano je preoblikovanje funkcije G_TYPE_STRING v %s!\n"
 
-#: ../src/dialogs/dialog-doc-metadata.c:1273
-#: ../src/dialogs/dialog-doc-metadata.c:2217
+#: ../src/dialogs/dialog-doc-metadata.c:1272
+#: ../src/dialogs/dialog-doc-metadata.c:2226
 #: ../src/dialogs/doc-meta-data.ui.h:47
 msgid "Keywords"
 msgstr "Ključne besede"
 
-#: ../src/dialogs/dialog-doc-metadata.c:1540
+#: ../src/dialogs/dialog-doc-metadata.c:1539
 msgid "Edit string value directly in above listing."
 msgstr "Uredi vrednost niza neposredno iz zgornje vrstice."
 
-#: ../src/dialogs/dialog-doc-metadata.c:1543
+#: ../src/dialogs/dialog-doc-metadata.c:1542
 msgid "Edit positive integer value directly in above listing."
 msgstr ""
 "Uredi vrednost pozitivnega celega števila neposredno iz zgornje vrstice."
 
-#: ../src/dialogs/dialog-doc-metadata.c:1546
+#: ../src/dialogs/dialog-doc-metadata.c:1545
 msgid "Edit integer value directly in above listing."
 msgstr "Uredi vrednost števila neposredno iz zgornje vrstice."
 
-#: ../src/dialogs/dialog-doc-metadata.c:1550
+#: ../src/dialogs/dialog-doc-metadata.c:1549
 msgid "Edit decimal number value directly in above listing."
 msgstr "Uredi vrednost decimalnega števila neposredno iz zgornje vrstice."
 
-#: ../src/dialogs/dialog-doc-metadata.c:1553
+#: ../src/dialogs/dialog-doc-metadata.c:1552
 msgid "Edit TRUE/FALSE value directly in above listing."
 msgstr "Uredi vrednost niza prav/napak neposredno iz zgornje vrstice."
 
-#: ../src/dialogs/dialog-doc-metadata.c:1558
+#: ../src/dialogs/dialog-doc-metadata.c:1557
 msgid "To edit, use the keywords tab."
 msgstr "Za urejanje uporabite zavihek ključnih besed."
 
-#: ../src/dialogs/dialog-doc-metadata.c:1560
+#: ../src/dialogs/dialog-doc-metadata.c:1559
 msgid "This property value cannot be edited."
 msgstr "Te vrednosti lastnosti ni mogoče urediti."
 
-#: ../src/dialogs/dialog-doc-metadata.c:1562
+#: ../src/dialogs/dialog-doc-metadata.c:1561
 msgid "Edit timestamp directly in above listing."
 msgstr "Uredi časovni žig neposredno iz zgornje vrstice."
 
-#: ../src/dialogs/dialog-doc-metadata.c:1730
+#: ../src/dialogs/dialog-doc-metadata.c:1729
 #, c-format
 msgid "A document property with the name '%s' already exists."
 msgstr "Lastnost dokumenta z imenom »%s« že obstaja."
 
-#: ../src/dialogs/dialog-doc-metadata.c:1770
+#: ../src/dialogs/dialog-doc-metadata.c:1769
 #, c-format
 msgid "Use the keywords tab to create this property."
 msgstr "Uporabite zavihek ključnih besed za ustvarjanje te lastnosti."
 
-#: ../src/dialogs/dialog-doc-metadata.c:1835
+#: ../src/dialogs/dialog-doc-metadata.c:1834
 msgid "Integer"
 msgstr "Celo število"
 
-#: ../src/dialogs/dialog-doc-metadata.c:1836
+#: ../src/dialogs/dialog-doc-metadata.c:1835
 msgid "Decimal Number"
 msgstr "Decimalno število"
 
-#: ../src/dialogs/dialog-doc-metadata.c:1837
+#: ../src/dialogs/dialog-doc-metadata.c:1836
 msgid "TRUE/FALSE"
 msgstr "PRAV/NAPAK"
 
-#: ../src/dialogs/dialog-doc-metadata.c:1860
+#: ../src/dialogs/dialog-doc-metadata.c:1859
 msgid "Date & Time"
 msgstr "Datum in čas"
 
-#: ../src/dialogs/dialog-doc-metadata.c:1901
+#: ../src/dialogs/dialog-doc-metadata.c:1900
 msgid "Linked To"
 msgstr "Povezano z"
 
 #. IMPORTANT: OBEY THE ORDER 0 - 3 - 2 - 1
-#: ../src/dialogs/dialog-doc-metadata.c:2213
+#: ../src/dialogs/dialog-doc-metadata.c:2222
 #: ../src/dialogs/doc-meta-data.ui.h:14 ../src/dialogs/hf-config.ui.h:18
 msgid "File"
 msgstr "Datoteka"
 
-#: ../src/dialogs/dialog-doc-metadata.c:2215
+#: ../src/dialogs/dialog-doc-metadata.c:2224
 #: ../src/dialogs/doc-meta-data.ui.h:35 ../src/sheet-object.c:315
 #: ../src/sheet-object.c:323
 msgid "Properties"
 msgstr "Lastnosti"
 
-#: ../src/dialogs/dialog-doc-metadata.c:2216
-#: ../src/dialogs/dialog-function-select.c:1295
+#: ../src/dialogs/dialog-doc-metadata.c:2225
+#: ../src/dialogs/dialog-function-select.c:1297
 #: ../src/dialogs/dialog-plugin-manager.c:716
-#: ../src/dialogs/dialog-sheet-compare.c:716
-#: ../src/dialogs/doc-meta-data.ui.h:29 ../src/ssconvert.c:418
-#: ../src/ssconvert.c:452
+#: ../src/dialogs/dialog-sheet-compare.c:715
+#: ../src/dialogs/doc-meta-data.ui.h:29 ../src/ssconvert.c:417
+#: ../src/ssconvert.c:451
 msgid "Description"
 msgstr "Opis"
 
-#: ../src/dialogs/dialog-doc-metadata.c:2218
+#: ../src/dialogs/dialog-doc-metadata.c:2227
 #: ../src/dialogs/doc-meta-data.ui.h:46
 msgid "Calculation"
 msgstr "Računanje"
 
-#: ../src/dialogs/dialog-doc-metadata.c:2394
+#: ../src/dialogs/dialog-doc-metadata.c:2403
 msgid "Could not create the Properties dialog."
 msgstr "Ni mogoče ustvariti pogovornega okna lastnosti."
 
@@ -6384,65 +6411,65 @@ msgstr "Funkcija/Argument"
 msgid "Could not create the formula guru."
 msgstr "Ni mogoče zagnati pomočnika za vpisovanje formul"
 
-#: ../src/dialogs/dialog-function-select.c:506
+#: ../src/dialogs/dialog-function-select.c:507
 msgid "All Functions"
 msgstr "Vse funkcije"
 
-#: ../src/dialogs/dialog-function-select.c:512
+#: ../src/dialogs/dialog-function-select.c:513
 msgid "Recently Used"
 msgstr "Nedavno uporabljeno"
 
-#: ../src/dialogs/dialog-function-select.c:518
+#: ../src/dialogs/dialog-function-select.c:519
 msgid "In Use"
 msgstr "V uporabi"
 
-#: ../src/dialogs/dialog-function-select.c:699
+#: ../src/dialogs/dialog-function-select.c:700
 #, c-format
 msgid "%s evaluates to %s."
 msgstr "%s se vrednoti kot %s."
 
-#: ../src/dialogs/dialog-function-select.c:778
+#: ../src/dialogs/dialog-function-select.c:779
 msgid "Arguments:"
 msgstr "Argumenti:"
 
-#: ../src/dialogs/dialog-function-select.c:800
+#: ../src/dialogs/dialog-function-select.c:801
 msgid "Note: "
 msgstr "Opomba:"
 
-#: ../src/dialogs/dialog-function-select.c:813
+#: ../src/dialogs/dialog-function-select.c:814
 msgid "Examples:"
 msgstr "Primeri:"
 
 #. Not translated
-#: ../src/dialogs/dialog-function-select.c:832
+#: ../src/dialogs/dialog-function-select.c:833
 msgid "See also: "
 msgstr "Poglejte si tudi:"
 
-#: ../src/dialogs/dialog-function-select.c:849
+#: ../src/dialogs/dialog-function-select.c:850
 msgid ", "
 msgstr ","
 
-#: ../src/dialogs/dialog-function-select.c:880
+#: ../src/dialogs/dialog-function-select.c:882
 msgid "Further information: "
 msgstr "Več podrobnosti:"
 
-#: ../src/dialogs/dialog-function-select.c:882
+#: ../src/dialogs/dialog-function-select.c:884
 msgid "online descriptions"
 msgstr "spletni opisi"
 
-#: ../src/dialogs/dialog-function-select.c:894
+#: ../src/dialogs/dialog-function-select.c:896
 msgid "Microsoft Excel: "
 msgstr "Microsoft Excel: "
 
-#: ../src/dialogs/dialog-function-select.c:903
+#: ../src/dialogs/dialog-function-select.c:905
 msgid "ODF (OpenFormula): "
 msgstr "ODF (OpenFormula): "
 
-#: ../src/dialogs/dialog-function-select.c:1395
+#: ../src/dialogs/dialog-function-select.c:1397
 msgid "Gnumeric Function Help Browser"
 msgstr "Brskalnik pomoči za funkcije Gnumeric"
 
-#: ../src/dialogs/dialog-function-select.c:1399
+#: ../src/dialogs/dialog-function-select.c:1401
 msgid "Paste Function Name dialog"
 msgstr "Pogovorno okno iskanja funkcij"
 
@@ -6708,8 +6735,8 @@ msgid "Plugin name"
 msgstr "Ime vstavka"
 
 #. Translate these?
-#: ../src/dialogs/dialog-plugin-manager.c:720 ../src/ssconvert.c:123
-#: ../src/ssconvert.c:146 ../src/ssconvert.c:417 ../src/ssconvert.c:451
+#: ../src/dialogs/dialog-plugin-manager.c:720 ../src/ssconvert.c:122
+#: ../src/ssconvert.c:145 ../src/ssconvert.c:416 ../src/ssconvert.c:450
 msgid "ID"
 msgstr "ID"
 
@@ -6784,7 +6811,7 @@ msgid "Auto Correct"
 msgstr "Samodejno popravljanje"
 
 #: ../src/dialogs/dialog-preferences.c:1219
-#: ../src/dialogs/dialog-sheet-compare.c:208
+#: ../src/dialogs/dialog-sheet-compare.c:207
 #: ../src/dialogs/cell-format-cond.ui.h:10 ../src/dialogs/cell-format.ui.h:38
 #: ../src/wbc-gtk-actions.c:4486 ../src/widgets/gnm-fontbutton.c:1190
 msgid "Font"
@@ -7329,262 +7356,262 @@ msgstr "Druga vrednost"
 msgid "Content"
 msgstr "Vsebina"
 
-#: ../src/dialogs/dialog-sheet-compare.c:196
+#: ../src/dialogs/dialog-sheet-compare.c:195
 msgid "Background color"
 msgstr "Barva ozadja"
 
-#: ../src/dialogs/dialog-sheet-compare.c:197
+#: ../src/dialogs/dialog-sheet-compare.c:196
 msgid "Pattern color"
 msgstr "Barva vzorca"
 
-#: ../src/dialogs/dialog-sheet-compare.c:199
+#: ../src/dialogs/dialog-sheet-compare.c:198
 msgid "Top border"
 msgstr "Zgornja obroba"
 
-#: ../src/dialogs/dialog-sheet-compare.c:200
+#: ../src/dialogs/dialog-sheet-compare.c:199
 msgid "Bottom border"
 msgstr "Spodnja obroba"
 
-#: ../src/dialogs/dialog-sheet-compare.c:201
+#: ../src/dialogs/dialog-sheet-compare.c:200
 msgid "Left border"
 msgstr "Obroba na levi"
 
-#: ../src/dialogs/dialog-sheet-compare.c:202
+#: ../src/dialogs/dialog-sheet-compare.c:201
 msgid "Right border"
 msgstr "Obroba na desni"
 
-#: ../src/dialogs/dialog-sheet-compare.c:203
+#: ../src/dialogs/dialog-sheet-compare.c:202
 msgid "Reverse diagonal border"
 msgstr "Obrnjena diagonalna obroba"
 
-#: ../src/dialogs/dialog-sheet-compare.c:204
+#: ../src/dialogs/dialog-sheet-compare.c:203
 msgid "Diagonal border"
 msgstr "Diagonalna obroba"
 
-#: ../src/dialogs/dialog-sheet-compare.c:207
+#: ../src/dialogs/dialog-sheet-compare.c:206
 msgid "Font color"
 msgstr "Barva pisave"
 
 #. ALSO "<control>2"
-#: ../src/dialogs/dialog-sheet-compare.c:209 ../src/wbc-gtk-actions.c:3722
+#: ../src/dialogs/dialog-sheet-compare.c:208 ../src/wbc-gtk-actions.c:3722
 #: ../src/widgets/gnm-text-view.c:330
 msgid "Bold"
 msgstr "Krepko"
 
 #. ALSO "<control>3"
-#: ../src/dialogs/dialog-sheet-compare.c:210 ../src/wbc-gtk-actions.c:3730
+#: ../src/dialogs/dialog-sheet-compare.c:209 ../src/wbc-gtk-actions.c:3730
 msgid "Italic"
 msgstr "Ležeče"
 
 #. ALSO "<control>4"
-#: ../src/dialogs/dialog-sheet-compare.c:211 ../src/wbc-gtk-actions.c:3738
+#: ../src/dialogs/dialog-sheet-compare.c:210 ../src/wbc-gtk-actions.c:3738
 msgid "Underline"
 msgstr "Podčrtano"
 
-#: ../src/dialogs/dialog-sheet-compare.c:212 ../src/wbc-gtk-actions.c:3767
+#: ../src/dialogs/dialog-sheet-compare.c:211 ../src/wbc-gtk-actions.c:3767
 msgid "Strikethrough"
 msgstr "Prečrtano"
 
-#: ../src/dialogs/dialog-sheet-compare.c:213
+#: ../src/dialogs/dialog-sheet-compare.c:212
 msgid "Script"
 msgstr "Skript"
 
-#: ../src/dialogs/dialog-sheet-compare.c:214
-#: ../src/dialogs/dialog-sheet-compare.c:268
+#: ../src/dialogs/dialog-sheet-compare.c:213
+#: ../src/dialogs/dialog-sheet-compare.c:267
 msgid "Size"
 msgstr "Velikost"
 
-#: ../src/dialogs/dialog-sheet-compare.c:216 ../src/dialogs/data-slicer.ui.h:7
+#: ../src/dialogs/dialog-sheet-compare.c:215 ../src/dialogs/data-slicer.ui.h:7
 #: ../src/dialogs/dialog-stf.ui.h:57
 msgid "Format"
 msgstr "Oblika"
 
-#: ../src/dialogs/dialog-sheet-compare.c:218
+#: ../src/dialogs/dialog-sheet-compare.c:217
 msgid "Vertical alignment"
 msgstr "Navpična poravnava"
 
-#: ../src/dialogs/dialog-sheet-compare.c:219
+#: ../src/dialogs/dialog-sheet-compare.c:218
 msgid "Horizontal alignment"
 msgstr "Vodoravna poravnava"
 
-#: ../src/dialogs/dialog-sheet-compare.c:220
+#: ../src/dialogs/dialog-sheet-compare.c:219
 msgid "Indentation"
 msgstr "Zamikanje"
 
-#: ../src/dialogs/dialog-sheet-compare.c:221
+#: ../src/dialogs/dialog-sheet-compare.c:220
 msgid "Rotation"
 msgstr "Vrtenje"
 
-#: ../src/dialogs/dialog-sheet-compare.c:222 ../src/wbc-gtk-actions.c:2857
+#: ../src/dialogs/dialog-sheet-compare.c:221 ../src/wbc-gtk-actions.c:2857
 msgid "Direction"
 msgstr "Smer"
 
-#: ../src/dialogs/dialog-sheet-compare.c:223
+#: ../src/dialogs/dialog-sheet-compare.c:222
 msgid "Wrap"
 msgstr "Prelom"
 
-#: ../src/dialogs/dialog-sheet-compare.c:224
+#: ../src/dialogs/dialog-sheet-compare.c:223
 msgid "Shrink-to-fit"
 msgstr "Skrči na velikost"
 
-#: ../src/dialogs/dialog-sheet-compare.c:226
+#: ../src/dialogs/dialog-sheet-compare.c:225
 msgid "Locked"
 msgstr "Zaklenjeno"
 
-#: ../src/dialogs/dialog-sheet-compare.c:227
+#: ../src/dialogs/dialog-sheet-compare.c:226
 msgid "Hidden"
 msgstr "Skrita datoteka"
 
-#: ../src/dialogs/dialog-sheet-compare.c:229
+#: ../src/dialogs/dialog-sheet-compare.c:228
 #: ../src/dialogs/cell-format-cond.ui.h:14 ../src/dialogs/cell-format.ui.h:105
 msgid "Validation"
 msgstr "Potrjevanje veljavnosti"
 
-#: ../src/dialogs/dialog-sheet-compare.c:230 ../src/dialogs/hyperlink.ui.h:1
+#: ../src/dialogs/dialog-sheet-compare.c:229 ../src/dialogs/hyperlink.ui.h:1
 msgid "Hyperlink"
 msgstr "Hiperpovezava"
 
-#: ../src/dialogs/dialog-sheet-compare.c:231
+#: ../src/dialogs/dialog-sheet-compare.c:230
 msgid "Input message"
 msgstr "Vhodno sporočilo"
 
-#: ../src/dialogs/dialog-sheet-compare.c:232
+#: ../src/dialogs/dialog-sheet-compare.c:231
 msgid "Conditional format"
 msgstr "Pogojno oblikovanje"
 
-#: ../src/dialogs/dialog-sheet-compare.c:257
+#: ../src/dialogs/dialog-sheet-compare.c:256
 msgid "Cells"
 msgstr "Celice"
 
-#: ../src/dialogs/dialog-sheet-compare.c:258
+#: ../src/dialogs/dialog-sheet-compare.c:257
 msgid "Formatting"
 msgstr "Oblikovanje"
 
-#: ../src/dialogs/dialog-sheet-compare.c:259
+#: ../src/dialogs/dialog-sheet-compare.c:258
 msgid "Columns/Rows"
 msgstr "Stolpci/Vrstice"
 
-#: ../src/dialogs/dialog-sheet-compare.c:265
+#: ../src/dialogs/dialog-sheet-compare.c:264
 msgid "Various"
 msgstr "Različno"
 
-#: ../src/dialogs/dialog-sheet-compare.c:274
+#: ../src/dialogs/dialog-sheet-compare.c:273
 msgid "Added"
 msgstr "Dodano"
 
-#: ../src/dialogs/dialog-sheet-compare.c:275
+#: ../src/dialogs/dialog-sheet-compare.c:274
 msgid "Removed"
 msgstr "Odstranjeno"
 
-#: ../src/dialogs/dialog-sheet-compare.c:276
+#: ../src/dialogs/dialog-sheet-compare.c:275
 msgid "Changed"
 msgstr "Spremenjeno"
 
-#: ../src/dialogs/dialog-sheet-compare.c:360
+#: ../src/dialogs/dialog-sheet-compare.c:359
 msgid "Yes"
 msgstr "Da"
 
-#: ../src/dialogs/dialog-sheet-compare.c:360
+#: ../src/dialogs/dialog-sheet-compare.c:359
 msgid "No"
 msgstr "Ne"
 
-#: ../src/dialogs/dialog-sheet-compare.c:379 ../src/wbc-gtk-actions.c:3489
+#: ../src/dialogs/dialog-sheet-compare.c:378 ../src/wbc-gtk-actions.c:3489
 msgid "General"
 msgstr "Splošno"
 
 #. start sub menu
-#: ../src/dialogs/dialog-sheet-compare.c:380 ../src/dialogs/cell-format.ui.h:42
+#: ../src/dialogs/dialog-sheet-compare.c:379 ../src/dialogs/cell-format.ui.h:42
 #: ../src/sheet-control-gui.c:2352 ../src/wbc-gtk-actions.c:3954
 msgid "Left"
 msgstr "Levo"
 
-#: ../src/dialogs/dialog-sheet-compare.c:381 ../src/dialogs/cell-format.ui.h:43
+#: ../src/dialogs/dialog-sheet-compare.c:380 ../src/dialogs/cell-format.ui.h:43
 #: ../src/sheet-control-gui.c:2355 ../src/wbc-gtk-actions.c:3956
 msgid "Right"
 msgstr "Desno"
 
-#: ../src/dialogs/dialog-sheet-compare.c:382
-#: ../src/dialogs/dialog-sheet-compare.c:397
+#: ../src/dialogs/dialog-sheet-compare.c:381
+#: ../src/dialogs/dialog-sheet-compare.c:396
 msgid "Center"
 msgstr "Sredina"
 
-#: ../src/dialogs/dialog-sheet-compare.c:383
+#: ../src/dialogs/dialog-sheet-compare.c:382
 msgid "Fill"
 msgstr "Zapolni"
 
-#: ../src/dialogs/dialog-sheet-compare.c:384
-#: ../src/dialogs/dialog-sheet-compare.c:398 ../src/wbc-gtk-actions.c:3806
+#: ../src/dialogs/dialog-sheet-compare.c:383
+#: ../src/dialogs/dialog-sheet-compare.c:397 ../src/wbc-gtk-actions.c:3806
 msgid "Justify"
 msgstr "Obojestransko"
 
-#: ../src/dialogs/dialog-sheet-compare.c:385
+#: ../src/dialogs/dialog-sheet-compare.c:384
 msgid "Center across selection"
 msgstr "Sredini prek izbora"
 
-#: ../src/dialogs/dialog-sheet-compare.c:386
-#: ../src/dialogs/dialog-sheet-compare.c:399 ../src/wbc-gtk-actions.c:3795
+#: ../src/dialogs/dialog-sheet-compare.c:385
+#: ../src/dialogs/dialog-sheet-compare.c:398 ../src/wbc-gtk-actions.c:3795
 msgid "Distributed"
 msgstr "Porazdeljeno"
 
-#: ../src/dialogs/dialog-sheet-compare.c:395
+#: ../src/dialogs/dialog-sheet-compare.c:394
 #: ../src/dialogs/autofilter-top10.ui.h:2 ../src/dialogs/cell-format.ui.h:40
 msgid "Top"
 msgstr "Na vrhu"
 
-#: ../src/dialogs/dialog-sheet-compare.c:396
+#: ../src/dialogs/dialog-sheet-compare.c:395
 #: ../src/dialogs/autofilter-top10.ui.h:3 ../src/dialogs/cell-format.ui.h:44
 #: ../src/wbc-gtk-actions.c:3962
 msgid "Bottom"
 msgstr "Na dnu"
 
-#: ../src/dialogs/dialog-sheet-compare.c:405 ../src/dialogs/cell-format.ui.h:45
+#: ../src/dialogs/dialog-sheet-compare.c:404 ../src/dialogs/cell-format.ui.h:45
 #: ../src/widgets/gnm-text-view.c:282
 msgid "None"
 msgstr "Brez"
 
-#: ../src/dialogs/dialog-sheet-compare.c:405 ../src/widgets/gnm-text-view.c:283
+#: ../src/dialogs/dialog-sheet-compare.c:404 ../src/widgets/gnm-text-view.c:283
 msgid "Single"
 msgstr "Enojno"
 
-#: ../src/dialogs/dialog-sheet-compare.c:405 ../src/widgets/gnm-text-view.c:284
+#: ../src/dialogs/dialog-sheet-compare.c:404 ../src/widgets/gnm-text-view.c:284
 msgid "Double"
 msgstr "Dvojno"
 
-#: ../src/dialogs/dialog-sheet-compare.c:406
+#: ../src/dialogs/dialog-sheet-compare.c:405
 msgid "Single low"
 msgstr "Enojno nizko"
 
-#: ../src/dialogs/dialog-sheet-compare.c:406
+#: ../src/dialogs/dialog-sheet-compare.c:405
 msgid "Double low"
 msgstr "Dvojno nizko"
 
-#: ../src/dialogs/dialog-sheet-compare.c:410
+#: ../src/dialogs/dialog-sheet-compare.c:409
 msgid "Right-to-left"
 msgstr "Od desne proti levi"
 
-#: ../src/dialogs/dialog-sheet-compare.c:410
+#: ../src/dialogs/dialog-sheet-compare.c:409
 #: ../src/dialogs/dialog-stf-export.ui.h:19 ../src/sheet-object-graph.c:828
 msgid "Auto"
 msgstr "Samodejno"
 
-#: ../src/dialogs/dialog-sheet-compare.c:410
+#: ../src/dialogs/dialog-sheet-compare.c:409
 msgid "Left-to-right"
 msgstr "Od leve proti desni"
 
-#: ../src/dialogs/dialog-sheet-compare.c:528
+#: ../src/dialogs/dialog-sheet-compare.c:527
 msgid "Unavailable"
 msgstr "Ni na voljo"
 
-#: ../src/dialogs/dialog-sheet-compare.c:724
+#: ../src/dialogs/dialog-sheet-compare.c:723
 #: ../src/dialogs/search-replace.ui.h:6
 msgid "Location"
 msgstr "Mesto"
 
-#: ../src/dialogs/dialog-sheet-compare.c:733
+#: ../src/dialogs/dialog-sheet-compare.c:732
 msgid "Old"
 msgstr "Staro"
 
-#: ../src/dialogs/dialog-sheet-compare.c:743
+#: ../src/dialogs/dialog-sheet-compare.c:742
 msgid "New"
 msgstr "Novo"
 
@@ -7711,16 +7738,16 @@ msgid "Run on"
 msgstr "Zaženi na"
 
 #: ../src/dialogs/dialog-simulation.c:253 ../src/tools/simulation.c:244
-#: ../src/wbc-gtk.c:4339
+#: ../src/wbc-gtk.c:4343
 msgid "Min"
 msgstr "Najmanj"
 
-#: ../src/dialogs/dialog-simulation.c:253 ../src/wbc-gtk.c:4341
+#: ../src/dialogs/dialog-simulation.c:253 ../src/wbc-gtk.c:4345
 msgid "Average"
 msgstr "Povprečje"
 
 #: ../src/dialogs/dialog-simulation.c:253 ../src/tools/simulation.c:246
-#: ../src/wbc-gtk.c:4340
+#: ../src/wbc-gtk.c:4344
 msgid "Max"
 msgstr "Največ"
 
@@ -8044,28 +8071,28 @@ msgstr "Zaslon %d [ta zaslon]"
 msgid "Screen %d"
 msgstr "Zaslon %d"
 
-#: ../src/dialogs/dialog-workbook-attr.c:189
+#: ../src/dialogs/dialog-workbook-attr.c:188
 #: ../src/dialogs/workbook-attr.ui.h:5
 msgid "Widgets"
 msgstr "Gradniki"
 
-#: ../src/dialogs/dialog-workbook-attr.c:190
+#: ../src/dialogs/dialog-workbook-attr.c:189
 #: ../src/dialogs/cell-format-cond.ui.h:13 ../src/dialogs/cell-format.ui.h:95
 #: ../src/dialogs/workbook-attr.ui.h:9
 msgid "Protection"
 msgstr "Zaščita"
 
-#: ../src/dialogs/dialog-workbook-attr.c:191
+#: ../src/dialogs/dialog-workbook-attr.c:190
 #: ../src/dialogs/workbook-attr.ui.h:11
 msgid "Auto Completion"
 msgstr "Samodejno dopolnjevanje"
 
-#: ../src/dialogs/dialog-workbook-attr.c:192
+#: ../src/dialogs/dialog-workbook-attr.c:191
 #: ../src/dialogs/workbook-attr.ui.h:16
 msgid "Cell Markers"
 msgstr "Označevalniki celic"
 
-#: ../src/dialogs/dialog-workbook-attr.c:348
+#: ../src/dialogs/dialog-workbook-attr.c:347
 msgid "Could not create the Workbook Attribute dialog."
 msgstr "Pogovornega okna lastnosti delovnega zvezka ni možno ustvariti."
 
@@ -12060,7 +12087,7 @@ msgstr "Pretečni čas:"
 msgid "Radiobutton Properties"
 msgstr "Lastnosti izbirnega gumba"
 
-#: ../src/dialogs/so-scrollbar.ui.h:1 ../src/sheet-object-widget.c:2120
+#: ../src/dialogs/so-scrollbar.ui.h:1 ../src/sheet-object-widget.c:2123
 msgid "Scrollbar Properties"
 msgstr "Lastnosti drsnika"
 
@@ -12222,26 +12249,26 @@ msgstr ""
 "Izbrana možnost določa ali naj se z drobnimi rdečimi puščicami v smeri "
 "besedila, označi celica, katere vsebina je prirezana."
 
-#: ../src/expr-name.c:744
+#: ../src/expr-name.c:731
 #, c-format
 msgid "'%s' has a circular reference"
 msgstr "»%s« je krožno sklican"
 
-#: ../src/expr-name.c:768 ../src/expr-name.c:1063
+#: ../src/expr-name.c:755 ../src/expr-name.c:1050
 #, c-format
 msgid "'%s' is already defined in sheet"
 msgstr "»%s« je na delovnem listu že določen."
 
-#: ../src/expr-name.c:769 ../src/expr-name.c:1064
+#: ../src/expr-name.c:756 ../src/expr-name.c:1051
 #, c-format
 msgid "'%s' is already defined in workbook"
 msgstr "»%s« je v delovnem zvezku že določen."
 
-#: ../src/expr.c:991
+#: ../src/expr.c:993
 msgid "Internal type error"
 msgstr "Napaka notranje vrste"
 
-#: ../src/expr.c:1666
+#: ../src/expr.c:1668
 msgid "Unknown evaluation error"
 msgstr "Neznana napaka vrednotenja"
 
@@ -12364,26 +12391,26 @@ msgid "This function should not be called directly."
 msgstr "Te funkcije ne bi smeli klicati neposredno."
 
 #. xgettext : see po-functions/README.translators
-#: ../src/func-builtin.c:343
+#: ../src/func-builtin.c:353
 msgid "IF:conditional expression"
 msgstr "IF:pogojni izraz"
 
 #. xgettext : see po-functions/README.translators
-#: ../src/func-builtin.c:345
+#: ../src/func-builtin.c:355
 msgid "cond:condition"
 msgstr "pogoj:pogoj"
 
 #. xgettext : see po-functions/README.translators
-#: ../src/func-builtin.c:347
+#: ../src/func-builtin.c:357
 msgid "trueval:value to use if condition is true"
 msgstr "pogojPRAV:vrednost, ki se uporabi, če je pogoj PRAV"
 
 #. xgettext : see po-functions/README.translators
-#: ../src/func-builtin.c:349
+#: ../src/func-builtin.c:359
 msgid "falseval:value to use if condition is false"
 msgstr "pogojNAPAK:vrednost, ki se uporabi, če je pogoj NAPAK"
 
-#: ../src/func-builtin.c:350
+#: ../src/func-builtin.c:360
 msgid ""
 "This function first evaluates the condition.  If the result is true, it will "
 "then evaluate and return the second argument.  Otherwise, it will evaluate "
@@ -12392,42 +12419,42 @@ msgstr ""
 "Funkcija oceni podan pogoj. V kolikor je rezultat PRAV, oceni in vrne drugi "
 "argument, sicer oceni in vrne zadnjega."
 
-#: ../src/func.c:141
+#: ../src/func.c:173
 msgid "Function implementation not available."
 msgstr "Podpora funkciji ni na voljo."
 
-#: ../src/func.c:952
+#: ../src/func.c:984
 msgid "Unknown Function"
 msgstr "Neznana funkcija"
 
 #. xgettext: This represents a made-up translated function name.
-#: ../src/func.c:976
+#: ../src/func.c:1008
 #, c-format
 msgid "unknown%d"
 msgstr "funkcija%d"
 
-#: ../src/func.c:1207
+#: ../src/func.c:1239
 msgid "Boolean"
 msgstr "Logična vrednost"
 
-#: ../src/func.c:1209
+#: ../src/func.c:1241
 msgid "Cell Range"
 msgstr "Obseg celic"
 
-#: ../src/func.c:1211
+#: ../src/func.c:1243
 msgid "Area"
 msgstr "Obseg"
 
-#: ../src/func.c:1213
+#: ../src/func.c:1245
 msgid "Scalar, Blank, or Error"
 msgstr "Skalar, prazno polje ali napaka"
 
-#: ../src/func.c:1215
+#: ../src/func.c:1247
 msgid "Scalar"
 msgstr "Skalar"
 
 #. Missing values will be NULL.
-#: ../src/func.c:1218
+#: ../src/func.c:1250
 msgid "Any"
 msgstr "Katerikoli"
 
@@ -12560,11 +12587,11 @@ msgstr "Lastnosti črt in puščic"
 msgid "Polygon Properties"
 msgstr "Lastnosti mnogokotnika"
 
-#: ../src/gui-clipboard.c:314
+#: ../src/gui-clipboard.c:313
 msgid "clipboard"
 msgstr "odložišče"
 
-#: ../src/gui-clipboard.c:1145
+#: ../src/gui-clipboard.c:1144
 #, c-format
 msgid "Cut of %s"
 msgstr "Izreži %s"
@@ -12679,7 +12706,7 @@ msgstr ""
 msgid "Overwrite"
 msgstr "Prepiši"
 
-#: ../src/gui-file.c:971
+#: ../src/gui-file.c:975
 #, c-format
 msgid ""
 "Do you want to export the <b>current sheet</b> of this workbook to the "
@@ -12688,7 +12715,7 @@ msgstr ""
 "Ali želite izvoziti <b>trenutni delovni list</b> na mesto '<b>%s</b>' z "
 "uporabo izvoznika '<b>%s</b>'?"
 
-#: ../src/gui-file.c:975
+#: ../src/gui-file.c:979
 #, c-format
 msgid ""
 "Do you want to export this workbook to the location '<b>%s</b>' using the "
@@ -12697,7 +12724,7 @@ msgstr ""
 "Ali želite izvoziti delovno knjiga na mesto '<b>%s</b>' z uporabo izvoznika "
 "'<b>%s</b>'?"
 
-#: ../src/gui-file.c:1002
+#: ../src/gui-file.c:1006
 msgid ""
 "Unable to repeat export since no previous export information has been saved "
 "in this session."
@@ -12752,12 +12779,12 @@ msgctxt "Stock label"
 msgid "_OK"
 msgstr "_V redu"
 
-#: ../src/gutils.c:1187
+#: ../src/gutils.c:1190
 #, c-format
 msgid "Unknown sheet \"%s\""
 msgstr "Neznan delovni list »%s«"
 
-#: ../src/gutils.c:1207
+#: ../src/gutils.c:1210
 #, c-format
 msgid "Invalid export option \"%s\" for format %s"
 msgstr "Neveljavna možnost izvoza »%s« za zapis %s"
@@ -12857,23 +12884,23 @@ msgstr "Potegni za samodejno polnjenje"
 msgid "Drag to move"
 msgstr "Potegni za premikanje"
 
-#: ../src/libgnumeric.c:80
+#: ../src/libgnumeric.c:79
 msgid "Display Gnumeric's version"
 msgstr "Izpiši različico programa Gnumeric"
 
-#: ../src/libgnumeric.c:89
+#: ../src/libgnumeric.c:88
 msgid "Set the root library directory"
 msgstr "Določitev korenske mape knjižnice"
 
-#: ../src/libgnumeric.c:90 ../src/libgnumeric.c:96
+#: ../src/libgnumeric.c:89 ../src/libgnumeric.c:95
 msgid "DIR"
 msgstr "MAPA"
 
-#: ../src/libgnumeric.c:95
+#: ../src/libgnumeric.c:94
 msgid "Adjust the root data directory"
 msgstr "Prilagodi korensko podatkovno mapo"
 
-#: ../src/libgnumeric.c:112
+#: ../src/libgnumeric.c:111
 #, c-format
 msgid ""
 "gnumeric version '%s'\n"
@@ -12884,11 +12911,11 @@ msgstr ""
 "podatkovna mapa := »%s«\n"
 "mapa knjižnic := »%s«\n"
 
-#: ../src/libgnumeric.c:133
+#: ../src/libgnumeric.c:132
 msgid "Gnumeric Options"
 msgstr "Možnosti programa"
 
-#: ../src/libgnumeric.c:133
+#: ../src/libgnumeric.c:132
 msgid "Show Gnumeric Options"
 msgstr "Pokaži možnosti programa Gnumeric"
 
@@ -12916,7 +12943,7 @@ msgstr "Končaj takoj po nalaganju izbranih knjig."
 msgid "[FILE ...]"
 msgstr "[DATOTEKA ...]"
 
-#: ../src/main-application.c:129 ../src/ssconvert.c:1682 ../src/ssdiff.c:948
+#: ../src/main-application.c:129 ../src/ssconvert.c:1681 ../src/ssdiff.c:948
 #: ../src/ssgrep.c:452 ../src/ssindex.c:260
 #, c-format
 msgid ""
@@ -12937,97 +12964,97 @@ msgstr "Podatkovno polje mora vsebovati vsaj en predmet"
 msgid "Arrays must be rectangular"
 msgstr "Podatkovno polje mora biti pravokotno"
 
-#: ../src/parser.y:420
+#: ../src/parser.y:468
 #, c-format
 msgid "Constructed ranges use simple references"
 msgstr "Tvorjeni obsegi uporabljajo enostavne sklice"
 
-#: ../src/parser.y:444 ../src/parser.y:463
+#: ../src/parser.y:492 ../src/parser.y:512
 #, c-format
 msgid "All entries in the set must be references"
 msgstr "Vsi vnosi množice morajo biti sklici"
 
-#: ../src/parser.y:515
+#: ../src/parser.y:564
 #, c-format
 msgid "Name '%s' does not exist in sheet '%s'"
 msgstr "Ime »%s« v delovnem listu »%s« ne obstaja"
 
-#: ../src/parser.y:518
+#: ../src/parser.y:567
 #, c-format
 msgid "Name '%s' does not exist"
 msgstr "Ime »%s« ne obstaja"
 
-#: ../src/parser.y:532
+#: ../src/parser.y:581
 #, c-format
 msgid "'%s' cannot be used as a name"
 msgstr "»%s« ni mogoče uporabiti kot ime"
 
-#: ../src/parser.y:593
+#: ../src/parser.y:642
 #, c-format
 msgid "Unknown sheet '%s'"
 msgstr "Neznan delovni list »%s«"
 
-#: ../src/parser.y:696
-#, c-format
-msgid "() is an invalid expression"
-msgstr "() je neveljaven izraz"
-
-#: ../src/parser.y:743
+#: ../src/parser.y:775
 #, c-format
 msgid "Name '%s' does not exist in workbook"
 msgstr "Ime »%s« v preglednici ne obstaja"
 
-#: ../src/parser.y:800
+#: ../src/parser.y:832
 #, c-format
 msgid "Unknown workbook '%s'"
 msgstr "Neznana preglednica »%s«"
 
-#: ../src/parser.y:817
+#: ../src/parser.y:849
 #, c-format
 msgid "Unknown workbook"
 msgstr "Neznana preglednica"
 
-#: ../src/parser.y:1124 ../src/parser.y:1405
+#: ../src/parser.y:883
+#, c-format
+msgid "() is an invalid expression"
+msgstr "() je neveljaven izraz"
+
+#: ../src/parser.y:1202 ../src/parser.y:1483
 #, c-format
 msgid "Could not find matching closing quote"
 msgstr "Ni mogoče najti skladnega končnega navedka"
 
-#: ../src/parser.y:1265
+#: ../src/parser.y:1343
 #, c-format
 msgid "Sheet name is required"
 msgstr "Zahtevano je ime delovnega lista"
 
-#: ../src/parser.y:1320 ../src/parser.y:1329 ../src/parser.y:1353
+#: ../src/parser.y:1398 ../src/parser.y:1407 ../src/parser.y:1431
 #, c-format
 msgid "The number is out of range"
 msgstr "Številka je izven obsega"
 
-#: ../src/parser.y:1387
+#: ../src/parser.y:1465
 #, c-format
 msgid "Improperly formatted error token"
 msgstr "Neustrezno oblikovan žeton napake"
 
-#: ../src/parser.y:1646
+#: ../src/parser.y:1724
 #, c-format
 msgid "Multiple expressions are not supported in this context"
 msgstr "Več sočasnih izrazov ni podprtih za ta način uporabe"
 
-#: ../src/parser.y:1669
+#: ../src/parser.y:1747
 #, c-format
 msgid "Could not find matching opening parenthesis"
 msgstr "Ni mogoče najti skladnega začetnega uklepaja"
 
-#: ../src/parser.y:1673
+#: ../src/parser.y:1751
 #, c-format
 msgid "Could not find matching closing parenthesis"
 msgstr "Ni mogoče najti skladnega končnega zaklepaja"
 
-#: ../src/parser.y:1677
+#: ../src/parser.y:1755
 #, c-format
 msgid "Invalid expression"
 msgstr "Neveljaven izraz"
 
-#: ../src/parser.y:1681
+#: ../src/parser.y:1759
 #, c-format
 msgid "Unexpected token %c"
 msgstr "Nepričakovan žeton %c"
@@ -13190,7 +13217,7 @@ msgstr "Določiti je treba obseg iskanja."
 msgid "The search range is invalid."
 msgstr "Obseg iskanja je neveljaven."
 
-#: ../src/selection.c:421 ../src/wbc-gtk-actions.c:1276
+#: ../src/selection.c:420 ../src/wbc-gtk-actions.c:1276
 #, c-format
 msgid "%s does not support multiple ranges"
 msgstr "%s ne podpira večkratnih podatkovnih vrst"
@@ -13663,63 +13690,63 @@ msgstr "Sproščen gumb"
 msgid "Change widget"
 msgstr "Spremeni gradnik"
 
-#: ../src/sheet-object-widget.c:1957
+#: ../src/sheet-object-widget.c:1960
 msgid "Adjustment Properties"
 msgstr "Lastnosti prilagoditev"
 
-#: ../src/sheet-object-widget.c:2119
+#: ../src/sheet-object-widget.c:2122
 msgid "Configure Scrollbar"
 msgstr "Nastavi drsnik"
 
-#: ../src/sheet-object-widget.c:2225
+#: ../src/sheet-object-widget.c:2228
 msgid "Configure Spinbutton"
 msgstr "Nastavi vrtilnegi gumb"
 
-#: ../src/sheet-object-widget.c:2226
+#: ../src/sheet-object-widget.c:2229
 msgid "Spinbutton Properties"
 msgstr "Lastnosti vrtilnega gumba"
 
-#: ../src/sheet-object-widget.c:2332
+#: ../src/sheet-object-widget.c:2335
 msgid "Configure Slider"
 msgstr "Nastavitev drsnika"
 
-#: ../src/sheet-object-widget.c:2333
+#: ../src/sheet-object-widget.c:2336
 msgid "Slider Properties"
 msgstr "Lastnosti drsnika"
 
-#: ../src/sheet-object-widget.c:2536
+#: ../src/sheet-object-widget.c:2539
 #, c-format
 msgid "CheckBox %d"
 msgstr "Označno polje %d"
 
 #. FIXME: This text sucks:
-#: ../src/sheet-object-widget.c:2584
+#: ../src/sheet-object-widget.c:2587
 msgid "Clicking checkbox"
 msgstr "Klik označnega polja"
 
-#: ../src/sheet-object-widget.c:3167 ../src/wbc-gtk-actions.c:3469
+#: ../src/sheet-object-widget.c:3170 ../src/wbc-gtk-actions.c:3469
 msgid "RadioButton"
 msgstr "Izbirni gubm"
 
 #. FIXME: This text sucks:
-#: ../src/sheet-object-widget.c:3218
+#: ../src/sheet-object-widget.c:3221
 msgid "Clicking radiobutton"
 msgstr "Klik izbirnega gumba"
 
-#: ../src/sheet-object-widget.c:3731
+#: ../src/sheet-object-widget.c:3734
 msgid "Clicking in list"
 msgstr "Klik seznama"
 
-#: ../src/sheet-view.c:508
+#: ../src/sheet-view.c:507
 msgid "Copy"
 msgstr "Kopiraj"
 
-#: ../src/sheet-view.c:542 ../src/sheet-view.c:545
+#: ../src/sheet-view.c:541 ../src/sheet-view.c:544
 msgid "Cut"
 msgstr "Izreži"
 
 #. Oh, yeah?
-#: ../src/sheet.c:902
+#: ../src/sheet.c:906
 msgid ""
 "This is a special version of Gnumeric.  It has been compiled\n"
 "with support for a very large number of columns.  Access to the\n"
@@ -13731,96 +13758,96 @@ msgstr ""
 "do stolpca z imenom PRAV, lahko povzroči spor z logično konstanto\n"
 "z istim imenom. Pričakujte čudno delovanje."
 
-#: ../src/sheet.c:962
+#: ../src/sheet.c:966
 msgid "Display Zeros"
 msgstr "Pokaži ničle"
 
-#: ../src/sheet.c:963
+#: ../src/sheet.c:967
 msgid "Control whether zeros are shown are blanked out."
 msgstr "Ali naj se pokažejo prazna polja za nične vrednosti."
 
-#: ../src/sheet.c:968
+#: ../src/sheet.c:972
 msgid "Display Grid"
 msgstr "Pokaži mrežo"
 
-#: ../src/sheet.c:969
+#: ../src/sheet.c:973
 msgid "Control whether the grid is shown."
 msgstr "Ali naj bo izrisana mreža polj."
 
-#: ../src/sheet.c:3958
+#: ../src/sheet.c:3967
 msgid "Target region contains merged cells"
 msgstr "Ciljne celice vsebujejo tudi združene celice"
 
-#: ../src/sheet.c:4023
+#: ../src/sheet.c:4032
 msgid "cannot operate on merged cells"
 msgstr "ni mogoče izvajati opravil na združenih celicah"
 
-#: ../src/sheet.c:4036
+#: ../src/sheet.c:4045
 msgid "cannot operate on array formulæ"
 msgstr "ni mogoče izvajati opravil na formulah polja"
 
-#: ../src/sheet.c:5804
+#: ../src/sheet.c:5821
 msgid "Insert Columns"
 msgstr "Vstavi stolpce"
 
-#: ../src/sheet.c:5824
+#: ../src/sheet.c:5841
 msgid "Delete Columns"
 msgstr "Izbriši stolpce"
 
-#: ../src/sheet.c:5844
+#: ../src/sheet.c:5861
 msgid "Insert Rows"
 msgstr "Vstavi vrstice"
 
-#: ../src/sheet.c:5864
+#: ../src/sheet.c:5881
 msgid "Delete Rows"
 msgstr "Izbriši vrstice"
 
-#: ../src/ssconvert.c:99 ../src/ssdiff.c:53 ../src/ssgrep.c:160
+#: ../src/ssconvert.c:98 ../src/ssdiff.c:53 ../src/ssgrep.c:160
 #: ../src/ssindex.c:45
 msgid "Display program version"
 msgstr "Pokaži različico programa"
 
-#: ../src/ssconvert.c:106
+#: ../src/ssconvert.c:105
 msgid "Be somewhat more verbose during conversion"
 msgstr "Med pogovorom je treba biti podroben"
 
-#: ../src/ssconvert.c:115 ../src/ssindex.c:66
+#: ../src/ssconvert.c:114 ../src/ssindex.c:66
 msgid "Optionally specify an encoding for imported content"
 msgstr "Izbirno določilo kodnega nabora za uvoz vsebine"
 
-#: ../src/ssconvert.c:116 ../src/ssindex.c:67
+#: ../src/ssconvert.c:115 ../src/ssindex.c:67
 msgid "ENCODING"
 msgstr "KODIRANJE"
 
-#: ../src/ssconvert.c:122
+#: ../src/ssconvert.c:121
 msgid "Optionally specify which importer to use"
 msgstr "Izbirno določilo programnika uvoza za uporabo"
 
-#: ../src/ssconvert.c:129
+#: ../src/ssconvert.c:128
 msgid "List the available importers"
 msgstr "Seznam nameščenih programnikov uvoza"
 
-#: ../src/ssconvert.c:138
+#: ../src/ssconvert.c:137
 msgid "Merge listed files (all same format) to make this file"
 msgstr "Združi datoteke na seznamu (v enakem zapisu) za izpis te datoteke."
 
-#: ../src/ssconvert.c:145
+#: ../src/ssconvert.c:144
 msgid "Optionally specify which exporter to use"
 msgstr "Izbirno določilo programnika izvoza za uporabo"
 
-#: ../src/ssconvert.c:152
+#: ../src/ssconvert.c:151
 msgid "Detailed instructions for the chosen exporter"
 msgstr "Podrobna navodila za izbran programnik izvoza"
 
-#: ../src/ssconvert.c:153
+#: ../src/ssconvert.c:152
 msgid "string"
 msgstr "niz"
 
-#: ../src/ssconvert.c:159
+#: ../src/ssconvert.c:158
 msgid "List the available exporters"
 msgstr "Seznam razpoložljivih programnikov izvoza"
 
-#: ../src/ssconvert.c:166
+#: ../src/ssconvert.c:165
 msgid ""
 "Export a file for each sheet if the exporter only supports one sheet at a "
 "time"
@@ -13828,51 +13855,51 @@ msgstr ""
 "Izvozi datoteko za vsak delovni list posebej, če programnik izvoza podpira "
 "le en delovni list na datoteko."
 
-#: ../src/ssconvert.c:173
+#: ../src/ssconvert.c:172
 msgid "Export graphs"
 msgstr "Izvozi diagrame"
 
-#: ../src/ssconvert.c:180
+#: ../src/ssconvert.c:179
 msgid "List the available image formats"
 msgstr "Seznam razpoložljivih vrst slik"
 
-#: ../src/ssconvert.c:187
+#: ../src/ssconvert.c:186
 msgid "Change the contents of a cell before writing --set A12=2"
 msgstr "Spremeni vsebino celice pred pisanjem --set A12=2"
 
-#: ../src/ssconvert.c:194
+#: ../src/ssconvert.c:193
 msgid "Recalculate all cells before writing the result"
 msgstr "Preračunaj vse celice pred zapisovanjem vrednosti"
 
-#: ../src/ssconvert.c:201
+#: ../src/ssconvert.c:200
 msgid "Resize to given ROWSxCOLS"
 msgstr "Prilagodi velikost na podane VRSTICExSTOLPCI"
 
-#: ../src/ssconvert.c:213
+#: ../src/ssconvert.c:212
 msgid "Output via the clipboard"
 msgstr "Izhod preko odložišča"
 
-#: ../src/ssconvert.c:220
+#: ../src/ssconvert.c:219
 msgid "The range to export"
 msgstr "Obseg za izvoz"
 
-#: ../src/ssconvert.c:227
+#: ../src/ssconvert.c:226
 msgid "Goal seek areas"
 msgstr "Obsegi iskanja cilja"
 
-#: ../src/ssconvert.c:234
+#: ../src/ssconvert.c:233
 msgid "Run the solver"
 msgstr "Zaženi reševalnik"
 
-#: ../src/ssconvert.c:241
+#: ../src/ssconvert.c:240
 msgid "Tool test specs"
 msgstr "Značilnosti preizkusa orodja"
 
-#: ../src/ssconvert.c:316 ../src/ssconvert.c:1154
+#: ../src/ssconvert.c:315 ../src/ssconvert.c:1153
 msgid "Cannot parse export options."
 msgstr "Ni mogoče razčleniti možnosti izvoza"
 
-#: ../src/ssconvert.c:350
+#: ../src/ssconvert.c:349
 #, c-format
 msgid ""
 "Selected exporter (%s) does not have the ability to split a workbook into "
@@ -13881,7 +13908,7 @@ msgstr ""
 "Izbrani izvoznik (%s) nima možnosti razdeliti delovnega zvezka na delovne "
 "liste.\n"
 
-#: ../src/ssconvert.c:362
+#: ../src/ssconvert.c:361
 #, c-format
 msgid ""
 "Selected exporter (%s) does not have the ability to export a subset of "
@@ -13889,60 +13916,60 @@ msgid ""
 msgstr ""
 "Izbrani izvoznik (%s) nima možnosti izvoza podskupine delovnih listov.\n"
 
-#: ../src/ssconvert.c:369
+#: ../src/ssconvert.c:368
 #, c-format
 msgid "Selected exporter (%s) can only export one sheet at a time.\n"
 msgstr "Izbrani izvoznik (%s) lahko izvozi le en delovni list naenkrat.\n"
 
 #. Loaded without error but with no sheets
-#: ../src/ssconvert.c:490
+#: ../src/ssconvert.c:489
 #, c-format
 msgid "Loading %s failed"
 msgstr "Nalaganje %s je spodletelo"
 
-#: ../src/ssconvert.c:568
+#: ../src/ssconvert.c:567
 #, c-format
 msgid "Name conflict during merge: '%s' appears twice at workbook scope.\n"
 msgstr ""
 "Spor v poimenovanju med združevanjem: »%s« se ponovi dvakrat v obsegu "
 "delovnega zvezkaControl.\n"
 
-#: ../src/ssconvert.c:682
+#: ../src/ssconvert.c:681
 #, c-format
 msgid "Adding sheets from %s\n"
 msgstr "Dodajanje delovnih listov iz %s\n"
 
-#: ../src/ssconvert.c:783
+#: ../src/ssconvert.c:782
 #, c-format
 msgid "Failed to create solver"
 msgstr "Napaka med ustvarjanjem reševalnika"
 
-#: ../src/ssconvert.c:798
+#: ../src/ssconvert.c:797
 #, c-format
 msgid "Solver reached time or iteration limit\n"
 msgstr "Reševalnik je dosegel časovni rok ali omejitev iteracije\n"
 
-#: ../src/ssconvert.c:802
+#: ../src/ssconvert.c:801
 #, c-format
 msgid "Solver ran, but failed"
 msgstr "Reševalnik se je zagnal, vendar je opravilo spodletelo."
 
-#: ../src/ssconvert.c:815
+#: ../src/ssconvert.c:814
 #, c-format
 msgid "Solver: %s\n"
 msgstr "Reševalnik: %s\n"
 
-#: ../src/ssconvert.c:1129
+#: ../src/ssconvert.c:1128
 #, c-format
 msgid "Invalid export option \"%s=%s\" for image export"
 msgstr "Neveljavna izvozna možnost »%s=%s« za izvoz slike"
 
-#: ../src/ssconvert.c:1309
+#: ../src/ssconvert.c:1308
 #, c-format
 msgid "Failed to set cell %s\n"
 msgstr "Določitev celice je spodletela: %s\n"
 
-#: ../src/ssconvert.c:1347
+#: ../src/ssconvert.c:1346
 #, c-format
 msgid ""
 "Unknown exporter '%s'.\n"
@@ -13951,7 +13978,7 @@ msgstr ""
 "Neznan programnik izvoza »%s«.\n"
 "Argument --list-exporters izpiše seznam nameščenih programnikov izvoza.\n"
 
-#: ../src/ssconvert.c:1371
+#: ../src/ssconvert.c:1370
 #, c-format
 msgid ""
 "Unable to guess exporter to use for '%s'.\n"
@@ -13960,12 +13987,12 @@ msgstr ""
 "Ni mogoče ugotoviti pravega programnika izvoza za vrsto »%s«.\n"
 "Argument --list-exporters izpiše seznam nameščenih programnikov izvoza.\n"
 
-#: ../src/ssconvert.c:1377
+#: ../src/ssconvert.c:1376
 #, c-format
 msgid "Using exporter %s\n"
 msgstr "Uporaba izvoznika %s\n"
 
-#: ../src/ssconvert.c:1383
+#: ../src/ssconvert.c:1382
 #, c-format
 msgid ""
 "An output file name or an explicit export type is required.\n"
@@ -13974,7 +14001,7 @@ msgstr ""
 "Zahtevana je izhodna datoteka ali pa izrecna vrsta izvoza.\n"
 "Argument --list-exporters izpiše seznam nameščenih programnikov izvoza.\n"
 
-#: ../src/ssconvert.c:1393
+#: ../src/ssconvert.c:1392
 #, c-format
 msgid ""
 "Unknown importer '%s'.\n"
@@ -13983,36 +14010,36 @@ msgstr ""
 "Neznan programnik uvoza »%s«.\n"
 "Argument --list-importers izpiše seznam nameščenih programnikov uvoza.\n"
 
-#: ../src/ssconvert.c:1426 ../src/ssconvert.c:1600
+#: ../src/ssconvert.c:1425 ../src/ssconvert.c:1599
 #, c-format
 msgid "Loading %s failed\n"
 msgstr "Nalaganje %s je spodletelo\n"
 
-#: ../src/ssconvert.c:1463
+#: ../src/ssconvert.c:1462
 #, c-format
 msgid "--goal-seek only works on the current sheet\n"
 msgstr "--goal-seek deluje samo na trenutnem delovnem listu\n"
 
-#: ../src/ssconvert.c:1493
+#: ../src/ssconvert.c:1492
 #, c-format
 msgid "Resizing to %dx%d\n"
 msgstr "Spreminjanje velikosti na %dx%d\n"
 
-#: ../src/ssconvert.c:1506
+#: ../src/ssconvert.c:1505
 #, c-format
 msgid "Resizing of sheet %s failed\n"
 msgstr "Spreminjanje velikosti delovnega lista %s je spodletelo.\n"
 
-#: ../src/ssconvert.c:1512
+#: ../src/ssconvert.c:1511
 #, c-format
 msgid "Invalid resize specification \"%s\"\n"
 msgstr "Neveljavna specifikacija spremembe velikosti »%s«\n"
 
-#: ../src/ssconvert.c:1670 ../src/ssconvert.c:1749
+#: ../src/ssconvert.c:1669 ../src/ssconvert.c:1748
 msgid "INFILE [OUTFILE]"
 msgstr "DOVODNA_DATOTEKA [ODVODNA_DATOTEKA]"
 
-#: ../src/ssconvert.c:1689
+#: ../src/ssconvert.c:1688
 #, c-format
 msgid ""
 "ssconvert version '%s'\n"
@@ -14023,12 +14050,12 @@ msgstr ""
 "podatkovna mapa := »%s«\n"
 "mapa knjižnic := »%s«\n"
 
-#: ../src/ssconvert.c:1695
+#: ../src/ssconvert.c:1694
 #, c-format
 msgid "--export-file-per-sheet and --merge-to are incompatible\n"
 msgstr "--export-file-per-sheet in --merge-to sta nezdružljiva\n"
 
-#: ../src/ssconvert.c:1747 ../src/ssdiff.c:967 ../src/ssindex.c:271
+#: ../src/ssconvert.c:1746 ../src/ssdiff.c:967 ../src/ssindex.c:271
 #, c-format
 msgid "Usage: %s [OPTION...] %s\n"
 msgstr "Uporaba: %s [MOŽNOST ...] %s\n"
@@ -15547,7 +15574,7 @@ msgstr "Kurtosis"
 msgid "Range"
 msgstr "Obseg"
 
-#: ../src/tools/simulation.c:254 ../src/wbc-gtk.c:4342
+#: ../src/tools/simulation.c:254 ../src/wbc-gtk.c:4346
 msgid "Count"
 msgstr "Števec"
 
@@ -15738,7 +15765,7 @@ msgstr "#SPILL!"
 msgid "Unable to create a temporary directory."
 msgstr "Začasne mape ni možno ustvariti."
 
-#: ../src/wbc-gtk-actions.c:189 ../src/workbook-view.c:1360
+#: ../src/wbc-gtk-actions.c:189 ../src/workbook-view.c:1370
 msgid "Default file saver is not available."
 msgstr "Privzeti shranjevalnik datotek ni na voljo."
 
@@ -16520,7 +16547,7 @@ msgstr "_Naslednji predmet"
 msgid "Select the next sheet object"
 msgstr "Izberi naslednji predmet delovnega lista"
 
-#: ../src/wbc-gtk-actions.c:2603 ../src/wbc-gtk.c:2921
+#: ../src/wbc-gtk-actions.c:2603 ../src/wbc-gtk.c:2925
 msgid "Go to Top"
 msgstr "Pojdi na vrh"
 
@@ -16528,7 +16555,7 @@ msgstr "Pojdi na vrh"
 msgid "Go to the top of the data"
 msgstr "Pojdi na vrhnji podatek"
 
-#: ../src/wbc-gtk-actions.c:2609 ../src/wbc-gtk.c:2922
+#: ../src/wbc-gtk-actions.c:2609 ../src/wbc-gtk.c:2926
 msgid "Go to Bottom"
 msgstr "Pojdi na dno"
 
@@ -16536,7 +16563,7 @@ msgstr "Pojdi na dno"
 msgid "Go to the bottom of the data"
 msgstr "Pojdi na spodnji podatek"
 
-#: ../src/wbc-gtk-actions.c:2615 ../src/wbc-gtk.c:2923
+#: ../src/wbc-gtk-actions.c:2615 ../src/wbc-gtk.c:2927
 msgid "Go to First"
 msgstr "Pojdi na prvo"
 
@@ -16544,7 +16571,7 @@ msgstr "Pojdi na prvo"
 msgid "Go to the first data cell"
 msgstr "Pojdi na prvo celico s podatki"
 
-#: ../src/wbc-gtk-actions.c:2621 ../src/wbc-gtk.c:2924
+#: ../src/wbc-gtk-actions.c:2621 ../src/wbc-gtk.c:2928
 msgid "Go to Last"
 msgstr "Pojdi na zadnjo"
 
@@ -17399,8 +17426,8 @@ msgstr "_Uredi vrtilno razpredelnico ..."
 msgid "Adjust a data slicer"
 msgstr "Prilagodi vrtilno razpredelnico"
 
-#: ../src/wbc-gtk-actions.c:3369 ../src/wbc-gtk.c:4338
-#: ../src/workbook-view.c:931
+#: ../src/wbc-gtk-actions.c:3369 ../src/wbc-gtk.c:4342
+#: ../src/workbook-view.c:941
 msgid "Sum"
 msgstr "Vsota"
 
@@ -18120,47 +18147,47 @@ msgstr "Zavrzi"
 msgid "Don't close"
 msgstr "Ne zapri"
 
-#: ../src/wbc-gtk.c:2113
+#: ../src/wbc-gtk.c:2117
 msgid "Enter in current cell"
 msgstr "Vnos v trenutno celico"
 
-#: ../src/wbc-gtk.c:2115
+#: ../src/wbc-gtk.c:2119
 msgid "Enter in current cell without autocorrection"
 msgstr "Vnos v trenutno celico brez samodejnega popravljanja"
 
-#: ../src/wbc-gtk.c:2122
+#: ../src/wbc-gtk.c:2126
 msgid "Enter in current range merged"
 msgstr "Vstavi v trenutni obseg združeno"
 
-#: ../src/wbc-gtk.c:2125
+#: ../src/wbc-gtk.c:2129
 msgid "Enter in selected ranges"
 msgstr "Vnesi v izbranih podatkovnih vrstah"
 
-#: ../src/wbc-gtk.c:2127
+#: ../src/wbc-gtk.c:2131
 msgid "Enter in selected ranges as array"
 msgstr "Vnesi izbran obseg podatkov kot podatkovno polje"
 
-#: ../src/wbc-gtk.c:2663
+#: ../src/wbc-gtk.c:2667
 msgid "END"
 msgstr "KONEC"
 
-#: ../src/wbc-gtk.c:2926
+#: ../src/wbc-gtk.c:2930
 msgid "Go to Cell..."
 msgstr "Pojdi na celico ..."
 
-#: ../src/wbc-gtk.c:2991
+#: ../src/wbc-gtk.c:2995
 msgid "Accept change in multiple cells"
 msgstr "Sprejmi spremembe v več celicah"
 
-#: ../src/wbc-gtk.c:3065 ../src/wbc-gtk.c:3085
+#: ../src/wbc-gtk.c:3069 ../src/wbc-gtk.c:3089
 msgid "_Re-Edit"
 msgstr "Po_novno uredi"
 
-#: ../src/wbc-gtk.c:3067 ../src/wbc-gtk.c:3074
+#: ../src/wbc-gtk.c:3071 ../src/wbc-gtk.c:3078
 msgid "_Discard"
 msgstr "_Zavrzi"
 
-#: ../src/wbc-gtk.c:3072 ../src/wbc-gtk.c:3087
+#: ../src/wbc-gtk.c:3076 ../src/wbc-gtk.c:3091
 msgid "_Accept"
 msgstr "_Sprejmi"
 
@@ -18170,92 +18197,92 @@ msgstr "_Sprejmi"
 #. * One slightly tricky point here is that in certain cases,
 #. * the same menu entry shows up in more than one menu.
 #.
-#: ../src/wbc-gtk.c:3455
+#: ../src/wbc-gtk.c:3459
 #, c-format
 msgid "In the `%s' menu, the key `%s' is used for both `%s' and `%s'."
 msgstr "V meniju `%s' je ključ `%s' uporabljen za `%s' in `%s'."
 
-#: ../src/wbc-gtk.c:3754
+#: ../src/wbc-gtk.c:3758
 msgid "Display toolbar above sheets"
 msgstr "Prikaži orodno vrstico nad delovnimi listi"
 
-#: ../src/wbc-gtk.c:3755
+#: ../src/wbc-gtk.c:3759
 msgid "Display toolbar to the left of sheets"
 msgstr "Pokaži orodno vrstico levo od delovnih listov"
 
-#: ../src/wbc-gtk.c:3756
+#: ../src/wbc-gtk.c:3760
 msgid "Display toolbar to the right of sheets"
 msgstr "Pokaži orodno vrstico desno od delovnih listov"
 
-#: ../src/wbc-gtk.c:3784
+#: ../src/wbc-gtk.c:3788
 msgid "Hide"
 msgstr "Skrij"
 
-#: ../src/wbc-gtk.c:3850
+#: ../src/wbc-gtk.c:3854
 msgid "Standard Toolbar"
 msgstr "Običajna orodna vrstica"
 
-#: ../src/wbc-gtk.c:3851
+#: ../src/wbc-gtk.c:3855
 msgid "Format Toolbar"
 msgstr "Orodna vrstica oblikovanja"
 
-#: ../src/wbc-gtk.c:3852
+#: ../src/wbc-gtk.c:3856
 msgid "Object Toolbar"
 msgstr "Orodna vrstica predmetov"
 
-#: ../src/wbc-gtk.c:3866
+#: ../src/wbc-gtk.c:3870
 #, c-format
 msgid "Show/Hide toolbar %s"
 msgstr "Pokaži ali skrij orodno vrstico %s"
 
-#: ../src/wbc-gtk.c:4259 ../src/wbc-gtk.c:4263
+#: ../src/wbc-gtk.c:4263 ../src/wbc-gtk.c:4267
 msgid "Insert Formula"
 msgstr "Vstavi formulo"
 
-#: ../src/wbc-gtk.c:4291
+#: ../src/wbc-gtk.c:4295
 #, c-format
 msgid "Inserting formulas in %s"
 msgstr "Vstavljanje formul v %s"
 
-#: ../src/wbc-gtk.c:4399
+#: ../src/wbc-gtk.c:4403
 #, c-format
 msgid "Content of %s"
 msgstr "Vsebina %s"
 
-#: ../src/wbc-gtk.c:4414
+#: ../src/wbc-gtk.c:4418
 msgid "Use Maximum Precision"
 msgstr "Uporabi največjo natančnost"
 
-#: ../src/wbc-gtk.c:4426
+#: ../src/wbc-gtk.c:4430
 msgid "Insert Formula Below"
 msgstr "Vstavi formulo spodaj"
 
-#: ../src/wbc-gtk.c:4432
+#: ../src/wbc-gtk.c:4436
 msgid "Insert Formula to Side"
 msgstr "Vstavi formulo na stransko celico"
 
-#: ../src/wbc-gtk.c:4518
+#: ../src/wbc-gtk.c:4522
 #, c-format
 msgid "Open %s"
 msgstr "Odpri %s"
 
-#: ../src/widgets/gnm-filter-combo-view.c:171
+#: ../src/widgets/gnm-filter-combo-view.c:170
 msgid "(All)"
 msgstr "(Vse)"
 
-#: ../src/widgets/gnm-filter-combo-view.c:176
+#: ../src/widgets/gnm-filter-combo-view.c:175
 msgid "(Top 10...)"
 msgstr "(Vrhnjih 10 ...)"
 
-#: ../src/widgets/gnm-filter-combo-view.c:183
+#: ../src/widgets/gnm-filter-combo-view.c:182
 msgid "(Custom...)"
 msgstr "(Po meri ...)"
 
-#: ../src/widgets/gnm-filter-combo-view.c:261
+#: ../src/widgets/gnm-filter-combo-view.c:260
 msgid "(Blanks...)"
 msgstr "(Prazne ...)"
 
-#: ../src/widgets/gnm-filter-combo-view.c:267
+#: ../src/widgets/gnm-filter-combo-view.c:266
 msgid "(Non Blanks...)"
 msgstr "(Ne-prazne ...)"
 
@@ -18488,68 +18515,68 @@ msgid "Address"
 msgstr "Naslov"
 
 #. Translators: "%dC" is a very short format to indicate the number of full columns
-#: ../src/workbook-view.c:466
+#: ../src/workbook-view.c:473
 #, c-format
 msgid "%dC"
 msgstr "%dS"
 
 #. Translators: "%dR" is a very short format to indicate the number of full rows
-#: ../src/workbook-view.c:469
+#: ../src/workbook-view.c:476
 #, c-format
 msgid "%dR"
 msgstr "%dV"
 
 #. Translators: "%dR x %dC" is a very short format to indicate the number of rows and columns
-#: ../src/workbook-view.c:472
+#: ../src/workbook-view.c:479
 #, c-format
 msgid "%dR x %dC"
 msgstr "%dV x %dS"
 
-#: ../src/workbook-view.c:1190
+#: ../src/workbook-view.c:1200
 msgid "An unexplained error happened while saving."
 msgstr "Prišlo je do nepričakovane napake med shranjevanjem."
 
-#: ../src/workbook-view.c:1214
+#: ../src/workbook-view.c:1224
 #, c-format
 msgid "Can't open '%s' for writing: %s"
 msgstr "Ni mogoče odpreti »%s« za pisanje: %s"
 
-#: ../src/workbook-view.c:1218
+#: ../src/workbook-view.c:1228
 #, c-format
 msgid "Can't open '%s' for writing"
 msgstr "Ni mogoče odpreti »%s« za pisanje!"
 
-#: ../src/workbook-view.c:1347
+#: ../src/workbook-view.c:1357
 msgid ""
 "This workbook was opened read-only. Use Save As to save under a new name."
 msgstr ""
 "Ta delovni zvezek je bil odprt v načinu samo za branje. Uporabite ukaz "
 "»Shrani kot«, da ga shranite pod novim imenom."
 
-#: ../src/workbook-view.c:1503
+#: ../src/workbook-view.c:1513
 #, c-format
 msgid "Unsupported file format for file \"%s\""
 msgstr "Nepodprta vrsta datotek za datoteko »%s«"
 
-#: ../src/workbook-view.c:1507
+#: ../src/workbook-view.c:1517
 msgid "Unsupported file format"
 msgstr "Nepodprta vrsta datotek"
 
-#: ../src/workbook-view.c:1562
+#: ../src/workbook-view.c:1572
 #, c-format
 msgid "An unexplained error happened while opening %s"
 msgstr "Prišlo je do nepričakovane napake med odpiranjem %s"
 
-#: ../src/workbook.c:373
+#: ../src/workbook.c:398
 #, c-format
 msgid "Book%d.%s"
 msgstr "zvezek%d.%s"
 
-#: ../src/workbook.c:1358
+#: ../src/workbook.c:1460
 msgid "Graph"
 msgstr "Graf"
 
-#: ../src/workbook.c:1943
+#: ../src/workbook.c:2048
 #, c-format
 msgid "Renaming sheet"
 msgid_plural "Renaming %d sheets"
@@ -18558,7 +18585,7 @@ msgstr[1] "Preimenovanje %d delovnega lista"
 msgstr[2] "Preimenovanje %d delovnih listov"
 msgstr[3] "Preimenovanje %d delovnih listov"
 
-#: ../src/workbook.c:1945
+#: ../src/workbook.c:2050
 #, c-format
 msgid "Adding sheet"
 msgid_plural "Adding %d sheets"
@@ -18571,7 +18598,7 @@ msgstr[3] "Dodajanje %d delovnih listov"
 #. * This is most likely just a sheet inserted, but it just
 #. * might be a compound operation.  Lie.
 #.
-#: ../src/workbook.c:1951
+#: ../src/workbook.c:2056
 #, c-format
 msgid "Inserting sheet"
 msgid_plural "Inserting %d sheets"
@@ -18580,11 +18607,11 @@ msgstr[1] "Vstavljanje %d delovnega lista"
 msgstr[2] "Vstavljanje %d delovnih listov"
 msgstr[3] "Vstavljanje %d delovnih listov"
 
-#: ../src/workbook.c:1953
+#: ../src/workbook.c:2058
 msgid "Changing sheet tab colors"
 msgstr "Spreminjanje barve zavihkov delovnih listov"
 
-#: ../src/workbook.c:1955
+#: ../src/workbook.c:2060
 msgid "Changing sheet properties"
 msgstr "Spreminjanje lastnosti delovnega lista"
 
@@ -18592,7 +18619,7 @@ msgstr "Spreminjanje lastnosti delovnega lista"
 #. * This is most likely just a sheet delete, but it just
 #. * might be a compound operation.  Lie.
 #.
-#: ../src/workbook.c:1962
+#: ../src/workbook.c:2067
 #, c-format
 msgid "Deleting sheet"
 msgid_plural "Deleting %d sheets"
@@ -18601,11 +18628,11 @@ msgstr[1] "Brisanje %d delovnega lista"
 msgstr[2] "Brisanje %d delovnih listov"
 msgstr[3] "Brisanje %d delovnih listov"
 
-#: ../src/workbook.c:1964
+#: ../src/workbook.c:2069
 msgid "Changing sheet order"
 msgstr "Spreminjanje vrstnega reda razpredelnice"
 
-#: ../src/workbook.c:1966
+#: ../src/workbook.c:2071
 msgid "Reorganizing Sheets"
 msgstr "Prerazporejanje listov preglednice"
 
@@ -18649,15 +18676,15 @@ msgstr "Neveljaven filter, ker manjka obseg vrednosti"
 msgid "Unsupported object type '%s'"
 msgstr "Nepodprta vrsta predmeta »%s«"
 
-#: ../src/xml-sax-read.c:4250 ../src/xml-sax-write.c:1834
+#: ../src/xml-sax-read.c:4250 ../src/xml-sax-write.c:1844
 msgid "Gnumeric XML (*.gnumeric)"
 msgstr "Gnumeric XML (*.gnumeric)"
 
-#: ../src/xml-sax-write.c:1589
+#: ../src/xml-sax-write.c:1599
 msgid "Failed to initialize compression"
 msgstr "Inicializacija stiskanja ni uspela"
 
-#: ../src/xml-sax-write.c:1846
+#: ../src/xml-sax-write.c:1856
 msgid "Gnumeric XML uncompressed (*.xml)"
 msgstr "Gnumeric XML (nestisnjen) (*.xml)"
 
