@@ -18,8 +18,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnumeric\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/gnumeric/issues\n"
-"POT-Creation-Date: 2026-12-18 19:10+0000\n"
-"PO-Revision-Date: 2026-12-25 22:33-0300\n"
+"POT-Creation-Date: 2026-12-30 02:22+0000\n"
+"PO-Revision-Date: 2026-12-31 03:35-0300\n"
 "Last-Translator: Juliano de Souza Camargo <julianosc@pm.me>\n"
 "Language-Team: Brazilian Portuguese <https://br.gnome.org/traducao/>\n"
 "Language: pt_BR\n"
@@ -31,7 +31,7 @@ msgstr ""
 "X-Project-Style: gnome\n"
 
 #: ../org.gnumeric.gnumeric.desktop.in.h:1 ../src/dialogs/wbcg.ui.h:1
-#: ../src/func-builtin.c:554
+#: ../src/func-builtin.c:564
 msgid "Gnumeric"
 msgstr "Gnumeric"
 
@@ -124,7 +124,7 @@ msgstr "Importa planilhas das versões 4.2, 4.3 e 4.4"
 msgid "Applix (*.as)"
 msgstr "Applix (*.as)"
 
-#: ../plugins/dif/dif.c:71 ../plugins/excel/ms-excel-read.c:7273
+#: ../plugins/dif/dif.c:71 ../plugins/excel/ms-excel-read.c:7360
 #: ../plugins/openoffice/openoffice-read.c:14568 ../src/xml-sax-read.c:3962
 msgid "Reading file..."
 msgstr "Carregando arquivo..."
@@ -212,70 +212,88 @@ msgstr "Formato de Intercâmbio de Dados (*.dif)"
 msgid "No Workbook or Book streams found."
 msgstr "Nenhuma entrada de pasta de trabalho ou pasta encontrada."
 
-#: ../plugins/excel/boot.c:285
+#: ../plugins/excel/boot.c:287
 msgid "Preparing to save..."
 msgstr "Preparando para salvar..."
 
-#: ../plugins/excel/boot.c:297
+#: ../plugins/excel/boot.c:298
+msgid "Couldn't create OLE output\n"
+msgstr "Não foi possível criar a saída OLE\n"
+
+#: ../plugins/excel/boot.c:305
 msgid "Saving file..."
 msgstr "Salvando arquivo..."
 
-#: ../plugins/excel/excel-xml-read.c:136 ../src/xml-sax-read.c:532
+#: ../plugins/excel/excel-xml-read.c:139 ../src/xml-sax-read.c:532
 #, c-format
 msgid "Unexpected attribute %s::%s == '%s'."
 msgstr "Atributo inesperado %s::%s == \"%s\"."
 
-#: ../plugins/excel/excel-xml-read.c:573
+#: ../plugins/excel/excel-xml-read.c:613
+msgid "Invalid cell position"
+msgstr "Posição de célula inválida"
+
+#: ../plugins/excel/excel-xml-read.c:640
 #, c-format
 msgid "Invalid content of ss:data element, expected number, received '%s'"
 msgstr "Conteúdo inválido do elemento ss:data, número esperado, recebeu \"%s\""
 
-#: ../plugins/excel/excel-xml-read.c:592
+#: ../plugins/excel/excel-xml-read.c:659
 #, c-format
 msgid "Invalid content of ss:data element, received '%s'"
 msgstr "Conteúdo inválido do elemento ss:data, recebeu \"%s\""
 
-#: ../plugins/excel/excel-xml-read.c:1218
+#: ../plugins/excel/excel-xml-read.c:1011
+#, c-format
+msgid "Sheet%u"
+msgstr "Planilha%u"
+
+#: ../plugins/excel/excel-xml-read.c:1139
+#, c-format
+msgid "Invalid AutoFilter range '%s'"
+msgstr "Intervalo de autofiltro “%s” inválido"
+
+#: ../plugins/excel/excel-xml-read.c:1324
 #: ../plugins/openoffice/openoffice-read.c:14760 ../src/xml-sax-read.c:3979
 msgid "XML document not well formed!"
 msgstr "Documento XML não está bem construído!"
 
-#: ../plugins/excel/ms-excel-read.c:1425 ../src/value.c:70
+#: ../plugins/excel/ms-excel-read.c:1447 ../src/value.c:70
 msgid "#UNKNOWN!"
 msgstr "#DESCONHECIDO!"
 
-#: ../plugins/excel/ms-excel-read.c:1525 ../plugins/excel/ms-excel-read.c:1536
+#: ../plugins/excel/ms-excel-read.c:1547 ../plugins/excel/ms-excel-read.c:1558
 #: ../plugins/oleo/oleo.c:281 ../plugins/psiconv/psiconv-read.c:612
 #, c-format
 msgid "Sheet%d"
 msgstr "Planilha%d"
 
-#: ../plugins/excel/ms-excel-read.c:1540
+#: ../plugins/excel/ms-excel-read.c:1562
 #, c-format
 msgid "Macro%d"
 msgstr "Macro%d"
 
-#: ../plugins/excel/ms-excel-read.c:1544
+#: ../plugins/excel/ms-excel-read.c:1566
 #, c-format
 msgid "Chart%d"
 msgstr "Gráfico%d"
 
-#: ../plugins/excel/ms-excel-read.c:1547
+#: ../plugins/excel/ms-excel-read.c:1569
 #, c-format
 msgid "Module%d"
 msgstr "Módulo%d"
 
-#: ../plugins/excel/ms-excel-read.c:3720
+#: ../plugins/excel/ms-excel-read.c:3753
 #, c-format
 msgid "Failure parsing name '%s'"
 msgstr "Falha ao analisar o nome \"%s\""
 
-#: ../plugins/excel/ms-excel-read.c:3881
+#: ../plugins/excel/ms-excel-read.c:3914
 #, c-format
 msgid "Incorrect expression for name '%s': content will be lost.\n"
 msgstr "Expressão incorreta para o nome \"%s\", o conteúdo será perdido.\n"
 
-#: ../plugins/excel/ms-excel-read.c:3886
+#: ../plugins/excel/ms-excel-read.c:3919
 #, c-format
 msgid ""
 "DDE links are not supported yet.\n"
@@ -284,7 +302,7 @@ msgstr ""
 "Ainda não há suporte aos links DDE.\n"
 "O nome \"%s\" será perdido.\n"
 
-#: ../plugins/excel/ms-excel-read.c:3890
+#: ../plugins/excel/ms-excel-read.c:3923
 #, c-format
 msgid ""
 "OLE links are not supported yet.\n"
@@ -293,63 +311,67 @@ msgstr ""
 "Ainda não há suporte aos links OLE.\n"
 "O nome \"%s\" será perdido.\n"
 
-#: ../plugins/excel/ms-excel-read.c:6399
+#: ../plugins/excel/ms-excel-read.c:6478
 msgid "external references"
 msgstr "referências externas"
 
-#: ../plugins/excel/ms-excel-read.c:6438
+#: ../plugins/excel/ms-excel-read.c:6517
 msgid "No password supplied"
 msgstr "Nenhuma senha fornecida"
 
-#: ../plugins/excel/ms-excel-util.c:699
+#: ../plugins/excel/ms-excel-read.c:7356
+msgid "Excel file is too large to import safely."
+msgstr "O arquivo do Excel é muito grande para ser importado seguramente."
+
+#: ../plugins/excel/ms-excel-util.c:719
 #: ../plugins/openoffice/openoffice-read.c:6399 ../src/print-info.c:756
 msgid "TAB"
 msgstr "ABA"
 
-#: ../plugins/excel/ms-excel-util.c:700
+#: ../plugins/excel/ms-excel-util.c:720
 #: ../plugins/openoffice/openoffice-read.c:6445 ../src/print-info.c:757
 msgid "PAGE"
 msgstr "PÁGINA"
 
-#: ../plugins/excel/ms-excel-util.c:701
+#: ../plugins/excel/ms-excel-util.c:721
 #: ../plugins/openoffice/openoffice-read.c:6452 ../src/print-info.c:758
 msgid "PAGES"
 msgstr "PÁGINAS"
 
-#: ../plugins/excel/ms-excel-util.c:702
+#: ../plugins/excel/ms-excel-util.c:722
 #: ../plugins/openoffice/openoffice-read.c:6431 ../src/print-info.c:759
 msgid "DATE"
 msgstr "DATA"
 
-#: ../plugins/excel/ms-excel-util.c:703
+#: ../plugins/excel/ms-excel-util.c:723
 #: ../plugins/openoffice/openoffice-read.c:6438 ../src/print-info.c:760
 msgid "TIME"
 msgstr "HORA"
 
-#: ../plugins/excel/ms-excel-util.c:704
+#: ../plugins/excel/ms-excel-util.c:724
 #: ../plugins/openoffice/openoffice-read.c:6479
 #: ../plugins/openoffice/openoffice-read.c:6486 ../src/print-info.c:761
 #: ../src/ssgrep.c:77
 msgid "FILE"
 msgstr "ARQUIVO"
 
-#: ../plugins/excel/ms-excel-util.c:705
+#: ../plugins/excel/ms-excel-util.c:725
 #: ../plugins/openoffice/openoffice-read.c:6477
 #: ../plugins/openoffice/openoffice-read.c:6482 ../src/print-info.c:762
 msgid "PATH"
 msgstr "CAMINHO"
 
-#: ../plugins/excel/ms-excel-util.c:707 ../src/print-info.c:763
+#: ../plugins/excel/ms-excel-util.c:727 ../src/print-info.c:763
 msgid "CELL"
 msgstr "CÉLULA"
 
 #. ???
-#: ../plugins/excel/ms-excel-util.c:708
+#: ../plugins/excel/ms-excel-util.c:728
 #: ../plugins/openoffice/openoffice-read.c:6530 ../src/print-info.c:764
 msgid "TITLE"
 msgstr "TÍTULO"
 
-#: ../plugins/excel/ms-excel-write.c:229
+#: ../plugins/excel/ms-excel-write.c:231
 #, c-format
 msgid ""
 "Some content will be lost when saving.  This format only supports %u column, "
@@ -364,7 +386,7 @@ msgstr[1] ""
 "Algum conteúdo será perdido ao salvar. Este formato suporta apenas %u "
 "colunas e esta pasta de trabalho tem %d"
 
-#: ../plugins/excel/ms-excel-write.c:241
+#: ../plugins/excel/ms-excel-write.c:243
 #, c-format
 msgid ""
 "Some content will be lost when saving.  This format only supports %u row, "
@@ -379,11 +401,11 @@ msgstr[1] ""
 "Algum conteúdo será perdido ao salvar. Este formato suporta apenas %u linhas "
 "e esta pasta de trabalho tem %d"
 
-#: ../plugins/excel/ms-excel-write.c:6612
+#: ../plugins/excel/ms-excel-write.c:6767
 msgid "Couldn't open stream 'Book' for writing\n"
 msgstr "Não foi possível abrir a entrada da \"pasta\" para gravação\n"
 
-#: ../plugins/excel/ms-excel-write.c:6634
+#: ../plugins/excel/ms-excel-write.c:6789
 msgid "Couldn't open stream 'Workbook' for writing\n"
 msgstr ""
 "Não foi possível abrir a entrada da \"pasta de trabalho\" para gravação\n"
@@ -476,16 +498,16 @@ msgstr "O número \"%s\" é inválido para nó %s"
 msgid "Unknown color '%s'"
 msgstr "Cor desconhecida \"%s\""
 
-#: ../plugins/excel/xlsx-read-drawing.c:3333
+#: ../plugins/excel/xlsx-read-drawing.c:3351
 msgid "Dropping missing object"
 msgstr "Descartando objeto em falta"
 
-#: ../plugins/excel/xlsx-read-drawing.c:3336
+#: ../plugins/excel/xlsx-read-drawing.c:3354
 #, c-format
 msgid "Dropping object with incomplete anchor %2x"
 msgstr "Descartando objeto com âncora incompleta %2x"
 
-#: ../plugins/excel/xlsx-read-drawing.c:3348
+#: ../plugins/excel/xlsx-read-drawing.c:3366
 msgid "Dropping object with anchor outside the sheet"
 msgstr "Descartando objeto com âncora fora da planilha"
 
@@ -495,7 +517,7 @@ msgid ""
 "attributes!"
 msgstr "Encontrados os atributos \"refreshedDate\" e \"refreshedDateIso\"!"
 
-#: ../plugins/excel/xlsx-read-pivot.c:1316
+#: ../plugins/excel/xlsx-read-pivot.c:1324
 #, c-format
 msgid "Skipping invalid pivot field group for field '%s' because: %s"
 msgstr "Pulando o grupo de campos inválido para o campo \"%s\" porque: %s"
@@ -511,13 +533,13 @@ msgid "Unknown enum value '%s' for attribute %s"
 msgstr "Valor de enumerador \"%s\" desconhecido para o atributo %s"
 
 #: ../plugins/excel/xlsx-read.c:530 ../plugins/excel/xlsx-read.c:589
-#: ../plugins/excel/xlsx-read.c:704
+#: ../plugins/excel/xlsx-read.c:730
 #, c-format
 msgid "Integer '%s' is out of range for attribute %s"
 msgstr "Inteiro \"%s\" fora dos faixa, para o atributo %s"
 
 #: ../plugins/excel/xlsx-read.c:534 ../plugins/excel/xlsx-read.c:593
-#: ../plugins/excel/xlsx-read.c:708 ../plugins/excel/xlsx-read.c:716
+#: ../plugins/excel/xlsx-read.c:734 ../plugins/excel/xlsx-read.c:742
 #, c-format
 msgid "Invalid integer '%s' for attribute %s"
 msgstr "Inteiro \"%s\" inválido para o atributo %s"
@@ -540,159 +562,164 @@ msgstr "Cor RRGGBB \"%s\" inválida para o atributo %s"
 
 # plugins/guile/plugin.c:241 src/expr.c:489 src/fn-math.c:1177
 #: ../plugins/excel/xlsx-read.c:650 ../plugins/excel/xlsx-read.c:674
+#: ../plugins/excel/xlsx-read.c:694 ../plugins/excel/xlsx-read.c:699
 #, c-format
 msgid "Invalid number '%s' for attribute %s"
 msgstr "Número \"%s\" inválido para o atributo %s"
 
-#: ../plugins/excel/xlsx-read.c:742
+#: ../plugins/excel/xlsx-read.c:768
 #, c-format
 msgid "Invalid cell position '%s' for attribute %s"
 msgstr "Posição da célula \"%s\" inválida para o atributo %s"
 
 #. Do not hand back a partially filled-in range.
-#: ../plugins/excel/xlsx-read.c:766
+#: ../plugins/excel/xlsx-read.c:792
 #, c-format
 msgid "Invalid range '%s' for attribute %s"
 msgstr "Alcance \"%s\" inválido para o atributo %s"
 
-#: ../plugins/excel/xlsx-read.c:841
+#: ../plugins/excel/xlsx-read.c:867
 #: ../plugins/openoffice/openoffice-read.c:1365
 #: ../plugins/openoffice/openoffice-read.c:1445
 #, c-format
 msgid "Invalid attribute '%s', unknown unit '%s'"
 msgstr "Atributo inválido \"%s\", unidade desconhecida \"%s\""
 
-#: ../plugins/excel/xlsx-read.c:846 ../plugins/excel/xlsx-read.c:853
+#: ../plugins/excel/xlsx-read.c:872 ../plugins/excel/xlsx-read.c:879
 #: ../plugins/openoffice/openoffice-read.c:1370
 #, c-format
 msgid "Invalid attribute '%s', expected distance, received '%s'"
 msgstr "Atributo inválido \"%s\", esperava distância, recebida \"%s\""
 
-#: ../plugins/excel/xlsx-read.c:1052
+#: ../plugins/excel/xlsx-read.c:1078
 #, c-format
 msgid "Unknown theme color %d"
 msgstr "Cor de tema desconhecido \"%d\""
 
-#: ../plugins/excel/xlsx-read.c:1205
+#: ../plugins/excel/xlsx-read.c:1231
 #, c-format
 msgid "Undefined number format id '%s'"
 msgstr "ID de formato de número \"%s\" não definido"
 
-#: ../plugins/excel/xlsx-read.c:1307 ../plugins/excel/xlsx-read.c:3529
+#: ../plugins/excel/xlsx-read.c:1341 ../plugins/excel/xlsx-read.c:3603
 #, c-format
 msgid "Invalid color '%s' for attribute rgb"
 msgstr "Cor inválida \"%s\" para o atributo rgb"
 
-#: ../plugins/excel/xlsx-read.c:1337 ../plugins/excel/xlsx-read.c:1346
+#: ../plugins/excel/xlsx-read.c:1371 ../plugins/excel/xlsx-read.c:1380
 #, c-format
 msgid "Undefined style record '%d'"
 msgstr "Registro de estilo \"%d\" não definido"
 
-#: ../plugins/excel/xlsx-read.c:1355
+#: ../plugins/excel/xlsx-read.c:1389
 #, c-format
 msgid "Undefined partial style record '%d'"
 msgstr "Registro de estilo parcial \"%d\" não definido"
 
 # plugins/guile/plugin.c:241 src/expr.c:489 src/fn-math.c:1177
-#: ../plugins/excel/xlsx-read.c:1379
+#: ../plugins/excel/xlsx-read.c:1416
 #, c-format
 msgid "Invalid number '%s'"
 msgstr "O número '%s' é inválido"
 
-#: ../plugins/excel/xlsx-read.c:1397
+#: ../plugins/excel/xlsx-read.c:1434
 #, c-format
 msgid "Invalid sst ref '%s'"
 msgstr "Referência SST inválida \"%s\""
 
-#: ../plugins/excel/xlsx-read.c:1567
+#: ../plugins/excel/xlsx-read.c:1611 ../plugins/excel/xlsx-read.c:1624
 #, c-format
 msgid "Invalid cell %s"
 msgstr "Célula inválida %s"
 
-#: ../plugins/excel/xlsx-read.c:1730
+#: ../plugins/excel/xlsx-read.c:1708
+msgid "Ignoring row with invalid index"
+msgstr "Ignorando linha com índice inválido"
+
+#: ../plugins/excel/xlsx-read.c:1801
 msgid "Ignoring column information that does not specify first or last."
 msgstr ""
 "Ignorando informações de coluna que não especificam a primeira ou última."
 
-#: ../plugins/excel/xlsx-read.c:1871
+#: ../plugins/excel/xlsx-read.c:1942
 #, c-format
 msgid "Paper from XLSX file: %ipt⨉%ipt"
 msgstr "Artigo do arquivo XLSX: %ipt⨉%ipt"
 
-#: ../plugins/excel/xlsx-read.c:1875
+#: ../plugins/excel/xlsx-read.c:1946
 #, c-format
 msgid "Paper from XLSX file, #%i"
 msgstr "Artigo do arquivo XLSX: #%i"
 
-#: ../plugins/excel/xlsx-read.c:2361
+#: ../plugins/excel/xlsx-read.c:2432
 #: ../plugins/openoffice/openoffice-read.c:3017
 #, c-format
 msgid "Ignoring invalid data validation because: %s"
 msgstr "Ignorando validação de dados inválidos porque: %s"
 
-#: ../plugins/excel/xlsx-read.c:2921
+#: ../plugins/excel/xlsx-read.c:2992
 #, c-format
 msgid "Ignoring unhandled conditional format of type '%s'"
 msgstr "Ignorando formato condicional não tratado de tipo \"%s\""
 
-#: ../plugins/excel/xlsx-read.c:3340
+#: ../plugins/excel/xlsx-read.c:3411
 msgid "Unknown type of hyperlink"
 msgstr "Tipo desconhecido de hyperlink"
 
-#: ../plugins/excel/xlsx-read.c:3388
+#: ../plugins/excel/xlsx-read.c:3462
 #, c-format
 msgid "Encountered uninterpretable \"ext\" extension in namespace \"%s\""
 msgstr "Encontrada extensão \"ext\" não interpretável no espaço de nome \"%s\""
 
-#: ../plugins/excel/xlsx-read.c:3397
+#: ../plugins/excel/xlsx-read.c:3471
 msgid "Encountered uninterpretable \"ext\" extension with missing namespace"
 msgstr "Encontrada extensão \"ext\" não interpretável e sem espaço de nome"
 
-#: ../plugins/excel/xlsx-read.c:3868
+#: ../plugins/excel/xlsx-read.c:3942
 msgid "Ignoring a sheet without a name"
 msgstr "Ignorando uma planilha sem um nome"
 
-#: ../plugins/excel/xlsx-read.c:3959
+#: ../plugins/excel/xlsx-read.c:4033
 #, c-format
 msgid "Failed to define name: %s"
 msgstr "Falha ao definir o nome %s"
 
 # plugins/guile/plugin.c:386
-#: ../plugins/excel/xlsx-read.c:4021
+#: ../plugins/excel/xlsx-read.c:4095
 msgid "Unable to resolve external relationship"
 msgstr "Não foi possível resolver o relacionamento externo"
 
-#: ../plugins/excel/xlsx-read.c:4218
+#: ../plugins/excel/xlsx-read.c:4292
 #, c-format
 msgid "Missing part-id for sheet '%s'"
 msgstr "Faltando o part-id para a planilha \"%s\""
 
-#: ../plugins/excel/xlsx-read.c:4248
+#: ../plugins/excel/xlsx-read.c:4322
 #, c-format
 msgid "Reading sheet '%s'..."
 msgstr "Carregando planilha \"%s\"…"
 
-#: ../plugins/excel/xlsx-read.c:4256
+#: ../plugins/excel/xlsx-read.c:4331
 msgid "Reading comments..."
 msgstr "Carregando comentários..."
 
-#: ../plugins/excel/xlsx-read.c:5409
+#: ../plugins/excel/xlsx-read.c:5484
 msgid "Reading shared strings..."
 msgstr "Carregando strings compartilhadas..."
 
-#: ../plugins/excel/xlsx-read.c:5418
+#: ../plugins/excel/xlsx-read.c:5493
 msgid "Reading theme..."
 msgstr "Carregando tema..."
 
-#: ../plugins/excel/xlsx-read.c:5427
+#: ../plugins/excel/xlsx-read.c:5502
 msgid "Reading styles..."
 msgstr "Carregando estilos..."
 
-#: ../plugins/excel/xlsx-read.c:5432
+#: ../plugins/excel/xlsx-read.c:5507
 msgid "Reading workbook..."
 msgstr "Carregando pasta de trabalho..."
 
-#: ../plugins/excel/xlsx-read.c:5442
+#: ../plugins/excel/xlsx-read.c:5517
 msgid "No workbook stream found."
 msgstr "Nenhuma entrada de pasta de trabalho localizada."
 
@@ -935,7 +962,7 @@ msgstr "Funções lógicas"
 msgid "Functions for manipulating truth values"
 msgstr "Funções para manipulação de valores da verdade"
 
-#: ../plugins/fn-logical/plugin.xml.in.h:3 ../src/func-builtin.c:564
+#: ../plugins/fn-logical/plugin.xml.in.h:3 ../src/func-builtin.c:574
 msgid "Logic"
 msgstr "Lógica"
 
@@ -960,7 +987,7 @@ msgstr "Funções matemáticas"
 msgid "Mathematical Functions"
 msgstr "Funções matemáticas"
 
-#: ../plugins/fn-math/plugin.xml.in.h:3 ../src/func-builtin.c:549
+#: ../plugins/fn-math/plugin.xml.in.h:3 ../src/func-builtin.c:559
 msgid "Mathematics"
 msgstr "Matemáticas"
 
@@ -1023,7 +1050,7 @@ msgstr "Funções para manipulação de textos"
 
 #: ../plugins/fn-string/plugin.xml.in.h:3
 #: ../src/dialogs/dialog-doc-metadata.c:1833 ../src/dialogs/dialog-search.c:386
-#: ../src/func.c:1205
+#: ../src/func.c:1237
 msgid "String"
 msgstr "Texto"
 
@@ -1515,8 +1542,8 @@ msgid "Expression '%s' does not start with a recognized character"
 msgstr "A expressão \"%s\" não inicia com um caractere reconhecido"
 
 #: ../plugins/openoffice/openoffice-read.c:2550
-#: ../plugins/openoffice/openoffice-write.c:5456
-#: ../plugins/openoffice/openoffice-write.c:5468 ../src/ssgrep.c:357
+#: ../plugins/openoffice/openoffice-write.c:5457
+#: ../plugins/openoffice/openoffice-write.c:5469 ../src/ssgrep.c:357
 msgid "cell"
 msgstr "célula"
 
@@ -1898,51 +1925,51 @@ msgstr "Metadado \"%s\" inválido"
 msgid "settings.xml stream is malformed!"
 msgstr "entrada settings.xml malformada!"
 
-#: ../plugins/openoffice/openoffice-write.c:5449
-#: ../plugins/openoffice/openoffice-write.c:5461
+#: ../plugins/openoffice/openoffice-write.c:5450
+#: ../plugins/openoffice/openoffice-write.c:5462
 msgid "tab"
 msgstr "aba"
 
-#: ../plugins/openoffice/openoffice-write.c:5450
-#: ../plugins/openoffice/openoffice-write.c:5462
+#: ../plugins/openoffice/openoffice-write.c:5451
+#: ../plugins/openoffice/openoffice-write.c:5463
 msgid "page"
 msgstr "página"
 
-#: ../plugins/openoffice/openoffice-write.c:5451
-#: ../plugins/openoffice/openoffice-write.c:5463
+#: ../plugins/openoffice/openoffice-write.c:5452
+#: ../plugins/openoffice/openoffice-write.c:5464
 msgid "pages"
 msgstr "páginas"
 
-#: ../plugins/openoffice/openoffice-write.c:5452
-#: ../plugins/openoffice/openoffice-write.c:5464
+#: ../plugins/openoffice/openoffice-write.c:5453
+#: ../plugins/openoffice/openoffice-write.c:5465
 msgid "date"
 msgstr "data"
 
-#: ../plugins/openoffice/openoffice-write.c:5453
-#: ../plugins/openoffice/openoffice-write.c:5465
+#: ../plugins/openoffice/openoffice-write.c:5454
+#: ../plugins/openoffice/openoffice-write.c:5466
 msgid "time"
 msgstr "tempo"
 
-#: ../plugins/openoffice/openoffice-write.c:5454
-#: ../plugins/openoffice/openoffice-write.c:5466 ../src/ssconvert.c:138
+#: ../plugins/openoffice/openoffice-write.c:5455
+#: ../plugins/openoffice/openoffice-write.c:5467 ../src/ssconvert.c:138
 #: ../src/ssdiff.c:61
 msgid "file"
 msgstr "arquivo"
 
-#: ../plugins/openoffice/openoffice-write.c:5455
-#: ../plugins/openoffice/openoffice-write.c:5467
+#: ../plugins/openoffice/openoffice-write.c:5456
+#: ../plugins/openoffice/openoffice-write.c:5468
 msgid "path"
 msgstr "caminho"
 
-#: ../plugins/openoffice/openoffice-write.c:9319
+#: ../plugins/openoffice/openoffice-write.c:9320
 msgid "Unable to create the ODF zip container."
 msgstr "Não foi possível criar o contêiner ODF zip."
 
-#: ../plugins/openoffice/openoffice-write.c:9392
+#: ../plugins/openoffice/openoffice-write.c:9393
 msgid "Writing Sheets..."
 msgstr "Gravando planilhas..."
 
-#: ../plugins/openoffice/openoffice-write.c:9433
+#: ../plugins/openoffice/openoffice-write.c:9434
 msgid "Writing Sheet Objects..."
 msgstr "Gravando objetos de planilha..."
 
@@ -2154,7 +2181,7 @@ msgstr "Erro Perl: %s\n"
 msgid "Module name not given."
 msgstr "Nome do módulo não fornecido."
 
-#: ../plugins/perl-loader/perl-loader.c:303
+#: ../plugins/perl-loader/perl-loader.c:302
 msgid "perl_func.pl doesn't exist."
 msgstr "perl_func.pl não existe."
 
@@ -2489,7 +2516,7 @@ msgstr "Faltando o \"E\" de fechamento"
 #: ../src/dialogs/dialog-search.c:436 ../src/dialogs/dialog-stf-export.c:589
 #: ../src/dialogs/hf-config.ui.h:16 ../src/dialogs/print.ui.h:53
 #: ../src/dialogs/sheet-compare.ui.h:3 ../src/print-info.c:654
-#: ../src/workbook.c:1427 ../src/workbook.c:1456
+#: ../src/workbook.c:1431 ../src/workbook.c:1460
 msgid "Sheet"
 msgstr "Planilha"
 
@@ -2523,8 +2550,8 @@ msgid ""
 "The xbase file has more records than fit in a sheet; the remaining records "
 "were not imported."
 msgstr ""
-"O arquivo xbase possui registros demais para caber numa planilha; os registros "
-"remanescentes não serão importados."
+"O arquivo xbase possui registros demais para caber numa planilha; os "
+"registros remanescentes não serão importados."
 
 #: ../plugins/xbase/plugin.xml.in.h:1
 msgid "XBase"
@@ -4035,7 +4062,7 @@ msgstr "Apagando linhas %s"
 msgid "Deleting row %s"
 msgstr "Apagando linha %s"
 
-#: ../src/commands.c:1731 ../src/commands.c:1732 ../src/sheet.c:5369
+#: ../src/commands.c:1731 ../src/commands.c:1732 ../src/sheet.c:5378
 msgid "Clear"
 msgstr "Limpar"
 
@@ -4375,7 +4402,7 @@ msgstr "Exclui o Objeto"
 #: ../src/commands.c:5418 ../src/commands.c:6569
 #: ../src/dialogs/dialog-doc-metadata.c:1882
 #: ../src/dialogs/dialog-formula-guru.c:894
-#: ../src/dialogs/dialog-function-select.c:1290
+#: ../src/dialogs/dialog-function-select.c:1292
 #: ../src/dialogs/dialog-scenarios.c:523 ../src/dialogs/dialog-simulation.c:231
 #: ../src/dialogs/dialog-zoom.c:206 ../src/format-template.c:211
 msgid "Name"
@@ -4553,7 +4580,7 @@ msgstr "Configurar Radio Button"
 msgid "Configure Checkbox"
 msgstr "Configurar caixa de marcação"
 
-#: ../src/commands.c:8791 ../src/sheet-object-widget.c:1956
+#: ../src/commands.c:8791 ../src/sheet-object-widget.c:1959
 msgid "Configure Adjustment"
 msgstr "Configurar ajuste"
 
@@ -5788,7 +5815,7 @@ msgid "Double Low"
 msgstr "Duplo baixo"
 
 #: ../src/dialogs/dialog-cell-format.c:469 ../src/dialogs/dialog-search.c:388
-#: ../src/func.c:1203 ../src/wbc-gtk-actions.c:3495
+#: ../src/func.c:1235 ../src/wbc-gtk-actions.c:3495
 msgid "Number"
 msgstr "Número"
 
@@ -6359,7 +6386,7 @@ msgid "Properties"
 msgstr "Propriedades"
 
 #: ../src/dialogs/dialog-doc-metadata.c:2225
-#: ../src/dialogs/dialog-function-select.c:1295
+#: ../src/dialogs/dialog-function-select.c:1297
 #: ../src/dialogs/dialog-plugin-manager.c:716
 #: ../src/dialogs/dialog-sheet-compare.c:715
 #: ../src/dialogs/doc-meta-data.ui.h:29 ../src/ssconvert.c:417
@@ -6394,65 +6421,65 @@ msgstr "Função/Argumento"
 msgid "Could not create the formula guru."
 msgstr "Não foi possível criar o Guru de Fórmulas."
 
-#: ../src/dialogs/dialog-function-select.c:506
+#: ../src/dialogs/dialog-function-select.c:507
 msgid "All Functions"
 msgstr "Todas as funções"
 
-#: ../src/dialogs/dialog-function-select.c:512
+#: ../src/dialogs/dialog-function-select.c:513
 msgid "Recently Used"
 msgstr "Usada Recentemente"
 
-#: ../src/dialogs/dialog-function-select.c:518
+#: ../src/dialogs/dialog-function-select.c:519
 msgid "In Use"
 msgstr "Em uso"
 
-#: ../src/dialogs/dialog-function-select.c:699
+#: ../src/dialogs/dialog-function-select.c:700
 #, c-format
 msgid "%s evaluates to %s."
 msgstr "%s é %s."
 
-#: ../src/dialogs/dialog-function-select.c:778
+#: ../src/dialogs/dialog-function-select.c:779
 msgid "Arguments:"
 msgstr "Argumentos:"
 
-#: ../src/dialogs/dialog-function-select.c:800
+#: ../src/dialogs/dialog-function-select.c:801
 msgid "Note: "
 msgstr "Nota: "
 
-#: ../src/dialogs/dialog-function-select.c:813
+#: ../src/dialogs/dialog-function-select.c:814
 msgid "Examples:"
 msgstr "Exemplos:"
 
 #. Not translated
-#: ../src/dialogs/dialog-function-select.c:832
+#: ../src/dialogs/dialog-function-select.c:833
 msgid "See also: "
 msgstr "Veja também: "
 
-#: ../src/dialogs/dialog-function-select.c:849
+#: ../src/dialogs/dialog-function-select.c:850
 msgid ", "
 msgstr ", "
 
-#: ../src/dialogs/dialog-function-select.c:880
+#: ../src/dialogs/dialog-function-select.c:882
 msgid "Further information: "
 msgstr "Mais informações: "
 
-#: ../src/dialogs/dialog-function-select.c:882
+#: ../src/dialogs/dialog-function-select.c:884
 msgid "online descriptions"
 msgstr "descrições online"
 
-#: ../src/dialogs/dialog-function-select.c:894
+#: ../src/dialogs/dialog-function-select.c:896
 msgid "Microsoft Excel: "
 msgstr "Microsoft Excel: "
 
-#: ../src/dialogs/dialog-function-select.c:903
+#: ../src/dialogs/dialog-function-select.c:905
 msgid "ODF (OpenFormula): "
 msgstr "ODF (OpenFormula): "
 
-#: ../src/dialogs/dialog-function-select.c:1395
+#: ../src/dialogs/dialog-function-select.c:1397
 msgid "Gnumeric Function Help Browser"
 msgstr "Navegador da ajuda de funções do Gnumeric"
 
-#: ../src/dialogs/dialog-function-select.c:1399
+#: ../src/dialogs/dialog-function-select.c:1401
 msgid "Paste Function Name dialog"
 msgstr "Diálogo Colar nome de função"
 
@@ -12076,7 +12103,7 @@ msgstr "Tempo decorrido:"
 msgid "Radiobutton Properties"
 msgstr "Propriedades do Botão de opção"
 
-#: ../src/dialogs/so-scrollbar.ui.h:1 ../src/sheet-object-widget.c:2120
+#: ../src/dialogs/so-scrollbar.ui.h:1 ../src/sheet-object-widget.c:2123
 msgid "Scrollbar Properties"
 msgstr "Propriedades da Barra de Rolagem"
 
@@ -12238,26 +12265,26 @@ msgstr ""
 "Esta caixa de seleção determina se pequenas setas vermelhas indicam que o "
 "conteúdo foi truncado na direção apontada."
 
-#: ../src/expr-name.c:747
+#: ../src/expr-name.c:731
 #, c-format
 msgid "'%s' has a circular reference"
 msgstr "\"%s\" tem uma referência circular"
 
-#: ../src/expr-name.c:771 ../src/expr-name.c:1066
+#: ../src/expr-name.c:755 ../src/expr-name.c:1050
 #, c-format
 msgid "'%s' is already defined in sheet"
 msgstr "\"%s\" já está definido na planilha"
 
-#: ../src/expr-name.c:772 ../src/expr-name.c:1067
+#: ../src/expr-name.c:756 ../src/expr-name.c:1051
 #, c-format
 msgid "'%s' is already defined in workbook"
 msgstr "\"%s\" já está definido na pasta de trabalho"
 
-#: ../src/expr.c:991
+#: ../src/expr.c:993
 msgid "Internal type error"
 msgstr "Erro interno de tipo"
 
-#: ../src/expr.c:1666
+#: ../src/expr.c:1668
 msgid "Unknown evaluation error"
 msgstr "Erro desconhecido de avaliação"
 
@@ -12376,26 +12403,26 @@ msgid "This function should not be called directly."
 msgstr "Essa função não deve ser chamada diretamente."
 
 #. xgettext : see po-functions/README.translators
-#: ../src/func-builtin.c:343
+#: ../src/func-builtin.c:353
 msgid "IF:conditional expression"
 msgstr "SE:expressão condicional"
 
 #. xgettext : see po-functions/README.translators
-#: ../src/func-builtin.c:345
+#: ../src/func-builtin.c:355
 msgid "cond:condition"
 msgstr "cond:condição"
 
 #. xgettext : see po-functions/README.translators
-#: ../src/func-builtin.c:347
+#: ../src/func-builtin.c:357
 msgid "trueval:value to use if condition is true"
 msgstr "valverd: valor a usar se a condição for verdadeira"
 
 #. xgettext : see po-functions/README.translators
-#: ../src/func-builtin.c:349
+#: ../src/func-builtin.c:359
 msgid "falseval:value to use if condition is false"
 msgstr "valfals: valor a usar se a condição for falsa"
 
-#: ../src/func-builtin.c:350
+#: ../src/func-builtin.c:360
 msgid ""
 "This function first evaluates the condition.  If the result is true, it will "
 "then evaluate and return the second argument.  Otherwise, it will evaluate "
@@ -12405,42 +12432,42 @@ msgstr ""
 "irá avaliar e devolver o segundo argumento. Caso contrário, avaliará e "
 "retornará o último argumento."
 
-#: ../src/func.c:141
+#: ../src/func.c:173
 msgid "Function implementation not available."
 msgstr "Implementação da função não disponível."
 
-#: ../src/func.c:952
+#: ../src/func.c:984
 msgid "Unknown Function"
 msgstr "Função desconhecida"
 
 #. xgettext: This represents a made-up translated function name.
-#: ../src/func.c:976
+#: ../src/func.c:1008
 #, c-format
 msgid "unknown%d"
 msgstr "desconhecido%d"
 
-#: ../src/func.c:1207
+#: ../src/func.c:1239
 msgid "Boolean"
 msgstr "Booleano"
 
-#: ../src/func.c:1209
+#: ../src/func.c:1241
 msgid "Cell Range"
 msgstr "Intervalo de células"
 
-#: ../src/func.c:1211
+#: ../src/func.c:1243
 msgid "Area"
 msgstr "Área"
 
-#: ../src/func.c:1213
+#: ../src/func.c:1245
 msgid "Scalar, Blank, or Error"
 msgstr "Escalar, Vazio ou Erro"
 
-#: ../src/func.c:1215
+#: ../src/func.c:1247
 msgid "Scalar"
 msgstr "Escalar"
 
 #. Missing values will be NULL.
-#: ../src/func.c:1218
+#: ../src/func.c:1250
 msgid "Any"
 msgstr "Qualquer"
 
@@ -12943,97 +12970,97 @@ msgstr "A matriz deve ter ao menos 1 elemento"
 msgid "Arrays must be rectangular"
 msgstr "A matriz deve ser retangular"
 
-#: ../src/parser.y:420
+#: ../src/parser.y:468
 #, c-format
 msgid "Constructed ranges use simple references"
 msgstr "Regiões construídas utilizam referências simples"
 
-#: ../src/parser.y:444 ../src/parser.y:463
+#: ../src/parser.y:492 ../src/parser.y:512
 #, c-format
 msgid "All entries in the set must be references"
 msgstr "Todas as entradas no conjunto devem ser referências"
 
-#: ../src/parser.y:515
+#: ../src/parser.y:564
 #, c-format
 msgid "Name '%s' does not exist in sheet '%s'"
 msgstr "Nome \"%s\" não existe na pasta \"%s\""
 
-#: ../src/parser.y:518
+#: ../src/parser.y:567
 #, c-format
 msgid "Name '%s' does not exist"
 msgstr "Nome \"%s\" não existe"
 
-#: ../src/parser.y:532
+#: ../src/parser.y:581
 #, c-format
 msgid "'%s' cannot be used as a name"
 msgstr "\"%s\" não pode ser usado como um nome"
 
-#: ../src/parser.y:593
+#: ../src/parser.y:642
 #, c-format
 msgid "Unknown sheet '%s'"
 msgstr "Pasta desconhecida \"%s\""
 
-#: ../src/parser.y:696
-#, c-format
-msgid "() is an invalid expression"
-msgstr "() é uma expressão inválida"
-
-#: ../src/parser.y:743
+#: ../src/parser.y:775
 #, c-format
 msgid "Name '%s' does not exist in workbook"
 msgstr "Nome \"%s\" não existe na pasta de trabalho"
 
-#: ../src/parser.y:800
+#: ../src/parser.y:832
 #, c-format
 msgid "Unknown workbook '%s'"
 msgstr "Pasta de trabalho desconhecida \"%s\""
 
-#: ../src/parser.y:817
+#: ../src/parser.y:849
 #, c-format
 msgid "Unknown workbook"
 msgstr "Pasta de trabalho desconhecida"
 
-#: ../src/parser.y:1124 ../src/parser.y:1405
+#: ../src/parser.y:883
+#, c-format
+msgid "() is an invalid expression"
+msgstr "() é uma expressão inválida"
+
+#: ../src/parser.y:1202 ../src/parser.y:1483
 #, c-format
 msgid "Could not find matching closing quote"
 msgstr "Não foi possível encontrar o fecha aspas correspondente"
 
-#: ../src/parser.y:1265
+#: ../src/parser.y:1343
 #, c-format
 msgid "Sheet name is required"
 msgstr "O nome da pasta é obrigatório"
 
-#: ../src/parser.y:1320 ../src/parser.y:1329 ../src/parser.y:1353
+#: ../src/parser.y:1398 ../src/parser.y:1407 ../src/parser.y:1431
 #, c-format
 msgid "The number is out of range"
 msgstr "O número está fora do intervalo"
 
-#: ../src/parser.y:1387
+#: ../src/parser.y:1465
 #, c-format
 msgid "Improperly formatted error token"
 msgstr "Retornado um erro impropriamente formatado"
 
-#: ../src/parser.y:1646
+#: ../src/parser.y:1724
 #, c-format
 msgid "Multiple expressions are not supported in this context"
 msgstr "Expressões múltiplas não são suportadas neste contexto"
 
-#: ../src/parser.y:1669
+#: ../src/parser.y:1747
 #, c-format
 msgid "Could not find matching opening parenthesis"
 msgstr "Não foi possível encontrar abre-parênteses correspondente"
 
-#: ../src/parser.y:1673
+#: ../src/parser.y:1751
 #, c-format
 msgid "Could not find matching closing parenthesis"
 msgstr "Não foi possível encontrar fecha-parênteses correspondente"
 
-#: ../src/parser.y:1677
+#: ../src/parser.y:1755
 #, c-format
 msgid "Invalid expression"
 msgstr "Expressão inválida"
 
-#: ../src/parser.y:1681
+#: ../src/parser.y:1759
 #, c-format
 msgid "Unexpected token %c"
 msgstr "Símbolo inválido %c"
@@ -13627,50 +13654,50 @@ msgstr "Botão solto"
 msgid "Change widget"
 msgstr "Alterar widget"
 
-#: ../src/sheet-object-widget.c:1957
+#: ../src/sheet-object-widget.c:1960
 msgid "Adjustment Properties"
 msgstr "Propriedades do ajuste"
 
-#: ../src/sheet-object-widget.c:2119
+#: ../src/sheet-object-widget.c:2122
 msgid "Configure Scrollbar"
 msgstr "Configurar Barra de rolagem"
 
-#: ../src/sheet-object-widget.c:2225
+#: ../src/sheet-object-widget.c:2228
 msgid "Configure Spinbutton"
 msgstr "Configurar Botão de Incremento/Decremento"
 
-#: ../src/sheet-object-widget.c:2226
+#: ../src/sheet-object-widget.c:2229
 msgid "Spinbutton Properties"
 msgstr "Propriedades do botão Incremento/Decremento"
 
-#: ../src/sheet-object-widget.c:2332
+#: ../src/sheet-object-widget.c:2335
 msgid "Configure Slider"
 msgstr "Configurar deslizador"
 
-#: ../src/sheet-object-widget.c:2333
+#: ../src/sheet-object-widget.c:2336
 msgid "Slider Properties"
 msgstr "Propriedades do deslizador"
 
-#: ../src/sheet-object-widget.c:2536
+#: ../src/sheet-object-widget.c:2539
 #, c-format
 msgid "CheckBox %d"
 msgstr "Caixa de seleção %d"
 
 #. FIXME: This text sucks:
-#: ../src/sheet-object-widget.c:2584
+#: ../src/sheet-object-widget.c:2587
 msgid "Clicking checkbox"
 msgstr "Clicando na caixa de seleção"
 
-#: ../src/sheet-object-widget.c:3167 ../src/wbc-gtk-actions.c:3469
+#: ../src/sheet-object-widget.c:3170 ../src/wbc-gtk-actions.c:3469
 msgid "RadioButton"
 msgstr "Botão de opção"
 
 #. FIXME: This text sucks:
-#: ../src/sheet-object-widget.c:3218
+#: ../src/sheet-object-widget.c:3221
 msgid "Clicking radiobutton"
 msgstr "Clicando no botão de opção"
 
-#: ../src/sheet-object-widget.c:3731
+#: ../src/sheet-object-widget.c:3734
 msgid "Clicking in list"
 msgstr "Clicando na lista"
 
@@ -13683,7 +13710,7 @@ msgid "Cut"
 msgstr "Recortar"
 
 #. Oh, yeah?
-#: ../src/sheet.c:902
+#: ../src/sheet.c:906
 msgid ""
 "This is a special version of Gnumeric.  It has been compiled\n"
 "with support for a very large number of columns.  Access to the\n"
@@ -13695,47 +13722,47 @@ msgstr ""
 "a coluna nomeada VERDADEIRO pode conflitar com a constante do\n"
 "mesmo nome. Espere coisas estranhas."
 
-#: ../src/sheet.c:962
+#: ../src/sheet.c:966
 msgid "Display Zeros"
 msgstr "Exibir zeros"
 
-#: ../src/sheet.c:963
+#: ../src/sheet.c:967
 msgid "Control whether zeros are shown are blanked out."
 msgstr "Controla se os zeros são mostrados ou não."
 
-#: ../src/sheet.c:968
+#: ../src/sheet.c:972
 msgid "Display Grid"
 msgstr "Mostrar grade"
 
-#: ../src/sheet.c:969
+#: ../src/sheet.c:973
 msgid "Control whether the grid is shown."
 msgstr "Controla se a grade é mostrada."
 
-#: ../src/sheet.c:3958
+#: ../src/sheet.c:3967
 msgid "Target region contains merged cells"
 msgstr "A região alvo contém células mescladas"
 
-#: ../src/sheet.c:4023
+#: ../src/sheet.c:4032
 msgid "cannot operate on merged cells"
 msgstr "não pode operar em células mescladas"
 
-#: ../src/sheet.c:4036
+#: ../src/sheet.c:4045
 msgid "cannot operate on array formulæ"
 msgstr "não pode operar em fórmulas de vetor"
 
-#: ../src/sheet.c:5804
+#: ../src/sheet.c:5821
 msgid "Insert Columns"
 msgstr "Inserir colunas"
 
-#: ../src/sheet.c:5824
+#: ../src/sheet.c:5841
 msgid "Delete Columns"
 msgstr "Excluir colunas"
 
-#: ../src/sheet.c:5844
+#: ../src/sheet.c:5861
 msgid "Insert Rows"
 msgstr "Inserir linhas"
 
-#: ../src/sheet.c:5864
+#: ../src/sheet.c:5881
 msgid "Delete Rows"
 msgstr "Excluir linhas"
 
@@ -18530,18 +18557,18 @@ msgstr "Um erro inesperado ocorreu enquanto abria %s"
 msgid "Book%d.%s"
 msgstr "Livro%d.%s"
 
-#: ../src/workbook.c:1456
+#: ../src/workbook.c:1460
 msgid "Graph"
 msgstr "Gráfico"
 
-#: ../src/workbook.c:2041
+#: ../src/workbook.c:2048
 #, c-format
 msgid "Renaming sheet"
 msgid_plural "Renaming %d sheets"
 msgstr[0] "Renomeando planilha"
 msgstr[1] "Renomeando %d planilhas"
 
-#: ../src/workbook.c:2043
+#: ../src/workbook.c:2050
 #, c-format
 msgid "Adding sheet"
 msgid_plural "Adding %d sheets"
@@ -18552,18 +18579,18 @@ msgstr[1] "Adicionando %d planilhas"
 #. * This is most likely just a sheet inserted, but it just
 #. * might be a compound operation.  Lie.
 #.
-#: ../src/workbook.c:2049
+#: ../src/workbook.c:2056
 #, c-format
 msgid "Inserting sheet"
 msgid_plural "Inserting %d sheets"
 msgstr[0] "Inserindo planilha"
 msgstr[1] "Inserindo %d planilhas"
 
-#: ../src/workbook.c:2051
+#: ../src/workbook.c:2058
 msgid "Changing sheet tab colors"
 msgstr "Alterando as cores das abas das planilhas"
 
-#: ../src/workbook.c:2053
+#: ../src/workbook.c:2060
 msgid "Changing sheet properties"
 msgstr "Alterando as propriedades da planilha"
 
@@ -18571,18 +18598,18 @@ msgstr "Alterando as propriedades da planilha"
 #. * This is most likely just a sheet delete, but it just
 #. * might be a compound operation.  Lie.
 #.
-#: ../src/workbook.c:2060
+#: ../src/workbook.c:2067
 #, c-format
 msgid "Deleting sheet"
 msgid_plural "Deleting %d sheets"
 msgstr[0] "Excluindo planilha"
 msgstr[1] "Excluindo %d planilhas"
 
-#: ../src/workbook.c:2062
+#: ../src/workbook.c:2069
 msgid "Changing sheet order"
 msgstr "Alterando a ordem da planilha"
 
-#: ../src/workbook.c:2064
+#: ../src/workbook.c:2071
 msgid "Reorganizing Sheets"
 msgstr "Reorganizando planilhas"
 
