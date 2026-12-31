@@ -3909,6 +3909,29 @@ gnm_expr_top_is_rangeref (GnmExprTop const *texpr)
 }
 
 /**
+ * gnm_expr_top_is_set:
+ * @texpr: #GnmExprTop
+ *
+ * Like gnm_expr_top_is_rangeref(), this looks through parentheses and names.
+ *
+ * Returns: %TRUE for a set expression, %FALSE otherwise.
+ */
+gboolean
+gnm_expr_top_is_set (GnmExprTop const *texpr)
+{
+	GnmExpr const *expr;
+
+	g_return_val_if_fail (GNM_IS_EXPR_TOP (texpr), FALSE);
+
+	expr = gnm_expr_unwrap_paren (texpr->expr);
+	while (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_NAME &&
+	       expr_name_is_active (expr->name.name))
+		expr = gnm_expr_unwrap_paren (expr->name.name->texpr->expr);
+
+	return GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_SET;
+}
+
+/**
  * gnm_expr_top_is_array_corner:
  * @texpr: #GnmExprTop
  *

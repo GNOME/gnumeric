@@ -1,6 +1,8 @@
 Gnumeric 1.12.64:
 
 Morten:
+	* Fix ODS export of names referring to unions.
+	* Fix xlsx import of names referring to unions.
 	* Fix ODS import of reference unions.
 	* Fix LARGE, RANK, etc. when given a set of ranges.
 	* xls/xlsx hardening.

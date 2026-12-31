@@ -5061,7 +5061,9 @@ odf_write_named_expression (G_GNUC_UNUSED gconstpointer key, GnmNamedExpr const 
 
 	name = expr_name_name (nexpr);
 	is_range = nexpr->texpr && !expr_name_is_placeholder (nexpr)
-		&& gnm_expr_top_is_rangeref (nexpr->texpr);
+		&& gnm_expr_top_is_rangeref (nexpr->texpr)
+		// A named-range holds one range only, not a set.
+		&& !gnm_expr_top_is_set (nexpr->texpr);
 
 	if (is_range) {
 		gsf_xml_out_start_element (state->xml, TABLE "named-range");

@@ -4038,6 +4038,32 @@ xlsx_wb_name_end (GsfXMLIn *xin, G_GNUC_UNUSED GsfXMLBlob *blob)
 	state->defined_name = NULL;
 }
 
+static GnmExprTop const *
+xlsx_parse_name (GsfXMLIn *xin, char const *expr_str, GnmParsePos const *pp)
+{
+	XLSXReadState *state = (XLSXReadState *)xin->user_state;
+	GnmExprTop const *texpr;
+	char *str;
+
+	while (' ' == *expr_str)
+		expr_str++;
+
+	texpr = gnm_expr_parse_str (expr_str, pp, GNM_EXPR_PARSE_DEFAULT,
+				    state->convs, NULL);
+	if (texpr)
+		return texpr;
+
+	// A name may be a union without the parentheses that a formula
+	// would need: "Sheet1!$A$1:$A$2,Sheet1!$C$1:$C$2".
+	str = g_strconcat ("(", expr_str, ")", NULL);
+	texpr = gnm_expr_parse_str (str, pp, GNM_EXPR_PARSE_DEFAULT,
+				    state->convs, NULL);
+	g_free (str);
+
+	// If that did not help, parse again to report the error.
+	return texpr ? texpr : xlsx_parse_expr (xin, expr_str, pp);
+}
+
 static void
 handle_delayed_names (GsfXMLIn *xin)
 {
@@ -4055,7 +4081,7 @@ handle_delayed_names (GsfXMLIn *xin)
 		if (*expr_str == 0)
 			texpr = gnm_expr_top_new_constant (value_new_error_REF (NULL));
 		else
-			texpr = xlsx_parse_expr (xin, expr_str, &pp);
+			texpr = xlsx_parse_name (xin, expr_str, &pp);
 		if (texpr) {
 			expr_name_set_expr (nexpr, texpr);
 		}
