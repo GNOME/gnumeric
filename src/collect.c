@@ -807,8 +807,9 @@ function_iterate_argument_values (GnmEvalPos const	*ep,
 		 * sum(name)  with name := (A:A,B:B)
 		 * Parentheses must not turn a reference into a scalar. */
 		expr = gnm_expr_unwrap_paren (expr);
-		while (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_NAME) {
-			GnmExprTop const *texpr = expr->name.name->texpr;
+		while (gnm_expr_get_oper (expr) == GNM_EXPR_OP_NAME) {
+			GnmNamedExpr const *nexpr = gnm_expr_get_name (expr);
+			GnmExprTop const *texpr = nexpr->texpr;
 			expr = texpr ? gnm_expr_unwrap_paren (texpr->expr) : NULL;
 			if (expr == NULL) {
 				if (strict)
@@ -820,11 +821,12 @@ function_iterate_argument_values (GnmEvalPos const	*ep,
 			continue;
 
 		/* Handle sets as a special case */
-		if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_SET) {
+		if (gnm_expr_get_oper (expr) == GNM_EXPR_OP_SET) {
+			int argc;
+			GnmExprConstPtr const *argv = gnm_expr_get_set (expr, &argc);
 			result = function_iterate_argument_values
 				(ep, callback, callback_closure,
-				 expr->set.argc, expr->set.argv,
-				 strict, iter_flags);
+				 argc, argv, strict, iter_flags);
 			continue;
 		}
 
@@ -840,17 +842,17 @@ function_iterate_argument_values (GnmEvalPos const	*ep,
 		 *
 		 *	SUM(Range=3)
 		 * will do implicit intersection in non-array mode */
-		if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_CONSTANT)
-			val = value_dup (expr->constant.value);
-		else if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_CELLREF) {
+		if (gnm_expr_get_oper (expr) == GNM_EXPR_OP_CONSTANT)
+			val = value_dup (gnm_expr_get_constant (expr));
+		else if (gnm_expr_get_oper (expr) == GNM_EXPR_OP_CELLREF) {
 			// Treat as range.  We probably could cut out several
 			// layers of function calls here.
 			GnmCellRef const *cr = gnm_expr_get_cellref (expr);
 			val = value_new_cellrange_unsafe (cr, cr);
 		} else if (eval_pos_is_array_context (ep) ||
-			 GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_FUNCALL ||
-			 GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_RANGE_CTOR ||
-			 GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_INTERSECT)
+			 gnm_expr_get_oper (expr) == GNM_EXPR_OP_FUNCALL ||
+			 gnm_expr_get_oper (expr) == GNM_EXPR_OP_RANGE_CTOR ||
+			 gnm_expr_get_oper (expr) == GNM_EXPR_OP_INTERSECT)
 			val = gnm_expr_eval (expr, ep,
 				GNM_EXPR_EVAL_PERMIT_EMPTY | GNM_EXPR_EVAL_PERMIT_NON_SCALAR);
 		else

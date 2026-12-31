@@ -33,7 +33,6 @@
 #include <value.h>
 #include <ranges.h>
 #include <expr.h>
-#include <expr-impl.h>
 #include <application.h>
 #include <expr-name.h>
 #include <mathfunc.h>
@@ -1081,15 +1080,16 @@ gnumeric_areas (GnmFuncEvalInfo *ei, int argc, GnmExprConstPtr const *argv)
 
 	if (argc != 1 || argv[0] == NULL)
 		return value_new_error_VALUE (ei->pos);
-	expr = argv[0];
+	expr = gnm_expr_unwrap_paren_and_name (argv[0]);
 
- restart:
-	switch (GNM_EXPR_GET_OPER (expr)) {
-	case GNM_EXPR_OP_CONSTANT:
-		if (VALUE_IS_ERROR (expr->constant.value))
-			return value_dup (expr->constant.value);
-		if (!VALUE_IS_CELLRANGE (expr->constant.value))
+	switch (gnm_expr_get_oper (expr)) {
+	case GNM_EXPR_OP_CONSTANT: {
+		GnmValue const *v = gnm_expr_get_constant (expr);
+		if (VALUE_IS_ERROR (v))
+			return value_dup (v);
+		if (!VALUE_IS_CELLRANGE (v))
 			break;
+	}
 
 	case GNM_EXPR_OP_CELLREF:
 	case GNM_EXPR_OP_RANGE_CTOR:
@@ -1106,20 +1106,9 @@ gnumeric_areas (GnmFuncEvalInfo *ei, int argc, GnmExprConstPtr const *argv)
 		break;
 	}
 
-	case GNM_EXPR_OP_NAME:
-		if (expr_name_is_active (expr->name.name)) {
-			expr = expr->name.name->texpr->expr;
-			goto restart;
-		}
-		break;
-
 	case GNM_EXPR_OP_SET:
-		res = expr->set.argc;
+		gnm_expr_get_set (expr, &res);
 		break;
-
-	case GNM_EXPR_OP_PAREN:
-		expr = expr->unary.value;
-		goto restart;
 
 	default:
 		break;
@@ -1661,8 +1650,7 @@ gnumeric_index (GnmFuncEvalInfo *ei, int argc, GnmExprConstPtr const *argv)
 	source = argv[0];
 
 	/* This is crazy.  */
-	while (GNM_EXPR_GET_OPER (source) == GNM_EXPR_OP_PAREN)
-		source = source->unary.value;
+	source = gnm_expr_unwrap_paren (source);
 
 	v = gnm_expr_eval (source, ei->pos, GNM_EXPR_EVAL_PERMIT_NON_SCALAR);
 	if (VALUE_IS_ERROR (v))
@@ -1687,7 +1675,7 @@ gnumeric_index (GnmFuncEvalInfo *ei, int argc, GnmExprConstPtr const *argv)
 		}
 	}
 
-	if (GNM_EXPR_GET_OPER (source) == GNM_EXPR_OP_SET) {
+	if (gnm_expr_get_oper (source) == GNM_EXPR_OP_SET) {
 		int w = value_area_get_height (v, ei->pos);
 		int i = elem[2];
 		GnmValue *vi;

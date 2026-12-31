@@ -37,7 +37,6 @@
 #include <glib-object.h>
 #include <string.h>
 #include <expr.h>
-#include <expr-impl.h>
 #include <value.h>
 #include <gutils.h>
 
@@ -243,7 +242,9 @@ xlsx_func_map_out (GnmConventionsOut *out, GnmExprFunction const *func)
 		g_free (uname);
 	}
 
-	gnm_expr_list_as_string (func->argc, func->argv, out);
+	int argc;
+	GnmExprConstPtr const *argv = gnm_expr_get_func_argv ((GnmExpr const *)func, &argc);
+	gnm_expr_list_as_string (argc, argv, out);
 }
 
 
@@ -382,15 +383,16 @@ static gboolean
 xlsx_func_r_q_output_handler (GnmConventionsOut *out, GnmExprFunction const *func, int n, int n_p,
 			      char const *name, char const *name_rt)
 {
-	GnmExprConstPtr const *ptr = func->argv;
+	int argc;
+	GnmExprConstPtr const *ptr = gnm_expr_get_func_argv ((GnmExpr const *)func, &argc);
 	GString *target = out->accum;
 	int use_lower_tail; /* 0: never; 1: always; 2: sometimes */
 	int use_log;        /* 0: never; 1: always; 2: sometimes */
 
-	if (func->argc <= n || func->argc > (n+3))
+	if (argc <= n || argc > (n+3))
 		return FALSE;
 
-	if (func->argc > n+1) {
+	if (argc > n+1) {
 		GnmValue const *constant = gnm_expr_get_constant (ptr[n+1]);
 		if (constant == NULL || !VALUE_IS_NUMBER (constant))
 			use_lower_tail = 2;
@@ -398,7 +400,7 @@ xlsx_func_r_q_output_handler (GnmConventionsOut *out, GnmExprFunction const *fun
 			use_lower_tail = value_is_zero (constant) ? 0 : 1;
 	} else
 		use_lower_tail = 1;
-	if (func->argc > n+2) {
+	if (argc > n+2) {
 		GnmValue const *constant = gnm_expr_get_constant (ptr[n+2]);
 		if (constant == NULL || !VALUE_IS_NUMBER (constant))
 			use_log = 2;
@@ -515,9 +517,10 @@ static gboolean
 xlsx_func_floor_output_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 /* FLOOR(a) --> ROUNDDOWN(a,0) */
 {
-	if (func->argc == 1) {
+	int argc;
+	GnmExprConstPtr const *ptr = gnm_expr_get_func_argv ((GnmExpr const *)func, &argc);
+	if (argc == 1) {
 		GString *target = out->accum;
-		GnmExprConstPtr const *ptr = func->argv;
 		g_string_append (target, "ROUNDDOWN(");
 		gnm_expr_as_gstring (ptr[0], out);
 		g_string_append (out->accum, ",0)");
@@ -529,10 +532,12 @@ xlsx_func_floor_output_handler (GnmConventionsOut *out, GnmExprFunction const *f
 static gboolean
 xlsx_func_erf_output_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 {
-	/* func->argc == 1 is handled by the translation */
-	if (func->argc != 1) {
+	int argc;
+	GnmExprConstPtr const *argv = gnm_expr_get_func_argv ((GnmExpr const *)func, &argc);
+	/* argc == 1 is handled by the translation */
+	if (argc != 1) {
 		g_string_append (out->accum, "ERF");
-		gnm_expr_list_as_string (func->argc, func->argv, out);
+		gnm_expr_list_as_string (argc, argv, out);
 		return TRUE;
 	}
 	return FALSE;
@@ -541,10 +546,12 @@ xlsx_func_erf_output_handler (GnmConventionsOut *out, GnmExprFunction const *fun
 static gboolean
 xlsx_func_hypgeomdist_output_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 {
+	int argc;
+	GnmExprConstPtr const *argv = gnm_expr_get_func_argv ((GnmExpr const *)func, &argc);
 	/* The cumulative flag is not optional.  */
-	if (func->argc != 5) {
+	if (argc != 5) {
 		g_string_append (out->accum, "_xlfn.HYPGEOM.DIST");
-		gnm_expr_list_as_string (func->argc, func->argv, out);
+		gnm_expr_list_as_string (argc, argv, out);
 		g_string_insert (out->accum, out->accum->len - 1, ",FALSE");
 		return TRUE;
 	}

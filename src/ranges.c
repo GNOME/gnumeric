@@ -14,7 +14,6 @@
 #include <commands.h>
 #include <numbers.h>
 #include <expr.h>
-#include <expr-impl.h>
 #include <expr-name.h>
 #include <sheet.h>
 #include <sheet-style.h>
@@ -1268,11 +1267,12 @@ global_range_list_parse (Sheet *sheet, char const *str)
 		 NULL, NULL);
 
 	if (texpr != NULL)  {
-		if (GNM_EXPR_GET_OPER (texpr->expr) == GNM_EXPR_OP_SET) {
-			GnmExpr const *expr = texpr->expr;
+		int argc;
+		GnmExprConstPtr const *argv = gnm_expr_get_set (texpr->expr, &argc);
+		if (argv != NULL) {
 			int i;
-			for (i = 0; i < expr->set.argc; i++) {
-				v = gnm_expr_get_range (expr->set.argv[i]);
+			for (i = 0; i < argc; i++) {
+				v = gnm_expr_get_range (argv[i]);
 				if (v == NULL) {
 					range_list_destroy (ranges);
 					ranges = NULL;

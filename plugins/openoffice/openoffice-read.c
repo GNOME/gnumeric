@@ -37,7 +37,6 @@
 #include <cell.h>
 #include <value.h>
 #include <expr.h>
-#include <expr-impl.h>
 #include <expr-name.h>
 #include <func.h>
 #include <parse-util.h>
@@ -2698,9 +2697,8 @@ odf_init_pp (GnmParsePos *pp, GsfXMLIn *xin, gchar const *base)
 			 FORMULA_OPENFORMULA);
 		g_free (tmp);
 		if (texpr != NULL) {
-			if (GNM_EXPR_GET_OPER (texpr->expr) ==
-			    GNM_EXPR_OP_CELLREF) {
-				GnmCellRef const *ref = &texpr->expr->cellref.ref;
+			GnmCellRef const *ref = gnm_expr_get_cellref (texpr->expr);
+			if (ref != NULL) {
 				parse_pos_init (pp, state->pos.wb, ref->sheet,
 						ref->col, ref->row);
 			}
@@ -4064,10 +4062,9 @@ oo_cell_start (GsfXMLIn *xin, xmlChar const **attrs)
 				texpr = oo_expr_parse_str
 					(xin, expr_string,
 					 &state->pos, GNM_EXPR_PARSE_DEFAULT, f_type);
-				if (possible_error_constant && texpr != NULL &&
-				    GNM_EXPR_GET_OPER (texpr->expr) == GNM_EXPR_OP_CONSTANT) {
-					GnmValue const *eval = 	gnm_expr_get_constant (texpr->expr);
-					if (VALUE_IS_ERROR (eval)) {
+				if (possible_error_constant && texpr != NULL) {
+					GnmValue const *eval = gnm_expr_get_constant (texpr->expr);
+					if (eval != NULL && VALUE_IS_ERROR (eval)) {
 						value_release (val);
 						val = value_dup (eval);
 						gnm_expr_top_unref (texpr);
@@ -8121,7 +8118,7 @@ oo_named_expr_common (GsfXMLIn *xin, xmlChar const **attrs, gboolean preparse)
 					    name, base_str);
 			} else {
 				GnmCellRef const *ref =
-					&texpr->expr->cellref.ref;
+					gnm_expr_top_get_cellref (texpr);
 				parse_pos_init (&pp, state->pos.wb, ref->sheet,
 						ref->col, ref->row);
 			}
@@ -8646,7 +8643,8 @@ od_draw_frame_start (GsfXMLIn *xin, xmlChar const **attrs)
 		cell_base.start.col = cell_base.end.col = state->pos.eval.col;
 		cell_base.start.row = cell_base.end.row = state->pos.eval.row;
 
-		if (texpr == NULL || (GNM_EXPR_GET_OPER (texpr->expr) != GNM_EXPR_OP_CELLREF)) {
+		GnmCellRef const *ref = texpr ? gnm_expr_get_cellref (texpr->expr) : NULL;
+		if (ref == NULL) {
 			cell_base.end.col = cell_base.start.col;
 			cell_base.end.row = cell_base.start.row;
 			frame_offset[2] = width;
@@ -8654,7 +8652,6 @@ od_draw_frame_start (GsfXMLIn *xin, xmlChar const **attrs)
 			mode = GNM_SO_ANCHOR_ONE_CELL;
 
 		} else {
-			GnmCellRef const *ref = &texpr->expr->cellref.ref;
 			cell_base.end.col = ref->col;
 			cell_base.end.row = ref->row;
 			frame_offset[2] = end_x;
@@ -13307,9 +13304,9 @@ odf_func_floor_handler (G_GNUC_UNUSED GnmConventions const *convs, G_GNUC_UNUSED
 		 gnm_expr_copy (expr_sig));
 
 	expr_mode = g_slist_nth_data ((GSList *) args, 2);
-	if (GNM_EXPR_GET_OPER (expr_mode) == GNM_EXPR_OP_CONSTANT) {
-		GnmValue const * val = expr_mode->constant.value;
-		if (VALUE_IS_NUMBER (val)) {
+	{
+		GnmValue const *val = gnm_expr_get_constant (expr_mode);
+		if (val != NULL && VALUE_IS_NUMBER (val)) {
 			gnm_float value = value_get_as_float (val);
 			if (value == 0) {
 				gnm_expr_free (expr_mode_one);
@@ -13385,9 +13382,9 @@ odf_func_ceiling_handler (G_GNUC_UNUSED GnmConventions const *convs, G_GNUC_UNUS
 			 gnm_expr_copy (expr_sig));
 
 		expr_mode = g_slist_nth_data ((GSList *) args, 2);
-		if (GNM_EXPR_GET_OPER (expr_mode) == GNM_EXPR_OP_CONSTANT) {
-			GnmValue const * val = expr_mode->constant.value;
-			if (VALUE_IS_NUMBER (val)) {
+		{
+			GnmValue const *val = gnm_expr_get_constant (expr_mode);
+			if (val != NULL && VALUE_IS_NUMBER (val)) {
 				gnm_float value = value_get_as_float (val);
 				if (value == 0) {
 					gnm_expr_free (expr_mode_one);
@@ -13668,7 +13665,7 @@ odf_func_concatenate_handler_cb (gpointer data, gpointer user_data)
 	gboolean *check =  (gboolean *)(user_data);
 
 	if (gnm_expr_is_rangeref (expr))
-		(*check) = (*check) || (GNM_EXPR_GET_OPER (expr) != GNM_EXPR_OP_CELLREF);
+		(*check) = (*check) || (gnm_expr_get_cellref (expr) == NULL);
 }
 
 static GnmExpr const *

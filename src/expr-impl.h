@@ -2,8 +2,6 @@
 #define GNM_EXPR_IMPL_H_
 
 #include <gnumeric.h>
-#include <numbers.h>
-#include <parse-util.h>
 
 
 G_BEGIN_DECLS

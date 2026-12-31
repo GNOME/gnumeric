@@ -38,7 +38,6 @@
 #include <workbook-control.h>
 #include <cell.h>
 #include <expr.h>
-#include <expr-impl.h>
 #include <expr-name.h>
 #include <func.h>
 #include <gnm-format.h>
@@ -194,8 +193,9 @@ dialog_formula_guru_update_this_parent (GtkTreeIter *parent, FormulaGuruState *s
 					g_string_append (text, argument);
 					g_string_append_c (text, '"');
 				} else {
-					if ((GNM_EXPR_GET_OPER (texpr->expr) == GNM_EXPR_OP_NAME)
-					    && expr_name_is_placeholder (texpr->expr->name.name)
+					GnmNamedExpr const *nexpr = gnm_expr_get_name (texpr->expr);
+					if (nexpr != NULL
+					    && expr_name_is_placeholder (nexpr)
 					    && gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (state->quote_button))) {
 						g_string_append_c (text, '"');
 						g_string_append (text, argument);
@@ -479,36 +479,29 @@ dialog_formula_guru_load_expr (GtkTreePath const *parent_path, gint child_num,
 		gtk_tree_path_append_index (path, child_num);
 	}
 
-	switch (GNM_EXPR_GET_OPER (expr)) {
-	case GNM_EXPR_OP_FUNCALL: {
-		int i, max_arg;
+	GnmFunc *func = gnm_expr_get_func_def (expr);
+
+	if (func != NULL) {
+		int i, argc, max_arg;
+		GnmExprConstPtr const *argv = gnm_expr_get_func_argv (expr, &argc);
 		GtkTreeIter iter;
 
-		max_arg = dialog_formula_guru_load_fd (path, expr->func.func, state);
-		if (max_arg > expr->func.argc)
-			max_arg = expr->func.argc;
+		max_arg = dialog_formula_guru_load_fd (path, func, state);
+		if (max_arg > argc)
+			max_arg = argc;
 		for (i = 0; i < max_arg; i++)
 			dialog_formula_guru_load_expr (path, i,
-						       expr->func.argv[i],
+						       argv[i],
 						       state);
 		gtk_tree_path_append_index (path, MAX (0, i - 1));
 		if (gtk_tree_model_get_iter (GTK_TREE_MODEL (state->model),
                                              &iter, path))
 			dialog_formula_guru_adjust_varargs (&iter, state);
-
-		break;
-	}
-
-	case GNM_EXPR_OP_ANY_BINARY:
-	case GNM_EXPR_OP_UNARY_NEG:
-	default: {
+	} else {
 		char *text = gnm_expr_as_string (expr, state->pos,
 			 sheet_get_conventions (state->pos->sheet));
 		dialog_formula_guru_load_string (path, text, state);
 		g_free (text);
-		break;
-	}
-
 	}
 	gtk_tree_path_free (path);
 }

@@ -20,7 +20,6 @@
 #include <gutils.h>
 #include <func.h>
 #include <value.h>
-#include <expr-impl.h>
 #include <expr-name.h>
 #include <parse-util.h>
 #include <sheet.h>
@@ -702,11 +701,12 @@ make_function (GnmExprList **stack, int fn_idx, int numargs, Workbook *wb)
 		char const *f_name = NULL;
 
 		if (tmp != NULL) {
-			if (GNM_EXPR_GET_OPER (tmp) == GNM_EXPR_OP_CONSTANT &&
-			    VALUE_IS_STRING (tmp->constant.value))
-				f_name = value_peek_string (tmp->constant.value);
-			else if (GNM_EXPR_GET_OPER (tmp) == GNM_EXPR_OP_NAME)
-				f_name = expr_name_name (tmp->name.name);
+			GnmValue const *v = gnm_expr_get_constant (tmp);
+			GnmNamedExpr const *nexpr = gnm_expr_get_name (tmp);
+			if (v != NULL && VALUE_IS_STRING (v))
+				f_name = value_peek_string (v);
+			else if (nexpr != NULL)
+				f_name = expr_name_name (nexpr);
 		}
 
 		if (f_name == NULL) {
@@ -805,14 +805,14 @@ is_string_concats (GnmExpr const *e, GString *accum)
 		return 1;
 	}
 
-	if (GNM_EXPR_GET_OPER(e) == GNM_EXPR_OP_CAT) {
+	if (gnm_expr_get_oper (e) == GNM_EXPR_OP_CAT) {
 		int l, r;
 
-		l = is_string_concats (e->binary.value_a, accum);
+		l = is_string_concats (gnm_expr_get_binary_l (e), accum);
 		if (!l)
 			return 0;
 
-		r = is_string_concats (e->binary.value_b, accum);
+		r = is_string_concats (gnm_expr_get_binary_r (e), accum);
 		if (!r)
 			return 0;
 
@@ -825,10 +825,10 @@ is_string_concats (GnmExpr const *e, GString *accum)
 static GnmExpr const *
 undo_save_hacks (GnmExpr const *e)
 {
-	if (GNM_EXPR_GET_OPER(e) == GNM_EXPR_OP_PAREN &&
-	    is_string_concats (e->unary.value, NULL) >= 2) {
+	if (gnm_expr_get_oper (e) == GNM_EXPR_OP_PAREN &&
+	    is_string_concats (gnm_expr_get_unary (e), NULL) >= 2) {
 		GString *accum = g_string_new (NULL);
-		(void)is_string_concats (e->unary.value, accum);
+		(void)is_string_concats (gnm_expr_get_unary (e), accum);
 		gnm_expr_free (e);
 		return gnm_expr_new_constant (value_new_string_nocopy (g_string_free (accum, FALSE)));
 	}
@@ -1190,19 +1190,21 @@ excel_parse_formula1 (MSContainer const *container,
 			/* not exactly legal, but should be reasonable
 			 * XL has union operator we have sets.
 			 */
-			if (GNM_EXPR_GET_OPER (l) != GNM_EXPR_OP_SET) {
+			if (gnm_expr_get_oper (l) != GNM_EXPR_OP_SET) {
 				GnmExprList *args = gnm_expr_list_prepend (NULL, r);
 				args = gnm_expr_list_prepend (args, l);
 				parse_list_push (&stack, gnm_expr_new_set (args));
 			} else {
-				/* Barf!  -- MW.  */
-				GnmExpr *ll = (GnmExpr *)l;
-				ll->set.argc++;
-				ll->set.argv = g_renew (GnmExprConstPtr,
-							ll->set.argv,
-							ll->set.argc);
-				ll->set.argv[ll->set.argc - 1] = r;
-				parse_list_push (&stack, l);
+				int argc, i;
+				GnmExprConstPtr const *argv = gnm_expr_get_set (l, &argc);
+				GnmExprList *args = NULL;
+
+				for (i = 0; i < argc; i++)
+					args = gnm_expr_list_append
+						(args, (gpointer)gnm_expr_copy (argv[i]));
+				gnm_expr_free (l);
+				args = gnm_expr_list_append (args, r);
+				parse_list_push (&stack, gnm_expr_new_set (args));
 			}
 			break;
 		}

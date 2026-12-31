@@ -653,24 +653,6 @@ gnm_expr_get_type (void)
 }
 
 /**
- * gnm_expr_array_corner_get_type:
- *
- * Returns: the GType for GnmExprArrayCorner.
- **/
-GType
-gnm_expr_array_corner_get_type (void)
-{
-	static GType t = 0;
-
-	if (t == 0) {
-		t = g_boxed_type_register_static ("GnmExprArrayCorner",
-			 (GBoxedCopyFunc)gnm_expr_copy,
-			 (GBoxedFreeFunc)gnm_expr_free);
-	}
-	return t;
-}
-
-/**
  * gnm_expr_equal:
  * @a: (nullable): first #GnmExpr
  * @b: (nullable): second #GnmExpr
@@ -2386,17 +2368,39 @@ gnm_expr_relocate (GnmExpr const *expr, RelocInfoInternal const *rinfo)
 
 /**
  * gnm_expr_get_func_def:
- * @expr: Function call expressions
+ * @expr: #GnmExpr
  *
- * Returns: (transfer none): the called function.
+ * Returns: (transfer none) (nullable): If this expression consists of a
+ * function call, return the called function.  Otherwise, %NULL.
  */
 GnmFunc *
 gnm_expr_get_func_def (GnmExpr const *expr)
 {
 	g_return_val_if_fail (expr != NULL, NULL);
-	g_return_val_if_fail (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_FUNCALL, NULL);
+
+	if (GNM_EXPR_GET_OPER (expr) != GNM_EXPR_OP_FUNCALL)
+		return NULL;
 
 	return expr->func.func;
+}
+
+/**
+ * gnm_expr_get_func_argv:
+ * @expr: Function call expressions
+ * @argc: (out) (optional): number of arguments in the returned array
+ *
+ * Returns: (transfer none) (array length=argc): the arguments of the
+ * function call @expr.
+ */
+GnmExprConstPtr const *
+gnm_expr_get_func_argv (GnmExpr const *expr, int *argc)
+{
+	g_return_val_if_fail (expr != NULL, NULL);
+	g_return_val_if_fail (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_FUNCALL, NULL);
+
+	if (argc != NULL)
+		*argc = expr->func.argc;
+	return expr->func.argv;
 }
 
 /**
@@ -2414,6 +2418,70 @@ gnm_expr_get_func_arg (GnmExpr const *expr, int i)
 	g_return_val_if_fail (i >= 0 && i < expr->func.argc, NULL);
 
 	return expr->func.argv[i];
+}
+
+/**
+ * gnm_expr_get_unary:
+ * @expr: #GnmExpr
+ *
+ * Returns: (transfer none) (nullable): the operand of the unary expression,
+ * or %NULL if @expr is not unary.
+ */
+GnmExpr const *
+gnm_expr_get_unary (GnmExpr const *expr)
+{
+	g_return_val_if_fail (expr != NULL, NULL);
+
+	switch (GNM_EXPR_GET_OPER (expr)) {
+	case GNM_EXPR_OP_ANY_UNARY:
+		return expr->unary.value;
+	default:
+		return NULL;
+	}
+}
+
+/**
+ * gnm_expr_get_binary_l:
+ * @expr: #GnmExpr
+ *
+ * Returns: (transfer none) (nullable): the left operand of the binary
+ * expression, or %NULL if @expr is not binary.
+ */
+GnmExpr const *
+gnm_expr_get_binary_l (GnmExpr const *expr)
+{
+	g_return_val_if_fail (expr != NULL, NULL);
+
+	switch (GNM_EXPR_GET_OPER (expr)) {
+	case GNM_EXPR_OP_ANY_BINARY:
+	case GNM_EXPR_OP_RANGE_CTOR:
+	case GNM_EXPR_OP_INTERSECT:
+		return expr->binary.value_a;
+	default:
+		return NULL;
+	}
+}
+
+/**
+ * gnm_expr_get_binary_r:
+ * @expr: #GnmExpr
+ *
+ * Returns: (transfer none) (nullable): the right operand of the binary
+ * expression, or %NULL if @expr is not binary.
+ */
+GnmExpr const *
+gnm_expr_get_binary_r (GnmExpr const *expr)
+{
+	g_return_val_if_fail (expr != NULL, NULL);
+
+	switch (GNM_EXPR_GET_OPER (expr)) {
+	case GNM_EXPR_OP_ANY_BINARY:
+	case GNM_EXPR_OP_RANGE_CTOR:
+	case GNM_EXPR_OP_INTERSECT:
+		return expr->binary.value_b;
+	default:
+		return NULL;
+	}
 }
 
 
@@ -2558,6 +2626,67 @@ gnm_expr_unwrap_paren (GnmExpr const *expr)
 	while (expr != NULL && GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_PAREN)
 		expr = expr->unary.value;
 	return expr;
+}
+
+/**
+ * gnm_expr_unwrap_paren_and_name:
+ * @expr: (nullable): #GnmExpr
+ *
+ * Like gnm_expr_unwrap_paren(), this also looks through active names.
+ *
+ * Returns: (transfer none) (nullable): @expr with any enclosing
+ * parentheses and active names removed.
+ */
+GnmExpr const *
+gnm_expr_unwrap_paren_and_name (GnmExpr const *expr)
+{
+	expr = gnm_expr_unwrap_paren (expr);
+	while (expr != NULL && GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_NAME &&
+	       expr_name_is_active (expr->name.name) &&
+	       expr->name.name->texpr != NULL)
+		expr = gnm_expr_unwrap_paren (expr->name.name->texpr->expr);
+	return expr;
+}
+
+/**
+ * gnm_expr_get_oper:
+ * @expr: #GnmExpr
+ *
+ * Returns: the operator of @expr.
+ */
+GnmExprOp
+gnm_expr_get_oper (GnmExpr const *expr)
+{
+	g_return_val_if_fail (expr != NULL, GNM_EXPR_OP_CONSTANT);
+
+	return GNM_EXPR_GET_OPER (expr);
+}
+
+/**
+ * gnm_expr_get_set:
+ * @expr: #GnmExpr
+ * @argc: (out) (optional): number of elements in the returned array
+ *
+ * Returns: (transfer none) (nullable) (array length=argc): the arguments
+ * of the set expression, or %NULL if @expr is not a set.  For an empty
+ * set, a non-%NULL pointer is returned.
+ */
+GnmExprConstPtr const *
+gnm_expr_get_set (GnmExpr const *expr, int *argc)
+{
+	static GnmExprConstPtr const empty_set_argv = NULL;
+
+	g_return_val_if_fail (expr != NULL, NULL);
+
+	if (GNM_EXPR_GET_OPER (expr) != GNM_EXPR_OP_SET) {
+		if (argc != NULL)
+			*argc = 0;
+		return NULL;
+	}
+
+	if (argc != NULL)
+		*argc = expr->set.argc;
+	return expr->set.argv != NULL ? expr->set.argv : &empty_set_argv;
 }
 
 /**
@@ -3906,29 +4035,6 @@ gnm_expr_top_is_rangeref (GnmExprTop const *texpr)
 	g_return_val_if_fail (GNM_IS_EXPR_TOP (texpr), FALSE);
 
 	return gnm_expr_is_rangeref (texpr->expr);
-}
-
-/**
- * gnm_expr_top_is_set:
- * @texpr: #GnmExprTop
- *
- * Like gnm_expr_top_is_rangeref(), this looks through parentheses and names.
- *
- * Returns: %TRUE for a set expression, %FALSE otherwise.
- */
-gboolean
-gnm_expr_top_is_set (GnmExprTop const *texpr)
-{
-	GnmExpr const *expr;
-
-	g_return_val_if_fail (GNM_IS_EXPR_TOP (texpr), FALSE);
-
-	expr = gnm_expr_unwrap_paren (texpr->expr);
-	while (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_NAME &&
-	       expr_name_is_active (expr->name.name))
-		expr = gnm_expr_unwrap_paren (expr->name.name->texpr->expr);
-
-	return GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_SET;
 }
 
 /**

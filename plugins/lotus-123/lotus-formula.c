@@ -19,7 +19,6 @@
 #include "lotus-formula.h"
 
 #include <expr.h>
-#include <expr-impl.h>
 #include <expr-name.h>
 #include <parse-util.h>
 #include <value.h>
@@ -396,8 +395,8 @@ lotus_negate (const GnmExpr *e)
 {
 	const GnmExpr *res;
 
-	if (GNM_EXPR_GET_OPER (e) == GNM_EXPR_OP_UNARY_NEG) {
-		res = gnm_expr_copy (e->unary.value);
+	if (gnm_expr_get_oper (e) == GNM_EXPR_OP_UNARY_NEG) {
+		res = gnm_expr_copy (gnm_expr_get_unary (e));
 		gnm_expr_free (e);
 	} else {
 		res = gnm_expr_new_unary (GNM_EXPR_OP_UNARY_NEG, e);

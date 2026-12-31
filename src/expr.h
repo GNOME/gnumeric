@@ -48,7 +48,6 @@ typedef enum {
 #define GNM_EXPR_OP_ANY_UNARY GNM_EXPR_OP_PAREN: case GNM_EXPR_OP_UNARY_NEG: case GNM_EXPR_OP_UNARY_PLUS: case GNM_EXPR_OP_PERCENTAGE
 
 GType          gnm_expr_get_type        (void);
-GType	       gnm_expr_array_corner_get_type (void); /* boxed type */
 GnmExpr const *gnm_expr_new_constant	(GnmValue *v);
 GnmExpr const *gnm_expr_new_unary	(GnmExprOp op, GnmExpr const *e);
 GnmExpr const *gnm_expr_new_binary	(GnmExpr const *l, GnmExprOp op,
@@ -83,8 +82,15 @@ GnmExpr const *gnm_expr_new_range_ctor  (GnmExpr const *l, GnmExpr const *r);
 
 GnmValue      *gnm_expr_get_range    (GnmExpr const *expr);
 GnmExpr const *gnm_expr_unwrap_paren (GnmExpr const *expr);
+GnmExpr const *gnm_expr_unwrap_paren_and_name (GnmExpr const *expr);
+GnmExprOp      gnm_expr_get_oper (GnmExpr const *expr);
+GnmExprConstPtr const *gnm_expr_get_set (GnmExpr const *expr, int *argc);
 GnmFunc       *gnm_expr_get_func_def (GnmExpr const *expr);
+GnmExprConstPtr const *gnm_expr_get_func_argv (GnmExpr const *expr, int *argc);
 GnmExpr const *gnm_expr_get_func_arg (GnmExpr const *expr, int i);
+GnmExpr const *gnm_expr_get_unary (GnmExpr const *expr);
+GnmExpr const *gnm_expr_get_binary_l (GnmExpr const *expr);
+GnmExpr const *gnm_expr_get_binary_r (GnmExpr const *expr);
 
 void	  gnm_expr_free              (GnmExpr const *expr);
 GnmExpr const *gnm_expr_copy         (GnmExpr const *expr);
@@ -161,7 +167,6 @@ guint           gnm_expr_top_hash               (GnmExprTop const *texpr);
 gboolean	gnm_expr_top_is_shared		(GnmExprTop const *texpr);
 gboolean	gnm_expr_top_is_err		(GnmExprTop const *texpr, GnmStdError e);
 gboolean	gnm_expr_top_is_rangeref	(GnmExprTop const *texpr);
-gboolean	gnm_expr_top_is_set		(GnmExprTop const *texpr);
 gboolean	gnm_expr_top_is_array_elem	(GnmExprTop const *texpr, int *x, int *y);
 gboolean	gnm_expr_top_is_array_corner	(GnmExprTop const *texpr);
 gboolean	gnm_expr_top_is_array		(GnmExprTop const *texpr);

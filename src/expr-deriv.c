@@ -22,7 +22,6 @@
 #include <glib/gi18n-lib.h>
 #include <gnumeric.h>
 #include <expr-deriv.h>
-#include <expr-impl.h>
 #include <func.h>
 #include <value.h>
 #include <sheet.h>
@@ -142,14 +141,14 @@ is_const (GnmExpr const *e, gnm_float c)
 static gboolean
 is_neg (GnmExpr const *e)
 {
-	return (GNM_EXPR_GET_OPER (e) == GNM_EXPR_OP_UNARY_NEG);
+	return (gnm_expr_get_oper (e) == GNM_EXPR_OP_UNARY_NEG);
 }
 
 static gboolean
 is_lcmul (GnmExpr const *e, gnm_float *c)
 {
-	return (GNM_EXPR_GET_OPER (e) == GNM_EXPR_OP_MULT &&
-		is_any_const (e->binary.value_a, c));
+	return (gnm_expr_get_oper (e) == GNM_EXPR_OP_MULT &&
+		is_any_const (gnm_expr_get_binary_l (e), c));
 }
 
 
@@ -194,7 +193,7 @@ mneg (GnmExpr const *l, gboolean copyl)
 
 	if (is_lcmul (l, &x)) {
 		GnmExpr const *res = mmul (gnm_expr_new_constant (value_new_float (-x)), 0,
-					   l->binary.value_b, 1);
+					   gnm_expr_get_binary_r (l), 1);
 		if (!copyl) gnm_expr_free (l);
 		return res;
 	}
@@ -253,20 +252,20 @@ mmul (GnmExpr const *l, gboolean copyl, GnmExpr const *r, gboolean copyr)
 	}
 
 	if (is_neg (l)) {
-		GnmExpr const *res = mneg (mmul (l->unary.value, 1, r, copyr), 0);
+		GnmExpr const *res = mneg (mmul (gnm_expr_get_unary (l), 1, r, copyr), 0);
 		if (!copyl) gnm_expr_free (l);
 		return res;
 	}
 
 	if (is_neg (r)) {
-		GnmExpr const *res = mneg (mmul (l, copyl, r->unary.value, 1), 0);
+		GnmExpr const *res = mneg (mmul (l, copyl, gnm_expr_get_unary (r), 1), 0);
 		if (!copyr) gnm_expr_free (r);
 		return res;
 	}
 
 	if (is_lcmul (l, NULL)) {
-		GnmExpr const *res = mmul (l->binary.value_a, 1,
-					   mmul (l->binary.value_b, 1,
+		GnmExpr const *res = mmul (gnm_expr_get_binary_l (l), 1,
+					   mmul (gnm_expr_get_binary_r (l), 1,
 						 r, copyr), 0);
 		if (!copyl) gnm_expr_free (l);
 		return res;
@@ -333,8 +332,8 @@ msum (GnmExprList *as)
 static GnmExpr const *
 optimize_sum (GnmExpr const *e)
 {
-	int argc = e->func.argc;
-	GnmExprConstPtr *argv = e->func.argv;
+	int argc;
+	GnmExprConstPtr const *argv = gnm_expr_get_func_argv (e, &argc);
 	gboolean all_neg = (argc > 0);
 	gboolean all_lcmul = (argc > 0);
 	gnm_float cl = 0;
@@ -355,7 +354,7 @@ optimize_sum (GnmExpr const *e)
 		GnmExprList *as = NULL;
 		for (i = argc; i-- > 0;) {
 			GnmExpr const *a = argv[i];
-			as = g_slist_prepend (as, (gpointer)gnm_expr_copy (a->unary.value));
+			as = g_slist_prepend (as, (gpointer)gnm_expr_copy (gnm_expr_get_unary (a)));
 		}
 		return mneg (msum (as), 0);
 	}
@@ -364,7 +363,7 @@ optimize_sum (GnmExpr const *e)
 		GnmExprList *as = NULL;
 		for (i = argc; i-- > 0;) {
 			GnmExpr const *a = argv[i];
-			as = g_slist_prepend (as, (gpointer)gnm_expr_copy (a->binary.value_b));
+			as = g_slist_prepend (as, (gpointer)gnm_expr_copy (gnm_expr_get_binary_r (a)));
 		}
 		return mmul (gnm_expr_new_constant (value_new_float (cl)), 0,
 			     msum (as), 0);
@@ -376,7 +375,7 @@ optimize_sum (GnmExpr const *e)
 static GnmExpr const *
 optimize (GnmExpr const *e)
 {
-	GnmExprOp op = GNM_EXPR_GET_OPER (e);
+	GnmExprOp op = gnm_expr_get_oper (e);
 
 	switch (op) {
 	case GNM_EXPR_OP_FUNCALL: {
@@ -434,12 +433,13 @@ gnm_expr_deriv_collect (GnmExpr const *expr,
 			GnmExprDeriv *info)
 {
 	struct cb_arg_collect user;
-	int i;
+	int i, argc;
+	GnmExprConstPtr const *argv = gnm_expr_get_func_argv (expr, &argc);
 
 	user.args = NULL;
 	user.ep = ep;
-	for (i = 0; i < expr->func.argc; i++) {
-		GnmExpr const *e = expr->func.argv[i];
+	for (i = 0; i < argc; i++) {
+		GnmExpr const *e = argv[i];
 		GnmValue const *v = gnm_expr_get_constant (e);
 
 		if (!v || !VALUE_IS_CELLRANGE (v)) {
@@ -463,9 +463,9 @@ gnm_expr_deriv_collect (GnmExpr const *expr,
 #define MAYBE_FREE(e) do { if (e) gnm_expr_free (e); } while (0)
 
 #define COMMON_BINARY_START						\
-	GnmExpr const *a = expr->binary.value_a; /* Not owned */	\
+	GnmExpr const *a = gnm_expr_get_binary_l (expr); /* Not owned */ \
 	GnmExpr const *da = gnm_expr_deriv (a, ep, info);		\
-	GnmExpr const *b = expr->binary.value_b; /* Not owned */	\
+	GnmExpr const *b = gnm_expr_get_binary_r (expr); /* Not owned */ \
 	GnmExpr const *db = gnm_expr_deriv (b, ep, info);		\
 	if (!da || !db) {						\
 		MAYBE_FREE (da);					\
@@ -489,7 +489,7 @@ gnm_expr_deriv (GnmExpr const *expr,
 		GnmEvalPos const *ep,
 		GnmExprDeriv *info)
 {
-	GnmExprOp op = GNM_EXPR_GET_OPER (expr);
+	GnmExprOp op = gnm_expr_get_oper (expr);
 
 	switch (op) {
 	case GNM_EXPR_OP_RANGE_CTOR:
@@ -512,10 +512,10 @@ gnm_expr_deriv (GnmExpr const *expr,
 
 	case GNM_EXPR_OP_PAREN:
 	case GNM_EXPR_OP_UNARY_PLUS:
-		return gnm_expr_deriv (expr->unary.value, ep, info);
+		return gnm_expr_deriv (gnm_expr_get_unary (expr), ep, info);
 
 	case GNM_EXPR_OP_UNARY_NEG: {
-		GnmExpr const *d = gnm_expr_deriv (expr->unary.value, ep, info);
+		GnmExpr const *d = gnm_expr_deriv (gnm_expr_get_unary (expr), ep, info);
 		return d ? mneg (d, 0) : NULL;
 	}
 
@@ -587,7 +587,7 @@ gnm_expr_deriv (GnmExpr const *expr,
 	}
 
 	case GNM_EXPR_OP_CONSTANT:
-		return gnm_value_deriv (expr->constant.value);
+		return gnm_value_deriv (gnm_expr_get_constant (expr));
 
 	case GNM_EXPR_OP_CELLREF: {
 		GnmCellRef r;
@@ -599,7 +599,7 @@ gnm_expr_deriv (GnmExpr const *expr,
 		GnmExprTop const *texpr2;
 		GnmExprRelocateInfo rinfo;
 
-		gnm_cellref_make_abs (&r, &expr->cellref.ref, ep);
+		gnm_cellref_make_abs (&r, gnm_expr_get_cellref (expr), ep);
 		sheet = eval_sheet (r.sheet, ep->sheet);
 
 		if (sheet == info->var.sheet &&

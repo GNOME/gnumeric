@@ -42,7 +42,6 @@
 #include <sheet-merge.h>
 #include <style-color.h>
 #include <expr.h>
-#include <expr-impl.h>
 #include <expr-name.h>
 #include <func.h>
 #include <value.h>
@@ -2190,9 +2189,10 @@ odf_rangeref_as_string (GnmConventionsOut *out, GnmRangeRef const *ref)
 static gboolean
 odf_func_r_dchisq_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 {
-	if (func->argc == 2) {
+	int argc;
+	GnmExprConstPtr const *ptr = gnm_expr_get_func_argv ((GnmExpr const *)func, &argc);
+	if (argc == 2) {
 		GString *target = out->accum;
-		GnmExprConstPtr const *ptr = func->argv;
 		g_string_append (target, "CHISQDIST(");
 		gnm_expr_as_gstring (ptr[0], out);
 		g_string_append_c (out->accum, ';');
@@ -2206,10 +2206,12 @@ odf_func_r_dchisq_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 static gboolean
 odf_func_r_pchisq_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 {
-	if (func->argc == 2) {
+	int argc;
+	GnmExprConstPtr const *argv = gnm_expr_get_func_argv ((GnmExpr const *)func, &argc);
+	if (argc == 2) {
 		GString *target = out->accum;
 		g_string_append (target, "CHISQDIST");
-		gnm_expr_list_as_string (func->argc, func->argv, out);
+		gnm_expr_list_as_string (argc, argv, out);
 		return TRUE;
 	}
 	return FALSE;
@@ -2218,10 +2220,12 @@ odf_func_r_pchisq_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 static gboolean
 odf_func_r_qchisq_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 {
-	if (func->argc == 2) {
+	int argc;
+	GnmExprConstPtr const *argv = gnm_expr_get_func_argv ((GnmExpr const *)func, &argc);
+	if (argc == 2) {
 		GString *target = out->accum;
 		g_string_append (target, "CHISQINV");
-		gnm_expr_list_as_string (func->argc, func->argv, out);
+		gnm_expr_list_as_string (argc, argv, out);
 		return TRUE;
 	}
 	return FALSE;
@@ -2230,18 +2234,20 @@ odf_func_r_qchisq_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 static gboolean
 odf_func_floor_ceiling_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 {
+	GnmExpr const *expr = (GnmExpr const *)func;
+	int argc;
+	GnmExprConstPtr const *ptr = gnm_expr_get_func_argv (expr, &argc);
 	GString *target = out->accum;
-	GnmExprConstPtr const *ptr = func->argv;
 	/* Registered names are lowercase; OpenFormula names are upper case */
-	const char *fname = gnm_func_get_name (func->func, FALSE);
+	const char *fname = gnm_func_get_name (gnm_expr_get_func_def (expr), FALSE);
 	char *uname = g_ascii_strup (fname, -1);
 	g_string_append (target, uname);
 	g_free (uname);
 	g_string_append_c (target, '(');
-	if (func->argc > 0) {
+	if (argc > 0) {
 		gnm_expr_as_gstring (ptr[0], out);
 		g_string_append_c (target, ';');
-		if (func->argc > 1)
+		if (argc > 1)
 			gnm_expr_as_gstring (ptr[1], out);
 		else {
 			g_string_append (target, "SIGN(");
@@ -2257,9 +2263,10 @@ odf_func_floor_ceiling_handler (GnmConventionsOut *out, GnmExprFunction const *f
 static gboolean
 odf_func_eastersunday_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 {
-	if (func->argc == 1) {
+	int argc;
+	GnmExprConstPtr const *ptr = gnm_expr_get_func_argv ((GnmExpr const *)func, &argc);
+	if (argc == 1) {
 		GString *target = out->accum;
-		GnmExprConstPtr const *ptr = func->argv;
 /* OOo incorrectly stores this without an ORG.OPENOFFICE. prefix. */
 		g_string_append (target, "EASTERSUNDAY(");
 		gnm_expr_as_gstring (ptr[0], out);
@@ -2707,7 +2714,10 @@ odf_expr_func_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 	GHashTable *namemap;
 	GHashTable *handlermap;
 
-	char const *name = gnm_func_get_name (func->func, FALSE);
+	GnmExpr const *expr = (GnmExpr const *)func;
+	int argc;
+	GnmExprConstPtr const *argv = gnm_expr_get_func_argv (expr, &argc);
+	char const *name = gnm_func_get_name (gnm_expr_get_func_def (expr), FALSE);
 	gboolean (*handler) (GnmConventionsOut *out, GnmExprFunction const *func);
 
 	if (NULL == state->openformula_namemap) {
@@ -2757,7 +2767,7 @@ odf_expr_func_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 		else
 			g_string_append (target, new_name);
 
-		gnm_expr_list_as_string (func->argc, func->argv, out);
+		gnm_expr_list_as_string (argc, argv, out);
 	}
 	return;
 }
@@ -3416,7 +3426,7 @@ odf_write_link_start (GnmOOExport *state, GnmHLink *lnk)
 		GnmExprTop const *texpr = gnm_hlink_get_target_expr (lnk);
 		GnmSheetRange sr;
 
-		if (texpr && GNM_EXPR_GET_OPER (texpr->expr) == GNM_EXPR_OP_NAME) {
+		if (texpr && gnm_expr_get_name (texpr->expr) != NULL) {
 			GnmParsePos pp;
 			char *s;
 			parse_pos_init_sheet (&pp, gnm_hlink_get_sheet (lnk));
@@ -5063,7 +5073,7 @@ odf_write_named_expression (G_GNUC_UNUSED gconstpointer key, GnmNamedExpr const 
 	is_range = nexpr->texpr && !expr_name_is_placeholder (nexpr)
 		&& gnm_expr_top_is_rangeref (nexpr->texpr)
 		// A named-range holds one range only, not a set.
-		&& !gnm_expr_top_is_set (nexpr->texpr);
+		&& !gnm_expr_get_set (gnm_expr_unwrap_paren_and_name (nexpr->texpr->expr), NULL);
 
 	if (is_range) {
 		gsf_xml_out_start_element (state->xml, TABLE "named-range");
@@ -6767,9 +6777,10 @@ odf_write_data_element_range (GnmOOExport *state,  GnmParsePos const *pp, GnmExp
 {
 	char *str;
 
-	switch (GNM_EXPR_GET_OPER (texpr->expr)) {
-	case GNM_EXPR_OP_CONSTANT:
-		if (VALUE_IS_CELLRANGE (texpr->expr->constant.value)) {
+	switch (gnm_expr_get_oper (texpr->expr)) {
+	case GNM_EXPR_OP_CONSTANT: {
+		GnmValue const *v = gnm_expr_get_constant (texpr->expr);
+		if (VALUE_IS_CELLRANGE (v)) {
 			str = gnm_expr_top_as_string (texpr, pp, state->conv);
 			gsf_xml_out_add_cstr (state->xml, attribute,
 					      odf_strip_brackets (str));
@@ -6777,21 +6788,24 @@ odf_write_data_element_range (GnmOOExport *state,  GnmParsePos const *pp, GnmExp
 			return;
 		}
 		break;
+	}
 	case GNM_EXPR_OP_SET: {
-		int i;
+		int i, argc;
 		gboolean success = TRUE;
-		GnmExpr const *expr = texpr->expr;
+		GnmExprConstPtr const *argv = gnm_expr_get_set (texpr->expr, &argc);
 		GString *gstr = g_string_new (NULL);
-		for (i = 0; i < expr->set.argc; i++) {
-			GnmExpr const *expr_arg = expr->set.argv[i];
-			if ((GNM_EXPR_GET_OPER (expr_arg) == GNM_EXPR_OP_CONSTANT &&
-			     VALUE_IS_CELLRANGE (expr_arg->constant.value)) ||
-			    (GNM_EXPR_GET_OPER (expr_arg) == GNM_EXPR_OP_CELLREF)) {
-				char *str = gnm_expr_as_string (expr_arg, pp, state->conv);
+
+		for (i = 0; i < argc; i++) {
+			GnmExpr const *expr_arg = argv[i];
+			GnmValue const *arg_v = gnm_expr_get_constant (expr_arg);
+
+			if ((arg_v != NULL && VALUE_IS_CELLRANGE (arg_v)) ||
+			    gnm_expr_get_cellref (expr_arg) != NULL) {
+				char *arg_str = gnm_expr_as_string (expr_arg, pp, state->conv);
 				if (gstr->len > 0)
 					g_string_append_c (gstr, ' ');
-				g_string_append (gstr, odf_strip_brackets (str));
-				g_free (str);
+				g_string_append (gstr, odf_strip_brackets (arg_str));
+				g_free (arg_str);
 			} else
 				success = FALSE;
 		}
@@ -7539,17 +7553,17 @@ odf_write_axis_style (GnmOOExport *state, GOStyle const *style,
 		GnmExprTop const *texpr
 			= gnm_go_data_get_expr (interval);
 		if (texpr != NULL &&
-		    GNM_EXPR_GET_OPER (texpr->expr) == GNM_EXPR_OP_CONSTANT) {
-			double val = value_get_as_float (texpr->expr->constant.value);
+		    gnm_expr_get_constant (texpr->expr) != NULL) {
+			double val = value_get_as_float (gnm_expr_get_constant (texpr->expr));
 			go_xml_out_add_double (state->xml, CHART "interval-major", val);
 
 			interval = gog_dataset_get_dim (GOG_DATASET (axis),3);
 			if (interval != NULL) {
 				texpr = gnm_go_data_get_expr (interval);
 				if (texpr != NULL &&
-				    GNM_EXPR_GET_OPER (texpr->expr) == GNM_EXPR_OP_CONSTANT) {
+				    gnm_expr_get_constant (texpr->expr) != NULL) {
 					double val_minor = value_get_as_float
-						(texpr->expr->constant.value);
+						(gnm_expr_get_constant (texpr->expr));
 					if (val_minor > 0) {
 						if (logarithmic)
 							val_minor = gnm_floor (val_minor + 1.5);

@@ -197,7 +197,7 @@ static GnmExprOp
 root_oper (GnmExprTop const *texpr)
 {
 	g_assert_nonnull (texpr);
-	return GNM_EXPR_GET_OPER (texpr->expr);
+	return gnm_expr_get_oper (texpr->expr);
 }
 
 static void
@@ -1381,7 +1381,7 @@ static void
 shape_append (ParserFixture *f, GString *s, GnmExpr const *expr)
 {
 	char const *sym = NULL;
-	GnmExprOp op = GNM_EXPR_GET_OPER (expr);
+	GnmExprOp op = gnm_expr_get_oper (expr);
 
 	switch (op) {
 	case GNM_EXPR_OP_EQUAL:		sym = "="; break;
@@ -1404,9 +1404,9 @@ shape_append (ParserFixture *f, GString *s, GnmExpr const *expr)
 
 	if (sym != NULL) {
 		g_string_append_printf (s, "(%s ", sym);
-		shape_append (f, s, expr->binary.value_a);
+		shape_append (f, s, gnm_expr_get_binary_l (expr));
 		g_string_append_c (s, ' ');
-		shape_append (f, s, expr->binary.value_b);
+		shape_append (f, s, gnm_expr_get_binary_r (expr));
 		g_string_append_c (s, ')');
 		return;
 	}
@@ -1422,7 +1422,7 @@ shape_append (ParserFixture *f, GString *s, GnmExpr const *expr)
 
 	if (sym != NULL) {
 		g_string_append_printf (s, "(%s ", sym);
-		shape_append (f, s, expr->unary.value);
+		shape_append (f, s, gnm_expr_get_unary (expr));
 		g_string_append_c (s, ')');
 		return;
 	}
@@ -1659,19 +1659,19 @@ test_range_ctor_and_sets (void)
 	// A range with a computed endpoint is a range constructor.
 	texpr = parse_ok (f, "A1:INDEX(A1:A5,2)");
 	expr = texpr->expr;
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr), ==, GNM_EXPR_OP_RANGE_CTOR);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr->binary.value_a), ==,
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==, GNM_EXPR_OP_RANGE_CTOR);
+	g_assert_cmpint (gnm_expr_get_oper (gnm_expr_get_binary_l (expr)), ==,
 			 GNM_EXPR_OP_CELLREF);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr->binary.value_b), ==,
+	g_assert_cmpint (gnm_expr_get_oper (gnm_expr_get_binary_r (expr)), ==,
 			 GNM_EXPR_OP_FUNCALL);
 	gnm_expr_top_unref (texpr);
 
 	texpr = parse_ok (f, "INDEX(A1:A5,1):B2");
 	expr = texpr->expr;
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr), ==, GNM_EXPR_OP_RANGE_CTOR);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr->binary.value_a), ==,
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==, GNM_EXPR_OP_RANGE_CTOR);
+	g_assert_cmpint (gnm_expr_get_oper (gnm_expr_get_binary_l (expr)), ==,
 			 GNM_EXPR_OP_FUNCALL);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr->binary.value_b), ==,
+	g_assert_cmpint (gnm_expr_get_oper (gnm_expr_get_binary_r (expr)), ==,
 			 GNM_EXPR_OP_CELLREF);
 	gnm_expr_top_unref (texpr);
 
@@ -1718,7 +1718,7 @@ test_range_ctor_and_sets (void)
 	texpr = parse_ok (f, "SUM((A1,B2))");
 	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_FUNCALL);
 	g_assert_cmpint (texpr->expr->func.argc, ==, 1);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (texpr->expr->func.argv[0]), ==,
+	g_assert_cmpint (gnm_expr_get_oper (texpr->expr->func.argv[0]), ==,
 			 GNM_EXPR_OP_SET);
 	g_assert_cmpint (texpr->expr->func.argv[0]->set.argc, ==, 2);
 	gnm_expr_top_unref (texpr);
@@ -1790,7 +1790,7 @@ test_unicode_operators (void)
 	utf8[g_unichar_to_utf8 (UNICODE_LOGICAL_NOT_C, utf8)] = 0;
 	text = g_strdup_printf ("%sA1", utf8);
 	texpr = parse_funcall (f, text, "NOT", 1);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (texpr->expr->func.argv[0]), ==,
+	g_assert_cmpint (gnm_expr_get_oper (texpr->expr->func.argv[0]), ==,
 			 GNM_EXPR_OP_CELLREF);
 	gnm_expr_top_unref (texpr);
 	g_free (text);
@@ -1805,11 +1805,11 @@ test_unicode_operators (void)
 	text = g_strdup_printf ("A1%sB1%sC1", utf8, utf8);
 	texpr = parse_funcall (f, text, "AND", 2);
 	expr = texpr->expr;
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr->func.argv[0]), ==,
+	g_assert_cmpint (gnm_expr_get_oper (expr->func.argv[0]), ==,
 			 GNM_EXPR_OP_FUNCALL);
 	g_assert (gnm_expr_get_func_def (expr->func.argv[0]) ==
 		  gnm_func_lookup ("AND", NULL));
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr->func.argv[1]), ==,
+	g_assert_cmpint (gnm_expr_get_oper (expr->func.argv[1]), ==,
 			 GNM_EXPR_OP_CELLREF);
 	gnm_expr_top_unref (texpr);
 	g_free (text);
@@ -2157,7 +2157,7 @@ test_arrays_in_expressions (void)
 	texpr = parse_ok (f, "SUM({1,2;3,4})");
 	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_FUNCALL);
 	g_assert_cmpint (texpr->expr->func.argc, ==, 1);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (texpr->expr->func.argv[0]), ==,
+	g_assert_cmpint (gnm_expr_get_oper (texpr->expr->func.argv[0]), ==,
 			 GNM_EXPR_OP_CONSTANT);
 	gnm_expr_top_unref (texpr);
 
@@ -2730,9 +2730,9 @@ test_names_in_expressions (void)
 	texpr = parse_ok (f, "SUM(WbName,Answer)");
 	g_assert_cmpint (root_oper (texpr), ==, GNM_EXPR_OP_FUNCALL);
 	g_assert_cmpint (texpr->expr->func.argc, ==, 2);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (texpr->expr->func.argv[0]), ==,
+	g_assert_cmpint (gnm_expr_get_oper (texpr->expr->func.argv[0]), ==,
 			 GNM_EXPR_OP_NAME);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (texpr->expr->func.argv[1]), ==,
+	g_assert_cmpint (gnm_expr_get_oper (texpr->expr->func.argv[1]), ==,
 			 GNM_EXPR_OP_NAME);
 	gnm_expr_top_unref (texpr);
 

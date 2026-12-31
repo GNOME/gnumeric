@@ -1393,13 +1393,16 @@ rangeref_parse (GnmRangeRef *res, char const *start, GnmParsePos const *pp,
 static void
 std_expr_func_handler (GnmConventionsOut *out, GnmExprFunction const *func)
 {
-	char const *name = gnm_func_get_name (func->func,
+	GnmExpr const *expr = (GnmExpr const *)func;
+	int argc;
+	GnmExprConstPtr const *argv = gnm_expr_get_func_argv (expr, &argc);
+	char const *name = gnm_func_get_name (gnm_expr_get_func_def (expr),
 					      out->convs->localized_function_names);
 	GString *target = out->accum;
 
 	g_string_append (target, name);
 	/* FIXME: possibly a space here.  */
-	gnm_expr_list_as_string (func->argc, func->argv, out);
+	gnm_expr_list_as_string (argc, argv, out);
 }
 
 static void

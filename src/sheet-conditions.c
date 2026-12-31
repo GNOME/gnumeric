@@ -618,7 +618,7 @@ static void
 collect_group_deps (GnmExpr const *expr, CollectGroupDepsState *state,
 		    CollectGroupDefsFlags flags)
 {
-	switch (GNM_EXPR_GET_OPER (expr)) {
+	switch (gnm_expr_get_oper (expr)) {
 	case GNM_EXPR_OP_CONSTANT: {
 		GnmValue const *cst = gnm_expr_get_constant (expr);
 		if (VALUE_IS_CELLRANGE (cst))
@@ -646,36 +646,38 @@ collect_group_deps (GnmExpr const *expr, CollectGroupDepsState *state,
 		collect_group_deps_rr (&rr, state, flags);
 		return;
 	}
+	default:
+		break;
 	}
 
 	// Otherwise... descend into subexpressions
-	switch (GNM_EXPR_GET_OPER (expr)) {
+	switch (gnm_expr_get_oper (expr)) {
 	case GNM_EXPR_OP_RANGE_CTOR:
 	case GNM_EXPR_OP_INTERSECT:
-		collect_group_deps (expr->binary.value_a, state, flags);
-		collect_group_deps (expr->binary.value_b, state, flags);
+		collect_group_deps (gnm_expr_get_binary_l (expr), state, flags);
+		collect_group_deps (gnm_expr_get_binary_r (expr), state, flags);
 		return;
 
 	case GNM_EXPR_OP_ANY_BINARY:
 		if (!eval_pos_is_array_context (&state->epos))
 			flags &= ~CGD_NON_SCALAR;
-		collect_group_deps (expr->binary.value_a, state, flags);
-		collect_group_deps (expr->binary.value_b, state, flags);
+		collect_group_deps (gnm_expr_get_binary_l (expr), state, flags);
+		collect_group_deps (gnm_expr_get_binary_r (expr), state, flags);
 		return;
 
 	case GNM_EXPR_OP_ANY_UNARY:
 		if (!eval_pos_is_array_context (&state->epos))
 			flags &= ~CGD_NON_SCALAR;
-		collect_group_deps (expr->unary.value, state, flags);
+		collect_group_deps (gnm_expr_get_unary (expr), state, flags);
 		return;
 
 	case GNM_EXPR_OP_FUNCALL: {
-		GnmExprFunction const *call = &expr->func;
-		GnmFunc const *func = call->func;
-		int i, argc = call->argc;
+		GnmFunc const *func = gnm_expr_get_func_def (expr);
+		int i, argc;
+		GnmExprConstPtr const *argv = gnm_expr_get_func_argv (expr, &argc);
 		CollectGroupDefsFlags pass = flags & CGD_NO_FLAGS;
 
-		if (gnm_func_get_flags (call->func) & GNM_FUNC_IS_PLACEHOLDER)
+		if (gnm_func_get_flags (func) & GNM_FUNC_IS_PLACEHOLDER)
 			break;
 
 		for (i = 0; i < argc; i++) {
@@ -684,16 +686,17 @@ collect_group_deps (GnmExpr const *expr, CollectGroupDepsState *state,
 				(t == 'A' || t == 'r' || t == '?')
 				? CGD_NON_SCALAR
 				: CGD_NO_FLAGS;
-			collect_group_deps (expr->func.argv[i], state,
+			collect_group_deps (argv[i], state,
 					    pass | extra);
 		}
 		return;
 	}
 
 	case GNM_EXPR_OP_SET: {
-		int i, argc = expr->set.argc;
+		int i, argc;
+		GnmExprConstPtr const *argv = gnm_expr_get_set (expr, &argc);
 		for (i = 0; i < argc; i++)
-			collect_group_deps (expr->set.argv[i], state, flags);
+			collect_group_deps (argv[i], state, flags);
 		return;
 	}
 
@@ -891,13 +894,15 @@ static GnmExpr const *
 cb_cond_cuts (GnmExpr const *expr, GnmExprWalk *data)
 {
 	CondCuts *cc = data->user;
+	GnmCellRef const *cr = gnm_expr_get_cellref (expr);
+	GnmValue const *v;
 
-	if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_CELLREF)
-		add_ref_cuts (cc, &expr->cellref.ref);
-	else if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_CONSTANT &&
-		 VALUE_IS_CELLRANGE (expr->constant.value)) {
-		add_ref_cuts (cc, &expr->constant.value->v_range.cell.a);
-		add_ref_cuts (cc, &expr->constant.value->v_range.cell.b);
+	if (cr != NULL)
+		add_ref_cuts (cc, cr);
+	else if ((v = gnm_expr_get_constant (expr)) != NULL &&
+		 VALUE_IS_CELLRANGE (v)) {
+		add_ref_cuts (cc, &v->v_range.cell.a);
+		add_ref_cuts (cc, &v->v_range.cell.b);
 	}
 
 	return NULL;

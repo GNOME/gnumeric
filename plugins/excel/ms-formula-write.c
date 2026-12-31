@@ -76,9 +76,9 @@ cb_excel_write_prep_expr (GnmExpr const *expr, GnmExprWalk *data)
 {
 	ExcelWriteState *ewb = data->user;
 
-	switch (GNM_EXPR_GET_OPER (expr)) {
+	switch (gnm_expr_get_oper (expr)) {
 	case GNM_EXPR_OP_FUNCALL: {
-		GnmFunc *func = expr->func.func;
+		GnmFunc *func = gnm_expr_get_func_def (expr);
 		const char *fname = gnm_func_get_name (func, FALSE);
 		GnmFuncFlags flags = gnm_func_get_flags (func);
 		ExcelFunc *ef = g_hash_table_lookup (ewb->function_map, func);
@@ -113,11 +113,11 @@ cb_excel_write_prep_expr (GnmExpr const *expr, GnmExprWalk *data)
 	}
 
 	case GNM_EXPR_OP_CELLREF:
-		excel_write_prep_sheet (ewb, expr->cellref.ref.sheet);
+		excel_write_prep_sheet (ewb, gnm_expr_get_cellref (expr)->sheet);
 		break;
 
 	case GNM_EXPR_OP_CONSTANT: {
-		GnmValue const *v = expr->constant.value;
+		GnmValue const *v = gnm_expr_get_constant (expr);
 		if (VALUE_IS_CELLRANGE (v)) {
 			ExcelSheetPair pair;
 			pair.a = v->v_range.cell.a.sheet;
@@ -537,12 +537,13 @@ write_funcall (PolishData *pd, GnmExpr const *expr,
 {
 	static guint8 const zeros[12];
 
-	int arg, min_args, max_args, name_arg = 0;
+	int arg, argc, min_args, max_args, name_arg = 0;
 	gboolean prompt   = FALSE;
 	gboolean cmdequiv = FALSE;
 	char const *arg_types = NULL;
 	char *arg_types_holder = NULL;
-	GnmFunc *func = expr->func.func;
+	GnmFunc *func = gnm_expr_get_func_def (expr);
+	GnmExprConstPtr const *argv = gnm_expr_get_func_argv (expr, &argc);
 	ExcelFunc *ef = g_hash_table_lookup (pd->ewb->function_map, func);
 	XLOpType arg_type = XL_VAL; /* default */
 	XLOpType func_type;
@@ -560,7 +561,7 @@ write_funcall (PolishData *pd, GnmExpr const *expr,
 			: XL_VAL; // Assumption
 		arg_types = ef->efunc->known_args;
 	} else {
-		min_args = max_args = expr->func.argc;
+		min_args = max_args = argc;
 		func_idx = 0xff;
 		func_type = XL_VAL;  /*Assumption */
 	}
@@ -593,11 +594,11 @@ write_funcall (PolishData *pd, GnmExpr const *expr,
 
 	if (!arg_types)
 		arg_types = arg_types_holder = guess_arg_types (func);
-	for (arg = 0; arg < expr->func.argc; arg++) {
+	for (arg = 0; arg < argc; arg++) {
 		if (ef->efunc != NULL && arg >= ef->efunc->max_args) {
 			go_io_warning (pd->ewb->io_context,
 				_("Too many arguments for function '%s', MS Excel can only handle %d not %d"),
-				ef->efunc->name, ef->efunc->max_args, expr->func.argc);
+				ef->efunc->name, ef->efunc->max_args, argc);
 			break;
 		} else { /* convert the args */
 			if (arg_types != NULL && *arg_types) {
@@ -605,7 +606,7 @@ write_funcall (PolishData *pd, GnmExpr const *expr,
 				if (arg_types[1])
 					arg_types++;
 			}
-			write_node (pd, expr->func.argv[arg], 0, arg_type);
+			write_node (pd, argv[arg], 0, arg_type);
 		}
 	}
 	/* If XL requires more arguments than we do
@@ -636,7 +637,7 @@ excel_formula_write_NAME_v8 (PolishData *pd, GnmExpr const *expr,
 	memset (data, 0, sizeof data);
 
 	tmp = g_hash_table_lookup (pd->ewb->names,
-				   (gpointer)expr->name.name);
+				   (gpointer)gnm_expr_get_name (expr));
 	g_return_if_fail (tmp != NULL);
 
 	name_idx = GPOINTER_TO_UINT (tmp);
@@ -667,7 +668,7 @@ excel_formula_write_NAME_v7 (PolishData *pd, GnmExpr const *expr,
 	memset (data, 0, sizeof data);
 
 	tmp = g_hash_table_lookup (pd->ewb->names,
-				   (gpointer)expr->name.name);
+				   (gpointer)gnm_expr_get_name (expr));
 	g_return_if_fail (tmp != NULL);
 
 	name_idx = GPOINTER_TO_UINT (tmp);
@@ -728,7 +729,7 @@ write_node (PolishData *pd, GnmExpr const *expr, int paren_level,
 		{ FORMULA_PTG_RANGE,	 10, 1, 0 },
 		{ FORMULA_PTG_INTERSECT, 9, 1, 0 }
 	};
-	const GnmExprOp op = GNM_EXPR_GET_OPER (expr);
+	const GnmExprOp op = gnm_expr_get_oper (expr);
 
 	switch (op) {
 	case GNM_EXPR_OP_ANY_BINARY:
@@ -739,10 +740,10 @@ write_node (PolishData *pd, GnmExpr const *expr, int paren_level,
 	case GNM_EXPR_OP_INTERSECT: {
 		int const prec = operations[op].prec;
 
-		write_node (pd, expr->binary.value_a,
+		write_node (pd, gnm_expr_get_binary_l (expr),
 			    prec - operations[op].assoc_left,
 			    target_type);
-		write_node (pd, expr->binary.value_b,
+		write_node (pd, gnm_expr_get_binary_r (expr),
 			    prec - operations[op].assoc_right,
 			    target_type);
 		push_guint8 (pd, operations[op].xl_op);
@@ -756,7 +757,7 @@ write_node (PolishData *pd, GnmExpr const *expr, int paren_level,
 		break;
 
         case GNM_EXPR_OP_CONSTANT: {
-		GnmValue const *v = expr->constant.value;
+		GnmValue const *v = gnm_expr_get_constant (expr);
 		switch (v->v_any.type) {
 
 		case VALUE_FLOAT: {
@@ -846,7 +847,7 @@ write_node (PolishData *pd, GnmExpr const *expr, int paren_level,
 	case GNM_EXPR_OP_ANY_UNARY: {
 		int const prec = operations[op].prec;
 
-		write_node (pd, expr->unary.value, operations[op].prec,
+		write_node (pd, gnm_expr_get_unary (expr), operations[op].prec,
 			(target_type != XL_ARRAY) ? XL_VAL : XL_ARRAY);
 		push_guint8 (pd, operations[op].xl_op);
 		if (op != GNM_EXPR_OP_PAREN && prec <= paren_level)
@@ -856,7 +857,7 @@ write_node (PolishData *pd, GnmExpr const *expr, int paren_level,
 
 	case GNM_EXPR_OP_CELLREF:
 		excel_formula_write_CELLREF (pd,
-			&expr->cellref.ref, NULL, target_type);
+			gnm_expr_get_cellref (expr), NULL, target_type);
 		break;
 
 	case GNM_EXPR_OP_NAME:
@@ -894,17 +895,19 @@ write_node (PolishData *pd, GnmExpr const *expr, int paren_level,
 		break;
 	}
 
-	case GNM_EXPR_OP_SET:
-		if (expr->set.argc > 0) {
+	case GNM_EXPR_OP_SET: {
+		int argc;
+		GnmExprConstPtr const *argv = gnm_expr_get_set (expr, &argc);
+		if (argc > 0) {
 			int const prec = operations[op].prec;
 			int i;
 
-			write_node (pd, expr->set.argv[0],
+			write_node (pd, argv[0],
 				    operations[op].assoc_left,
 				    target_type);
 
-			for (i = 1; i < expr->set.argc; i++) {
-				write_node (pd, expr->set.argv[i],
+			for (i = 1; i < argc; i++) {
+				write_node (pd, argv[i],
 					    operations[op].assoc_right,
 					    target_type);
 				push_guint8 (pd, FORMULA_PTG_UNION);
@@ -913,14 +916,15 @@ write_node (PolishData *pd, GnmExpr const *expr, int paren_level,
 				push_guint8 (pd, FORMULA_PTG_PAREN);
 			break;
 		}
+	}
 		/* Fall through for now.  */
 
 	default: {
 		gchar *err = g_strdup_printf ("Unknown Operator %d",
-					      GNM_EXPR_GET_OPER (expr));
+					      gnm_expr_get_oper (expr));
 		write_string (pd, err);
 		g_free (err);
-		g_warning ("Unhandled expr type %d", GNM_EXPR_GET_OPER (expr));
+		g_warning ("Unhandled expr type %d", gnm_expr_get_oper (expr));
 		break;
 	}
 	}

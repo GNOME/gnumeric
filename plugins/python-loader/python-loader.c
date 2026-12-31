@@ -20,7 +20,6 @@
 #include <gui-util.h>
 #include <value.h>
 #include <expr.h>
-#include <expr-impl.h>
 #include <func.h>
 
 #include <goffice/goffice.h>
@@ -482,7 +481,7 @@ call_python_function_args (GnmFuncEvalInfo *ei, GnmValue const * const *args)
 	ServiceLoaderDataFunctionGroup *loader_data;
 	PyObject *fn_info_tuple;
 	PyObject *python_fn;
-	GnmFunc *fndef;
+	GnmFunc const *fndef;
 
 	gint min_n_args, max_n_args, n_args;
 
@@ -490,7 +489,7 @@ call_python_function_args (GnmFuncEvalInfo *ei, GnmValue const * const *args)
 	g_return_val_if_fail (ei->func_call != NULL, NULL);
 	g_return_val_if_fail (args != NULL, NULL);
 
-	fndef = ei->func_call->func;
+	fndef = gnm_eval_info_get_func (ei);
 	service = (GOPluginService *)g_object_get_data (G_OBJECT (fndef), SERVICE_KEY);
 	loader_data = g_object_get_data (G_OBJECT (service), "loader_data");
 	SWITCH_TO_PLUGIN (go_plugin_service_get_plugin (service));
@@ -520,7 +519,7 @@ call_python_function_nodes (GnmFuncEvalInfo *ei,
 	g_return_val_if_fail (ei != NULL, NULL);
 	g_return_val_if_fail (ei->func_call != NULL, NULL);
 
-	fndef = ei->func_call->func;
+	fndef = gnm_eval_info_get_func (ei);
 	service = (GOPluginService *)g_object_get_data (G_OBJECT (fndef), SERVICE_KEY);
 	loader_data = g_object_get_data (G_OBJECT (service), "loader_data");
 	SWITCH_TO_PLUGIN (go_plugin_service_get_plugin (service));

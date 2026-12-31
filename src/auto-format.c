@@ -18,7 +18,6 @@
 #include <cell.h>
 #include <value.h>
 #include <expr.h>
-#include <expr-impl.h>
 #include <sheet.h>
 #include <workbook.h>
 #include <goffice/goffice.h>
@@ -89,7 +88,7 @@ is_date (GnmFuncFlags typ, GOFormat const *explicit)
 static GnmFuncFlags
 do_af_suggest (GnmExpr const *expr, GnmEvalPos const *epos, GOFormat const **explicit)
 {
-	switch (GNM_EXPR_GET_OPER (expr)) {
+	switch (gnm_expr_get_oper (expr)) {
 	case GNM_EXPR_OP_EQUAL:
 	case GNM_EXPR_OP_GT:
 	case GNM_EXPR_OP_LT:
@@ -104,19 +103,19 @@ do_af_suggest (GnmExpr const *expr, GnmEvalPos const *epos, GOFormat const **exp
 		/* Return the first interesting type we see.  */
 		GnmFuncFlags typ;
 
-		typ = do_af_suggest (expr->binary.value_a, epos, explicit);
+		typ = do_af_suggest (gnm_expr_get_binary_l (expr), epos, explicit);
 		if (typ != GNM_FUNC_AUTO_UNKNOWN && typ != GNM_FUNC_AUTO_UNITLESS)
 			return typ;
 
-		return do_af_suggest (expr->binary.value_b, epos, explicit);
+		return do_af_suggest (gnm_expr_get_binary_r (expr), epos, explicit);
 	}
 
 	case GNM_EXPR_OP_SUB: {
 		GnmFuncFlags typ1, typ2;
 		GOFormat const *explicit1 = NULL, *explicit2 = NULL;
 
-		typ1 = do_af_suggest (expr->binary.value_a, epos, &explicit1);
-		typ2 = do_af_suggest (expr->binary.value_b, epos, &explicit2);
+		typ1 = do_af_suggest (gnm_expr_get_binary_l (expr), epos, &explicit1);
+		typ2 = do_af_suggest (gnm_expr_get_binary_r (expr), epos, &explicit2);
 
 		if (is_date (typ1, explicit1) && is_date (typ2, explicit2))
 			return GNM_FUNC_AUTO_UNITLESS;
@@ -131,21 +130,21 @@ do_af_suggest (GnmExpr const *expr, GnmEvalPos const *epos, GOFormat const **exp
 
 	case GNM_EXPR_OP_DIV:
 		/* Check the left-hand side only.  */
-		return do_af_suggest (expr->binary.value_a, epos, explicit);
+		return do_af_suggest (gnm_expr_get_binary_l (expr), epos, explicit);
 
 	case GNM_EXPR_OP_FUNCALL: {
-		GnmFuncFlags typ = (gnm_func_get_flags (expr->func.func) &
+		int argc;
+		GnmExprConstPtr const *argv = gnm_expr_get_func_argv (expr, &argc);
+		GnmFuncFlags typ = (gnm_func_get_flags (gnm_expr_get_func_def (expr)) &
 				    GNM_FUNC_AUTO_MASK);
 
 		switch (typ) {
 		case GNM_FUNC_AUTO_FIRST:
-			return do_af_suggest_list (expr->func.argc,
-						   expr->func.argv,
+			return do_af_suggest_list (argc, argv,
 						   epos, explicit);
 
 		case GNM_FUNC_AUTO_SECOND:
-			return do_af_suggest_list (expr->func.argc - 1,
-						   expr->func.argv + 1,
+			return do_af_suggest_list (argc - 1, argv + 1,
 						   epos, explicit);
 
 		default:
@@ -154,7 +153,7 @@ do_af_suggest (GnmExpr const *expr, GnmEvalPos const *epos, GOFormat const **exp
 	}
 
 	case GNM_EXPR_OP_CONSTANT: {
-		GnmValue const *v = expr->constant.value;
+		GnmValue const *v = gnm_expr_get_constant (expr);
 
 		switch (v->v_any.type) {
 		case VALUE_STRING:
@@ -187,7 +186,7 @@ do_af_suggest (GnmExpr const *expr, GnmEvalPos const *epos, GOFormat const **exp
 		GnmCell const *cell;
 		GnmCellPos pos;
 
-		ref = &expr->cellref.ref;
+		ref = gnm_expr_get_cellref (expr);
 		sheet = eval_sheet (ref->sheet, epos->sheet);
 		/* If we don't have a sheet, we cannot look up vars.  */
 		if (sheet == NULL)
@@ -205,7 +204,7 @@ do_af_suggest (GnmExpr const *expr, GnmEvalPos const *epos, GOFormat const **exp
 	case GNM_EXPR_OP_PAREN:
 	case GNM_EXPR_OP_UNARY_NEG:
 	case GNM_EXPR_OP_UNARY_PLUS:
-		return do_af_suggest (expr->unary.value, epos, explicit);
+		return do_af_suggest (gnm_expr_get_unary (expr), epos, explicit);
 
 	case GNM_EXPR_OP_PERCENTAGE:
 		return GNM_FUNC_AUTO_PERCENT;

@@ -24,7 +24,6 @@
 #include <style-conditions.h>
 #include <mstyle.h>
 #include <expr.h>
-#include <expr-impl.h>
 #include <cell.h>
 #include <value.h>
 #include <sheet.h>
@@ -433,29 +432,36 @@ isself (GnmExpr const *expr)
 		cr->col_relative && cr->row_relative);
 }
 
+static int
+func_argc (GnmExpr const *expr)
+{
+	int argc;
+
+	gnm_expr_get_func_argv (expr, &argc);
+	return argc;
+}
+
 static GnmExprTop const *
 decode_end_match (const char *endfunc, GnmExpr const *expr, gboolean *negated)
 {
 	GnmExpr const *needle;
 	GnmExpr const *expr2;
 
-	*negated = (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_NOT_EQUAL);
+	*negated = (gnm_expr_get_oper (expr) == GNM_EXPR_OP_NOT_EQUAL);
 
-	if ((GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_EQUAL ||
-	     GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_NOT_EQUAL) &&
-	    (needle = expr->binary.value_b) &&
-	    (expr2 = expr->binary.value_a) &&
-	    GNM_EXPR_GET_OPER (expr2) == GNM_EXPR_OP_FUNCALL &&
-	    expr2->func.argc == 2 &&
-	    expr2->func.func == gnm_func_lookup_or_add_placeholder (endfunc) &&
-	    isself (expr2->func.argv[0])) {
-		GnmExpr const *len_expr = expr2->func.argv[1];
+	if ((gnm_expr_get_oper (expr) == GNM_EXPR_OP_EQUAL ||
+	     gnm_expr_get_oper (expr) == GNM_EXPR_OP_NOT_EQUAL) &&
+	    (needle = gnm_expr_get_binary_r (expr)) &&
+	    (expr2 = gnm_expr_get_binary_l (expr)) &&
+	    gnm_expr_get_func_def (expr2) == gnm_func_lookup_or_add_placeholder (endfunc) &&
+	    func_argc (expr2) == 2 &&
+	    isself (gnm_expr_get_func_arg (expr2, 0))) {
+		GnmExpr const *len_expr = gnm_expr_get_func_arg (expr2, 1);
 		GnmValue const *v, *vl;
 
-		if (GNM_EXPR_GET_OPER (len_expr) == GNM_EXPR_OP_FUNCALL &&
-		    len_expr->func.argc == 1 &&
-		    len_expr->func.func == gnm_func_lookup_or_add_placeholder ("LEN") &&
-		    gnm_expr_equal (len_expr->func.argv[0], needle))
+		if (gnm_expr_get_func_def (len_expr) == gnm_func_lookup_or_add_placeholder ("LEN") &&
+		    func_argc (len_expr) == 1 &&
+		    gnm_expr_equal (gnm_expr_get_func_arg (len_expr, 0), needle))
 			return gnm_expr_top_new (gnm_expr_copy (needle));
 
 		if ((v = gnm_expr_get_constant (needle)) &&
@@ -501,65 +507,62 @@ gnm_style_cond_canonicalize (GnmStyleCond *cond)
 	expr = texpr->expr;
 	texpr = NULL;
 
-	if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_FUNCALL &&
-	    expr->func.argc == 1 &&
-	    expr->func.func == gnm_func_lookup_or_add_placeholder ("NOT")) {
+	if (gnm_expr_get_func_def (expr) == gnm_func_lookup_or_add_placeholder ("NOT") &&
+	    func_argc (expr) == 1) {
 		negate = TRUE;
-		expr = expr->func.argv[0];
+		expr = gnm_expr_get_func_arg (expr, 0);
 	}
 
 	iserror = gnm_func_lookup_or_add_placeholder ("ISERROR");
 	iferror = gnm_func_lookup_or_add_placeholder ("IFERROR");
 	find = gnm_func_lookup_or_add_placeholder ("FIND");
 
-	if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_FUNCALL &&
-	    expr->func.argc == 1 && expr->func.func == iserror &&
-	    isself (expr->func.argv[0])) {
+	if (gnm_expr_get_func_def (expr) == iserror &&
+	    func_argc (expr) == 1 &&
+	    isself (gnm_expr_get_func_arg (expr, 0))) {
 		newop = negate
 			? GNM_STYLE_COND_NOT_CONTAINS_ERR
 			: GNM_STYLE_COND_CONTAINS_ERR;
-	} else if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_FUNCALL &&
-		   expr->func.argc == 1 && expr->func.func == iserror &&
-		   (expr2 = expr->func.argv[0]) &&
-		   GNM_EXPR_GET_OPER (expr2) == GNM_EXPR_OP_FUNCALL &&
-		   expr2->func.argc == 2 && expr2->func.func == find &&
-		   isself (expr2->func.argv[1])) {
-		texpr = gnm_expr_top_new (gnm_expr_copy (expr2->func.argv[0]));
+	} else if (gnm_expr_get_func_def (expr) == iserror &&
+		   func_argc (expr) == 1 &&
+		   (expr2 = gnm_expr_get_func_arg (expr, 0)) &&
+		   gnm_expr_get_func_def (expr2) == find &&
+		   func_argc (expr2) == 2 &&
+		   isself (gnm_expr_get_func_arg (expr2, 1))) {
+		texpr = gnm_expr_top_new (gnm_expr_copy (gnm_expr_get_func_arg (expr2, 0)));
 		newop = negate
 			? GNM_STYLE_COND_CONTAINS_STR
 			: GNM_STYLE_COND_NOT_CONTAINS_STR;
-	} else if ((GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_EQUAL ||
-		    GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_GT) &&
-		   (v = gnm_expr_get_constant (expr->binary.value_b)) &&
+	} else if ((gnm_expr_get_oper (expr) == GNM_EXPR_OP_EQUAL ||
+		    gnm_expr_get_oper (expr) == GNM_EXPR_OP_GT) &&
+		   (v = gnm_expr_get_constant (gnm_expr_get_binary_r (expr))) &&
 		   VALUE_IS_FLOAT (v) && value_get_as_float (v) == 0 &&
-		   (expr2 = expr->binary.value_a) &&
-		   GNM_EXPR_GET_OPER (expr2) == GNM_EXPR_OP_FUNCALL &&
-		   expr2->func.argc == 1 &&
-		   expr2->func.func == gnm_func_lookup_or_add_placeholder ("LEN") &&
-		   (expr2 = expr2->func.argv[0]) &&
-		   GNM_EXPR_GET_OPER (expr2) == GNM_EXPR_OP_FUNCALL &&
-		   expr2->func.argc == 1 &&
-		   expr2->func.func == gnm_func_lookup_or_add_placeholder ("TRIM") &&
-		   isself (expr2->func.argv[0])) {
-		if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_GT)
+		   (expr2 = gnm_expr_get_binary_l (expr)) &&
+		   gnm_expr_get_func_def (expr2) == gnm_func_lookup_or_add_placeholder ("LEN") &&
+		   func_argc (expr2) == 1 &&
+		   (expr2 = gnm_expr_get_func_arg (expr2, 0)) &&
+		   gnm_expr_get_func_def (expr2) == gnm_func_lookup_or_add_placeholder ("TRIM") &&
+		   func_argc (expr2) == 1 &&
+		   isself (gnm_expr_get_func_arg (expr2, 0))) {
+		if (gnm_expr_get_oper (expr) == GNM_EXPR_OP_GT)
 			negate = !negate;
 
 		newop = negate
 			? GNM_STYLE_COND_NOT_CONTAINS_BLANKS
 			: GNM_STYLE_COND_CONTAINS_BLANKS;
-	} else if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_EQUAL &&
-		   (v = gnm_expr_get_constant (expr->binary.value_b)) &&
+	} else if (gnm_expr_get_oper (expr) == GNM_EXPR_OP_EQUAL &&
+		   (v = gnm_expr_get_constant (gnm_expr_get_binary_r (expr))) &&
 		   VALUE_IS_FLOAT (v) && value_get_as_float (v) == 1 &&
-		   (expr2 = expr->binary.value_a) &&
-		   GNM_EXPR_GET_OPER (expr2) == GNM_EXPR_OP_FUNCALL &&
-		   expr2->func.argc == 2 && expr2->func.func == iferror &&
-		   (v = gnm_expr_get_constant (expr2->func.argv[1])) &&
+		   (expr2 = gnm_expr_get_binary_l (expr)) &&
+		   gnm_expr_get_func_def (expr2) == iferror &&
+		   func_argc (expr2) == 2 &&
+		   (v = gnm_expr_get_constant (gnm_expr_get_func_arg (expr2, 1))) &&
 		   VALUE_IS_FLOAT (v) && value_get_as_float (v) != 1 &&
-		   (expr2 = expr2->func.argv[0]) &&
-		   GNM_EXPR_GET_OPER (expr2) == GNM_EXPR_OP_FUNCALL &&
-		   expr2->func.argc == 2 && expr2->func.func == find &&
-		   isself (expr2->func.argv[1])) {
-		texpr = gnm_expr_top_new (gnm_expr_copy (expr2->func.argv[0]));
+		   (expr2 = gnm_expr_get_func_arg (expr2, 0)) &&
+		   gnm_expr_get_func_def (expr2) == find &&
+		   func_argc (expr2) == 2 &&
+		   isself (gnm_expr_get_func_arg (expr2, 1))) {
+		texpr = gnm_expr_top_new (gnm_expr_copy (gnm_expr_get_func_arg (expr2, 0)));
 		newop = negate
 			? GNM_STYLE_COND_NOT_BEGINS_WITH_STR
 			: GNM_STYLE_COND_BEGINS_WITH_STR;

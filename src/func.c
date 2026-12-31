@@ -1377,29 +1377,22 @@ free_values (GnmValue **values, int top)
 static GnmExpr const *
 expr_get_set (GnmExpr const *expr)
 {
-	while (expr) {
-		expr = gnm_expr_unwrap_paren (expr);
-		if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_SET)
-			return expr;
-		if (GNM_EXPR_GET_OPER (expr) != GNM_EXPR_OP_NAME)
-			break;
-		// A removed name has no expression.
-		expr = expr->name.name->texpr
-			? expr->name.name->texpr->expr
-			: NULL;
-	}
+	if (expr == NULL)
+		return NULL;
 
-	return NULL;
+	expr = gnm_expr_unwrap_paren_and_name (expr);
+	return gnm_expr_get_set (expr, NULL) != NULL ? expr : NULL;
 }
 
 /* Add the cell range of each member of @set to @areas.  */
 static GnmValue *
 collect_set_areas (GnmExpr const *set, GnmEvalPos const *ep, GPtrArray *areas)
 {
-	int i;
+	int i, argc;
+	GnmExprConstPtr const *argv = gnm_expr_get_set (set, &argc);
 
-	for (i = 0; i < set->set.argc; i++) {
-		GnmExpr const *member = set->set.argv[i];
+	for (i = 0; i < argc; i++) {
+		GnmExpr const *member = argv[i];
 		GnmExpr const *subset = expr_get_set (member);
 		GnmValue *v;
 
@@ -1473,7 +1466,7 @@ function_call_with_exprs (GnmFuncEvalInfo *ei)
 	GnmValue	 **args, *tmp = NULL;
 	int	 *iter_item = NULL;
 	int argc;
-	GnmExprConstPtr *argv;
+	GnmExprConstPtr const *argv;
 	GnmExprEvalFlags flags, pass_flags;
 
 	g_return_val_if_fail (ei != NULL, NULL);
@@ -1481,9 +1474,8 @@ function_call_with_exprs (GnmFuncEvalInfo *ei)
 
 	flags = ei->flags;
 
-	argc = ei->func_call->argc;
-	argv = ei->func_call->argv;
-	fn_def = ei->func_call->func;
+	fn_def = gnm_eval_info_get_func (ei);
+	argv = gnm_expr_get_func_argv ((GnmExpr const *)ei->func_call, &argc);
 
 	gnm_func_load_if_stub ((GnmFunc *)fn_def);
 
@@ -1502,7 +1494,7 @@ function_call_with_exprs (GnmFuncEvalInfo *ei)
 		? 0 : -1;
 
 	/* Optimization for IF when implicit iteration is not used.  */
-	if (ei->func_call->func == fn_if && iter_count == -1)
+	if (fn_def == fn_if && iter_count == -1)
 		return gnumeric_if2 (ei, argc, argv, flags);
 
 	pass_flags = (flags & 0); // Nothing right now.
@@ -1802,7 +1794,7 @@ function_def_call_with_values (GnmEvalPos const *ep, GnmFunc const *fn,
 GnmFunc const *
 gnm_eval_info_get_func (GnmFuncEvalInfo const *ei)
 {
-	return ei->func_call->func;
+	return gnm_expr_get_func_def ((GnmExpr const *)ei->func_call);
 }
 
 /**
@@ -1814,7 +1806,10 @@ gnm_eval_info_get_func (GnmFuncEvalInfo const *ei)
 int
 gnm_eval_info_get_arg_count (GnmFuncEvalInfo const *ei)
 {
-	return ei->func_call->argc;
+	int argc;
+
+	gnm_expr_get_func_argv ((GnmExpr const *)ei->func_call, &argc);
+	return argc;
 }
 
 /**

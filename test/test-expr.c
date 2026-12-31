@@ -157,7 +157,8 @@ test_constant (void)
 	char *text;
 
 	expr = gnm_expr_new_constant (value_new_int (42));
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr), ==, GNM_EXPR_OP_CONSTANT);
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==, GNM_EXPR_OP_CONSTANT);
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==, GNM_EXPR_GET_OPER (expr));
 	g_assert (!gnm_expr_is_empty (expr));
 	g_assert (!gnm_expr_is_rangeref (expr));
 	g_assert_null (gnm_expr_get_range (expr));
@@ -209,10 +210,12 @@ test_unary (void)
 	// -5
 	inner = gnm_expr_new_constant (value_new_int (5));
 	expr = gnm_expr_new_unary (GNM_EXPR_OP_UNARY_NEG, inner);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr), ==, GNM_EXPR_OP_UNARY_NEG);
-	g_assert (expr->unary.value == inner);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr->unary.value), ==,
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==, GNM_EXPR_OP_UNARY_NEG);
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==, GNM_EXPR_OP_UNARY_NEG);
+	g_assert (gnm_expr_get_unary (expr) == inner);
+	g_assert_cmpint (gnm_expr_get_oper (gnm_expr_get_unary (expr)), ==,
 			 GNM_EXPR_OP_CONSTANT);
+	g_assert_null (gnm_expr_get_unary (inner));
 
 	{
 		GnmExprTop const *te = gnm_expr_top_new (gnm_expr_copy (expr));
@@ -228,14 +231,14 @@ test_unary (void)
 	// +5
 	copy = gnm_expr_new_unary (GNM_EXPR_OP_UNARY_PLUS,
 				   gnm_expr_new_constant (value_new_int (5)));
-	g_assert_cmpint (GNM_EXPR_GET_OPER (copy), ==,
+	g_assert_cmpint (gnm_expr_get_oper (copy), ==,
 			 GNM_EXPR_OP_UNARY_PLUS);
 	gnm_expr_free (copy);
 
 	// 50%
 	copy = gnm_expr_new_unary (GNM_EXPR_OP_PERCENTAGE,
 				   gnm_expr_new_constant (value_new_int (50)));
-	g_assert_cmpint (GNM_EXPR_GET_OPER (copy), ==, GNM_EXPR_OP_PERCENTAGE);
+	g_assert_cmpint (gnm_expr_get_oper (copy), ==, GNM_EXPR_OP_PERCENTAGE);
 	{
 		GnmExprTop const *te = gnm_expr_top_new (gnm_expr_copy (copy));
 
@@ -246,7 +249,7 @@ test_unary (void)
 
 	// Parentheses are plain unary expressions and unwrap from outside.
 	paren = gnm_expr_new_unary (GNM_EXPR_OP_PAREN, gnm_expr_copy (expr));
-	g_assert_cmpint (GNM_EXPR_GET_OPER (gnm_expr_unwrap_paren (paren)), ==,
+	g_assert_cmpint (gnm_expr_get_oper (gnm_expr_unwrap_paren (paren)), ==,
 			 GNM_EXPR_OP_UNARY_NEG);
 	g_assert (gnm_expr_unwrap_paren (NULL) == NULL);
 	g_assert (gnm_expr_unwrap_paren (expr) == expr);
@@ -285,7 +288,12 @@ test_binary (void)
 	mul = gnm_expr_new_binary (new_int (2), GNM_EXPR_OP_MULT,
 				   new_int (3));
 	expr = gnm_expr_new_binary (new_int (1), GNM_EXPR_OP_ADD, mul);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr), ==, GNM_EXPR_OP_ADD);
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==, GNM_EXPR_OP_ADD);
+	g_assert (gnm_expr_get_binary_r (expr) == mul);
+	g_assert_cmpfloat
+		(value_get_as_float (gnm_expr_get_constant
+				     (gnm_expr_get_binary_l (expr))), ==, 1);
+	g_assert_null (gnm_expr_get_binary_l (gnm_expr_get_binary_l (expr)));
 	{
 		GnmExprTop const *te = gnm_expr_top_new (gnm_expr_copy (expr));
 
@@ -322,7 +330,7 @@ test_binary (void)
 	// Two cell references make a plain range constant...
 	expr = gnm_expr_new_range_ctor (new_cellref (f, 0, 0),
 					new_cellref (f, 1, 1));
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr), ==, GNM_EXPR_OP_CONSTANT);
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==, GNM_EXPR_OP_CONSTANT);
 	g_assert (gnm_expr_is_rangeref (expr));
 	value = gnm_expr_get_range (expr);
 	g_assert_nonnull (value);
@@ -339,7 +347,11 @@ test_binary (void)
 
 	// ... but a computed endpoint stays a range constructor.
 	expr = gnm_expr_new_range_ctor (new_cellref (f, 0, 0), new_int (1));
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr), ==, GNM_EXPR_OP_RANGE_CTOR);
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==, GNM_EXPR_OP_RANGE_CTOR);
+	g_assert_cmpint (gnm_expr_get_oper (gnm_expr_get_binary_l (expr)), ==,
+			 GNM_EXPR_OP_CELLREF);
+	g_assert_cmpint (gnm_expr_get_oper (gnm_expr_get_binary_r (expr)), ==,
+			 GNM_EXPR_OP_CONSTANT);
 	g_assert (gnm_expr_is_rangeref (expr));
 	g_assert_null (gnm_expr_get_range (expr));
 	{
@@ -354,7 +366,7 @@ test_binary (void)
 	expr = gnm_expr_new_binary (new_cellref (f, 0, 0),
 				    GNM_EXPR_OP_INTERSECT,
 				    new_cellref (f, 0, 0));
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr), ==,
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==,
 			 GNM_EXPR_OP_INTERSECT);
 	g_assert (gnm_expr_is_rangeref (expr));
 	gnm_expr_free (expr);
@@ -382,11 +394,23 @@ test_funcall (void)
 
 	// SUM(1,2)
 	expr = gnm_expr_new_funcall2 (fn_sum, new_int (1), new_int (2));
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr), ==, GNM_EXPR_OP_FUNCALL);
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==, GNM_EXPR_OP_FUNCALL);
 	g_assert (gnm_expr_get_func_def (expr) == fn_sum);
 	g_assert_cmpint (expr->func.argc, ==, 2);
 	g_assert (gnm_expr_get_func_arg (expr, 0) == expr->func.argv[0]);
 	g_assert (gnm_expr_get_func_arg (expr, 1) == expr->func.argv[1]);
+	{
+		GnmExprConstPtr const *argv;
+		int argc;
+
+		argv = gnm_expr_get_func_argv (expr, &argc);
+		g_assert_nonnull (argv);
+		g_assert_cmpint (argc, ==, 2);
+		g_assert (argv[0] == gnm_expr_get_func_arg (expr, 0));
+		g_assert (argv[1] == gnm_expr_get_func_arg (expr, 1));
+		g_assert (gnm_expr_get_func_argv (expr, NULL) == argv);
+		g_assert_null (gnm_expr_get_func_def (argv[0]));
+	}
 
 	same = gnm_expr_new_funcall2 (fn_sum, new_int (1), new_int (2));
 	g_assert (gnm_expr_equal (expr, same));
@@ -428,7 +452,7 @@ test_funcall (void)
 	args = gnm_expr_list_append (args, new_int (6));
 	expr = gnm_expr_new_funcall (fn_sum, args);
 	g_assert_cmpint (expr->func.argc, ==, 3);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (gnm_expr_get_func_arg (expr, 2)), ==,
+	g_assert_cmpint (gnm_expr_get_oper (gnm_expr_get_func_arg (expr, 2)), ==,
 			 GNM_EXPR_OP_CONSTANT);
 	gnm_expr_free (expr);
 
@@ -446,7 +470,7 @@ test_funcall (void)
 		GnmExpr const *first = gnm_expr_top_first_funcall (te);
 
 		g_assert_nonnull (first);
-		g_assert (first == te->expr->binary.value_b);
+		g_assert (first == gnm_expr_get_binary_r (te->expr));
 	}
 	gnm_expr_top_unref (te);
 
@@ -564,7 +588,7 @@ test_cellref (void)
 	g_assert_cmpint (ref->row, ==, 4);
 	g_assert_cmpint (ref->col_relative, ==, 0);
 	g_assert_cmpint (ref->row_relative, ==, 1);
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr), ==, GNM_EXPR_OP_CELLREF);
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==, GNM_EXPR_OP_CELLREF);
 	gnm_expr_free (expr);
 
 	// Lookup helpers return NULL for a different kind of expression.
@@ -589,7 +613,7 @@ test_name (void)
 
 	nexpr = fixture_add_name (f, NULL, "One", "A1:A3");
 	te = parse_ok (f, "One");
-	g_assert_cmpint (GNM_EXPR_GET_OPER (te->expr), ==, GNM_EXPR_OP_NAME);
+	g_assert_cmpint (gnm_expr_get_oper (te->expr), ==, GNM_EXPR_OP_NAME);
 	g_assert_null (gnm_expr_get_constant (te->expr));
 	g_assert_null (gnm_expr_get_cellref (te->expr));
 	got = gnm_expr_get_name (te->expr);
@@ -618,6 +642,24 @@ test_name (void)
 
 	gnm_expr_top_unref (te);
 
+	// Unwrapping follows parentheses and active names.
+	{
+		GnmValue const *v;
+
+		fixture_add_name (f, NULL, "Two", "(One)");
+		te = parse_ok (f, "((Two))");
+
+		expr = gnm_expr_unwrap_paren_and_name (te->expr);
+		g_assert_cmpint (gnm_expr_get_oper (expr), ==,
+				 GNM_EXPR_OP_CONSTANT);
+		v = gnm_expr_get_constant (expr);
+		g_assert_nonnull (v);
+		g_assert_cmpint (v->v_any.type, ==, VALUE_CELLRANGE);
+		g_assert_null (gnm_expr_unwrap_paren_and_name (NULL));
+
+		gnm_expr_top_unref (te);
+	}
+
 	// An active name without an expression is a broken reference,
 	// not a crash.
 	{
@@ -628,7 +670,7 @@ test_name (void)
 		expr = gnm_expr_new_range_ctor (
 			gnm_expr_new_name (broken, NULL, f->wb),
 			new_cellref (f, 0, 0));
-		g_assert_cmpint (GNM_EXPR_GET_OPER (expr), ==,
+		g_assert_cmpint (gnm_expr_get_oper (expr), ==,
 				 GNM_EXPR_OP_RANGE_CTOR);
 		te = gnm_expr_top_new (expr);
 
@@ -664,16 +706,16 @@ test_positions (void)
 	// Parsing at C3 stores plain references as offsets from there.
 	parse_pos_init (&f->pp, f->wb, f->sheet, 2, 2);
 	te = parse_ok (f, "B1+$D$4");
-	g_assert_cmpint (GNM_EXPR_GET_OPER (te->expr), ==, GNM_EXPR_OP_ADD);
+	g_assert_cmpint (gnm_expr_get_oper (te->expr), ==, GNM_EXPR_OP_ADD);
 
-	ref = gnm_expr_get_cellref (te->expr->binary.value_a);
+	ref = gnm_expr_get_cellref (gnm_expr_get_binary_l (te->expr));
 	g_assert_nonnull (ref);
 	g_assert_cmpint (ref->col, ==, -1);
 	g_assert_cmpint (ref->row, ==, -2);
 	g_assert (ref->col_relative);
 	g_assert (ref->row_relative);
 
-	ref = gnm_expr_get_cellref (te->expr->binary.value_b);
+	ref = gnm_expr_get_cellref (gnm_expr_get_binary_r (te->expr));
 	g_assert_nonnull (ref);
 	g_assert_cmpint (ref->col, ==, 3);
 	g_assert_cmpint (ref->row, ==, 3);
@@ -687,7 +729,7 @@ test_positions (void)
 	eval_pos_init_sheet (&ep, f->sheet);
 	ep.eval.col = 2;
 	ep.eval.row = 2;
-	value = gnm_expr_eval (te->expr->binary.value_a, &ep,
+	value = gnm_expr_eval (gnm_expr_get_binary_l (te->expr), &ep,
 			       GNM_EXPR_EVAL_WANT_REF);
 	g_assert_cmpint (value->v_any.type, ==, VALUE_CELLRANGE);
 	rr = value_get_rangeref (value);
@@ -698,7 +740,7 @@ test_positions (void)
 	// A different eval position moves the relative reference with it.
 	ep.eval.col = 3;
 	ep.eval.row = 3;
-	value = gnm_expr_eval (te->expr->binary.value_a, &ep,
+	value = gnm_expr_eval (gnm_expr_get_binary_l (te->expr), &ep,
 			       GNM_EXPR_EVAL_WANT_REF);
 	rr = value_get_rangeref (value);
 	g_assert_cmpint (rr->a.col, ==, 2);
@@ -706,7 +748,7 @@ test_positions (void)
 	value_release (value);
 
 	// Absolute references stay put whatever the eval position.
-	value = gnm_expr_eval (te->expr->binary.value_b, &ep,
+	value = gnm_expr_eval (gnm_expr_get_binary_r (te->expr), &ep,
 			       GNM_EXPR_EVAL_WANT_REF);
 	rr = value_get_rangeref (value);
 	g_assert_cmpint (rr->a.col, ==, 3);
@@ -735,15 +777,43 @@ test_set (void)
 	list = gnm_expr_list_append (list, new_cellref (f, 1, 1));
 	expr = gnm_expr_new_set (list);
 
-	g_assert_cmpint (GNM_EXPR_GET_OPER (expr), ==, GNM_EXPR_OP_SET);
+	g_assert_cmpint (gnm_expr_get_oper (expr), ==, GNM_EXPR_OP_SET);
 	g_assert_cmpint (expr->set.argc, ==, 2);
 	g_assert (gnm_expr_is_rangeref (expr));
 	g_assert_null (gnm_expr_get_range (expr));
+	{
+		GnmExprConstPtr const *argv;
+		int argc;
+
+		argv = gnm_expr_get_set (expr, &argc);
+		g_assert_nonnull (argv);
+		g_assert_cmpint (argc, ==, 2);
+		g_assert (argv[0] == expr->set.argv[0]);
+		g_assert (argv[1] == expr->set.argv[1]);
+		g_assert (gnm_expr_get_set (expr, NULL) == argv);
+	}
 	gnm_expr_free (expr);
+
+	{
+		GnmExpr const *one = new_int (1);
+		GnmExpr const *empty = gnm_expr_new_set (NULL);
+		GnmExprConstPtr const *argv;
+		int argc = -1;
+
+		g_assert_null (gnm_expr_get_set (one, &argc));
+		g_assert_cmpint (argc, ==, 0);
+
+		argv = gnm_expr_get_set (empty, &argc);
+		g_assert_nonnull (argv);
+		g_assert_cmpint (argc, ==, 0);
+
+		gnm_expr_free (empty);
+		gnm_expr_free (one);
+	}
 
 	// A parsed set prints as a plain comma list.
 	te = parse_ok (f, "(A1,B2)");
-	g_assert_cmpint (GNM_EXPR_GET_OPER (te->expr), ==, GNM_EXPR_OP_SET);
+	g_assert_cmpint (gnm_expr_get_oper (te->expr), ==, GNM_EXPR_OP_SET);
 	g_assert_cmpint (te->expr->set.argc, ==, 2);
 	text = gnm_expr_top_multiple_as_string (te, &f->pp,
 						gnm_conventions_default);
@@ -821,7 +891,7 @@ typedef struct {
 static GnmExpr const *
 cb_count_constants (GnmExpr const *expr, GnmExprWalk *data)
 {
-	if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_CONSTANT)
+	if (gnm_expr_get_oper (expr) == GNM_EXPR_OP_CONSTANT)
 		((WalkData *)data->user)->count++;
 	return NULL;
 }
@@ -829,7 +899,7 @@ cb_count_constants (GnmExpr const *expr, GnmExprWalk *data)
 static GnmExpr const *
 cb_double_constants (GnmExpr const *expr, GnmExprWalk *data)
 {
-	if (GNM_EXPR_GET_OPER (expr) == GNM_EXPR_OP_CONSTANT) {
+	if (gnm_expr_get_oper (expr) == GNM_EXPR_OP_CONSTANT) {
 		gnm_float f = value_get_as_float (gnm_expr_get_constant (expr));
 
 		((WalkData *)data->user)->count++;
@@ -1000,7 +1070,7 @@ test_top (void)
 
 	te = gnm_expr_top_new (gnm_expr_new_constant (value_new_int (7)));
 	g_assert (GNM_IS_EXPR_TOP (te));
-	g_assert_cmpint (GNM_EXPR_GET_OPER (te->expr), ==,
+	g_assert_cmpint (gnm_expr_get_oper (te->expr), ==,
 			 GNM_EXPR_OP_CONSTANT);
 	g_assert (!gnm_expr_top_is_shared (te));
 	g_assert (!gnm_expr_top_is_array (te));
@@ -1340,9 +1410,9 @@ test_relocate (void)
 	res = gnm_expr_top_relocate (te, &rinfo, FALSE);
 	g_assert_nonnull (res);
 	{
-		GnmExpr const *left = res->expr->binary.value_a;
+		GnmExpr const *left = gnm_expr_get_binary_l (res->expr);
 
-		g_assert_cmpint (GNM_EXPR_GET_OPER (left), ==,
+		g_assert_cmpint (gnm_expr_get_oper (left), ==,
 				 GNM_EXPR_OP_CONSTANT);
 		g_assert_cmpint (value_error_classify (left->constant.value), ==,
 				 GNM_ERROR_REF);
