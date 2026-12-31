@@ -34,18 +34,23 @@ build-release-tarball:
     - DEBIAN_FRONTEND=noninteractive apt update
     - DEBIAN_FRONTEND=noninteractive apt -y install autoconf automake zlib1g-dev libglib2.0-dev libxml2-dev gtk-doc-tools autopoint libtool libbz2-dev libgdk-pixbuf-xlib-2.0-dev make libgtk-3-dev libgsf-1-dev libpango1.0-dev libcairo2-dev intltool librsvg2-dev libxslt1-dev yelp yelp-tools bison git bzip2
   script:
-    - pwd
-    - id
-    - printenv
     - echo "Downloading and compiling dependency Goffice"
     - GOFFICE_TAG=`perl -ne 'if (/^\s*libgoffice-.*>=\s*([0-9.]+)/) { my $v = $1; $v =~ s/\./_/g; print "GOFFICE_$v\n"; }' configure.ac`
     - git clone https://gitlab.gnome.org/GNOME/goffice
     - cd goffice
-    - git checkout -d ${GOFFICE_TAG} || true
+    - |
+      test -n "${GOFFICE_TAG}" || { echo "Could not read goffice version from configure.ac"; exit 1; }
+      if git rev-parse -q --verify "refs/tags/${GOFFICE_TAG}" >/dev/null; then
+        git checkout -d "${GOFFICE_TAG}"
+      else
+        echo "${GOFFICE_TAG} not tagged yet, building goffice HEAD"
+      fi
+      git log -1 --oneline
     - ./autogen.sh --disable-dependency-tracking
     - make -j4
     - make install
     - cd ..
+    - rm -rf goffice
     - echo "Compiling Gnumeric proper"
     - ACVER=`perl -ne '$ep=$1 if /^m4_define.*gnumeric_version_epoch.*\[(\d+)\]/; $ma=$1 if /^m4_define.*gnumeric_version_major.*\[(\d+)\]/; $mi=$1 if /^m4_define.*gnumeric_version_minor.*\[(\S+)\]/; END { print "$ep.$ma.$mi\n"; }' configure.ac`
     - echo ${ACVER}
