@@ -567,7 +567,6 @@ libspreadsheet_include_HEADERS =		\
 	gui-util.h				\
 	gutils.h				\
 	history.h				\
-	hlink-impl.h				\
 	hlink.h					\
 	input-msg.h				\
 	item-bar.h				\

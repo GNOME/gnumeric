@@ -23,7 +23,6 @@
 #include <glib/gi18n-lib.h>
 #include <gnumeric.h>
 #include <hlink.h>
-#include <hlink-impl.h>
 #include <command-context.h>
 #include <workbook-control.h>
 #include <workbook-view.h>
@@ -41,6 +40,21 @@
 #include <goffice/goffice.h>
 #include <gsf/gsf-impl-utils.h>
 #include <gnm-i18n.h>
+
+struct GnmHLink_ {
+	GObject obj;
+	gchar *tip;
+	gchar *target;
+	Sheet *sheet;
+};
+
+typedef struct {
+	GObjectClass obj;
+
+	gboolean (*Activate) (GnmHLink *lnk, WBCGtk *wbcg);
+	void (*set_target) (GnmHLink *lnk, const char *target);
+	const char * (*get_target) (GnmHLink const *lnk);
+} GnmHLinkClass;
 
 #define GET_CLASS(instance) G_TYPE_INSTANCE_GET_CLASS (instance, GNM_HLINK_TYPE, GnmHLinkClass)
 
