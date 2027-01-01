@@ -1,5 +1,9 @@
 2027-01-01  Morten Welinder <terra@gnome.org>
 
+	* configure.ac: Post-release bump.
+
+2027-01-01  Morten Welinder <terra@gnome.org>
+
 	* Release 1.12.64
 
 2026-12-23  Morten Welinder <terra@gnome.org>
