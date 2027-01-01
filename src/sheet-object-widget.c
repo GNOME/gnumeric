@@ -23,7 +23,7 @@
 #include <glib/gi18n-lib.h>
 #include <gnumeric.h>
 #include <application.h>
-#include <sheet-object-widget-impl.h>
+#include <sheet-object-widget.h>
 #include <widgets/gnm-radiobutton.h>
 #include <gnm-pane.h>
 #include <gnumeric-simple-canvas.h>
@@ -57,6 +57,15 @@
 #include <gdk/gdkkeysyms.h>
 #include <math.h>
 #include <string.h>
+
+typedef struct {
+	SheetObjectView parent;
+} SOWidgetView;
+
+typedef struct {
+	SheetObjectViewClass parent_class;
+} SOWidgetViewClass;
+
 
 #define CXML2C(s) ((char const *)(s))
 #define CC2XML(s) ((xmlChar const *)(s))

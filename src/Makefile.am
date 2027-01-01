@@ -612,7 +612,6 @@ libspreadsheet_include_HEADERS =		\
 	sheet-object-graph.h			\
 	sheet-object-image.h			\
 	sheet-object-impl.h			\
-	sheet-object-widget-impl.h		\
 	sheet-object-widget.h			\
 	sheet-object.h				\
 	sheet-private.h				\
