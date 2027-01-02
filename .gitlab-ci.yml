@@ -74,8 +74,8 @@ pages:
   script:
   - mkdir -p public/manual
   - cp -pr doc/C/html/* public/manual/.
-  artifacts:
+  artifacts: 
     paths:
     - public
-   rules:
+    rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
